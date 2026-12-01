@@ -1,0 +1,50 @@
+# Checks only. Nothing here deploys or publishes: production is built by Dokploy
+# from the main branch.
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Type check, lint and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # The version is the one in package.json
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run repo:build
+      - run: pnpm run lint
+      # Includes the tests that need KeyDB and Postgres
+      - run: bash scripts/test-integration.sh
+
+  browser:
+    name: Browser test of the production images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash e2e/run.sh
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-test-output
+          path: e2e/output
+          retention-days: 7
