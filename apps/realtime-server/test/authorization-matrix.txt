@@ -1,0 +1,163 @@
+customer > user-id | not reachable by users
+email > user-id | read | any address | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > access-keyring | read | private group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > access-keyring | read | public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > are-join-requests-allowed | read | private group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > are-join-requests-allowed | read | public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > encrypted-content-keyring | read | private group | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > encrypted-content-keyring | read | public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > encrypted-name | read | private group | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > encrypted-name | read | public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > encrypted-name | write | private group | anonymous=- outsider=- viewer=- member=- moderator=- admin=yes owner=yes
+group > encrypted-name | write | public group | anonymous=- outsider=- viewer=- member=- moderator=- admin=yes owner=yes
+group > encrypted-private-keyring | read | private group | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > encrypted-private-keyring | read | public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > exists | read | private group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > exists | read | public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > is-password-protected | read | private group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > is-password-protected | read | public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > is-personal | read | private group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > is-personal | read | public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > is-public | read | private group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > is-public | read | public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > main-page-id | read | private group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > main-page-id | read | public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > permanent-deletion-date | read | private group | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > permanent-deletion-date | read | public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > public-keyring | read | private group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > public-keyring | read | public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group > user-id | not reachable by users
+group-join-invitation > encrypted-name | read | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-invitation > encrypted-name | read | private group, about the owner | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-invitation > encrypted-name | read | public group, about themselves | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-invitation > encrypted-name | read | public group, about the owner | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-invitation > encrypted-name | write | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-invitation > encrypted-name | write | private group, about the owner | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+group-join-invitation > encrypted-name | write | public group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-invitation > encrypted-name | write | public group, about the owner | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+group-join-invitation > encrypted-name-for-user | read | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-invitation > encrypted-name-for-user | read | private group, about the owner | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+group-join-invitation > encrypted-name-for-user | read | public group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-invitation > encrypted-name-for-user | read | public group, about the owner | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+group-join-invitation > exists | read | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-invitation > exists | read | private group, about the owner | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-invitation > exists | read | public group, about themselves | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-invitation > exists | read | public group, about the owner | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-invitation > role | read | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-invitation > role | read | private group, about the owner | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-invitation > role | read | public group, about themselves | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-invitation > role | read | public group, about the owner | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > encrypted-name | read | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > encrypted-name | read | private group, about the owner | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > encrypted-name | read | public group, about themselves | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > encrypted-name | read | public group, about the owner | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > encrypted-name | write | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > encrypted-name | write | private group, about the owner | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+group-join-request > encrypted-name | write | public group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > encrypted-name | write | public group, about the owner | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+group-join-request > encrypted-name-for-user | read | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > encrypted-name-for-user | read | private group, about the owner | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+group-join-request > encrypted-name-for-user | read | public group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > encrypted-name-for-user | read | public group, about the owner | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+group-join-request > exists | read | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > exists | read | private group, about the owner | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > exists | read | public group, about themselves | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > exists | read | public group, about the owner | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > rejected | read | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > rejected | read | private group, about the owner | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > rejected | read | public group, about themselves | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-join-request > rejected | read | public group, about the owner | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > encrypted-access-keyring | read | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > encrypted-access-keyring | read | private group, about the owner | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+group-member > encrypted-access-keyring | read | public group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > encrypted-access-keyring | read | public group, about the owner | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+group-member > encrypted-internal-keyring | read | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > encrypted-internal-keyring | read | private group, about the owner | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+group-member > encrypted-internal-keyring | read | public group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > encrypted-internal-keyring | read | public group, about the owner | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+group-member > encrypted-name | read | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > encrypted-name | read | private group, about the owner | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > encrypted-name | read | public group, about themselves | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > encrypted-name | read | public group, about the owner | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > encrypted-name | write | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > encrypted-name | write | private group, about the owner | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+group-member > encrypted-name | write | public group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > encrypted-name | write | public group, about the owner | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+group-member > exists | read | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > exists | read | private group, about the owner | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > exists | read | public group, about themselves | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > exists | read | public group, about the owner | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > role | read | private group, about themselves | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > role | read | private group, about the owner | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > role | read | public group, about themselves | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+group-member > role | read | public group, about the owner | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+page > encrypted-absolute-title | read | page in private group | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+page > encrypted-absolute-title | read | page in public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+page > encrypted-absolute-title | write | page in private group | anonymous=- outsider=- viewer=- member=yes moderator=yes admin=yes owner=yes
+page > encrypted-absolute-title | write | page in public group | anonymous=- outsider=- viewer=- member=yes moderator=yes admin=yes owner=yes
+page > encrypted-relative-title | read | page in private group | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+page > encrypted-relative-title | read | page in public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+page > encrypted-relative-title | write | page in private group | anonymous=- outsider=- viewer=- member=yes moderator=yes admin=yes owner=yes
+page > encrypted-relative-title | write | page in public group | anonymous=- outsider=- viewer=- member=yes moderator=yes admin=yes owner=yes
+page > encrypted-symmetric-keyring | read | page in private group | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+page > encrypted-symmetric-keyring | read | page in public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+page > exists | read | page in private group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+page > exists | read | page in public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+page > free | read | page in private group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+page > free | read | page in public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+page > group-id | read | page in private group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+page > group-id | read | page in public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+page > next-key-rotation-date | not reachable by users
+page > next-snapshot-date | not reachable by users
+page > next-snapshot-update-index | not reachable by users
+page > permanent-deletion-date | read | page in private group | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+page > permanent-deletion-date | read | page in public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+page-backlinks > list | read | page in private group | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+page-backlinks > list | read | page in public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+page-snapshots > infos | read | page in private group | anonymous=- outsider=- viewer=yes member=yes moderator=yes admin=yes owner=yes
+page-snapshots > infos | read | page in public group | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+session > invalidated | not reachable by users
+session > user-id | read | any session | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > customer-id | not reachable by users
+user > demo | not reachable by users
+user > email | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > email | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > encrypted-default-arrow | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > encrypted-default-arrow | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > encrypted-default-arrow | write | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > encrypted-default-arrow | write | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > encrypted-default-note | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > encrypted-default-note | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > encrypted-default-note | write | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > encrypted-default-note | write | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > encrypted-name | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > encrypted-name | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > encrypted-name | write | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > encrypted-name | write | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > favorite-page-ids | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > favorite-page-ids | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > last-notification-read | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > last-notification-read | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > new | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > new | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > new | write | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > new | write | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > num-free-pages | not reachable by users
+user > personal-group-id | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > personal-group-id | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > plan | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > plan | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > public-keyring | read | their own | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > public-keyring | read | the owner's | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > recent-group-ids | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > recent-group-ids | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > recent-page-ids | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > recent-page-ids | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > starting-page-id | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > starting-page-id | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > subscription-id | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > subscription-id | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user > two-factor-auth-enabled | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user > two-factor-auth-enabled | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
+user-page > last-parent-id | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
+user-page > last-parent-id | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
