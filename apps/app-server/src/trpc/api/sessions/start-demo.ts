@@ -1,8 +1,10 @@
+import { consumeRateLimit } from '@deeplib/data';
 import {
   createPrivateKeyring,
   createSymmetricKeyring,
   wrapSymmetricKey,
 } from '@stdlib/crypto';
+import { TRPCError } from '@trpc/server';
 import sodium from 'libsodium-wrappers-sumo';
 import { once } from 'lodash';
 import { nanoid } from 'nanoid';
@@ -13,6 +15,9 @@ import { getUserDevice } from 'src/utils/devices';
 import { generateSessionValues } from 'src/utils/sessions';
 import { registerUser, userRegistrationSchema } from 'src/utils/users';
 
+export const DEMO_ACCOUNTS_PER_IP = 20;
+export const DEMO_ACCOUNTS_WINDOW_SECONDS = 60 * 60;
+
 const baseProcedure = publicProcedure.input(userRegistrationSchema());
 
 export const startDemoProcedure = once(() => baseProcedure.mutation(startDemo));
@@ -21,6 +26,23 @@ export async function startDemo({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
+  // Anyone can start a demo without signing in, so it is limited by address
+
+  if (
+    !(await consumeRateLimit(
+      ctx.redis,
+      `demo-accounts:${getClientIp(ctx.req)}`,
+      DEMO_ACCOUNTS_PER_IP,
+      DEMO_ACCOUNTS_WINDOW_SECONDS,
+    ))
+  ) {
+    throw new TRPCError({
+      code: 'TOO_MANY_REQUESTS',
+      message:
+        'Too many demos were started from your network. Try again later.',
+    });
+  }
+
   // Generate random password values
 
   const passwordValues = {

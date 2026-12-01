@@ -24,6 +24,7 @@ import type { WebSocket } from 'ws';
 import { dataAbstraction } from './data/data-abstraction';
 import { getRedis, getSub } from './data/redis';
 import { allowEmailLookup } from './lookup-limit';
+import { isSettableValueSizeAllowed } from './value-size';
 
 const moduleLogger = mainLogger.sub('sockets.ts');
 
@@ -341,6 +342,14 @@ export class SocketAuxObject {
         suffix,
       }))
     ) {
+      return;
+    }
+
+    if (!isSettableValueSizeAllowed(args[3])) {
+      moduleLogger.warn(
+        `Refused an oversized value for ${prefix}:${suffix}>${field}`,
+      );
+
       return;
     }
 
