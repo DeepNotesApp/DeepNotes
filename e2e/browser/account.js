@@ -39,6 +39,30 @@ run('account', async ({ openPage, check }) => {
     await createNote(page, 800, 450, note);
   });
 
+  await check(
+    'multi-step requests are refused without signing in',
+    async () => {
+      const anonymous = await openPage();
+      await anonymous.goto(BASE + '/login', { waitUntil: 'networkidle' });
+      const result = await anonymous.evaluate(
+        () =>
+          new Promise((resolve) => {
+            const socket = new WebSocket(
+              'ws://localhost:3000/trpc/users.account.changePassword',
+            );
+            let messages = 0;
+            socket.onmessage = () => messages++;
+            socket.onclose = () => resolve({ messages });
+            setTimeout(() => resolve({ messages, stillOpen: true }), 10000);
+          }),
+      );
+      await anonymous.context().close();
+      if (result.messages !== 1 || result.stillOpen) {
+        throw new Error(JSON.stringify(result));
+      }
+    },
+  );
+
   await check('change the password', async () => {
     await page.goto(BASE + '/account/security', { waitUntil: 'networkidle' });
     await page
