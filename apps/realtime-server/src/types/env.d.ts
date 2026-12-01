@@ -41,6 +41,7 @@ declare namespace NodeJS {
     POSTGRES_PASSWORD: string;
     POSTGRES_DATABASE: string;
     POSTGRES_CA_CERTIFICATE: string;
+    POSTGRES_SSL: string;
 
     MAILJET_API_KEY: string;
     MAILJET_API_SECRET: string;
