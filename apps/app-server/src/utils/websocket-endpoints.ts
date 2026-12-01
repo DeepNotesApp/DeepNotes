@@ -30,6 +30,16 @@ function sendErrorAndDisconnect(connection: SocketStream, error: string) {
   }
 }
 
+/**
+ * For connections that failed to start, which may be anyone's: closing them
+ * politely would keep receiving whatever the other side sends.
+ */
+function rejectConnection(connection: SocketStream, error: string) {
+  connection.socket.send(pack({ success: false, error }), () =>
+    connection.socket.terminate(),
+  );
+}
+
 function createWebsocketMessageHandler(input: {
   connection: SocketStream;
   ctx: any;
@@ -159,7 +169,7 @@ export function createWebsocketEndpoint<Input>(input: {
       const ctx = await authHelper({ ctx: originalCtx } as any);
 
       if (!ctx) {
-        sendErrorAndDisconnect(connection, 'Unauthorized.');
+        rejectConnection(connection, 'Unauthorized.');
 
         return;
       }
@@ -202,7 +212,7 @@ export function createWebsocketEndpoint<Input>(input: {
     } catch (error: any) {
       moduleLogger.error(error);
 
-      sendErrorAndDisconnect(connection, String(error));
+      rejectConnection(connection, String(error));
 
       ctxReadyPromise.reject(error);
     }
