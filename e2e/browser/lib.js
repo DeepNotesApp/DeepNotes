@@ -16,14 +16,27 @@ async function run(name, test) {
   const problems = [];
   let current;
   let step = 'start';
+  const trace = [];
+  const note = (text) => trace.push(`${new Date().toISOString()} ${text}`);
 
-  async function openPage() {
+  async function openPage(prepare) {
     const context = await browser.newContext({
       viewport: { width: 1400, height: 900 },
     });
+    await prepare?.(context);
     const page = await context.newPage();
 
     page.on('pageerror', (error) => pageErrors.push(error.message));
+    page.on('console', (m) => note(`console.${m.type()} ${m.text()}`));
+    page.on(
+      'framenavigated',
+      (f) => f === page.mainFrame() && note(`navigated ${f.url()}`),
+    );
+    page.on('websocket', (ws) => {
+      note(`ws open ${ws.url()}`);
+      ws.on('close', () => note(`ws close ${ws.url()}`));
+      ws.on('socketerror', (e) => note(`ws error ${ws.url()} ${e}`));
+    });
     page.on(
       'console',
       (message) =>
@@ -66,6 +79,7 @@ async function run(name, test) {
       ?.screenshot({ path: `/output/${name}-failure.png` })
       .catch(() => {});
     process.exitCode = 1;
+    fs.writeFileSync(`/output/${name}-trace.log`, trace.join('\n'));
   }
 
   const counts = new Map();
