@@ -220,95 +220,23 @@ export class SocketAuxObject {
 
     // Write values for key rotation
 
-    const rotatePageKey = new Date() >= nextKeyRotationDate;
+    // Built apart, so that a failure can't leave half of it in the message
+    let rotationValues: Uint8Array | undefined;
 
-    if (!rotatePageKey) {
-      encoding.writeUint8(encoder, 0);
-    } else {
+    if (new Date() >= nextKeyRotationDate) {
       try {
-        await usingLocks(
-          [[`page-lock:${this.room.pageId}`]],
-          async (signals) => {
-            const groupId = await dataAbstraction().hget(
-              'page',
-              this.room.pageId,
-              'group-id',
-            );
-
-            await usingLocks(
-              [[`group-lock:${groupId}`]],
-              async (signals) => {
-                // Recheck page key rotation, but within locks
-
-                const nextKeyRotationDate = await dataAbstraction().hget(
-                  'page',
-                  this.room.pageId,
-                  'next-key-rotation-date',
-                );
-
-                checkRedlockSignalAborted(signals);
-
-                const rotatePageKey = new Date() >= nextKeyRotationDate;
-
-                encoding.writeUint8(encoder, rotatePageKey ? 1 : 0);
-
-                if (!rotatePageKey) {
-                  return;
-                }
-
-                await dataAbstraction().patch('page', this.room.pageId, {
-                  next_key_rotation_date: addDays(new Date(), 7),
-                });
-
-                const [
-                  pageEncryptedRelativeTitle,
-                  pageEncryptedAbsoluteTitle,
-                  pageSnapshots,
-                ] = await Promise.all([
-                  dataAbstraction().hget(
-                    'page',
-                    this.room.pageId,
-                    'encrypted-relative-title',
-                  ),
-
-                  dataAbstraction().hget(
-                    'page',
-                    this.room.pageId,
-                    'encrypted-absolute-title',
-                  ),
-
-                  PageSnapshotModel.query()
-                    .where('page_id', this.room.pageId)
-                    .select('id', 'encrypted_symmetric_key'),
-                ]);
-
-                encoding.writeVarUint8Array(
-                  encoder,
-                  pageEncryptedRelativeTitle,
-                );
-                encoding.writeVarUint8Array(
-                  encoder,
-                  pageEncryptedAbsoluteTitle,
-                );
-
-                encoding.writeVarUint(encoder, pageSnapshots.length);
-
-                for (const pageSnapshot of pageSnapshots) {
-                  encoding.writeVarString(encoder, pageSnapshot.id);
-                  encoding.writeVarUint8Array(
-                    encoder,
-                    pageSnapshot.encrypted_symmetric_key,
-                  );
-                }
-              },
-
-              signals,
-            );
-          },
-        );
+        rotationValues = await this._getKeyRotationValues();
       } catch (error) {
-        encoding.writeUint8(encoder, 0);
+        moduleLogger.error('Page key rotation error: %o', error);
       }
+    }
+
+    const rotatePageKey = rotationValues != null;
+
+    encoding.writeUint8(encoder, rotatePageKey ? 1 : 0);
+
+    if (rotationValues != null) {
+      encoding.writeUint8Array(encoder, rotationValues);
     }
 
     encoding.writeUint8(encoder, createSnapshot ? 1 : 0);
@@ -335,6 +263,85 @@ export class SocketAuxObject {
     moduleLogger.info(
       `[${this.room.name}] Doc all updates unmerged message sent (${pageUpdateIndex})`,
     );
+  }
+
+  private async _getKeyRotationValues() {
+    let values: Uint8Array | undefined;
+
+    await usingLocks([[`page-lock:${this.room.pageId}`]], async (signals) => {
+      const groupId = await dataAbstraction().hget(
+        'page',
+        this.room.pageId,
+        'group-id',
+      );
+
+      await usingLocks(
+        [[`group-lock:${groupId}`]],
+        async (signals) => {
+          // Recheck page key rotation, but within locks
+
+          const nextKeyRotationDate = await dataAbstraction().hget(
+            'page',
+            this.room.pageId,
+            'next-key-rotation-date',
+          );
+
+          checkRedlockSignalAborted(signals);
+
+          if (new Date() < nextKeyRotationDate) {
+            return;
+          }
+
+          await dataAbstraction().patch('page', this.room.pageId, {
+            next_key_rotation_date: addDays(new Date(), 7),
+          });
+
+          const [
+            pageEncryptedRelativeTitle,
+            pageEncryptedAbsoluteTitle,
+            pageSnapshots,
+          ] = await Promise.all([
+            dataAbstraction().hget(
+              'page',
+              this.room.pageId,
+              'encrypted-relative-title',
+            ),
+
+            dataAbstraction().hget(
+              'page',
+              this.room.pageId,
+              'encrypted-absolute-title',
+            ),
+
+            PageSnapshotModel.query()
+              .where('page_id', this.room.pageId)
+              .whereNotNull('encrypted_symmetric_key')
+              .select('id', 'encrypted_symmetric_key'),
+          ]);
+
+          const encoder = encoding.createEncoder();
+
+          encoding.writeVarUint8Array(encoder, pageEncryptedRelativeTitle);
+          encoding.writeVarUint8Array(encoder, pageEncryptedAbsoluteTitle);
+
+          encoding.writeVarUint(encoder, pageSnapshots.length);
+
+          for (const pageSnapshot of pageSnapshots) {
+            encoding.writeVarString(encoder, pageSnapshot.id);
+            encoding.writeVarUint8Array(
+              encoder,
+              pageSnapshot.encrypted_symmetric_key,
+            );
+          }
+
+          values = encoding.toUint8Array(encoder);
+        },
+
+        signals,
+      );
+    });
+
+    return values;
   }
 
   private _createDocSingleUpdateMessage(encryptedData: Uint8Array) {
@@ -542,7 +549,10 @@ export class SocketAuxObject {
                 Uint8Array
               >();
 
-              for (let i = 0; i < decoding.readVarUint(decoder); ++i) {
+              // The count must be read only once
+              const numSnapshotKeys = decoding.readVarUint(decoder);
+
+              for (let i = 0; i < numSnapshotKeys; ++i) {
                 const snapshotId = decoding.readVarString(decoder);
                 const encryptedSymmetricKey =
                   decoding.readVarUint8Array(decoder);
@@ -572,7 +582,7 @@ export class SocketAuxObject {
                 ['char(21)', 'bytea'],
                 Array.from(encryptedSnapshotSymmetricKeys.entries()),
 
-                'id = values.id',
+                'page_snapshots.id = values.id',
                 'encrypted_symmetric_key = values.encrypted_symmetric_key',
 
                 { trx: dtrx.trx },

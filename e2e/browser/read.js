@@ -1,0 +1,37 @@
+// Logs in with a fresh browser and checks that every note written so far is
+// there. With an argument, it then writes one more note.
+const {
+  createNote,
+  expectNotes,
+  logIn,
+  readState,
+  run,
+  writeState,
+} = require('./lib');
+
+const newNote = process.argv[2];
+
+run('read', async ({ openPage, check }) => {
+  const state = readState();
+  const page = await openPage();
+
+  await check(`read ${state.notes.length} notes`, async () => {
+    await logIn(page, state.account);
+    await page.goto(state.pageUrl, { waitUntil: 'networkidle' });
+    await expectNotes(page, state.notes);
+    // Time for the client to answer requests that came with the page
+    await page.waitForTimeout(7000);
+  });
+
+  if (newNote == null) return;
+
+  const note = `${newNote} ${Date.now()}`;
+
+  await check(`write "${newNote}" and read it back`, async () => {
+    await createNote(page, 950, 650, note);
+    await page.reload({ waitUntil: 'networkidle' });
+    await expectNotes(page, [...state.notes, note]);
+  });
+
+  writeState({ ...state, notes: [...state.notes, note] });
+});
