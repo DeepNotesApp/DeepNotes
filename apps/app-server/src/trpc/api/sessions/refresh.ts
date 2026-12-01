@@ -4,7 +4,7 @@ import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { publicProcedure } from 'src/trpc/helpers';
-import { decodeRefreshJWT, verifyRefreshJWT } from 'src/utils/jwt';
+import { verifyExpiredRefreshJWT, verifyRefreshJWT } from 'src/utils/jwt';
 import { generateSessionValues } from 'src/utils/sessions';
 
 const baseProcedure = publicProcedure;
@@ -39,7 +39,8 @@ export async function refresh({
   );
 
   if (jwtPayload == null) {
-    jwtPayload = decodeRefreshJWT<RefreshTokenPayload>(
+    // Only a token that this server signed may end its session
+    jwtPayload = verifyExpiredRefreshJWT<RefreshTokenPayload>(
       ctx.req.cookies.refreshToken,
     );
 
