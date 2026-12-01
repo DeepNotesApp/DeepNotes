@@ -118,8 +118,9 @@ async function logIn(page, { email, password }) {
 
 async function expectNotes(page, notes) {
   for (const note of notes) {
+    // Not an exact match: someone's cursor label may be inside the note
     await page
-      .getByText(note, { exact: true })
+      .getByText(note)
       .first()
       .waitFor({ timeout: 60000 });
   }

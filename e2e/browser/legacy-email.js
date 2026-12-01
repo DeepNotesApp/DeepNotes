@@ -27,9 +27,10 @@ run('legacy-email', async ({ openPage, check }) => {
   }
 
   const note = 'Legacy note ' + Date.now();
+  let first;
 
   await check('an old case-sensitive account can log in', async () => {
-    const page = await openPage();
+    const page = (first = await openPage());
     await logIn(page, account);
     await page
       .locator('.display-world')
@@ -40,6 +41,8 @@ run('legacy-email', async ({ openPage, check }) => {
   });
 
   await check('its notes open in another browser', async () => {
+    // Otherwise the first browser's cursor shows up inside the note
+    await first.context().close();
     const page = await openPage();
     await logIn(page, account);
     await expectNotes(page, [note]);
