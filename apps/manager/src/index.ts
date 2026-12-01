@@ -19,6 +19,7 @@ import { dataAbstraction } from './data/data-abstraction';
 import { initKnex } from './data/knex';
 import { checkRotationKeys, rotateUserEmailKey } from './rotate-user-email-key';
 import { stripe } from './stripe';
+import { findBillingMismatches } from './stripe-reconcile';
 import { getNoticeRecipients, sendWebOnlyNotice } from './web-only-notice';
 import { webOnlyNotice } from './web-only-notice-mail';
 
@@ -39,6 +40,7 @@ function showHelp() {
   console.log('- hset <prefix> <suffix> <field> <value>');
   console.log('- delete-user <userId>');
   console.log('- hash-email <email>');
+  console.log('- check-stripe');
   console.log('- send-sendgrid-test-mail <from> <to>');
   console.log('- send-ses-test-mail <from> <to>');
   console.log('- send-brevo-test-mail <from> <to>');
@@ -73,6 +75,10 @@ async function handleCommand(command: string) {
 
       case 'delete-user':
         await deleteUser(args[0]);
+        break;
+
+      case 'check-stripe':
+        await checkStripe();
         break;
 
       case 'hash-email':
@@ -221,6 +227,71 @@ async function webOnlyNoticeCommand(mode?: string, argument?: string) {
   } else {
     throw new Error('Unknown option.');
   }
+}
+
+/** Compares Stripe's subscriptions with users' plans. Changes nothing. */
+async function checkStripe() {
+  const subscriptions: { id: string; customerId: string; status: string }[] =
+    [];
+
+  for await (const subscription of stripe.subscriptions.list({
+    status: 'all',
+    limit: 100,
+  })) {
+    subscriptions.push({
+      id: subscription.id,
+      customerId:
+        typeof subscription.customer === 'string'
+          ? subscription.customer
+          : subscription.customer.id,
+      status: subscription.status,
+    });
+  }
+
+  const users = (
+    await UserModel.query()
+      .where((builder) =>
+        builder
+          .whereNotNull('customer_id')
+          .orWhereNotNull('subscription_id')
+          .orWhere('plan', 'pro'),
+      )
+      .select('id', 'plan', 'customer_id', 'subscription_id')
+  ).map((user) => ({
+    id: user.id,
+    plan: user.plan,
+    customerId: user.customer_id ?? null,
+    subscriptionId: user.subscription_id ?? null,
+  }));
+
+  const result = findBillingMismatches(subscriptions, users);
+
+  console.log(`Stripe subscriptions: ${subscriptions.length}`);
+  console.log(`Accounts with billing data: ${users.length}`);
+  console.log(
+    `Pro without Stripe (Apple or manual, not checked): ${result.proWithoutStripe}`,
+  );
+  console.log(`Paying on Stripe but not Pro: ${result.shouldBePro.length}`);
+  result.shouldBePro.forEach((item) =>
+    console.log(`  user ${item.userId}, subscription ${item.subscriptionId}`),
+  );
+  console.log(
+    `Pro through a Stripe subscription that is not paid: ${result.shouldBeBasic.length}`,
+  );
+  result.shouldBeBasic.forEach((item) =>
+    console.log(
+      `  user ${item.userId}, subscription ${item.subscriptionId} (${item.status})`,
+    ),
+  );
+  console.log(
+    `Paying subscriptions whose customer has no account: ${result.noAccount.length}`,
+  );
+  result.noAccount.forEach((item) =>
+    console.log(
+      `  subscription ${item.subscriptionId}, customer ${item.customerId}`,
+    ),
+  );
+  console.log('Nothing was changed.');
 }
 
 async function deleteUser(userId: string) {
