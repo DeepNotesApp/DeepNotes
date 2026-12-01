@@ -107,13 +107,16 @@ watchEffect(() => {
       ? null
       : pageKeyrings()(`${groupId}:${props.page.id}`).get();
 
-  // Skip on page keyring change
+  // Don't reload an open page just because its key was rotated. A page that
+  // isn't open yet has to continue: the key may be the last value to arrive.
+  // The status is read raw so that this effect doesn't depend on it.
 
   realtimeCtx.hget('page', props.page.id, 'encrypted-symmetric-keyring');
 
   componentLogger.info('Changed values: %o', realtimeCtx.changed);
 
   if (
+    toRaw(props.page.react).status === 'success' &&
     realtimeCtx.changed.size === 1 &&
     realtimeCtx.changed.has(`page:${props.page.id}>encrypted-symmetric-keyring`)
   ) {
