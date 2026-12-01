@@ -11,9 +11,13 @@ export const knex = Knex({
     user: process.env.POSTGRES_USER,
     password: process.env.POSTGRES_PASSWORD,
     database: process.env.POSTGRES_DATABASE,
-    ssl: process.env.POSTGRES_CA_CERTIFICATE
-      ? { ca: base64ToText(process.env.POSTGRES_CA_CERTIFICATE) }
-      : undefined,
+    // Verified TLS unless explicitly disabled, as for a local database.
+    ssl:
+      process.env.POSTGRES_SSL === 'false'
+        ? false
+        : process.env.POSTGRES_CA_CERTIFICATE
+        ? { ca: base64ToText(process.env.POSTGRES_CA_CERTIFICATE) }
+        : true,
   },
   pool: {
     min: 0,
