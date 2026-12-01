@@ -5,6 +5,8 @@ import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { publicProcedure } from 'src/trpc/helpers';
 import { z } from 'zod';
 
+import { isAuthorized } from '../utils/webhook-auth';
+
 const _webhookLogger = mainLogger.sub('app-store-webhook');
 
 const baseProcedure = publicProcedure.input(
@@ -36,10 +38,12 @@ export async function webhook({
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
   if (
-    ctx.req.headers['authorization'] !==
-    `Bearer ${process.env.REVENUECAT_WEBHOOK_SECRET}`
+    !isAuthorized(
+      ctx.req.headers['authorization'],
+      process.env.REVENUECAT_WEBHOOK_SECRET,
+    )
   ) {
-    throw new Error('Unauthorized');
+    throw Object.assign(new Error('Unauthorized'), { statusCode: 401 });
   }
 
   await ctx.dataAbstraction.transaction(async (dtrx) => {
