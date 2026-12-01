@@ -5,7 +5,15 @@ import { Server } from 'ws';
 
 const moduleLogger = mainLogger.sub('ws-server.ts');
 
-export const wsServer = once(() => new Server({ noServer: true }));
+export const wsServer = once(
+  () =>
+    new Server({
+      noServer: true,
+      // Signed-out visitors can connect, and these messages are small
+      // key/value operations
+      maxPayload: 16 * 1048576,
+    }),
+);
 
 wsServer().on('error', (error) => {
   moduleLogger.error('Server error: %o', error);

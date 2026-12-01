@@ -22,7 +22,8 @@ import { pack, unpack } from 'msgpackr';
 import type { WebSocket } from 'ws';
 
 import { dataAbstraction } from './data/data-abstraction';
-import { getSub } from './data/redis';
+import { getRedis, getSub } from './data/redis';
+import { allowEmailLookup } from './lookup-limit';
 
 const moduleLogger = mainLogger.sub('sockets.ts');
 
@@ -242,6 +243,17 @@ export class SocketAuxObject {
     }
   }
 
+  /** Finding out who has an account must not be unlimited */
+  private async _isLookupAllowed(prefix: string, field: string) {
+    if (prefix !== 'email' || field !== 'user-id') {
+      return true;
+    }
+
+    return (
+      this.userId != null && (await allowEmailLookup(getRedis(), this.userId))
+    );
+  }
+
   private async _handleHGet(args: [DataPrefix, string, string]) {
     const [prefix, suffix, field] = args;
 
@@ -254,6 +266,10 @@ export class SocketAuxObject {
         suffix,
       })
     ) {
+      return;
+    }
+
+    if (!(await this._isLookupAllowed(prefix, field))) {
       return;
     }
 
@@ -436,11 +452,12 @@ export class SocketAuxObject {
     }
 
     if (
-      await fieldInfo?.userGettable?.({
+      (await fieldInfo?.userGettable?.({
         dataAbstraction: dataAbstraction(),
         userId: this.userId,
         suffix,
-      })
+      })) &&
+      (await this._isLookupAllowed(prefix, field))
     ) {
       const value = await dataAbstraction().hget(prefix as any, suffix, field);
 
