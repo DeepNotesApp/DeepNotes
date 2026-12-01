@@ -50,8 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { login } from 'src/code/areas/auth/login';
-import { deriveUserValues } from 'src/code/crypto';
+import { logInWithPassword } from 'src/code/areas/auth/password-login';
 import { handleError } from 'src/code/utils/misc';
 import DeepBtn from 'src/components/DeepBtn.vue';
 import type { Ref } from 'vue';
@@ -70,26 +69,13 @@ async function onSubmit() {
       throw new Error('Please enter a valid 6-digit code.');
     }
 
-    const derivedKeys = await deriveUserValues({
+    await logInWithPassword({
       email: email.value,
       password: password.value,
-    });
-
-    const response = await trpcClient.sessions.login.mutate({
-      email: email.value,
-      loginHash: derivedKeys.loginHash,
+      rememberSession: rememberSession.value,
 
       authenticatorToken: authenticatorToken.value,
       rememberDevice: rememberDevice.value,
-      rememberSession: rememberSession.value,
-    });
-
-    await login({
-      ...response,
-
-      rememberSession: rememberSession.value,
-
-      masterKey: derivedKeys.masterKey,
     });
   } catch (error: any) {
     handleError(error);

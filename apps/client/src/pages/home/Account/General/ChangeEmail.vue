@@ -50,12 +50,8 @@ async function _changeEmail() {
       throw new Error('New email address is invalid.');
     }
 
-    if (
-      newEmail.value.toLowerCase() === currentEmail.toLowerCase() &&
-      !(process.env.EMAIL_CASE_SENSITIVITY_EXCEPTIONS ?? '')
-        .split(';')
-        .includes(currentEmail)
-    ) {
+    // Old addresses with capital letters may be changed to lowercase
+    if (newEmail.value.toLowerCase() === currentEmail) {
       throw new Error('New email address is the same as the current one.');
     }
 
