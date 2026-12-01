@@ -66,7 +66,7 @@ reload_servers() {
   done
   check "all page updates are saved" test -z "$(keydb --scan --pattern 'page-update-buffer:*')"
   keydb flushall >/dev/null
-  compose restart app-server realtime-server collab-server >/dev/null 2>&1
+  compose restart -t 1 app-server realtime-server collab-server >/dev/null 2>&1
   compose up -d --wait app-server realtime-server collab-server >/dev/null 2>&1
 }
 
