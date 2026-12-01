@@ -32,10 +32,72 @@ trap finish EXIT
 
 compose up -d --wait postgres keydb app-server realtime-server collab-server scheduler client
 
-browser() { compose run --rm -T browser node "$1"; }
+browser() { compose run --rm -T browser node "$@"; }
+
+sql() {
+  compose exec -T postgres psql -U postgres -d deepnotes -v ON_ERROR_STOP=1 -tAc "$1"
+}
+
+keydb() {
+  compose exec -T keydb keydb-cli -a e2e-password "$@" 2>/dev/null
+}
+
+check() {
+  title="$1"
+  shift
+  if "$@"; then
+    echo "ok   $title"
+  else
+    echo "FAIL $title"
+    exit 1
+  fi
+}
+
+# Makes the servers read what was changed directly in the database
+reload_servers() {
+  for _ in $(seq 30); do
+    [ -z "$(keydb --scan --pattern 'page-update-buffer:*')" ] && break
+    sleep 1
+  done
+  check "all page updates are saved" test -z "$(keydb --scan --pattern 'page-update-buffer:*')"
+  keydb flushall >/dev/null
+  compose restart app-server realtime-server collab-server >/dev/null 2>&1
+  compose up -d --wait app-server realtime-server collab-server >/dev/null 2>&1
+}
 
 browser basic.js
 browser key-arrives-last.js
+
+# Page history and key rotation only happen after a while, so move the dates back
+page_id="$(sed -n 's|.*"pageUrl": ".*/pages/\([^"?#]*\).*|\1|p' "$E2E_OUTPUT/state.json")"
+page="from pages where id = '$page_id'"
+
+sql "update users set plan = 'pro';
+  update pages set next_snapshot_date = now() - interval '1 minute',
+    next_snapshot_update_index = 0" >/dev/null
+reload_servers
+browser read.js
+check "a page snapshot was saved" \
+  test "$(sql "select count(*) from page_snapshots where page_id = '$page_id'")" -ge 1
+
+keys() {
+  sql "select md5(encrypted_symmetric_keyring) $page"
+  sql "select md5(string_agg(md5(encrypted_symmetric_key), ',' order by id))
+    from page_snapshots where page_id = '$page_id'"
+}
+old_keys="$(keys)"
+sql "update pages set next_key_rotation_date = now() - interval '1 minute'" >/dev/null
+reload_servers
+browser read.js 'Note after key rotation'
+new_keys="$(keys)"
+check "the page key was rotated" \
+  test "$(sed -n 1p <<<"$old_keys")" != "$(sed -n 1p <<<"$new_keys")"
+check "the snapshot keys were re-encrypted" \
+  test "$(sed -n 2p <<<"$old_keys")" != "$(sed -n 2p <<<"$new_keys")"
+
+# From the database alone, with the new keys
+reload_servers
+browser read.js
 
 # Server errors fail the run even when the browser did not notice them
 errors() {
