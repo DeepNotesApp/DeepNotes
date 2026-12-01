@@ -15,18 +15,26 @@ DeepNotes is an open source, end-to-end encrypted infinite canvas tool with deep
 
 ## Development
 
+You need Node.js 22 (newer versions don't work yet), pnpm 9 and Docker.
+
 ```console
-git clone https://github.com/DeepNotesApp/DeepNotes && cd DeepNotes && cp template.env .env && pnpm install && pnpm run repo:build && docker-compose up -d
+git clone https://github.com/DeepNotesApp/DeepNotes && cd DeepNotes && cp template.env .env && corepack enable && pnpm install && pnpm run repo:build && docker compose up -d
 ```
 
 (On Windows, use WSL or Git Bash to run the commands above)
 
 1. Run `pnpm run dev` to start the backend servers.
 2. Run one of these commands to start the frontend server:
-   - `pnpm run dev:spa` to start the Single Page Application app.
-   - `pnpm run dev:ssr` to start the Server Side Rendered app.
+   - `pnpm run spa:dev` to start the Single Page Application app.
+   - `pnpm run ssr:dev` to start the Server Side Rendered app.
 
 (You must access the app through `http://localhost:60379` by default. Other URLs won't work. You can configure the host and ports in the `.env` file.)
+
+## Tests
+
+- `pnpm test` runs the unit tests (after `pnpm run repo:build`).
+- `bash scripts/test-integration.sh` also runs those that need KeyDB and Postgres, in throwaway containers.
+- `bash e2e/run.sh` builds the production images and drives the app with a real browser. It needs only Docker.
 
 ## Special thanks to these libraries for making DeepNotes possible:
 
