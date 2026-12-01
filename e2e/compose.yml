@@ -1,0 +1,118 @@
+# The whole stack, isolated from the internet, for the browser test (e2e/run.sh).
+# Every container shares one network namespace, so the URLs built into the web
+# client are plain localhost URLs.
+
+x-server: &server
+  network_mode: service:network
+  env_file: test.env
+  mem_limit: 1g
+  # Two instances per service exercise cross-instance messaging without
+  # starting one process per host CPU
+  command: sh -c "pm2 start index.js -i 2 && pm2 logs"
+  depends_on:
+    postgres:
+      condition: service_healthy
+    keydb:
+      condition: service_healthy
+
+services:
+  network:
+    image: alpine:3.20
+    command: sleep infinity
+    stop_grace_period: 1s
+    networks: [isolated]
+
+  postgres:
+    image: postgres:15.3
+    network_mode: service:network
+    environment:
+      POSTGRES_PASSWORD: e2e-password
+      POSTGRES_DB: deepnotes
+    volumes:
+      - ../postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    mem_limit: 512m
+    depends_on: [network]
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U postgres -d deepnotes
+      interval: 2s
+      retries: 60
+
+  keydb:
+    image: eqalpha/keydb:alpine_x86_64_v6.3.3
+    network_mode: service:network
+    command: keydb-server --requirepass e2e-password
+    mem_limit: 512m
+    depends_on: [network]
+    healthcheck:
+      test: keydb-cli -a e2e-password ping | grep PONG
+      interval: 2s
+      retries: 60
+
+  app-server:
+    <<: *server
+    build:
+      context: ..
+      dockerfile: apps/app-server/Dockerfile
+    healthcheck: &listening
+      test: ['CMD', 'node', '-e', "require('net').connect(3000, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
+      interval: 2s
+      retries: 60
+
+  realtime-server:
+    <<: *server
+    build:
+      context: ..
+      dockerfile: apps/realtime-server/Dockerfile
+    healthcheck:
+      <<: *listening
+      test: ['CMD', 'node', '-e', "require('net').connect(3001, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
+
+  collab-server:
+    <<: *server
+    build:
+      context: ..
+      dockerfile: apps/collab-server/Dockerfile
+    healthcheck:
+      <<: *listening
+      test: ['CMD', 'node', '-e', "require('net').connect(3002, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
+
+  scheduler:
+    <<: *server
+    build:
+      context: ..
+      dockerfile: apps/scheduler/Dockerfile
+    command: node index.js
+
+  client:
+    <<: *server
+    build:
+      context: ..
+      dockerfile: apps/client/Dockerfile
+      args:
+        HOST: localhost
+        CLIENT_PORT: '3003'
+        APP_SERVER_URL: http://localhost:3000/trpc
+        REALTIME_SERVER_URL: ws://localhost:3001
+        COLLAB_SERVER_URL: ws://localhost:3002
+    command: sh -c "pm2 start ./index.cjs -i 2 && pm2 logs"
+    healthcheck:
+      <<: *listening
+      test: ['CMD', 'node', '-e', "require('net').connect(3003, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
+
+  browser:
+    build: browser
+    network_mode: service:network
+    user: '${E2E_USER:-1000:1000}'
+    environment:
+      HOME: /tmp
+    volumes:
+      - ./browser:/e2e:ro
+      - '${E2E_OUTPUT:-./output}:/output'
+    mem_limit: 2g
+    shm_size: 512m
+    profiles: [test]
+    depends_on: [network]
+
+networks:
+  isolated:
+    internal: true

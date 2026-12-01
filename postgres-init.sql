@@ -309,7 +309,8 @@ CREATE TABLE public.users (
     demo boolean,
     email_hash bytea NOT NULL,
     encrypted_rehashed_login_hash bytea NOT NULL,
-    new boolean DEFAULT true NOT NULL
+    new boolean DEFAULT true NOT NULL,
+    favorite_page_ids character(21)[] DEFAULT '{}'::character(21)[] NOT NULL
 );
 
 

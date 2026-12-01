@@ -65,7 +65,8 @@
     "release": "standard-version",
     "repo:build": "tsc --build tsconfig.packages.json && turbo run repo:build --parallel",
     "repo:build:watch": "concurrently \"tsc --build tsconfig.packages.json --watch\" \"turbo run repo:build:watch --parallel\"",
-    "test": "vitest"
+    "test": "vitest",
+    "test:e2e": "bash e2e/run.sh"
   },
   "standard-version": {
     "skip": {

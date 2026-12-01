@@ -12,3 +12,7 @@
 **/*.log
 
 **/*.tsbuildinfo
+
+# Not needed in images; docs may hold private local notes
+docs
+e2e

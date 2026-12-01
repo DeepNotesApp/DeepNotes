@@ -20,3 +20,5 @@ postgres_data
 keydb_data
 
 /.turbo
+# Browser test output
+e2e/output/
