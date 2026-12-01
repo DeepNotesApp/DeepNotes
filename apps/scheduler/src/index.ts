@@ -10,6 +10,7 @@ import {
 
 import { dataAbstraction } from './data/data-abstraction';
 import { initKnex } from './data/knex';
+import { purgeDemoUsers } from './purge-demo-users';
 
 initKnex();
 
@@ -102,3 +103,22 @@ async function cleanDeletedObjects() {
 }
 
 void cleanDeletedObjects();
+
+async function cleanDemoUsers() {
+  try {
+    const result = await purgeDemoUsers();
+
+    if (result.found > 0) {
+      console.log(
+        `Purged ${result.deleted} of ${result.found} abandoned demo accounts (${result.failed} failed).`,
+      );
+    }
+  } catch (error) {
+    console.error('Failed to purge demo accounts:', error);
+  }
+
+  // Hourly, 200 at a time: a large backlog clears in days, without a long lock
+  setTimeout(cleanDemoUsers, 60 * 60 * 1000);
+}
+
+void cleanDemoUsers();

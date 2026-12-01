@@ -43,7 +43,8 @@ export const fastify = once(async () => {
   });
 
   await fastify.register(import('@fastify/websocket'), {
-    options: { maxPayload: 500 * 1048576 },
+    // The largest legitimate message is a key rotation of a large group
+    options: { maxPayload: 64 * 1048576 },
   });
 
   await fastify.register(import('@fastify/cors'), {
