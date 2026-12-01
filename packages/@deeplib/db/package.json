@@ -6,8 +6,8 @@
   "dependencies": {
     "@deeplib/misc": "workspace:*",
     "@stdlib/data": "workspace:*",
-    "knex": "2.3.0",
-    "lodash": "^4.17.21",
+    "knex": "2.5.1",
+    "lodash": "^4.18.1",
     "objection": "3.0.1",
     "pg": "^8.11.3"
   },
