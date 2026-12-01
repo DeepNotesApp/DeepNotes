@@ -29,7 +29,7 @@ getRedis().defineCommand('bufferizePageUpdate', {
 
       if redis.call('exists', KEYS[2]) == 1 then
         local last_page_update = redis.call('lindex', KEYS[2], -1)
-        last_page_update_index = cmsgpack.unpack(last_page_update)
+        last_page_update_index = cmsgpack.unpack(last_page_update)[1]
       elseif last_page_update_index == "" then
         return
       end
