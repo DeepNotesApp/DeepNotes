@@ -28,5 +28,9 @@ export default defineConfig({
   ],
   test: {
     globals: true,
+
+    // The integration tests share one database and wipe tables they use, so
+    // their files must not run at the same time
+    singleThread: process.env.INTEGRATION_TESTS === 'true',
   },
 });

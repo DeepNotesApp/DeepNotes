@@ -1,0 +1,190 @@
+import {
+  GroupJoinInvitationModel,
+  GroupJoinRequestModel,
+  GroupMemberModel,
+  PageModel,
+  SessionModel,
+  UserModel,
+  UserPageModel,
+} from '@deeplib/db';
+import type { DataAbstraction } from '@stdlib/data';
+import { raw } from 'objection';
+
+import { decryptUserEmail } from './emails';
+
+/**
+ * Deletes a user, the groups where they are the only member, and every cached
+ * value that refers to them. The database removes the rest by cascade.
+ *
+ * Runs in one database transaction. If `deleteCustomer` throws, nothing is
+ * deleted.
+ */
+export async function deleteUser(
+  dataAbstraction: DataAbstraction,
+  userId: string,
+  options?: { deleteCustomer?: (customerId: string) => Promise<unknown> },
+) {
+  await dataAbstraction.transaction(async (dtrx) => {
+    // Check if any group has more than one member
+
+    const memberships = await GroupMemberModel.query(dtrx.trx)
+      .where('group_members.user_id', userId)
+      .leftJoin(
+        GroupMemberModel.query(dtrx.trx)
+          .groupBy('group_id')
+          .select('group_id')
+          .count('* as member_count')
+          .as('member_counts'),
+        'group_members.group_id',
+        'member_counts.group_id',
+      )
+      .leftJoin(
+        GroupMemberModel.query(dtrx.trx)
+          .where('role', 'owner')
+          .groupBy('group_id')
+          .select('group_id')
+          .count('* as owner_count')
+          .as('owner_counts'),
+        'group_members.group_id',
+        'owner_counts.group_id',
+      )
+      .select(
+        'group_members.group_id',
+        raw('COALESCE(member_counts.member_count, 0) as member_count'),
+        raw('COALESCE(owner_counts.owner_count, 0) as owner_count'),
+      );
+
+    if (
+      memberships.some(
+        (count) =>
+          (count as any).member_count > 1 && (count as any).owner_count <= 1,
+      )
+    ) {
+      throw {
+        message:
+          'Some groups would be left without an owner. Transfer ownership before deleting your account.',
+        code: 'BAD_REQUEST',
+      };
+    }
+
+    const idsOfGroupsToDelete = memberships
+      .filter((membership) => (membership as any).member_count <= 1)
+      .map((membership) => membership.group_id);
+
+    // Get all user data
+
+    const [
+      groupPageIds,
+      invitations,
+      requests,
+      visitedPageIds,
+      sessions,
+      user,
+    ] = await Promise.all([
+      PageModel.query(dtrx.trx)
+        .whereIn('group_id', idsOfGroupsToDelete)
+        .select('pages.id'),
+
+      GroupJoinInvitationModel.query(dtrx.trx)
+        .where('user_id', userId)
+        .select('group_id'),
+      GroupJoinRequestModel.query(dtrx.trx)
+        .where('user_id', userId)
+        .select('group_id'),
+
+      UserPageModel.query(dtrx.trx).where('user_id', userId).select('page_id'),
+
+      SessionModel.query(dtrx.trx)
+        .where('user_id', userId)
+        .whereNot('invalidated', true)
+        .select('id'),
+
+      UserModel.query(dtrx.trx)
+        .findById(userId)
+        .select('encrypted_email', 'personal_group_id', 'customer_id'),
+    ]);
+
+    if (user == null) {
+      throw {
+        message: 'User not found',
+        code: 'NOT_FOUND',
+      };
+    }
+
+    // Delete all user data
+
+    await Promise.all([
+      ...groupPageIds.map((page) =>
+        dataAbstraction.delete('page', page.id, {
+          dtrx,
+          cacheOnly: true,
+        }),
+      ),
+
+      ...invitations.map((invitation) =>
+        dataAbstraction.delete(
+          'group-join-invitation',
+          `${invitation.group_id}:${userId}`,
+          { dtrx, cacheOnly: true },
+        ),
+      ),
+      ...requests.map((request) =>
+        dataAbstraction.delete(
+          'group-join-request',
+          `${request.group_id}:${userId}`,
+          { dtrx, cacheOnly: true },
+        ),
+      ),
+      ...memberships.map((member) =>
+        dataAbstraction.delete('group-member', `${member.group_id}:${userId}`, {
+          dtrx,
+          cacheOnly: true,
+        }),
+      ),
+
+      ...idsOfGroupsToDelete.map((groupId) =>
+        dataAbstraction.delete('group', groupId, {
+          dtrx,
+        }),
+      ),
+
+      ...visitedPageIds.map((page) =>
+        dataAbstraction.delete('user-page', `${userId}:${page.page_id}`, {
+          dtrx,
+          cacheOnly: true,
+        }),
+      ),
+
+      ...sessions.map((session) =>
+        dataAbstraction.patch(
+          'session',
+          session.id,
+          { invalidated: true },
+          { dtrx, cacheOnly: true },
+        ),
+      ),
+
+      ...(user.customer_id != null
+        ? [
+            dataAbstraction.delete('customer', user.customer_id, {
+              dtrx,
+              cacheOnly: true,
+            }),
+          ]
+        : []),
+
+      dataAbstraction.delete('email', decryptUserEmail(user.encrypted_email), {
+        dtrx,
+        cacheOnly: true,
+      }),
+
+      dataAbstraction.delete('user', userId, { dtrx }),
+    ]);
+
+    // Delete the payment customer
+
+    if (user.customer_id != null && options?.deleteCustomer != null) {
+      await options.deleteCustomer(user.customer_id);
+    }
+  });
+}
