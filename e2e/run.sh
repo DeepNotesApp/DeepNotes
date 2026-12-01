@@ -112,7 +112,7 @@ browser read.js
 errors() {
   compose logs --no-color app-server realtime-server collab-server scheduler client 2>&1 |
     sed 's/\x1b\[[0-9;]*m//g' |
-    grep -E '\[ERROR\]|"level":(50|60)|TypeError|RangeError|ReferenceError|Unhandled|Failed to clean' || true
+    grep -E '\[ERROR\]|"level":(50|60)|TypeError|RangeError|ReferenceError|[Uu]nhandled|Failed to clean' || true
 }
 found="$(errors)"
 if [ -n "$found" ]; then

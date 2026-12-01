@@ -151,6 +151,10 @@ export function createWebsocketEndpoint<Input>(input: {
   input.fastify.get(input.url, { websocket: true }, async (connection, req) => {
     const ctxReadyPromise = new Resolvable();
 
+    // Rejected when the connection fails to start, which has to be handled even
+    // if no message is waiting for it: Node.js would otherwise stop the process
+    void ctxReadyPromise.catch(() => {});
+
     try {
       moduleLogger.info(`Starting websocket request: ${input.url}`);
 
@@ -210,7 +214,12 @@ export function createWebsocketEndpoint<Input>(input: {
 
       ctxReadyPromise.resolve();
     } catch (error: any) {
-      moduleLogger.error(error);
+      // Anyone can connect without signing in, so that isn't a server error
+      if (error?.code === 'UNAUTHORIZED') {
+        moduleLogger.info(`Refused websocket request: ${error.message}`);
+      } else {
+        moduleLogger.error(error);
+      }
 
       rejectConnection(connection, String(error));
 
