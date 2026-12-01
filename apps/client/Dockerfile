@@ -1,4 +1,5 @@
-FROM node:16 AS builder
+# Every dependency comes from pnpm-lock.yaml. Never add unpinned installs.
+FROM node:24-bookworm AS builder
 
 ARG STAGING=${STAGING}
 ARG HOST=${HOST}
@@ -7,29 +8,33 @@ ARG CLIENT_PORT=${CLIENT_PORT}
 ARG REALTIME_SERVER_URL=${REALTIME_SERVER_URL}
 ARG COLLAB_SERVER_URL=${COLLAB_SERVER_URL}
 
-RUN npm install -g pnpm@^8.0.0
+RUN npm install -g pnpm@9.15.9
 
 WORKDIR /build
 COPY ./ ./
-RUN pnpm install --filter deepnotes --filter @deepnotes/client...
+# The web client imports a plugin that only src-capacitor declares
+RUN pnpm install --frozen-lockfile --filter deepnotes --filter @deepnotes/client... --filter @deepnotes/client-capacitor...
 RUN pnpm turbo run build --filter @deepnotes/client...
 WORKDIR /build/apps/client
 RUN pnpm run build:ssr
 RUN pnpm tsup
 
-FROM node:16-alpine AS runner
+# Runtime dependencies, installed on the same base image as the runner
+FROM node:24-alpine AS deps
 
-RUN npm install -g pnpm@^8.0.0
-RUN mkdir /usr/local/pnpm
-ENV PNPM_HOME="/usr/local/pnpm"
-ENV PATH="${PATH}:/usr/local/pnpm"
-RUN pnpm add -g pm2
+RUN npm install -g pnpm@9.15.9
 
-WORKDIR /app
+WORKDIR /build
+COPY ./ ./
+# The web client imports a plugin that only src-capacitor declares
+RUN pnpm install --frozen-lockfile --prod --filter @deepnotes/client... --filter @deepnotes/client-capacitor...
+
+FROM node:24-alpine AS runner
+
+RUN npm install -g pm2@6.0.14
+
+COPY --from=deps /build /app
+WORKDIR /app/apps/client/ssr
 COPY --from=builder /build/apps/client/dist/ssr ./
-COPY --from=builder /build/.npmrc ./
 RUN sed -i 's/"use strict";//g' ./index.cjs
-RUN pnpm remove @deeplib/data @deeplib/misc @stdlib/base64 \
-  @stdlib/color @stdlib/crypto @stdlib/data @stdlib/misc \
-  @stdlib/vue @deepnotes/app-server
 CMD pm2 start ./index.cjs -i max && pm2 logs
