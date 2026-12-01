@@ -237,8 +237,6 @@ module.exports = configure(function (ctx) {
     //   registerServiceWorker: 'src-pwa/register-service-worker',
     //   serviceWorker: 'src-pwa/custom-service-worker',
     //   pwaManifestFile: 'src-pwa/manifest.json',
-    //   electronMain: 'src-electron/electron-main',
-    //   electronPreload: 'src-electron/electron-preload'
     // },
 
     // https://v2.quasar.dev/quasar-cli-vite/developing-ssr/configuring-ssr
@@ -276,117 +274,5 @@ module.exports = configure(function (ctx) {
       // extendPWACustomSWConf (esbuildConf) {}
     },
 
-    // Full list of options: https://v2.quasar.dev/quasar-cli-vite/developing-cordova-apps/configuring-cordova
-    cordova: {
-      // noIosLegacyBuildFlag: true, // uncomment only if you know what you are doing
-    },
-
-    // Full list of options: https://v2.quasar.dev/quasar-cli-vite/developing-capacitor-apps/configuring-capacitor
-    capacitor: {
-      hideSplashscreen: true,
-    },
-
-    // Full list of options: https://v2.quasar.dev/quasar-cli-vite/developing-electron-apps/configuring-electron
-    electron: {
-      // extendElectronMainConf (esbuildConf)
-      // extendElectronPreloadConf (esbuildConf)
-
-      inspectPort: 5858,
-
-      bundler: 'builder', // 'packager' or 'builder'
-
-      packager: {
-        // https://github.com/electron-userland/electron-packager/blob/master/docs/api.md#options
-        // OS X / Mac App Store
-        // appBundleId: '',
-        // appCategoryType: '',
-        // osxSign: '',
-        // protocol: 'myapp://path',
-        // Windows only
-        // win32metadata: { ... }
-
-        prune: false,
-      },
-
-      builder: {
-        // https://www.electron.build/configuration/configuration
-
-        appId: 'app.deepnotes',
-
-        publish: {
-          provider: 'github',
-
-          owner: 'DeepNotesApp',
-          repo: 'DeepNotes',
-
-          // vPrefixedTagName: true, // Whether to use `v`-prefixed tag name.
-
-          // protocol: 'https', // The protocol. GitHub Publisher supports only `https`.
-          // host: 'github.com', // The host (including the port if need).
-
-          // private: false, // Whether to use private github auto-update provider if `GH_TOKEN` environment variable is defined.
-          // token: null, // The access token to support auto-update from private github repositories.
-
-          // releaseType: 'draft', // The type of release. By default `draft` release will be created.
-        },
-
-        mac: {
-          target: 'dmg',
-
-          hardenedRuntime: true,
-          gatekeeperAssess: false,
-          entitlements: 'src-capacitor/ios/App/App/entitlements.mac.plist',
-          entitlementsInherit:
-            'src-capacitor/ios/App/App/entitlements.mac.plist',
-
-          notarize: {
-            appBundleId: 'app.deepnotes',
-            teamId: 'NK86B84G2A',
-          },
-        },
-        dmg: {
-          sign: false,
-        },
-
-        linux: {
-          target: 'AppImage',
-        },
-
-        ...(env.NSIS === 'true'
-          ? {
-              win: {
-                target: 'nsis',
-
-                certificateSubjectName: 'Open Source Developer, Gustavo Toyota',
-                certificateSha1: 'CB1E09666FC60FB06D09E9FEAD2D41F1B0626B30',
-              },
-            }
-          : {
-              win: {
-                target: 'appx',
-
-                // Don't need to sign the AppX package
-              },
-            }),
-
-        appx: {
-          applicationId: 'app.deepnotes',
-
-          displayName: 'DeepNotes',
-          identityName: '62882DeepNotes.DeepNotes-VisualNote-taking',
-
-          publisher: 'CN=07D378F2-6F19-4C16-B6BE-146DA7696C3F',
-          publisherDisplayName: 'DeepNotes',
-        },
-      },
-    },
-
-    // Full list of options: https://v2.quasar.dev/quasar-cli-vite/developing-browser-extensions/configuring-bex
-    bex: {
-      contentScripts: ['my-content-script'],
-
-      // extendBexScriptsConf (esbuildConf) {}
-      // extendBexManifestJson (json) {}
-    },
   };
 });

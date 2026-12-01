@@ -48,14 +48,6 @@
           </router-link>
 
           <router-link
-            v-if="isIncluded(quasarMode, ['ssr', 'spa'])"
-            :to="{ name: 'download' }"
-            class="footer-item"
-          >
-            Download
-          </router-link>
-
-          <router-link
             :to="{ name: 'whitepaper' }"
             class="footer-item"
           >
@@ -129,12 +121,6 @@
     </ResponsiveContainer>
   </q-footer>
 </template>
-
-<script setup lang="ts">
-import { isIncluded } from '@stdlib/misc';
-
-const quasarMode = process.env.MODE;
-</script>
 
 <style scoped>
 .footer-section {

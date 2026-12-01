@@ -12,8 +12,7 @@ RUN npm install -g pnpm@9.15.9
 
 WORKDIR /build
 COPY ./ ./
-# The web client imports a plugin that only src-capacitor declares
-RUN pnpm install --frozen-lockfile --filter deepnotes --filter @deepnotes/client... --filter @deepnotes/client-capacitor...
+RUN pnpm install --frozen-lockfile --filter deepnotes --filter @deepnotes/client...
 RUN pnpm turbo run build --filter @deepnotes/client...
 WORKDIR /build/apps/client
 RUN pnpm run build:ssr
@@ -26,8 +25,7 @@ RUN npm install -g pnpm@9.15.9
 
 WORKDIR /build
 COPY ./ ./
-# The web client imports a plugin that only src-capacitor declares
-RUN pnpm install --frozen-lockfile --prod --filter @deepnotes/client... --filter @deepnotes/client-capacitor...
+RUN pnpm install --frozen-lockfile --prod --filter @deepnotes/client...
 
 FROM node:22-alpine AS runner
 

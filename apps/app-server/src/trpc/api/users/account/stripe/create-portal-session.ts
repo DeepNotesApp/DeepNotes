@@ -1,4 +1,5 @@
 import { checkRedlockSignalAborted } from '@stdlib/redlock';
+import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
@@ -26,6 +27,14 @@ export async function createPortalSession({
         ctx.userId,
         'customer-id',
       );
+
+      if (customerId == null) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message:
+            'This subscription is not billed through this website. If you subscribed on an iPhone or iPad, manage it in your Apple account settings.',
+        });
+      }
 
       checkRedlockSignalAborted(signals);
 

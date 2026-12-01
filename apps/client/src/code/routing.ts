@@ -1,4 +1,3 @@
-import { isIncluded } from '@stdlib/misc';
 import type { AuthStore } from 'src/stores/auth';
 import type { RouteLocationNormalized, Router } from 'vue-router';
 
@@ -49,9 +48,7 @@ export async function getRedirectDest(input: {
     input.auth.loggedIn &&
     input.route.matched.some((record) => record.meta.requiresGuest)
   ) {
-    return {
-      name: isIncluded(process.env.MODE, ['ssr', 'spa']) ? 'home' : 'pages',
-    };
+    return { name: 'home' };
   }
 
   // Starting page redirection

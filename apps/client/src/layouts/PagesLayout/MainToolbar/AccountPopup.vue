@@ -67,18 +67,6 @@
       </q-item>
 
       <q-item
-        v-if="isIncluded(quasarMode, ['ssr', 'spa'])"
-        clickable
-        v-close-popup
-        :href="multiModePath('/download')"
-      >
-        <q-item-section avatar>
-          <q-icon name="mdi-download" />
-        </q-item-section>
-        <q-item-section>Download</q-item-section>
-      </q-item>
-
-      <q-item
         clickable
         v-close-popup
         :href="multiModePath('/whitepaper')"
@@ -116,10 +104,7 @@
 </template>
 
 <script setup lang="ts">
-import { isIncluded } from '@stdlib/misc';
 import { logout } from 'src/code/areas/auth/logout';
 import { selfUserName } from 'src/code/self-user-name';
 import { multiModePath } from 'src/code/utils/misc';
-
-const quasarMode = process.env.MODE;
 </script>

@@ -75,11 +75,11 @@
 </template>
 
 <script setup lang="ts">
+import { setClipboardText } from '@stdlib/misc';
 import type { Editor } from '@tiptap/vue-3';
 import { saveAs } from 'file-saver';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
-import { setClipboardText } from 'src/code/utils/clipboard';
 import { handleError } from 'src/code/utils/misc';
 import TurndownService from 'turndown';
 import type { Ref } from 'vue';

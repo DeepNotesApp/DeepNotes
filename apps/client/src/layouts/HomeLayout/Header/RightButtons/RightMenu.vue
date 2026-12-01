@@ -74,17 +74,6 @@
             </q-item>
 
             <q-item
-              v-if="isIncluded(quasarMode, ['ssr', 'spa'])"
-              clickable
-              :to="{ name: 'download' }"
-            >
-              <q-item-section avatar>
-                <q-icon name="mdi-download" />
-              </q-item-section>
-              <q-item-section>Download</q-item-section>
-            </q-item>
-
-            <q-item
               clickable
               :to="{ name: 'whitepaper' }"
             >
@@ -123,9 +112,7 @@
 </template>
 
 <script setup lang="ts">
-import { BREAKPOINT_LG_MIN, BREAKPOINT_MD_MIN, isIncluded } from '@stdlib/misc';
+import { BREAKPOINT_LG_MIN, BREAKPOINT_MD_MIN } from '@stdlib/misc';
 import { logout } from 'src/code/areas/auth/logout';
 import { selfUserName } from 'src/code/self-user-name';
-
-const quasarMode = process.env.MODE;
 </script>

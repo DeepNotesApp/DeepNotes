@@ -158,6 +158,7 @@
 
 <script setup lang="ts">
 import { maxPageTitleLength } from '@deeplib/misc';
+import { setClipboardText } from '@stdlib/misc';
 import { deletePage } from 'src/code/areas/api-interface/pages/deletion/delete';
 import { deletePagePermanently } from 'src/code/areas/api-interface/pages/deletion/delete-permanently';
 import { movePage } from 'src/code/areas/api-interface/pages/move';
@@ -166,7 +167,6 @@ import { removeFavoritePages } from 'src/code/areas/api-interface/users/remove-f
 import { pageAbsoluteTitles } from 'src/code/pages/computed/page-absolute-titles';
 import { pageRelativeTitles } from 'src/code/pages/computed/page-relative-titles';
 import type { Page } from 'src/code/pages/page/page';
-import { setClipboardText } from 'src/code/utils/clipboard';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import DeletionDialog from 'src/components/DeletionDialog.vue';
 import type { Ref } from 'vue';

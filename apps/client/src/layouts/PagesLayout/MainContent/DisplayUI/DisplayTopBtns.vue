@@ -93,7 +93,6 @@
       >
         <AccountPopup>
           <q-item
-            v-if="isIncluded(quasarMode, ['ssr', 'spa'])"
             clickable
             v-close-popup
             :href="multiModePath('/')"
@@ -187,7 +186,6 @@
 </template>
 
 <script setup lang="ts">
-import { isIncluded } from '@stdlib/misc';
 import { multiModePath } from 'src/code/utils/misc';
 
 import AccountPopup from '../../MainToolbar/AccountPopup.vue';
@@ -198,6 +196,4 @@ import NotificationsBadge from '../../MainToolbar/Notifications/NotificationsBad
 import NotificationsPopup from '../../MainToolbar/Notifications/NotificationsPopup.vue';
 import ObjectBtns from '../../MainToolbar/ObjectBtns.vue';
 import PagesSettingsDialog from '../../MainToolbar/PagesSettingsDialog/PagesSettingsDialog.vue';
-
-const quasarMode = process.env.MODE;
 </script>
