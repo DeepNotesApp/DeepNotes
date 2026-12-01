@@ -1,11 +1,17 @@
 import { addHours } from '@stdlib/misc';
+import sodium from 'libsodium-wrappers-sumo';
 import { pack } from 'msgpackr';
-import { describe } from 'vitest';
+import { beforeAll, describe } from 'vitest';
 
 import { DataLayer, wrapSymmetricKey } from '..';
 import { createKeyring } from './keyring';
 
 describe('Keyring', () => {
+  // The library loads asynchronously
+  beforeAll(async () => {
+    await sodium.ready;
+  });
+
   it('should work with new format', () => {
     const keyring = createKeyring(
       new Uint8Array([
