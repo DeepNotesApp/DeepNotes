@@ -26,4 +26,6 @@ WORKDIR /app/apps/collab-server
 COPY --from=builder /build/apps/collab-server/dist/ ./
 # Fail the image build if a package left out of the bundle can't be loaded
 RUN node -e "['knex','pg','ws'].forEach(require)"
+# Start commands written for the earlier image layout still find the entry script
+RUN ln -s /app/apps/collab-server/index.js /app/index.js
 CMD pm2 start index.js -i max && pm2 logs

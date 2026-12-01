@@ -37,4 +37,6 @@ COPY --from=deps /build /app
 WORKDIR /app/apps/client/ssr
 COPY --from=builder /build/apps/client/dist/ssr ./
 RUN sed -i 's/"use strict";//g' ./index.cjs
+# Start commands written for the earlier image layout still find the entry script
+RUN ln -s /app/apps/client/ssr/index.cjs /app/index.cjs
 CMD pm2 start ./index.cjs -i max && pm2 logs
