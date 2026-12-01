@@ -19,7 +19,7 @@
     "knex": "2.3.0",
     "lib0": "^0.2.87",
     "lodash": "^4.17.21",
-    "msgpackr": "^1.9.9",
+    "msgpackr": "^1.12.1",
     "objection": "3.0.1",
     "prom-client": "^15.0.0",
     "redlock": "5.0.0-beta.2",

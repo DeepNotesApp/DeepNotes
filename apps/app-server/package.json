@@ -33,7 +33,7 @@
     "knex": "2.3.0",
     "libsodium-wrappers-sumo": "^0.7.13",
     "lodash": "^4.17.21",
-    "msgpackr": "^1.9.9",
+    "msgpackr": "^1.12.1",
     "nanoid": "^3.3.7",
     "node-mailjet": "^6.0.4",
     "nodemailer": "^6.9.7",
