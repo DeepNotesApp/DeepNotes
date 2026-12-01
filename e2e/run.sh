@@ -35,6 +35,7 @@ compose up -d --wait postgres keydb app-server realtime-server collab-server sch
 browser() { compose run --rm -T browser node "$1"; }
 
 browser basic.js
+browser account.js
 
 # Server errors fail the run even when the browser did not notice them
 errors() {

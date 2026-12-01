@@ -1,0 +1,74 @@
+// Changing the password and the email address re-encrypts the account's keys
+// through multi-step requests. The notes must stay readable afterwards.
+const {
+  BASE,
+  createNote,
+  expectNotes,
+  logIn,
+  register,
+  run,
+} = require('./lib');
+
+const account = {
+  email: `account-${Date.now()}@example.com`,
+  password: 'Vq7#mZt!pL2&xRw9-correct-horse',
+};
+const newPassword = 'Nw9$kQz!eR4&uTy7-battery-staple';
+const newEmail = `changed-${Date.now()}@example.com`;
+const note = 'Account note ' + Date.now();
+
+run('account', async ({ openPage, check }) => {
+  let page;
+
+  async function freshLogIn() {
+    await page?.context().close();
+    page = await openPage();
+    await logIn(page, account);
+    await expectNotes(page, [note]);
+  }
+
+  await check('set up a second account with a note', async () => {
+    page = await openPage();
+    await register(page, account);
+    await logIn(page, account);
+    await page
+      .locator('.display-world')
+      .first()
+      .waitFor({ state: 'attached', timeout: 60000 });
+    await page.waitForTimeout(5000);
+    await createNote(page, 800, 450, note);
+  });
+
+  await check('change the password', async () => {
+    await page.goto(BASE + '/account/security', { waitUntil: 'networkidle' });
+    await page
+      .locator('input[autocomplete=current-password]')
+      .fill(account.password);
+    const newPasswords = page.locator('input[autocomplete=new-password]');
+    await newPasswords.nth(0).fill(newPassword);
+    await newPasswords.nth(1).fill(newPassword);
+    await page.getByRole('button', { name: 'Change password' }).click();
+    await page.getByRole('button', { name: 'Yes' }).click();
+    await page
+      .getByText('Password changed successfully.')
+      .waitFor({ timeout: 60000 });
+    account.password = newPassword;
+  });
+
+  await check('the new password opens the notes', freshLogIn);
+
+  await check('change the email address', async () => {
+    await page.goto(BASE + '/account/general', { waitUntil: 'networkidle' });
+    await page.getByRole('textbox', { name: 'New email' }).fill(newEmail);
+    await page.getByRole('button', { name: 'Change email' }).click();
+    await page.locator('.q-dialog input').fill(account.password);
+    await page.getByRole('button', { name: 'OK' }).click();
+    // The test servers return the verification code instead of emailing it
+    await page
+      .getByText('Email changed successfully.')
+      .waitFor({ timeout: 60000 });
+    account.email = newEmail;
+  });
+
+  await check('the new email address opens the notes', freshLogIn);
+});
