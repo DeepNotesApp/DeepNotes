@@ -1,10 +1,10 @@
 import { base64ToBytes, bytesToBase64 } from '@stdlib/base64';
 import { wrapSymmetricKey } from '@stdlib/crypto';
 import type { Vec2 } from '@stdlib/misc';
+import { getClipboardText, setClipboardText } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { every } from 'lodash';
 import { pack, unpack } from 'msgpackr';
-import { getClipboardText, setClipboardText } from 'src/code/utils/clipboard';
 
 import { ISerialObject } from '../../serialization';
 import type { Page } from '../page';

@@ -25,11 +25,8 @@ git clone https://github.com/DeepNotesApp/DeepNotes && cd DeepNotes && cp templa
 2. Run one of these commands to start the frontend server:
    - `pnpm run dev:spa` to start the Single Page Application app.
    - `pnpm run dev:ssr` to start the Server Side Rendered app.
-   - `pnpm run dev:electron` to start the Electron app.
-   - `pnpm run dev:android` to start the Android app (requires Android Studio).
-   - `pnpm run dev:ios` to start the iOS app (requires Xcode).
 
-(If you use SPA or SSR, you must access the app through `http://localhost:60379` by default. Other URLs won't work. You can configure the host and ports in the `.env` file.)
+(You must access the app through `http://localhost:60379` by default. Other URLs won't work. You can configure the host and ports in the `.env` file.)
 
 ## Special thanks to these libraries for making DeepNotes possible:
 

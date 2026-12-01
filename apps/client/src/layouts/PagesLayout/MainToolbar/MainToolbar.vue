@@ -48,17 +48,15 @@
         <Gap style="width: 8px" />
 
         <div style="display: flex; align-items: center">
-          <template v-if="isIncluded(quasarMode, ['ssr', 'spa'])">
-            <ToolbarBtn
-              tooltip="Home"
-              icon="mdi-home"
-              icon-size="28px"
-              round
-              :href="multiModePath('/')"
-            />
+          <ToolbarBtn
+            tooltip="Home"
+            icon="mdi-home"
+            icon-size="28px"
+            round
+            :href="multiModePath('/')"
+          />
 
-            <Gap style="width: 2px" />
-          </template>
+          <Gap style="width: 2px" />
 
           <NotificationsBtn />
 
@@ -114,15 +112,12 @@
 </template>
 
 <script setup lang="ts">
-import { isIncluded } from '@stdlib/misc';
 import { multiModePath } from 'src/code/utils/misc';
 
 import AccountPopup from './AccountPopup.vue';
 import NotificationsBtn from './Notifications/NotificationsBtn.vue';
 import PagesSettingsDialog from './PagesSettingsDialog/PagesSettingsDialog.vue';
 import ToolbarContent from './ToolbarContent.vue';
-
-const quasarMode = process.env.MODE;
 </script>
 
 <style scoped lang="scss">

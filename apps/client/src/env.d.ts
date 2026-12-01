@@ -8,10 +8,9 @@ declare namespace NodeJS {
 
     DEV: string;
     PROD: string;
-    DEBUGGING: string;
     CLIENT: string;
     SERVER: string;
-    MODE: 'spa' | 'ssr' | 'pwa' | 'bex' | 'cordova' | 'capacitor' | 'electron';
+    MODE: 'spa' | 'ssr' | 'pwa';
 
     STAGING?: string;
 
@@ -67,7 +66,5 @@ declare namespace NodeJS {
     STRIPE_MONTHLY_PRICE_ID: string;
     STRIPE_YEARLY_PRICE_ID: string;
 
-    REVENUECAT_PUBLIC_APPLE_API_KEY: string;
-    REVENUECAT_WEBHOOK_SECRET: string;
   }
 }

@@ -148,8 +148,8 @@
 
 <script setup lang="ts">
 import { BREAKPOINT_SM_MIN } from '@stdlib/misc';
+import { setClipboardText } from '@stdlib/misc';
 import download from 'downloadjs';
-import { setClipboardText } from 'src/code/utils/clipboard';
 import type { Ref } from 'vue';
 
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;

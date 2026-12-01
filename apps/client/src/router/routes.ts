@@ -1,21 +1,14 @@
-import { isIncluded } from '@stdlib/misc';
 import type { RouteRecordRaw } from 'vue-router';
 
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('src/layouts/HomeLayout/HomeLayout.vue'),
-    meta: {
-      requiresGuest: !isIncluded(process.env.MODE, ['ssr', 'spa']),
-    },
     children: [
       {
         path: '',
         name: 'home',
-        component: () =>
-          isIncluded(process.env.MODE, ['ssr', 'spa'])
-            ? import('src/pages/home/Index/Index.vue')
-            : import('src/pages/home/Login/Login.vue'),
+        component: () => import('src/pages/home/Index/Index.vue'),
       },
     ],
   },
@@ -227,21 +220,8 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
-  ...(isIncluded(process.env.MODE, ['ssr', 'spa'])
-    ? [
-        {
-          path: '/download',
-          component: () => import('src/layouts/HomeLayout/HomeLayout.vue'),
-          children: [
-            {
-              path: '',
-              name: 'download',
-              component: () => import('src/pages/home/Download/Download.vue'),
-            },
-          ],
-        },
-      ]
-    : []),
+  // The desktop and mobile apps were discontinued; keep old links working
+  { path: '/download', redirect: { name: 'home' } },
 
   {
     path: '/whitepaper',

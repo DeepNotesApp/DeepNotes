@@ -119,7 +119,7 @@
           color="primary"
           type="submit"
           style="flex: 1"
-          @click="choosePlan()"
+          @click="createCheckoutSession()"
         />
 
         <DeepBtn
@@ -128,7 +128,7 @@
           color="primary"
           type="submit"
           style="flex: 1"
-          @click="manageSubscription()"
+          @click="createPortalSession()"
         />
       </PlanCard>
     </div>
@@ -140,12 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  LOG_LEVEL,
-  Purchases,
-  PURCHASES_ERROR_CODE,
-} from '@revenuecat/purchases-capacitor';
-import { createSmartComputed, watchUntilTrue } from '@stdlib/vue';
+import { watchUntilTrue } from '@stdlib/vue';
 import { handleError } from 'src/code/utils/misc';
 
 import PlanCard from './PlanCard.vue';
@@ -162,107 +157,33 @@ const plan = computed(() =>
 
 const loading = ref(true);
 
-if (
-  process.env.CLIENT &&
-  $quasar().platform.is.capacitor &&
-  $quasar().platform.is.ios &&
-  authStore().loggedIn
-) {
-  document.addEventListener(
-    'deviceready',
-    async () => {
-      await Purchases.setLogLevel({ level: LOG_LEVEL.DEBUG }); // Enable to get debug logs
-      await Purchases.configure({
-        apiKey: process.env.REVENUECAT_PUBLIC_APPLE_API_KEY,
-        appUserID: authStore().userId,
-      });
-    },
-    false,
-  );
-}
-
-const offerings = createSmartComputed({
-  get: async () => {
-    try {
-      const offerings = await Purchases.getOfferings();
-
-      mainLogger.info('Offerings: %o', offerings);
-
-      return offerings;
-    } catch (error) {
-      handleError(error);
-    }
-  },
-});
-
 onMounted(async () => {
   await watchUntilTrue(() => !internals.realtime.globalCtx.loading);
 
   loading.value = false;
 });
 
-async function choosePlan() {
-  if ($quasar().platform.is.capacitor && $quasar().platform.is.ios) {
-    await buyPackage();
-  } else {
-    await createCheckoutSession();
-  }
-}
-
 async function createCheckoutSession() {
-  const { checkoutSessionUrl } =
-    await trpcClient.users.account.stripe.createCheckoutSession.mutate({
-      billingFrequency: billingFrequency.value,
-    });
-
-  window.open(checkoutSessionUrl, '_blank');
-}
-
-async function buyPackage() {
   try {
-    const packages = (await offerings?.getAsync())?.current?.availablePackages;
+    const { checkoutSessionUrl } =
+      await trpcClient.users.account.stripe.createCheckoutSession.mutate({
+        billingFrequency: billingFrequency.value,
+      });
 
-    let pkg;
-
-    if (billingFrequency.value === 'monthly') {
-      pkg = packages?.find((pkg) => pkg.identifier === '$rc_monthly')!;
-    } else {
-      pkg = packages?.find((pkg) => pkg.identifier === '$rc_annual')!;
-    }
-
-    await Purchases.purchasePackage({
-      aPackage: pkg,
-    });
-  } catch (error: any) {
-    if (error.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) {
-      // Purchase cancelled
-    } else {
-      // Error making purchase
-
-      handleError(error);
-    }
+    window.open(checkoutSessionUrl, '_blank');
+  } catch (error) {
+    handleError(error);
   }
-}
-
-async function manageSubscription() {
-  if ($quasar().platform.is.capacitor && $quasar().platform.is.ios) {
-    await manageIOSSubscription();
-  } else {
-    await createPortalSession();
-  }
-}
-
-async function manageIOSSubscription() {
-  const managementURL = (await Purchases.getCustomerInfo()).customerInfo
-    .managementURL!;
-
-  window.open(managementURL, '_blank');
 }
 
 async function createPortalSession() {
-  const { portalSessionUrl } =
-    await trpcClient.users.account.stripe.createPortalSession.mutate();
+  try {
+    const { portalSessionUrl } =
+      await trpcClient.users.account.stripe.createPortalSession.mutate();
 
-  window.open(portalSessionUrl, '_blank');
+    window.open(portalSessionUrl, '_blank');
+  } catch (error) {
+    handleError(error);
+  }
 }
 </script>
