@@ -897,6 +897,9 @@ importers:
       '@stdlib/misc':
         specifier: workspace:*
         version: link:../../@stdlib/misc
+      aws4fetch:
+        specifier: 1.0.20
+        version: 1.0.20
       node-mailjet:
         specifier: ^6.0.4
         version: 6.0.4
@@ -2764,6 +2767,9 @@ packages:
 
   avvio@8.2.1:
     resolution: {integrity: sha512-TAlMYvOuwGyLK3PfBb5WKBXZmXz2fVCgv23d6zZFdle/q3gPjmxBaeuC0pY0Dzs5PWMSgfqqEZkrye19GlDTgw==}
+
+  aws4fetch@1.0.20:
+    resolution: {integrity: sha512-/djoAN709iY65ETD6LKCtyyEI04XIBP5xVvfmNxsEP0uJB5tyaGBztSryRr4HqMStr9R06PisQE7m9zDTXKu6g==}
 
   axios@0.26.1:
     resolution: {integrity: sha512-fPwcX4EvnSHuInCMItEhAGnaSEXRBjtzh9fOtsE6E1G6p7vl7edEeZe11QHf18+6+9gR5PbKV/sGKNaD8YaMeA==}
@@ -9119,6 +9125,8 @@ snapshots:
       fastq: 1.15.0
     transitivePeerDependencies:
       - supports-color
+
+  aws4fetch@1.0.20: {}
 
   axios@0.26.1:
     dependencies:

@@ -111,6 +111,8 @@ export async function sendRegistrationEmail(input: {
   email: string;
   emailVerificationCode: string | null;
 }) {
+  const link = `${process.env.CLIENT_URL}/verify-email/${input.emailVerificationCode}`;
+
   await sendMail({
     from: {
       name: 'DeepNotes',
@@ -120,7 +122,7 @@ export async function sendRegistrationEmail(input: {
     subject: 'Complete your registration',
     html: `
       Visit the following link to verify your email address:<br/>
-      <a href="https://deepnotes.app/verify-email/${input.emailVerificationCode}">https://deepnotes.app/verify-email/${input.emailVerificationCode}</a><br/>
+      <a href="${link}">${link}</a><br/>
       The link above expires in 1 hour.
     `,
   });

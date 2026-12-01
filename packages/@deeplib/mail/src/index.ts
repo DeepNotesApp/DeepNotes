@@ -1,11 +1,14 @@
 import { mainLogger } from '@stdlib/misc';
 
 import { sendBrevoMail } from './brevo';
+import { describeMailError } from './describe-error';
 import { sendMailjetMail } from './mailjet';
+import { sendSesMail } from './ses';
 
 export { sendBrevoMail } from './brevo';
 export { sendMailjetMail } from './mailjet';
 export { sendSendGridMail } from './send-grid';
+export { sendSesMail } from './ses';
 
 export interface MailOptions {
   from: { name: string; email: string };
@@ -16,19 +19,43 @@ export interface MailOptions {
 
 export type MailSendFunc = (opts: MailOptions) => Promise<void>;
 
-const _sendMailFuncs: [string, MailSendFunc][] = [
-  ['Brevo', sendBrevoMail],
-  ['Mailjet', sendMailjetMail],
-];
+/** The configured providers, in the order in which to try them */
+function _getMailProviders() {
+  const providers: [string, MailSendFunc][] = [];
+
+  if (process.env.BREVO_API_KEY) {
+    providers.push(['Brevo', sendBrevoMail]);
+  }
+
+  if (process.env.MAILJET_API_KEY && process.env.MAILJET_API_SECRET) {
+    providers.push(['Mailjet', sendMailjetMail]);
+  }
+
+  // These two share the load
+  providers.sort(() => Math.random() - 0.5);
+
+  // Amazon SES goes first when it's configured; the others are its fallback
+  if (
+    process.env.SES_REGION &&
+    process.env.SES_ACCESS_KEY_ID &&
+    process.env.SES_SECRET_ACCESS_KEY
+  ) {
+    providers.unshift(['Amazon SES', sendSesMail]);
+  }
+
+  return providers;
+}
 
 export async function sendMail(opts: MailOptions) {
   const funcLogger = mainLogger.sub('sendMail');
 
-  const randomizedSendMailFuncs = _sendMailFuncs
-    .slice()
-    .sort(() => Math.random() - 0.5);
+  const providers = _getMailProviders();
 
-  for (const [serviceName, sendFunc] of randomizedSendMailFuncs) {
+  if (providers.length === 0) {
+    funcLogger.error('No mail provider is configured.');
+  }
+
+  for (const [serviceName, sendFunc] of providers) {
     try {
       await sendFunc(opts);
 
@@ -36,7 +63,9 @@ export async function sendMail(opts: MailOptions) {
 
       return;
     } catch (error) {
-      //
+      funcLogger.error(
+        `Sending via ${serviceName} failed: ${describeMailError(error)}`,
+      );
     }
   }
 
