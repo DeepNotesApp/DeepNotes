@@ -98,6 +98,16 @@ async function run(name, test) {
   await browser.close();
 }
 
+async function register(page, { email, password }) {
+  await page.goto(BASE + '/register', { waitUntil: 'networkidle' });
+  const inputs = page.locator('form input:not([type=checkbox])');
+  const values = [email, 'Browser Tester', password, password];
+  for (let i = 0; i < values.length; i++) await inputs.nth(i).fill(values[i]);
+  await page.locator('form .q-checkbox').first().click();
+  await page.getByRole('button', { name: /create account/i }).click();
+  await page.waitForURL(/finish-registration|login/, { timeout: 60000 });
+}
+
 async function logIn(page, { email, password }) {
   await page.goto(BASE + '/login', { waitUntil: 'networkidle' });
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
@@ -132,6 +142,7 @@ module.exports = {
   expectNotes,
   logIn,
   readState,
+  register,
   run,
   writeState,
 };

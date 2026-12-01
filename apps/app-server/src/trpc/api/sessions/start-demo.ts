@@ -8,6 +8,7 @@ import { once } from 'lodash';
 import { nanoid } from 'nanoid';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { publicProcedure } from 'src/trpc/helpers';
+import { getClientIp } from 'src/utils/client-ip';
 import { getUserDevice } from 'src/utils/devices';
 import { generateSessionValues } from 'src/utils/sessions';
 import { registerUser, userRegistrationSchema } from 'src/utils/users';
@@ -35,7 +36,7 @@ export async function startDemo({
 
     demo: true,
 
-    ip: ctx.req.ip,
+    ip: getClientIp(ctx.req),
     userAgent: ctx.req.headers['user-agent'] ?? '',
 
     email: `demo-${nanoid()}`,
@@ -46,7 +47,7 @@ export async function startDemo({
   // Get the user's device
 
   const device = await getUserDevice({
-    ip: ctx.req.ip,
+    ip: getClientIp(ctx.req),
     userAgent: ctx.req.headers['user-agent'] ?? '',
     userId: user.id,
   });

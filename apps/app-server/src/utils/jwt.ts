@@ -55,12 +55,16 @@ export function decodeAccessJWT<TokenType>(
     return null;
   }
 }
-const _decodeRefreshJWT = createDecoder();
-export function decodeRefreshJWT<TokenType>(
+const _verifyExpiredRefreshJWT = createVerifier({
+  key: process.env.REFRESH_SECRET,
+  ignoreExpiration: true,
+});
+/** Checks the signature only: for tokens that may have expired */
+export function verifyExpiredRefreshJWT<TokenType>(
   token: string | Buffer,
 ): TokenType | null {
   try {
-    return _decodeRefreshJWT(token);
+    return _verifyExpiredRefreshJWT(token);
   } catch (error) {
     return null;
   }

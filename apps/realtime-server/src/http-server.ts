@@ -27,12 +27,7 @@ export const httpServer = once(() =>
 );
 
 httpServer().on('upgrade', (req: IncomingMessage, socket: Socket, head) => {
-  const funcLogger = moduleLogger.sub('Upgrade');
-
   const cookies = cookie.parse(req.headers.cookie ?? '');
-
-  funcLogger.info('Access token: %o', cookies['accessToken']);
-  funcLogger.info('Logged in: %o', cookies['loggedIn']);
 
   if (cookies['accessToken'] != null && cookies['loggedIn'] === 'true') {
     try {

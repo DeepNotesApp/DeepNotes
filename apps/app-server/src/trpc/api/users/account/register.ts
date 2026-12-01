@@ -6,7 +6,9 @@ import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { publicProcedure } from 'src/trpc/helpers';
+import { getClientIp } from 'src/utils/client-ip';
 import { derivePasswordValues } from 'src/utils/crypto';
+import { withVerificationEmailCooldown } from 'src/utils/email-cooldown';
 import { registerUser, userRegistrationSchema } from 'src/utils/users';
 import { z } from 'zod';
 
@@ -56,10 +58,12 @@ export async function register({
           code: 'CONFLICT',
         });
       } else {
-        await sendRegistrationEmail({
-          email: input.email,
-          emailVerificationCode: user.email_verification_code,
-        });
+        await withVerificationEmailCooldown(ctx.redis, input.email, () =>
+          sendRegistrationEmail({
+            email: input.email,
+            emailVerificationCode: user!.email_verification_code,
+          }),
+        );
 
         throw new TRPCError({
           message: 'Email awaiting verification. New email sent.',
@@ -73,7 +77,7 @@ export async function register({
     user = await registerUser({
       ...input,
 
-      ip: ctx.req.ip,
+      ip: getClientIp(ctx.req),
       userAgent: ctx.req.headers['user-agent'] ?? '',
 
       passwordValues: derivePasswordValues({ password: input.loginHash }),

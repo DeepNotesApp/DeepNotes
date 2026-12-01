@@ -1,6 +1,7 @@
 import { hashUserEmail } from '@deeplib/data';
 import type { DeviceModel } from '@deeplib/db';
 import { UserModel } from '@deeplib/db';
+import { bytesToBase64 } from '@stdlib/base64';
 import {
   createPrivateKeyring,
   createSymmetricKeyring,
@@ -17,6 +18,7 @@ import { nanoid } from 'nanoid';
 import { authenticator } from 'otplib';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { publicProcedure } from 'src/trpc/helpers';
+import { getClientIp } from 'src/utils/client-ip';
 import {
   decryptRecoveryCodes,
   decryptUserAuthenticatorSecret,
@@ -69,7 +71,7 @@ export async function login({
     const failedLoginAttempts = await _checkFailedLoginAttempts({
       redis: ctx.redis,
 
-      ip: ctx.req.ip,
+      ip: getClientIp(ctx.req),
       email: input.email,
     });
 
@@ -113,7 +115,7 @@ export async function login({
       await _incrementFailedLoginAttempts({
         redis: ctx.redis,
 
-        ip: ctx.req.ip,
+        ip: getClientIp(ctx.req),
         email: input.email,
       });
 
@@ -143,7 +145,7 @@ export async function login({
       await _incrementFailedLoginAttempts({
         redis: ctx.redis,
 
-        ip: ctx.req.ip,
+        ip: getClientIp(ctx.req),
         email: input.email,
       });
 
@@ -170,7 +172,7 @@ export async function login({
     // Get user device
 
     const device = await getUserDevice({
-      ip: ctx.req.ip,
+      ip: getClientIp(ctx.req),
       userAgent: ctx.req.headers['user-agent'] ?? '',
       userId: user.id,
 
@@ -184,7 +186,7 @@ export async function login({
         device,
 
         email: input.email,
-        ip: ctx.req.ip,
+        ip: getClientIp(ctx.req),
 
         redis: ctx.redis,
 
@@ -242,6 +244,11 @@ export async function login({
   });
 }
 
+// Keyed by the same hash the database uses, to keep addresses out of Redis
+function _emailAttemptsKey(email: string) {
+  return `email-failed-login-attempts:${bytesToBase64(hashUserEmail(email))}`;
+}
+
 async function _checkFailedLoginAttempts(input: {
   redis: Redis | Cluster;
 
@@ -257,11 +264,11 @@ async function _checkFailedLoginAttempts(input: {
     emailFailedLoginAttemptsStr:
       input.email === 'demo'
         ? Promise.resolve('0')
-        : input.redis.get(`email-failed-login-attempts:${input.email}`),
+        : input.redis.get(_emailAttemptsKey(input.email)),
     emailFailedLoginAttemptsTTL:
       input.email === 'demo'
         ? Promise.resolve(0)
-        : input.redis.ttl(`email-failed-login-attempts:${input.email}`),
+        : input.redis.ttl(_emailAttemptsKey(input.email)),
 
     ipFailedLoginAttemptsStr: input.redis.get(
       `ip-failed-login-attempts:${input.ip}`,
@@ -296,8 +303,8 @@ async function _incrementFailedLoginAttempts(input: {
   ip: string;
 }) {
   await Promise.all([
-    input.redis.incr(`email-failed-login-attempts:${input.email}`),
-    input.redis.expire(`email-failed-login-attempts:${input.email}`, 15 * 60),
+    input.redis.incr(_emailAttemptsKey(input.email)),
+    input.redis.expire(_emailAttemptsKey(input.email), 15 * 60),
 
     input.redis.incr(`ip-failed-login-attempts:${input.ip}`),
     input.redis.expire(`ip-failed-login-attempts:${input.ip}`, 15 * 60),

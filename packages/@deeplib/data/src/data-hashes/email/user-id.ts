@@ -4,7 +4,8 @@ import type { DataField } from '@stdlib/data';
 export const userId: DataField<UserModel> = {
   dontCache: true,
 
-  userGettable: () => true,
+  // Used to invite people, which requires being signed in
+  userGettable: ({ userId }) => userId != null,
 
   columns: ['id'],
 };

@@ -67,6 +67,7 @@ reload_servers() {
 
 browser basic.js
 browser key-arrives-last.js
+browser account.js
 
 # Page history and key rotation only happen after a while, so move the dates back
 page_id="$(sed -n 's|.*"pageUrl": ".*/pages/\([^"?#]*\).*|\1|p' "$E2E_OUTPUT/state.json")"
