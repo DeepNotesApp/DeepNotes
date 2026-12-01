@@ -273,6 +273,5 @@ module.exports = configure(function (ctx) {
       // extendManifestJson (json) {}
       // extendPWACustomSWConf (esbuildConf) {}
     },
-
   };
 });
