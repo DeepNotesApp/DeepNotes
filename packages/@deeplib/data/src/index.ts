@@ -4,6 +4,7 @@ export * from './data-hashes';
 export * from './delete-user';
 export * from './emails';
 export * from './page-updates';
+export * from './rate-limit';
 export * from './redis';
 export * from './roles';
 export * from './snapshots';
