@@ -245,9 +245,6 @@ importers:
       '@deeplib/misc':
         specifier: workspace:*
         version: link:../../packages/@deeplib/misc
-      '@deepnotes/app-server':
-        specifier: workspace:*
-        version: link:../app-server
       '@quasar/extras':
         specifier: ^1.16.7
         version: 1.16.7
@@ -498,6 +495,9 @@ importers:
         specifier: ^3.22.4
         version: 3.22.4
     devDependencies:
+      '@deepnotes/app-server':
+        specifier: workspace:*
+        version: link:../app-server
       '@intlify/vite-plugin-vue-i18n':
         specifier: ^3.4.0
         version: 3.4.0(vite@2.9.16(sass@1.32.12))(vue-i18n@9.6.5(vue@3.2.47))
