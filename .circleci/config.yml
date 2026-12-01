@@ -16,14 +16,14 @@ jobs:
           node-version: '20.9.0'
       - run:
           name: Install pnpm package manager
-          command: npm install -g pnpm@latest
+          command: npm install -g pnpm@9.15.9
       - restore_cache:
           name: Restore pnpm Package Cache
           keys:
             - &deploy-macos-pnpm-cache macos-pnpm-packages-{{ checksum "pnpm-lock.yaml" }}
       - run:
           name: Install node dependencies
-          command: pnpm install
+          command: pnpm install --frozen-lockfile
       - save_cache:
           name: Save pnpm Package Cache
           key: *deploy-macos-pnpm-cache
@@ -47,10 +47,10 @@ jobs:
           command: nvm install 18 && nvm use 18
       - run:
           name: Install pnpm package manager
-          command: npm install -g pnpm@latest
+          command: npm install -g pnpm@9.15.9
       - run:
           name: Install node dependencies
-          command: pnpm install
+          command: pnpm install --frozen-lockfile
       - run:
           name: Build packages
           command: pnpm run repo:build
@@ -69,14 +69,14 @@ jobs:
       - checkout
       - run:
           name: Install pnpm package manager
-          command: npm install -g pnpm@latest
+          command: npm install -g pnpm@9.15.9
       - restore_cache:
           name: Restore pnpm Package Cache
           keys:
             - &deploy-linux-pnpm-cache node:18-pnpm-packages-{{ checksum "pnpm-lock.yaml" }}
       - run:
           name: Install node dependencies
-          command: pnpm install
+          command: pnpm install --frozen-lockfile
       - save_cache:
           name: Save pnpm Package Cache
           key: *deploy-linux-pnpm-cache
@@ -109,14 +109,14 @@ jobs:
           node-version: '20.9.0'
       - run:
           name: Install pnpm package manager
-          command: npm install -g pnpm@latest
+          command: npm install -g pnpm@9.15.9
       - restore_cache:
           name: Restore pnpm Package Cache
           keys:
             - &deploy-android-pnpm-cache cimg/android:2022.07-pnpm-packages-{{ checksum "pnpm-lock.yaml" }}
       - run:
           name: Install node dependencies
-          command: pnpm install
+          command: pnpm install --frozen-lockfile
       - save_cache:
           name: Save pnpm Package Cache
           key: *deploy-android-pnpm-cache
@@ -167,14 +167,14 @@ jobs:
           node-version: '20.9.0'
       - run:
           name: Install pnpm package manager
-          command: npm install -g pnpm@latest
+          command: npm install -g pnpm@9.15.9
       - restore_cache:
           name: Restore pnpm Package Cache
           keys:
             - &deploy-macos-pnpm-cache macos-pnpm-packages-{{ checksum "pnpm-lock.yaml" }}
       - run:
           name: Install node dependencies
-          command: pnpm install
+          command: pnpm install --frozen-lockfile
       - save_cache:
           name: Save pnpm Package Cache
           key: *deploy-macos-pnpm-cache

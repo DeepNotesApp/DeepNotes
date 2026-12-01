@@ -1,6 +1,6 @@
 .git/
 
-**/.env
+**/.env*
 
 **/dist/
 
