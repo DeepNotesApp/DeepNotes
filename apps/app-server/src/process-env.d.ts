@@ -48,6 +48,11 @@ declare namespace NodeJS {
 
     BREVO_API_KEY: string;
 
+    SES_REGION?: string;
+    SES_ACCESS_KEY_ID?: string;
+    SES_SECRET_ACCESS_KEY?: string;
+    SES_CONFIGURATION_SET?: string;
+
     SENDGRID_API_KEY: string;
 
     STRIPE_SECRET_KEY: string;
