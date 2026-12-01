@@ -4,6 +4,7 @@ import { once } from 'lodash';
 import { getRedis } from 'src/data/redis';
 import { createContext } from 'src/trpc/context';
 import { appRouter } from 'src/trpc/router';
+import { getClientIp } from 'src/utils/client-ip';
 import { registerGroupsChangeUserRole } from 'src/websocket/groups/change-user-role';
 import { registerGroupsJoinInvitationsAccept } from 'src/websocket/groups/join-invitations/accept';
 import { registerGroupsJoinInvitationsCancel } from 'src/websocket/groups/join-invitations/cancel';
@@ -68,6 +69,7 @@ export const fastify = once(async () => {
     // Accept up to 5 requests/second within 5 minutes
     max: 5 * 60 * 5,
     timeWindow: 5 * 60 * 1000,
+    keyGenerator: getClientIp,
 
     redis: getRedis(),
   });
