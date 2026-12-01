@@ -125,6 +125,19 @@ describe('sendMail', () => {
 
     expect(brevo).toHaveBeenCalledWith(mail);
   });
+
+  it('sends the plain text version that the mail provides', async () => {
+    vi.stubEnv('SES_REGION', 'us-east-1');
+    vi.stubEnv('SES_ACCESS_KEY_ID', 'id');
+    vi.stubEnv('SES_SECRET_ACCESS_KEY', 'secret');
+    fetch.mockResolvedValue(new Response('{}'));
+
+    await sendMail({ ...mail, text: 'Own text' });
+
+    const body = await fetch.mock.calls[0][0].json();
+
+    expect(body.Content.Simple.Body.Text.Data).toBe('Own text');
+  });
 });
 
 describe('describeMailError', () => {

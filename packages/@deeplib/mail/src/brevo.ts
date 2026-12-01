@@ -11,7 +11,13 @@ const _getBrevo = once(() => {
   return new Brevo.TransactionalEmailsApi();
 });
 
-export async function sendBrevoMail({ from, to, subject, html }: MailOptions) {
+export async function sendBrevoMail({
+  from,
+  to,
+  subject,
+  html,
+  text,
+}: MailOptions) {
   await _getBrevo().sendTransacEmail({
     sender: {
       name: from.name,
@@ -23,5 +29,6 @@ export async function sendBrevoMail({ from, to, subject, html }: MailOptions) {
     subject: iif(process.env.DEV, '[Brevo] ', '') + subject,
 
     htmlContent: html,
+    textContent: text,
   });
 }

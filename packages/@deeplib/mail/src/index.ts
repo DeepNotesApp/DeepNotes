@@ -15,6 +15,8 @@ export interface MailOptions {
   to: string[];
   subject: string;
   html: string;
+  /** Plain text version. Without it, one is derived from simple HTML or none */
+  text?: string;
 }
 
 export type MailSendFunc = (opts: MailOptions) => Promise<void>;

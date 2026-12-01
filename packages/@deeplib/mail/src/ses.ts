@@ -21,7 +21,13 @@ const _getAwsClient = once(
     }),
 );
 
-export async function sendSesMail({ from, to, subject, html }: MailOptions) {
+export async function sendSesMail({
+  from,
+  to,
+  subject,
+  html,
+  text,
+}: MailOptions) {
   const utf8 = (data: string) => ({ Data: data, Charset: 'UTF-8' });
 
   const response = await _getAwsClient().fetch(
@@ -36,7 +42,10 @@ export async function sendSesMail({ from, to, subject, html }: MailOptions) {
         Content: {
           Simple: {
             Subject: utf8(iif(process.env.DEV, '[SES] ', '') + subject),
-            Body: { Html: utf8(html), Text: utf8(htmlToText(html)) },
+            Body: {
+              Html: utf8(html),
+              Text: utf8(text ?? htmlToText(html)),
+            },
           },
         },
         ConfigurationSetName: process.env.SES_CONFIGURATION_SET || undefined,
