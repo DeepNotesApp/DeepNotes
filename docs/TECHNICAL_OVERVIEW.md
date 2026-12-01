@@ -191,7 +191,7 @@ Typical flow (from `README.md`):
 
 ## 9. CI/CD
 
-There is no CI pipeline. Production deploys from the `main` branch, which Dokploy builds from each app's Dockerfile.
+**GitHub Actions** (`.github/workflows/ci.yml`) runs on pushes to `dev` and `main` and on pull requests: type check, lint and tests, plus the browser test of the production images. It deploys nothing. Production deploys from the `main` branch, which Dokploy builds from each app's Dockerfile, **whether or not CI passes**.
 
 ---
 
