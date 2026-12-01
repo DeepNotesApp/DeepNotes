@@ -18,6 +18,7 @@ export async function sendMailjetMail({
   to,
   subject,
   html,
+  text,
 }: MailOptions) {
   const data: SendEmailV3_1.Body = {
     Messages: [
@@ -34,6 +35,7 @@ export async function sendMailjetMail({
         Subject: iif(process.env.DEV, '[Mailjet] ', '') + subject,
 
         HTMLPart: html,
+        TextPart: text,
       },
     ],
   };

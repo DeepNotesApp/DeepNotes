@@ -1,6 +1,9 @@
 // Needs a throwaway Postgres: run it with scripts/test-integration.sh
 import { randomBytes } from 'crypto';
+import { mkdtempSync, readFileSync, rmSync } from 'fs';
 import knexFactory from 'knex';
+import { tmpdir } from 'os';
+import path from 'path';
 import {
   afterAll,
   beforeAll,
@@ -18,8 +21,10 @@ const NEW_KEY = Buffer.alloc(32, 2).toString('base64');
 
 describe.skipIf(!enabled)('user email tools', () => {
   let knex: any;
+  let directory: string;
   let oldEmails: typeof import('@deeplib/data');
   let rotation: typeof import('../src/rotate-user-email-key');
+  let notice: typeof import('../src/web-only-notice');
   let newEmails: typeof import('@deeplib/data');
 
   const newId = () => randomBytes(16).toString('base64url').slice(0, 21);
@@ -67,6 +72,7 @@ describe.skipIf(!enabled)('user email tools', () => {
     vi.stubEnv('USER_EMAIL_ENCRYPTION_KEY_FALLBACK', OLD_KEY);
     newEmails = await import('@deeplib/data');
     rotation = await import('../src/rotate-user-email-key');
+    notice = await import('../src/web-only-notice');
 
     knex = knexFactory({
       client: 'pg',
@@ -78,15 +84,23 @@ describe.skipIf(!enabled)('user email tools', () => {
         database: process.env.POSTGRES_DATABASE,
       },
     });
+
+    directory = mkdtempSync(path.join(tmpdir(), 'notice-'));
   });
 
   beforeEach(async () => {
+    await knex('sessions').delete();
+    await knex('devices').delete();
     await knex('users').delete();
   });
 
   afterAll(async () => {
     await knex?.destroy();
     vi.unstubAllEnvs();
+
+    if (directory != null) {
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 
   describe('key replacement', () => {
@@ -181,5 +195,93 @@ describe.skipIf(!enabled)('user email tools', () => {
     });
   });
 
+  describe('web-only notice', () => {
+    let sentLogPath: string;
 
+    beforeEach(() => {
+      sentLogPath = path.join(directory, `${newId()}.log`);
+    });
+
+    const sendTo = (send: any, limit = 100) =>
+      notice.sendWebOnlyNotice({
+        knex,
+        sentLogPath,
+        limit,
+        delayMs: 0,
+        send,
+      });
+
+    const recipientsOf = (send: any) =>
+      send.mock.calls.map(([mail]: any) => mail.to);
+
+    it('goes to verified, real users, the recently active first', async () => {
+      await createUser(newEmails, 'quiet@example.com');
+      const active = await createUser(oldEmails, 'active@example.com');
+      await createUser(newEmails, 'unverified@example.com', {
+        email_verified: false,
+      });
+      await createUser(newEmails, 'demo@example.com', { demo: true });
+
+      const deviceId = newId();
+
+      await knex('devices').insert({
+        id: deviceId,
+        user_id: active,
+        hash: Buffer.alloc(1),
+      });
+      await knex('sessions').insert({
+        id: newId(),
+        user_id: active,
+        device_id: deviceId,
+        expiration_date: new Date(),
+        encryption_key: Buffer.alloc(1),
+        refresh_code: newId(),
+      });
+
+      const send = vi.fn();
+
+      expect(await sendTo(send)).toMatchObject({ sent: 2, remaining: 0 });
+      // One address per mail, so nobody sees anyone else's
+      expect(recipientsOf(send)).toEqual([
+        ['active@example.com'],
+        ['quiet@example.com'],
+      ]);
+      // With a plain text version, as the design is made of tables
+      expect(send.mock.calls[0][0].text).toContain('https://deepnotes.app');
+    });
+
+    it('respects the limit and never sends twice', async () => {
+      for (let i = 0; i < 3; i++) {
+        await createUser(newEmails, `user${i}@example.com`);
+      }
+
+      const send = vi.fn();
+
+      expect(await sendTo(send, 2)).toMatchObject({ sent: 2, remaining: 1 });
+      expect(await sendTo(send, 2)).toMatchObject({ sent: 1, remaining: 0 });
+      expect(await sendTo(send, 2)).toMatchObject({ sent: 0, remaining: 0 });
+
+      expect(new Set(recipientsOf(send).flat()).size).toBe(3);
+      expect(readFileSync(sentLogPath, 'utf8')).not.toContain('@');
+    });
+
+    it('retries failures later and stops when all of them fail', async () => {
+      for (let i = 0; i < 8; i++) {
+        await createUser(newEmails, `user${i}@example.com`);
+      }
+
+      const refusing = vi.fn().mockRejectedValue(new Error('quota'));
+
+      expect(await sendTo(refusing)).toMatchObject({
+        sent: 0,
+        failed: 5,
+        remaining: 8,
+        stoppedEarly: true,
+      });
+
+      const send = vi.fn();
+
+      expect(await sendTo(send)).toMatchObject({ sent: 8, remaining: 0 });
+    });
+  });
 });

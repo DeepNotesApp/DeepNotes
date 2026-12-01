@@ -13,18 +13,27 @@ import {
 } from '@deeplib/db';
 import {
   sendBrevoMail,
+  sendMail,
   sendMailjetMail,
   sendSendGridMail,
   sendSesMail,
 } from '@deeplib/mail';
 import { mainLogger } from '@stdlib/misc';
+import { writeFileSync } from 'fs';
 import { raw } from 'objection';
+import { resolve } from 'path';
 import readline from 'readline';
 
 import { dataAbstraction } from './data/data-abstraction';
 import { initKnex } from './data/knex';
 import { checkRotationKeys, rotateUserEmailKey } from './rotate-user-email-key';
 import { stripe } from './stripe';
+import { getNoticeRecipients, sendWebOnlyNotice } from './web-only-notice';
+import { webOnlyNotice } from './web-only-notice-mail';
+
+// Relative to this app's folder, like the env files. Ignored by git
+const NOTICE_SENT_LOG = '../../web-only-notice-sent.log';
+const NOTICE_PREVIEW = '../../web-only-notice-preview.html';
 
 initKnex();
 
@@ -44,6 +53,7 @@ function showHelp() {
   console.log('- send-brevo-test-mail <from> <to>');
   console.log('- send-mailjet-test-mail <from> <to>');
   console.log('- rotate-email-key [apply]');
+  console.log('- web-only-notice [test <to> | send [limit]]');
   console.log('Enter your commands:');
 }
 
@@ -119,6 +129,9 @@ async function handleCommand(command: string) {
       case 'rotate-email-key':
         await rotateEmailKey(args[0]);
         break;
+      case 'web-only-notice':
+        await webOnlyNoticeCommand(args[0], args[1]);
+        break;
       default:
         mainLogger.error('Command unknown.');
         return;
@@ -166,6 +179,57 @@ async function rotateEmailKey(mode?: string) {
   }
 
   mainLogger.info('Verified: every address is readable with the new key.');
+}
+
+async function webOnlyNoticeCommand(mode?: string, argument?: string) {
+  const knex = UserModel.knex() as any;
+
+  if (mode === 'test') {
+    if (!argument?.includes('@')) {
+      throw new Error('Use `web-only-notice test <to>`.');
+    }
+
+    await sendMail({ ...webOnlyNotice, to: [argument] });
+  } else if (mode === 'send') {
+    const limit = Number(argument ?? 200);
+
+    if (!Number.isInteger(limit) || limit < 1) {
+      throw new Error('The limit must be a positive whole number.');
+    }
+
+    const result = await sendWebOnlyNotice({
+      knex,
+      sentLogPath: NOTICE_SENT_LOG,
+      limit,
+      delayMs: 1100,
+      send: sendMail,
+    });
+
+    mainLogger.info('Result: %o', result);
+  } else if (mode == null) {
+    const { recipients, alreadySent, unreadableUserIds } =
+      await getNoticeRecipients(knex, NOTICE_SENT_LOG);
+
+    const [{ count }] = await knex('users')
+      .where('plan', 'pro')
+      .whereNull('customer_id')
+      .count();
+
+    writeFileSync(NOTICE_PREVIEW, webOnlyNotice.html);
+
+    console.log(`Subject: ${webOnlyNotice.subject}\n`);
+    console.log(`${webOnlyNotice.text}\n`);
+    console.log(
+      `Design preview, to open in a browser: ${resolve(NOTICE_PREVIEW)}`,
+    );
+    console.log(`Still to send: ${recipients.length}`);
+    console.log(`Already sent: ${alreadySent}`);
+    console.log(`Unreadable addresses: ${unreadableUserIds.length}`);
+    console.log(`Pro users without a Stripe customer: ${count}`);
+    console.log('Nothing was sent. Send only once the new version is live.');
+  } else {
+    throw new Error('Unknown option.');
+  }
 }
 
 async function deleteUser(userId: string) {

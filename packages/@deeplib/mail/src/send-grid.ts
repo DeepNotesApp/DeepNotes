@@ -15,11 +15,13 @@ export async function sendSendGridMail({
   to,
   subject,
   html,
+  text,
 }: MailOptions) {
   await _getSendGridMail().send({
     from,
     to,
     subject: iif(process.env.DEV, '[SendGrid] ', '') + subject,
     html,
+    text,
   });
 }
