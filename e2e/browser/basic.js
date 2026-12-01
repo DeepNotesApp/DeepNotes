@@ -18,6 +18,17 @@ const notes = ['First note ' + Date.now(), 'Second note ' + Date.now()];
 run('basic', async ({ openPage, check }) => {
   let page = await openPage();
 
+  await check('old download links explain that only the web app remains', async () => {
+    await page.goto(BASE + '/download', { waitUntil: 'networkidle' });
+    await page.getByText('DeepNotes is now web only').waitFor();
+  });
+
+  await check('pricing page renders', async () => {
+    await page.goto(BASE + '/pricing', { waitUntil: 'networkidle' });
+    await page.getByText('Pricing Plans').waitFor();
+    await page.getByText('$4.99').waitFor();
+  });
+
   await check('register', async () => {
     await page.goto(BASE + '/register', { waitUntil: 'networkidle' });
     const inputs = page.locator('form input:not([type=checkbox])');

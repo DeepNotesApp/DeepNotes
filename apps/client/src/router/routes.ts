@@ -220,8 +220,18 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
-  // The desktop and mobile apps were discontinued; keep old links working
-  { path: '/download', redirect: { name: 'home' } },
+  // Tells people who follow old links that the other apps were discontinued
+  {
+    path: '/download',
+    component: () => import('src/layouts/HomeLayout/HomeLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'download',
+        component: () => import('src/pages/home/Download/Download.vue'),
+      },
+    ],
+  },
 
   {
     path: '/whitepaper',
