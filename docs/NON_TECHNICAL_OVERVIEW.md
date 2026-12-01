@@ -63,13 +63,13 @@ The **Basic** plan is oriented toward **personal** use: a capped number of pages
 | Collaboration | Personal use | Groups, invitations, roles |
 | Extra group features | — | Public/private, passwords, history |
 
-Billing (web and mobile) is integrated with standard subscription flows in the product; exact prices and currency are shown on the live **Pricing** page and may change independently of this document.
+Billing is integrated with standard subscription flows in the product; exact prices and currency are shown on the live **Pricing** page and may change independently of this document.
 
 ---
 
 ## Where you can use DeepNotes
 
-The same core experience is delivered across several **clients** maintained in this project: **web** (including server-rendered and single-page variants in development), **desktop** (Electron), and **mobile** (Android and iOS via Capacitor). Not every build target is required for every user; they exist so people can choose a device-native or browser workflow.
+DeepNotes is a **web app**, used in the browser on computers, phones and tablets. The earlier desktop and mobile apps were discontinued in December 2026.
 
 ---
 

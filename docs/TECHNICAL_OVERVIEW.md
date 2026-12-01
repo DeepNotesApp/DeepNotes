@@ -10,7 +10,7 @@ For product-level context (what DeepNotes is for and how it feels to use), see [
 
 DeepNotes is an **open source** (AGPL-3.0) application: an **end-to-end encrypted**, **infinite canvas** note system with **deep page nesting**, **realtime collaboration**, and flexible layouts. The public site is [deepnotes.app](https://deepnotes.app).
 
-The repository is a **TypeScript monorepo**: multiple Node.js backend services, a Quasar/Vue client (web, SSR, Electron, Capacitor), and shared packages. There is no single “monolith” binary; production deployments wire the client to several HTTP/WebSocket endpoints.
+The repository is a **TypeScript monorepo**: multiple Node.js backend services, a Quasar/Vue web client, and shared packages. There is no single “monolith” binary; production deployments wire the client to several HTTP/WebSocket endpoints.
 
 ---
 
@@ -43,7 +43,7 @@ The repository is a **TypeScript monorepo**: multiple Node.js backend services, 
 - **API to backend:** **tRPC v10** client (`createTRPCProxyClient`, `httpLink`) targeting `APP_SERVER_URL` (see `template.env` and client `src/code/trpc.ts`). Types are shared from `@deepnotes/app-server` (`AppRouter`).
 - **Realtime:** Separate WebSocket client to `REALTIME_SERVER_URL` (e.g. `src/code/areas/realtime/`).
 - **Per-page collab:** WebSocket to `COLLAB_SERVER_URL` with a binary protocol (e.g. `src/code/pages/page/collab/websocket.ts`).
-- **Targets:** SPA, SSR (`src-ssr`), **Electron** (`src-electron`), **Capacitor** (`src-capacitor` for iOS/Android). Quasar feature flags and env-specific `.env.*` files drive build modes (`quasar.config.js`).
+- **Targets:** web only, as SSR (`src-ssr`, used in production) or SPA. The desktop and mobile apps were discontinued in December 2026. Env-specific `.env.*` files drive builds (`quasar.config.js`).
 - **Crypto on client:** libsodium / related bootstrapping for E2E behavior (server stores ciphertext; see §6).
 
 ### 3.2 `@deepnotes/app-server` (`apps/app-server/`)
@@ -180,29 +180,25 @@ Typical flow (from `README.md`):
 
 1. Clone repo, `cp template.env .env`, `pnpm install`, `pnpm run repo:build`, `docker-compose up -d` (Postgres + KeyDB).
 2. `pnpm run dev` — all backend `dev` scripts (often **`tsx --inspect-brk`** on servers).
-3. Start the client with one of: `pnpm run dev:spa`, `dev:ssr`, `dev:electron`, `dev:android`, `dev:ios` (from root; these filter `@deepnotes/client`).
-4. For SPA/SSR, default app URL is **`http://localhost:60379`** unless overridden in `.env`.
+3. Start the client with `pnpm run spa:dev` or `pnpm run ssr:dev` (from root; these filter `@deepnotes/client`).
+4. The default app URL is **`http://localhost:60379`** unless overridden in `.env`.
 
 **Windows note:** README recommends **WSL or Git Bash** for shell compatibility.
 
-**Node version drift:** Root `engines.node` is permissive (`>=14`); **CircleCI** uses **Node 18** (Linux/Windows) and **20.9.0** (macOS/Android); **Dockerfiles** in apps may pin other versions (e.g. Node 16 in some images). Align versions explicitly when debugging native or lockfile issues.
+**Node version:** Node 22 everywhere (`.nvmrc`, `engines`, Dockerfiles). The locked `msgpackr` breaks on Node 24.
 
 ---
 
 ## 9. CI/CD
 
-- **CircleCI** (`.circleci/config.yml`): **`deploy` workflow** on branch **`main`**, parallel jobs:
-  - **deploy-linux / deploy-win / deploy-macos** — `pnpm install`, `pnpm run repo:build`, **`pnpm run build:electron:publish`** (desktop artifacts).
-  - **deploy-android** — Android build, keystore from CI secrets, **Fastlane** to Play Store.
-  - **deploy-ios** — iOS build, review demo metadata from env, **Fastlane** upload.
-
-There are **no GitHub Actions** workflows in this repository; mobile/desktop release automation is CircleCI-centric.
+There is no CI pipeline. Production deploys from the `main` branch, which Dokploy builds from each app's Dockerfile.
 
 ---
 
 ## 10. Testing
 
 - **Runner:** **Vitest** at repository root.
+- **Browser test:** `bash e2e/run.sh` builds the production images and drives the app with Playwright (needs only Docker).
 - **Coverage today:** Mostly **unit tests in `@stdlib/*` and `@deeplib/misc`** (e.g. `*.spec.ts` under `packages/@stdlib/testing`, `packages/@stdlib/crypto`, `packages/@stdlib/vue`, `packages/@deeplib/misc`). **App-server and client** automated test coverage is **sparse** relative to codebase size—treat changes there with extra manual verification or add tests locally.
 
 ---
