@@ -33,7 +33,7 @@ git clone https://github.com/DeepNotesApp/DeepNotes && cd DeepNotes && cp templa
 ## Tests
 
 - `pnpm test` runs the unit tests (after `pnpm run repo:build`).
-- `bash scripts/test-integration.sh` also runs those that need KeyDB and Postgres, in throwaway containers.
+- `bash scripts/test-integration.sh` also runs those that need KeyDB and Postgres, in throwaway containers. Add `REDIS_SERVER=valkey` to use Valkey instead of KeyDB.
 - `bash e2e/run.sh` builds the production images and drives the app with a real browser. It needs only Docker.
 
 ## Special thanks to these libraries for making DeepNotes possible:

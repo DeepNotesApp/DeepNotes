@@ -34,6 +34,7 @@ jobs:
       - run: pnpm run lint
       # Includes the tests that need KeyDB and Postgres
       - run: bash scripts/test-integration.sh
+      - run: REDIS_SERVER=valkey bash scripts/test-integration.sh
 
   browser:
     name: Browser test of the production images

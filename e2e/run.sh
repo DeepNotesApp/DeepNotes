@@ -9,6 +9,11 @@ cd "$(dirname "$0")"
 
 export E2E_USER="$(id -u):$(id -g)"
 export E2E_OUTPUT="${E2E_OUTPUT:-$PWD/output}"
+# REDIS_SERVER=valkey tests with Valkey instead of KeyDB
+export E2E_REDIS_SERVER="${REDIS_SERVER:-keydb}"
+if [ "$E2E_REDIS_SERVER" = valkey ]; then
+  export E2E_REDIS_IMAGE=valkey/valkey:9.0-alpine
+fi
 mkdir -p "$E2E_OUTPUT"
 rm -f "$E2E_OUTPUT"/*.png "$E2E_OUTPUT"/*.log "$E2E_OUTPUT"/state.json
 
@@ -39,7 +44,7 @@ sql() {
 }
 
 keydb() {
-  compose exec -T keydb keydb-cli -a e2e-password "$@" 2>/dev/null
+  compose exec -T keydb "$E2E_REDIS_SERVER-cli" -a e2e-password "$@" 2>/dev/null
 }
 
 check() {
