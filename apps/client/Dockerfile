@@ -1,5 +1,5 @@
 # Every dependency comes from pnpm-lock.yaml. Never add unpinned installs.
-FROM node:24-bookworm AS builder
+FROM node:22-bookworm AS builder
 
 ARG STAGING=${STAGING}
 ARG HOST=${HOST}
@@ -20,7 +20,7 @@ RUN pnpm run build:ssr
 RUN pnpm tsup
 
 # Runtime dependencies, installed on the same base image as the runner
-FROM node:24-alpine AS deps
+FROM node:22-alpine AS deps
 
 RUN npm install -g pnpm@9.15.9
 
@@ -29,7 +29,7 @@ COPY ./ ./
 # The web client imports a plugin that only src-capacitor declares
 RUN pnpm install --frozen-lockfile --prod --filter @deepnotes/client... --filter @deepnotes/client-capacitor...
 
-FROM node:24-alpine AS runner
+FROM node:22-alpine AS runner
 
 RUN npm install -g pm2@6.0.14
 
@@ -37,6 +37,8 @@ COPY --from=deps /build /app
 WORKDIR /app/apps/client/ssr
 COPY --from=builder /build/apps/client/dist/ssr ./
 RUN sed -i 's/"use strict";//g' ./index.cjs
+# Fail the image build if the serializer is incompatible with this Node.js version
+RUN node -e "require('msgpackr').pack('x'.repeat(100))"
 # Start commands written for the earlier image layout still find the entry script
 RUN ln -s /app/apps/client/ssr/index.cjs /app/index.cjs
 CMD pm2 start ./index.cjs -i max && pm2 logs
