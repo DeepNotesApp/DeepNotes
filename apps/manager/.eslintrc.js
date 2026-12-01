@@ -8,5 +8,12 @@ module.exports = {
     project: './tsconfig.json',
   },
 
-  ignorePatterns: ['dist', 'node_modules', '.eslintrc.js', 'tsup.config.ts'],
+  ignorePatterns: [
+    'dist',
+    'node_modules',
+    '.eslintrc.js',
+    'tsup.config.ts',
+    // Outside the TypeScript project that the lint rules need
+    'test',
+  ],
 };

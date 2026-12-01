@@ -23,6 +23,7 @@ import readline from 'readline';
 
 import { dataAbstraction } from './data/data-abstraction';
 import { initKnex } from './data/knex';
+import { checkRotationKeys, rotateUserEmailKey } from './rotate-user-email-key';
 import { stripe } from './stripe';
 
 initKnex();
@@ -42,6 +43,7 @@ function showHelp() {
   console.log('- send-ses-test-mail <from> <to>');
   console.log('- send-brevo-test-mail <from> <to>');
   console.log('- send-mailjet-test-mail <from> <to>');
+  console.log('- rotate-email-key [apply]');
   console.log('Enter your commands:');
 }
 
@@ -114,6 +116,9 @@ async function handleCommand(command: string) {
           html: 'Mailjet test mail',
         });
         break;
+      case 'rotate-email-key':
+        await rotateEmailKey(args[0]);
+        break;
       default:
         mainLogger.error('Command unknown.');
         return;
@@ -123,6 +128,44 @@ async function handleCommand(command: string) {
   } catch (error) {
     mainLogger.error('Command failed with error: %o', error);
   }
+}
+
+async function rotateEmailKey(mode?: string) {
+  if (mode != null && mode !== 'apply') {
+    throw new Error('Use `rotate-email-key` or `rotate-email-key apply`.');
+  }
+
+  checkRotationKeys();
+
+  const knex = UserModel.knex() as any;
+  const apply = mode === 'apply';
+
+  const report = await rotateUserEmailKey({ knex, apply });
+
+  mainLogger.info(
+    `${report.users} users checked. ${report.outdated} ${
+      apply ? 'moved to the new key' : 'would be moved to the new key'
+    }.`,
+  );
+
+  for (const { userId, column } of report.unreadable) {
+    mainLogger.error(`Neither key can read ${column} of user ${userId}.`);
+  }
+
+  if (!apply) {
+    mainLogger.info('Nothing was changed.');
+    return;
+  }
+
+  const check = await rotateUserEmailKey({ knex, apply: false });
+
+  if (check.outdated > 0 || check.unreadable.length > 0) {
+    throw new Error(
+      `Keep the old key: ${check.outdated} users still need it and ${check.unreadable.length} values are unreadable.`,
+    );
+  }
+
+  mainLogger.info('Verified: every address is readable with the new key.');
 }
 
 async function deleteUser(userId: string) {
