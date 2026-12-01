@@ -73,6 +73,8 @@ module.exports = {
     'node_modules',
     '.eslintrc.js',
     'src-ssr',
+    // Outside the TypeScript project that the lint rules need
+    'test',
     'public/argon2-bundled.min.js',
   ],
 

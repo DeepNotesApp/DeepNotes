@@ -34,6 +34,23 @@ const env = Object.assign(
 const { configure } = require('quasar/wrappers');
 const path = require('path');
 
+// Whatever is listed here is written into the files that browsers download, so
+// never add a secret. Server settings must stay out.
+const PUBLIC_ENV = [
+  'DEV',
+  'STAGING',
+  'HOST',
+  'CLIENT_PORT',
+  'APP_SERVER_URL',
+  'REALTIME_SERVER_URL',
+  'COLLAB_SERVER_URL',
+  'SEND_EMAILS',
+];
+
+const publicEnv = objFromEntries(
+  Object.entries(env).filter(([key]) => PUBLIC_ENV.includes(key)),
+);
+
 module.exports = configure(function (ctx) {
   const port =
     1024 + (Math.abs(hashFNV1a(JSON.stringify(ctx.mode))) % (65536 - 1024));
@@ -111,7 +128,7 @@ module.exports = configure(function (ctx) {
 
       // publicPath: '/',
       // analyze: true,
-      env,
+      env: publicEnv,
       // rawDefine: {}
       // ignorePublicFolder: true,
       minify: true,
