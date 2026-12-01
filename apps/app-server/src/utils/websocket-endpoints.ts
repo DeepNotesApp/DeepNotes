@@ -43,12 +43,20 @@ function createWebsocketMessageHandler(input: {
 
   const finishPromise = new Resolvable();
 
+  // Set as soon as the request ends, so that later messages are ignored
+  let finished = false;
+
+  function abort(reason: string) {
+    finished = true;
+    finishPromise.reject(reason);
+  }
+
   finishPromise.catch((reason) =>
     sendErrorAndDisconnect(input.connection, reason),
   );
 
   const timeout = setTimeout(() => {
-    finishPromise.reject('Websocket endpoint request timed out.');
+    abort('Websocket endpoint request timed out.');
   }, 30000);
 
   finishPromise.settle(() => {
@@ -57,50 +65,64 @@ function createWebsocketMessageHandler(input: {
 
   const redlockSignals: RedlockAbortSignal[] = [];
 
+  async function handleStep(message: Buffer) {
+    if (finished) {
+      return;
+    }
+
+    try {
+      moduleLogger.info('Received message %d', step);
+
+      const input_ = (
+        input.procedures[step - 1][0]._def.inputs[0] as any
+      ).parse(unpack(message));
+
+      if (step === 1) {
+        await input.acquireLocks(input_);
+      }
+
+      const output = await input.procedures[step - 1][1]({
+        ctx: input.ctx,
+        input: input_,
+      });
+
+      checkRedlockSignalAborted(redlockSignals);
+
+      moduleLogger.info('Sending message %d', step);
+
+      input.connection.socket.send(
+        pack({
+          success: true,
+
+          output,
+        }),
+      );
+
+      if (step === input.procedures.length) {
+        finished = true;
+        input.connection.end();
+        finishPromise.resolve();
+
+        moduleLogger.info('Finished websocket request');
+      }
+
+      step++;
+    } catch (error: any) {
+      abort(String(error?.message ?? error));
+    }
+  }
+
+  let previousStep = Promise.resolve();
+
   return {
     finishPromise,
     redlockSignals,
 
-    async handle(message: Buffer) {
-      try {
-        moduleLogger.info('Received message %d', step);
+    // One message at a time: each one is only valid after the previous step
+    handle(message: Buffer) {
+      previousStep = previousStep.then(() => handleStep(message));
 
-        const input_ = (
-          input.procedures[step - 1][0]._def.inputs[0] as any
-        ).parse(unpack(message));
-
-        if (step === 1) {
-          await input.acquireLocks(input_);
-        }
-
-        const output = await input.procedures[step - 1][1]({
-          ctx: input.ctx,
-          input: input_,
-        });
-
-        checkRedlockSignalAborted(redlockSignals);
-
-        moduleLogger.info('Sending message %d', step);
-
-        input.connection.socket.send(
-          pack({
-            success: true,
-
-            output,
-          }),
-        );
-
-        if (step === input.procedures.length) {
-          input.connection.end();
-          finishPromise.resolve();
-
-          moduleLogger.info('Finished websocket request');
-        }
-
-        step++;
-      } catch (error: any) {
-        finishPromise.reject(String(error?.message ?? error));
-      }
+      return previousStep;
     },
   };
 }

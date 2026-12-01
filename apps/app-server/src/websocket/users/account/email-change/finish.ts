@@ -23,6 +23,8 @@ import { invalidateAllSessions } from 'src/utils/sessions';
 import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
 import { z } from 'zod';
 
+const MAX_CODE_FAILURES = 10;
+
 const baseProcedureStep1 = authProcedure.input(
   z.object({
     oldLoginHash: z.instanceof(Uint8Array),
@@ -88,7 +90,24 @@ export async function changeEmailStep1({
     'encrypted_private_keyring',
   );
 
+  // The code is short, so only a few wrong guesses are allowed per day
+
+  const failuresKey = `email-change-code-failures:${ctx.userId}`;
+
+  if (Number(await ctx.redis.get(failuresKey)) >= MAX_CODE_FAILURES) {
+    throw new TRPCError({
+      code: 'TOO_MANY_REQUESTS',
+      message: 'Too many invalid verification codes. Try again tomorrow.',
+    });
+  }
+
   if (user?.email_verification_code !== input.emailVerificationCode) {
+    await ctx.redis
+      .multi()
+      .incr(failuresKey)
+      .expire(failuresKey, 24 * 60 * 60)
+      .exec();
+
     throw new TRPCError({
       code: 'BAD_REQUEST',
       message: 'Invalid email verification code.',
