@@ -8,7 +8,7 @@
     "@stdlib/base64": "workspace:*",
     "@stdlib/misc": "workspace:*",
     "lodash": "^4.17.21",
-    "msgpackr": "^1.9.9",
+    "msgpackr": "^1.12.1",
     "nanoid": "^3.3.7",
     "unilogr": "^0.0.27",
     "winston": "^3.11.0"

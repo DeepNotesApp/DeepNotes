@@ -8,7 +8,7 @@
     "@stdlib/misc": "workspace:*",
     "crypto-js": "^4.2.0",
     "libsodium-wrappers-sumo": "^0.7.13",
-    "msgpackr": "^1.9.9"
+    "msgpackr": "^1.12.1"
   },
   "devDependencies": {
     "@types/crypto-js": "^4.2.0",

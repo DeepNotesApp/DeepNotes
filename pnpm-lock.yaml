@@ -182,8 +182,8 @@ importers:
         specifier: ^4.17.21
         version: 4.17.21
       msgpackr:
-        specifier: ^1.9.9
-        version: 1.9.9
+        specifier: ^1.12.1
+        version: 1.12.1
       nanoid:
         specifier: ^3.3.7
         version: 3.3.7
@@ -420,8 +420,8 @@ importers:
         specifier: ^3.1.1
         version: 3.1.1(marked@9.1.5)
       msgpackr:
-        specifier: ^1.9.9
-        version: 1.9.9
+        specifier: ^1.12.1
+        version: 1.12.1
       nanoid:
         specifier: ^3.3.7
         version: 3.3.7
@@ -613,8 +613,8 @@ importers:
         specifier: ^4.17.21
         version: 4.17.21
       msgpackr:
-        specifier: ^1.9.9
-        version: 1.9.9
+        specifier: ^1.12.1
+        version: 1.12.1
       objection:
         specifier: 3.0.1
         version: 3.0.1(knex@2.3.0(pg@8.11.3))
@@ -741,8 +741,8 @@ importers:
         specifier: ^4.17.21
         version: 4.17.21
       msgpackr:
-        specifier: ^1.9.9
-        version: 1.9.9
+        specifier: ^1.12.1
+        version: 1.12.1
       objection:
         specifier: 3.0.1
         version: 3.0.1(knex@2.3.0(pg@8.11.3))
@@ -842,8 +842,8 @@ importers:
         specifier: ^4.17.21
         version: 4.17.21
       msgpackr:
-        specifier: ^1.9.9
-        version: 1.9.9
+        specifier: ^1.12.1
+        version: 1.12.1
       objection:
         specifier: 3.0.1
         version: 3.0.1(knex@2.3.0(pg@8.11.3))
@@ -956,8 +956,8 @@ importers:
         specifier: ^0.7.13
         version: 0.7.13
       msgpackr:
-        specifier: ^1.9.9
-        version: 1.9.9
+        specifier: ^1.12.1
+        version: 1.12.1
     devDependencies:
       '@types/crypto-js':
         specifier: ^4.2.0
@@ -987,8 +987,8 @@ importers:
         specifier: ^4.17.21
         version: 4.17.21
       msgpackr:
-        specifier: ^1.9.9
-        version: 1.9.9
+        specifier: ^1.12.1
+        version: 1.12.1
       nanoid:
         specifier: ^3.3.7
         version: 3.3.7
@@ -5271,8 +5271,8 @@ packages:
     resolution: {integrity: sha512-SdzXp4kD/Qf8agZ9+iTu6eql0m3kWm1A2y1hkpTeVNENutaB0BwHlSvAIaMxwntmRUAUjon2V4L8Z/njd0Ct8A==}
     hasBin: true
 
-  msgpackr@1.9.9:
-    resolution: {integrity: sha512-sbn6mioS2w0lq1O6PpGtsv6Gy8roWM+o3o4Sqjd6DudrL/nOugY+KyJUimoWzHnf9OkO0T6broHFnYE/R05t9A==}
+  msgpackr@1.12.1:
+    resolution: {integrity: sha512-4EUH9tQHnMmEgzW/MdAP0KIfa1T9AF+htl0ffe2n5vb2EKn9y2co8ccpgWko6S52Jy1PQZKwRnx5/KkYjtd9MQ==}
 
   mute-stream@0.0.8:
     resolution: {integrity: sha512-nnbWWOkoWyUsTjKrhgD0dcz22mdkSnpYqbEjIm2nhwhuxlSkpywJmBo8h0ZqJdkp73mb90SssHkN4rsRaBAfAA==}
@@ -11919,7 +11919,7 @@ snapshots:
       '@msgpackr-extract/msgpackr-extract-win32-x64': 3.0.2
     optional: true
 
-  msgpackr@1.9.9:
+  msgpackr@1.12.1:
     optionalDependencies:
       msgpackr-extract: 3.0.2
 
