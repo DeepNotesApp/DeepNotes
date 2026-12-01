@@ -38,13 +38,14 @@ services:
       retries: 60
 
   keydb:
-    image: eqalpha/keydb:alpine_x86_64_v6.3.3
+    # run.sh sets these to test with Valkey instead
+    image: ${E2E_REDIS_IMAGE:-eqalpha/keydb:alpine_x86_64_v6.3.3}
     network_mode: service:network
-    command: keydb-server --requirepass e2e-password
+    command: ${E2E_REDIS_SERVER:-keydb}-server --requirepass e2e-password
     mem_limit: 512m
     depends_on: [network]
     healthcheck:
-      test: keydb-cli -a e2e-password ping | grep PONG
+      test: ${E2E_REDIS_SERVER:-keydb}-cli -a e2e-password ping | grep PONG
       interval: 2s
       retries: 60
 
