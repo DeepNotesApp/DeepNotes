@@ -47,6 +47,9 @@ const baseProcedure = publicProcedure.input(
           : email.toLowerCase(),
       ),
     loginHash: z.instanceof(Uint8Array),
+    // Derived from the address with its capital letters, which only matters for
+    // the accounts listed in EMAIL_CASE_SENSITIVITY_EXCEPTIONS
+    caseSensitiveLoginHash: z.instanceof(Uint8Array).optional(),
     rememberSession: z.boolean(),
 
     authenticatorToken: z.string().optional(),
@@ -131,17 +134,40 @@ export async function login({
       decryptUserRehashedLoginHash(user.encrypted_rehashed_login_hash),
     );
 
-    const passwordValues = derivePasswordValues({
-      password: input.loginHash,
-      salt: passwordHashValues.saltBytes,
-    });
+    const checkLoginHash = (loginHash: Uint8Array) => {
+      const passwordValues = derivePasswordValues({
+        password: loginHash,
+        salt: passwordHashValues.saltBytes,
+      });
 
-    const passwordIsCorrect = sodium.memcmp(
-      passwordValues.hash,
-      passwordHashValues.hashBytes,
-    );
+      return {
+        passwordValues,
+        isCorrect: sodium.memcmp(
+          passwordValues.hash,
+          passwordHashValues.hashBytes,
+        ),
+      };
+    };
 
-    if (!passwordIsCorrect) {
+    let { passwordValues, isCorrect } = checkLoginHash(input.loginHash);
+
+    let usedCaseSensitiveLoginHash = false;
+
+    // The address only still has capital letters if it's one of the exceptions
+
+    if (
+      !isCorrect &&
+      input.caseSensitiveLoginHash != null &&
+      input.email !== input.email.toLowerCase()
+    ) {
+      ({ passwordValues, isCorrect } = checkLoginHash(
+        input.caseSensitiveLoginHash,
+      ));
+
+      usedCaseSensitiveLoginHash = isCorrect;
+    }
+
+    if (!isCorrect) {
       await _incrementFailedLoginAttempts({
         redis: ctx.redis,
 
@@ -220,6 +246,8 @@ export async function login({
       sessionId,
 
       sessionKey,
+
+      usedCaseSensitiveLoginHash,
 
       personalGroupId: user.personal_group_id,
 

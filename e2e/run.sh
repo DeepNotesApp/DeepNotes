@@ -69,6 +69,14 @@ browser basic.js
 browser key-arrives-last.js
 browser account.js
 
+# Registration always lowercases, so turn the new account into an old one
+browser legacy-email.js register
+legacy=Legacy.Case@Example.com
+hash_of() { echo "hmac('$1', 'e2e-email-secret', 'sha256')"; }
+sql "update users set email_hash = $(hash_of "$legacy")
+  where email_hash = $(hash_of "${legacy,,}")" >/dev/null
+browser legacy-email.js login
+
 # Page history and key rotation only happen after a while, so move the dates back
 page_id="$(sed -n 's|.*"pageUrl": ".*/pages/\([^"?#]*\).*|\1|p' "$E2E_OUTPUT/state.json")"
 page="from pages where id = '$page_id'"

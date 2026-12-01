@@ -46,14 +46,17 @@ export async function derivePasswordValues(input: {
 export async function deriveUserValues(input: {
   email: string;
   password: string;
+  keepEmailCase?: boolean;
 }) {
+  // Keys are derived from the lowercase address, except for some old accounts.
+  // Logging in remembers whether this is one of them.
+  const keepEmailCase =
+    input.keepEmailCase ??
+    internals.storage.getItem('caseSensitiveEmail') === input.email;
+
   const emailHash = sodium.crypto_generichash(
     sodium.crypto_pwhash_SALTBYTES,
-    (process.env.EMAIL_CASE_SENSITIVITY_EXCEPTIONS ?? '')
-      .split(';')
-      .includes(input.email)
-      ? input.email
-      : input.email.toLowerCase(),
+    keepEmailCase ? input.email : input.email.toLowerCase(),
   );
 
   const passwordValues = await derivePasswordValues({

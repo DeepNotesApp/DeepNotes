@@ -23,6 +23,8 @@ export async function login(input: {
   sessionKey: Uint8Array;
 
   personalGroupId: string;
+
+  caseSensitiveEmail?: string;
 }) {
   if (input.demo) {
     internals.localStorage.setItem('demo', 'true');
@@ -37,6 +39,12 @@ export async function login(input: {
   }
 
   internals.storage.setItem('loggedIn', 'true');
+
+  if (input.caseSensitiveEmail != null) {
+    internals.storage.setItem('caseSensitiveEmail', input.caseSensitiveEmail);
+  } else {
+    internals.storage.removeItem('caseSensitiveEmail');
+  }
 
   internals.storage.setItem('userId', input.userId);
   internals.storage.setItem(

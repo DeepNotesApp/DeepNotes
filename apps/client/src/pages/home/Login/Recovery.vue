@@ -45,8 +45,7 @@
 </template>
 
 <script setup lang="ts">
-import { login } from 'src/code/areas/auth/login';
-import { deriveUserValues } from 'src/code/crypto';
+import { logInWithPassword } from 'src/code/areas/auth/password-login';
 import { handleError } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
 
@@ -59,25 +58,12 @@ const recoveryCode = ref('');
 
 async function onSubmit() {
   try {
-    const derivedKeys = await deriveUserValues({
+    await logInWithPassword({
       email: email.value,
       password: password.value,
-    });
-
-    const response = await trpcClient.sessions.login.mutate({
-      email: email.value,
-      loginHash: derivedKeys.loginHash,
       rememberSession: rememberSession.value,
 
       recoveryCode: recoveryCode.value,
-    });
-
-    await login({
-      ...response,
-
-      rememberSession: rememberSession.value,
-
-      masterKey: derivedKeys.masterKey,
     });
   } catch (error: any) {
     handleError(error);

@@ -104,8 +104,7 @@
 <script setup lang="ts">
 import { maxEmailLength, w3cEmailRegex } from '@stdlib/misc';
 import { enterDemo } from 'src/code/areas/auth/demo';
-import { login } from 'src/code/areas/auth/login';
-import { deriveUserValues } from 'src/code/crypto';
+import { logInWithPassword } from 'src/code/areas/auth/password-login';
 import { handleError } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
 
@@ -167,27 +166,10 @@ async function onSubmit() {
       throw new Error('Empty password.');
     }
 
-    // Compute password hash
-
-    const derivedKeys = await deriveUserValues({
+    await logInWithPassword({
       email: email.value,
       password: password.value,
-    });
-
-    // Login
-
-    const response = await trpcClient.sessions.login.mutate({
-      email: email.value,
-      loginHash: derivedKeys.loginHash,
       rememberSession: rememberSession.value,
-    });
-
-    await login({
-      ...response,
-
-      rememberSession: rememberSession.value,
-
-      masterKey: derivedKeys.masterKey,
     });
   } catch (error: any) {
     if (

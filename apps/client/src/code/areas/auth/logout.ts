@@ -14,6 +14,7 @@ export async function logout() {
 
   internals.sessionStorage.removeItem('demo');
 
+  internals.storage.removeItem('caseSensitiveEmail');
   internals.storage.removeItem('userId');
   internals.storage.removeItem('sessionId');
   internals.storage.removeItem('personalGroupId');
