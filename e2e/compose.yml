@@ -8,6 +8,8 @@ x-server: &server
   environment:
     # LOCK_BACKEND=postgres runs the whole test with locks kept in Postgres
     LOCK_BACKEND: ${LOCK_BACKEND:-redis}
+    # PAGE_UPDATES_BACKEND=postgres saves collab updates in Postgres at once
+    PAGE_UPDATES_BACKEND: ${PAGE_UPDATES_BACKEND:-redis}
     # Set these to run the whole test through connection URLs instead
     REDIS_URL: ${REDIS_URL:-}
     POSTGRES_URL: ${POSTGRES_URL:-}

@@ -9,6 +9,11 @@ export async function getAllPageUpdates(
   pageId: string,
   redis: Redis | Cluster,
 ): Promise<[number, Uint8Array][]> {
+  // PAGE_UPDATES_BACKEND=postgres: every update is stored at once, with no Redis copy
+  if (process.env.PAGE_UPDATES_BACKEND === 'postgres') {
+    return await getStoredPageUpdates(pageId);
+  }
+
   const [updateCacheItems, updateBufferItems] = await Promise.all([
     redis.lrangeBuffer(`page-update-cache:{${pageId}}`, 0, -1),
     redis.lrangeBuffer(`page-update-buffer:{${pageId}}`, 0, -1),
@@ -36,15 +41,7 @@ export async function getAllPageUpdates(
       .sort(([updateIndexA], [updateIndexB]) => updateIndexA - updateIndexB);
   }
 
-  const dbPageUpdates = (
-    await PageUpdateModel.query()
-      .where('page_id', pageId)
-      .orderBy('index')
-      .select('index', 'encrypted_data')
-  ).map<[number, Uint8Array]>((pageUpdate) => [
-    parseInt(pageUpdate.index as any),
-    pageUpdate.encrypted_data,
-  ]);
+  const dbPageUpdates = await getStoredPageUpdates(pageId);
 
   if (dbPageUpdates.length > 0) {
     await redis
@@ -63,4 +60,18 @@ export async function getAllPageUpdates(
   return dbPageUpdates
     .concat(bufferPageUpdates)
     .sort(([updateIndexA], [updateIndexB]) => updateIndexA - updateIndexB);
+}
+
+async function getStoredPageUpdates(
+  pageId: string,
+): Promise<[number, Uint8Array][]> {
+  return (
+    await PageUpdateModel.query()
+      .where('page_id', pageId)
+      .orderBy('index')
+      .select('index', 'encrypted_data')
+  ).map<[number, Uint8Array]>((pageUpdate) => [
+    parseInt(pageUpdate.index as any),
+    pageUpdate.encrypted_data,
+  ]);
 }
