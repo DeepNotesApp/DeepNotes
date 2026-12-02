@@ -10,6 +10,8 @@ x-server: &server
     LOCK_BACKEND: ${LOCK_BACKEND:-redis}
     # PAGE_UPDATES_BACKEND=postgres saves collab updates in Postgres at once
     PAGE_UPDATES_BACKEND: ${PAGE_UPDATES_BACKEND:-redis}
+    # DATA_CACHE_BACKEND=none reads the data straight from Postgres
+    DATA_CACHE_BACKEND: ${DATA_CACHE_BACKEND:-redis}
     # Set these to run the whole test through connection URLs instead
     REDIS_URL: ${REDIS_URL:-}
     POSTGRES_URL: ${POSTGRES_URL:-}

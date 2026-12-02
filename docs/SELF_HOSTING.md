@@ -24,6 +24,7 @@ Copy `template.env` to `.env` (or set the same names in your host). Every servic
 - **Redis:** set `REDIS_URL` (`rediss://` for TLS), or `KEYDB_HOSTS` and `KEYDB_PASSWORD`.
 - **Locks:** `LOCK_BACKEND=redis` (default) or `postgres`. Postgres locks create a small `locks` table by themselves, so the database user needs `CREATE` rights.
 - **Page updates:** `PAGE_UPDATES_BACKEND=redis` (default) buffers edits in Redis and saves them to Postgres every few seconds. `postgres` saves every edit at once and needs no Redis for them, at the cost of one database write per edit. Set it the same on `app-server` and `collab-server`, and don't switch a running system without draining first: edits still in the Redis buffer would not be read afterwards.
+- **Data cache:** `DATA_CACHE_BACKEND=redis` (default) keeps a copy of frequently read data (roles, plans, sessions) in Redis. `none` skips it: every read that misses the in-process cache goes to Postgres, mostly primary-key lookups. Set it the same on all services. Hot fields still use the in-process cache, so it is a latency cost, not a correctness one; it was not measured under load.
 - **Mail:** at least one of Amazon SES, Brevo or Mailjet, unless `SEND_EMAILS=false`.
 
 ## 2. Database
@@ -66,7 +67,7 @@ The scheduler can run two ways:
 
 ## 5. What is still not provider-free
 
-- **Redis is required.** Even with `LOCK_BACKEND=postgres` and `PAGE_UPDATES_BACKEND=postgres`, Redis still holds the data cache, pub/sub between server instances (also used for realtime and collab messages) and rate limits. Removing it is planned in slices; it is not a setting.
+- **Redis is required.** Even with `LOCK_BACKEND=postgres` and `PAGE_UPDATES_BACKEND=postgres`, Redis still holds the data cache (unless `DATA_CACHE_BACKEND=none`), pub/sub between server instances (also used for realtime and collab messages) and rate limits. Removing it is planned in slices; it is not a setting.
 - **Always-on servers.** The three servers keep WebSockets and in-process state, so they cannot run on request-scoped serverless (Lambda, plain Workers) as they are. Cloudflare Containers or Durable Objects would need code changes.
 - **Cost floor** with the cheapest hosted pieces: a free Postgres, a free-tier Redis, the static client at no cost and three small always-on containers.
 
