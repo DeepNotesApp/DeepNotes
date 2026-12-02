@@ -5,6 +5,9 @@
 x-server: &server
   network_mode: service:network
   env_file: test.env
+  environment:
+    # LOCK_BACKEND=postgres runs the whole test with locks kept in Postgres
+    LOCK_BACKEND: ${LOCK_BACKEND:-redis}
   mem_limit: 1g
   # Two instances per service exercise cross-instance messaging without
   # starting one process per host CPU

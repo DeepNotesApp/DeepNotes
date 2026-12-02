@@ -1,8 +1,18 @@
 import type { RedlockAbortSignal } from 'redlock';
-import type Redlock from 'redlock';
+
+export type { RedlockAbortSignal };
+
+/** The part of Redlock that `usingLocks` needs; also implemented by PostgresLocker. */
+export interface Locker {
+  using<T>(
+    resources: string[],
+    duration: number,
+    routine: (signal: RedlockAbortSignal) => Promise<T>,
+  ): Promise<T>;
+}
 
 export function usingLocks<TResult>(
-  redlock: Redlock,
+  redlock: Locker,
   resources: string[][],
   routine: (signals: RedlockAbortSignal[]) => Promise<TResult>,
   signals: RedlockAbortSignal[] = [],
@@ -28,3 +38,5 @@ export function checkRedlockSignalAborted(signals: RedlockAbortSignal[] = []) {
     }
   }
 }
+
+export * from './postgres-locker';

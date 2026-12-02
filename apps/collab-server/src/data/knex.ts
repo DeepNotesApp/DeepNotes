@@ -28,4 +28,6 @@ export const initKnex = once(() => {
   });
 
   Model.knex(knex as any);
+
+  return knex;
 });
