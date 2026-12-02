@@ -94,7 +94,7 @@ export async function changeEmailStep1({
 
   const failuresKey = `email-change-code-failures:${ctx.userId}`;
 
-  if (Number(await ctx.redis.get(failuresKey)) >= MAX_CODE_FAILURES) {
+  if ((await ctx.rateLimits.peek(failuresKey)).count >= MAX_CODE_FAILURES) {
     throw new TRPCError({
       code: 'TOO_MANY_REQUESTS',
       message: 'Too many invalid verification codes. Try again tomorrow.',
@@ -102,11 +102,7 @@ export async function changeEmailStep1({
   }
 
   if (user?.email_verification_code !== input.emailVerificationCode) {
-    await ctx.redis
-      .multi()
-      .incr(failuresKey)
-      .expire(failuresKey, 24 * 60 * 60)
-      .exec();
+    await ctx.rateLimits.hit(failuresKey, 24 * 60 * 60, true);
 
     throw new TRPCError({
       code: 'BAD_REQUEST',

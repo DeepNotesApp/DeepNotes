@@ -25,6 +25,7 @@ Copy `template.env` to `.env` (or set the same names in your host). Every servic
 - **Locks:** `LOCK_BACKEND=redis` (default) or `postgres`. Postgres locks create a small `locks` table by themselves, so the database user needs `CREATE` rights.
 - **Page updates:** `PAGE_UPDATES_BACKEND=redis` (default) buffers edits in Redis and saves them to Postgres every few seconds. `postgres` saves every edit at once and needs no Redis for them, at the cost of one database write per edit. Set it the same on `app-server` and `collab-server`, and don't switch a running system without draining first: edits still in the Redis buffer would not be read afterwards.
 - **Data cache:** `DATA_CACHE_BACKEND=redis` (default) keeps a copy of frequently read data (roles, plans, sessions) in Redis. `none` skips it: every read that misses the in-process cache goes to Postgres, mostly primary-key lookups. Set it the same on all services. Hot fields still use the in-process cache, so it is a latency cost, not a correctness one; it was not measured under load.
+- **Rate limits:** `RATE_LIMIT_BACKEND=redis` (default) or `postgres`. Postgres keeps login-attempt, demo, e-mail-code and look-up counters in a `rate_limits` table that creates itself. The general per-IP limit of the HTTP server (`@fastify/rate-limit`) then counts per process instead of being shared, so with `pm2 -i max` it is looser by the number of processes.
 - **Mail:** at least one of Amazon SES, Brevo or Mailjet, unless `SEND_EMAILS=false`.
 
 ## 2. Database

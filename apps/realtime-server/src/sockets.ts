@@ -22,7 +22,8 @@ import { pack, unpack } from 'msgpackr';
 import type { WebSocket } from 'ws';
 
 import { dataAbstraction } from './data/data-abstraction';
-import { getRedis, getSub } from './data/redis';
+import { getRateLimits } from './data/rate-limits';
+import { getSub } from './data/redis';
 import { allowEmailLookup } from './lookup-limit';
 import { isSettableValueSizeAllowed } from './value-size';
 
@@ -251,7 +252,8 @@ export class SocketAuxObject {
     }
 
     return (
-      this.userId != null && (await allowEmailLookup(getRedis(), this.userId))
+      this.userId != null &&
+      (await allowEmailLookup(getRateLimits(), this.userId))
     );
   }
 

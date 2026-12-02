@@ -1,7 +1,7 @@
 import type { inferAsyncReturnType } from '@trpc/server';
 import type { CreateFastifyContextOptions } from '@trpc/server/adapters/fastify';
 import { dataAbstraction } from 'src/data/data-abstraction';
-import { getRedis } from 'src/data/redis';
+import { getRateLimits } from 'src/data/rate-limits';
 import { usingLocks } from 'src/data/redlock';
 import { stripe } from 'src/stripe';
 import {
@@ -19,7 +19,7 @@ export function createContext({ req, res }: CreateFastifyContextOptions) {
     req,
     res,
 
-    redis: getRedis(),
+    rateLimits: getRateLimits(),
     dataAbstraction: dataAbstraction(),
 
     usingLocks,

@@ -1,3 +1,4 @@
+import type { RateLimitStore } from '@deeplib/data';
 import { hashUserEmail } from '@deeplib/data';
 import type { DeviceModel } from '@deeplib/db';
 import { UserModel } from '@deeplib/db';
@@ -8,10 +9,8 @@ import {
   getPasswordHashValues,
 } from '@stdlib/crypto';
 import type { DataTransaction } from '@stdlib/data';
-import { allAsyncProps, w3cEmailRegex } from '@stdlib/misc';
+import { w3cEmailRegex } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import type { Cluster } from 'ioredis';
-import type { Redis } from 'ioredis';
 import sodium from 'libsodium-wrappers-sumo';
 import { once } from 'lodash';
 import { nanoid } from 'nanoid';
@@ -72,7 +71,7 @@ export async function login({
     // Check for excessive failed login attempts
 
     const failedLoginAttempts = await _checkFailedLoginAttempts({
-      redis: ctx.redis,
+      limits: ctx.rateLimits,
 
       ip: getClientIp(ctx.req),
       email: input.email,
@@ -116,7 +115,7 @@ export async function login({
 
     if (user == null) {
       await _incrementFailedLoginAttempts({
-        redis: ctx.redis,
+        limits: ctx.rateLimits,
 
         ip: getClientIp(ctx.req),
         email: input.email,
@@ -169,7 +168,7 @@ export async function login({
 
     if (!isCorrect) {
       await _incrementFailedLoginAttempts({
-        redis: ctx.redis,
+        limits: ctx.rateLimits,
 
         ip: getClientIp(ctx.req),
         email: input.email,
@@ -214,7 +213,7 @@ export async function login({
         email: input.email,
         ip: getClientIp(ctx.req),
 
-        redis: ctx.redis,
+        limits: ctx.rateLimits,
 
         user,
 
@@ -278,43 +277,26 @@ function _emailAttemptsKey(email: string) {
 }
 
 async function _checkFailedLoginAttempts(input: {
-  redis: Redis | Cluster;
+  limits: RateLimitStore;
 
   ip: string;
   email: string;
 }) {
-  const {
-    emailFailedLoginAttemptsStr,
-    emailFailedLoginAttemptsTTL,
-    ipFailedLoginAttemptsStr,
-    ipFailedLoginAttemptsTTL,
-  } = await allAsyncProps({
-    emailFailedLoginAttemptsStr:
-      input.email === 'demo'
-        ? Promise.resolve('0')
-        : input.redis.get(_emailAttemptsKey(input.email)),
-    emailFailedLoginAttemptsTTL:
-      input.email === 'demo'
-        ? Promise.resolve(0)
-        : input.redis.ttl(_emailAttemptsKey(input.email)),
+  const [emailAttempts, ipAttempts] = await Promise.all([
+    input.email === 'demo'
+      ? Promise.resolve({ count: 0, ttlSeconds: 0 })
+      : input.limits.peek(_emailAttemptsKey(input.email)),
+    input.limits.peek(`ip-failed-login-attempts:${input.ip}`),
+  ]);
 
-    ipFailedLoginAttemptsStr: input.redis.get(
-      `ip-failed-login-attempts:${input.ip}`,
-    ),
-    ipFailedLoginAttemptsTTL: input.redis.ttl(
-      `ip-failed-login-attempts:${input.ip}`,
-    ),
-  });
-
-  const numFailedEmailLoginAttempts =
-    parseInt(emailFailedLoginAttemptsStr!) || 0;
-  const numFailedIPLoginAttempts = parseInt(ipFailedLoginAttemptsStr!) || 0;
+  const numFailedEmailLoginAttempts = emailAttempts.count;
+  const numFailedIPLoginAttempts = ipAttempts.count;
 
   const excessive =
     Math.max(numFailedEmailLoginAttempts, numFailedIPLoginAttempts) >= 4;
 
   const loginBlockTTL = Math.ceil(
-    Math.max(emailFailedLoginAttemptsTTL, ipFailedLoginAttemptsTTL) / 60,
+    Math.max(emailAttempts.ttlSeconds, ipAttempts.ttlSeconds) / 60,
   );
 
   return {
@@ -325,17 +307,14 @@ async function _checkFailedLoginAttempts(input: {
 }
 
 async function _incrementFailedLoginAttempts(input: {
-  redis: Redis | Cluster;
+  limits: RateLimitStore;
 
   email: string;
   ip: string;
 }) {
   await Promise.all([
-    input.redis.incr(_emailAttemptsKey(input.email)),
-    input.redis.expire(_emailAttemptsKey(input.email), 15 * 60),
-
-    input.redis.incr(`ip-failed-login-attempts:${input.ip}`),
-    input.redis.expire(`ip-failed-login-attempts:${input.ip}`, 15 * 60),
+    input.limits.hit(_emailAttemptsKey(input.email), 15 * 60, true),
+    input.limits.hit(`ip-failed-login-attempts:${input.ip}`, 15 * 60, true),
   ]);
 }
 
@@ -377,7 +356,7 @@ async function _checkTwoFactorAuth(
       return;
     } else {
       await _incrementFailedLoginAttempts({
-        redis: input.redis,
+        limits: input.limits,
 
         ip: input.ip,
         email: input.email,
@@ -410,7 +389,7 @@ async function _checkTwoFactorAuth(
     }
 
     await _incrementFailedLoginAttempts({
-      redis: input.redis,
+      limits: input.limits,
 
       ip: input.ip,
       email: input.email,

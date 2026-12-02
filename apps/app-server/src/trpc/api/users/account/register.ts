@@ -58,7 +58,7 @@ export async function register({
           code: 'CONFLICT',
         });
       } else {
-        await withVerificationEmailCooldown(ctx.redis, input.email, () =>
+        await withVerificationEmailCooldown(ctx.rateLimits, input.email, () =>
           sendRegistrationEmail({
             email: input.email,
             emailVerificationCode: user!.email_verification_code,

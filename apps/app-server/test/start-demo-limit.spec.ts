@@ -19,9 +19,9 @@ for (const [index, name] of [
 
 describe('starting a demo', () => {
   async function run(count: number) {
-    const incr = vi.fn(async () => count);
+    const hit = vi.fn(async () => count);
     const ctx = {
-      redis: { incr, ttl: vi.fn(async () => 100), expire: vi.fn() },
+      rateLimits: { hit },
       req: { headers: {}, socket: { remoteAddress: IP } },
     };
 
@@ -31,16 +31,16 @@ describe('starting a demo', () => {
 
     return {
       limit: DEMO_ACCOUNTS_PER_IP,
-      incr,
+      hit,
       result: startDemo({ ctx, input: {} } as any),
     };
   }
 
   it('is refused before anything is created once the address is over its limit', async () => {
-    const { limit, incr, result } = await run(21);
+    const { limit, hit, result } = await run(21);
 
     expect(limit).toBe(20);
     await expect(result).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
-    expect(incr).toHaveBeenCalledWith(`demo-accounts:${IP}`);
+    expect(hit).toHaveBeenCalledWith(`demo-accounts:${IP}`, 3600);
   });
 });
