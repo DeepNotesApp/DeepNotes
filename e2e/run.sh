@@ -58,6 +58,15 @@ check() {
   fi
 }
 
+# For things the servers do a moment after the browser is done
+eventually() {
+  for _ in $(seq 30); do
+    "$@" && return 0
+    sleep 1
+  done
+  return 1
+}
+
 # Makes the servers read what was changed directly in the database
 reload_servers() {
   for _ in $(seq 30); do
@@ -91,8 +100,10 @@ sql "update users set plan = 'pro';
     next_snapshot_update_index = 0" >/dev/null
 reload_servers
 browser read.js
-check "a page snapshot was saved" \
+snapshot_saved() {
   test "$(sql "select count(*) from page_snapshots where page_id = '$page_id'")" -ge 1
+}
+check "a page snapshot was saved" eventually snapshot_saved
 
 keys() {
   sql "select md5(encrypted_symmetric_keyring) $page"
