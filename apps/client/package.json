@@ -38,7 +38,7 @@
     "@tiptap/extension-youtube": "^2.1.12",
     "@tiptap/starter-kit": "^2.1.12",
     "@tiptap/vue-3": "^2.1.12",
-    "@trpc/client": "^10.43.1",
+    "@trpc/client": "^10.45.4",
     "@vueuse/core": "^10.5.0",
     "@zxcvbn-ts/core": "^3.0.4",
     "@zxcvbn-ts/language-common": "^3.0.4",
