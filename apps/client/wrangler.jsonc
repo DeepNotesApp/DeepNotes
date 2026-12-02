@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "deepnotes-client",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./dist/spa",
+    // Unknown paths get index.html, so client-side routes like /login work
+    "not_found_handling": "single-page-application"
+  }
+}

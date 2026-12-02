@@ -23,3 +23,6 @@ keydb_data
 /.turbo
 # Browser test output
 e2e/output/
+
+# Cloudflare local state
+.wrangler/

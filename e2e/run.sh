@@ -17,7 +17,15 @@ fi
 mkdir -p "$E2E_OUTPUT"
 rm -f "$E2E_OUTPUT"/*.png "$E2E_OUTPUT"/*.log "$E2E_OUTPUT"/state.json
 
-compose() { docker compose -p deepnotes-e2e -f compose.yml --profile test "$@"; }
+# E2E_CLIENT=spa tests the client built as static files (what Cloudflare serves)
+CLIENT=client
+PROFILES=(--profile test)
+if [ "${E2E_CLIENT:-}" = spa ]; then
+  CLIENT=client-spa
+  PROFILES+=(--profile spa)
+fi
+
+compose() { docker compose -p deepnotes-e2e -f compose.yml "${PROFILES[@]}" "$@"; }
 
 finish() {
   status=$?
@@ -35,7 +43,7 @@ if [ -z "${E2E_NO_BUILD:-}" ]; then
 fi
 trap finish EXIT
 
-compose up -d --wait postgres keydb app-server realtime-server collab-server scheduler client
+compose up -d --wait postgres keydb app-server realtime-server collab-server scheduler "$CLIENT"
 
 browser() { compose run --rm -T browser node "$@"; }
 
