@@ -1,0 +1,74 @@
+# Hosting DeepNotes
+
+DeepNotes does not need a VPS, Dokploy or any particular host. It needs five things, and each can come from a different provider.
+
+| Piece | What it is | Cheap options |
+|---|---|---|
+| Web client | Static files (`apps/client/dist/spa`) | Cloudflare Workers static assets, Pages, Netlify, any bucket + CDN |
+| `app-server` | HTTP API (tRPC), port `APP_SERVER_PORT` | Any container host (Fly.io, Railway, Render, Cloud Run, a VM) |
+| `realtime-server` | WebSocket, port `REALTIME_SERVER_PORT` | Same, with WebSocket support |
+| `collab-server` | WebSocket, port `COLLAB_SERVER_PORT` | Same, with WebSocket support |
+| `scheduler` | Clean-up jobs, no port | A container, or any cron running it with `--once` |
+| Postgres 15+ | All persistent data | Neon, Supabase, Aiven, RDS, your own |
+| Redis-compatible | Cache, pub/sub, collab edit buffer, rate limits | Upstash, Redis Cloud, Aiven Valkey, KeyDB, Valkey |
+
+Status: the pieces below are tested locally with Docker (`bash e2e/run.sh`). They are **not** tested against any specific hosted provider, so check the notes on each one.
+
+## 1. Settings
+
+Copy `template.env` to `.env` (or set the same names in your host). Every service reads the same names.
+
+- **Secrets:** `ACCESS_SECRET`, `REFRESH_SECRET`, `USER_EMAIL_SECRET` and every `*_ENCRYPTION_KEY` must be replaced with your own random values (the 32-byte keys are base64). Losing or changing an encryption key makes the data it protects unreadable, so back them up.
+- **URLs:** `CLIENT_URL`, `APP_SERVER_URL`, `REALTIME_SERVER_URL` and `COLLAB_SERVER_URL` are the public URLs. The client has them built in (section 2), so a change needs a rebuild.
+- **Postgres:** set `POSTGRES_URL` (the connection string your provider gives you), or the separate `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DATABASE`. `POSTGRES_SSL` is on unless set to `false`. Set `POSTGRES_POOL_MAX` low (for example 3) on plans with few connections: each service opens its own pool, and `pm2 -i max` multiplies that by the CPU count.
+- **Redis:** set `REDIS_URL` (`rediss://` for TLS), or `KEYDB_HOSTS` and `KEYDB_PASSWORD`.
+- **Locks:** `LOCK_BACKEND=redis` (default) or `postgres`. Postgres locks create a small `locks` table by themselves, so the database user needs `CREATE` rights.
+- **Mail:** at least one of Amazon SES, Brevo or Mailjet, unless `SEND_EMAILS=false`.
+
+## 2. Database
+
+Run `postgres-init.sql` once on an empty database (`psql "$POSTGRES_URL" -f postgres-init.sql`). It is a schema-only script and has no migration tool behind it yet.
+
+Caveat: it was last checked against the code by comparing column names and by running the browser test on it. Indexes and constraints that exist only in the original production database are not covered. If you are migrating an existing production database, never run this script on it.
+
+## 3. Web client on Cloudflare
+
+Build with your own URLs, then upload the output:
+
+```console
+HOST=example.com CLIENT_PORT=443 \
+APP_SERVER_URL=https://api.example.com/trpc \
+REALTIME_SERVER_URL=wss://realtime.example.com \
+COLLAB_SERVER_URL=wss://collab.example.com \
+pnpm --filter @deepnotes/client run build:spa
+cd apps/client && pnpm dlx wrangler deploy
+```
+
+`apps/client/wrangler.jsonc` serves `dist/spa` as static assets and sends unknown paths to `index.html`, so routes like `/login` work. `apps/client/public/_headers` sets the security headers. Untested against a real Cloudflare account. The variables are the public ones listed in `PUBLIC_ENV` in `apps/client/quasar.config.js`; `e2e/client-spa.Dockerfile` is a working example. Also set `SEND_EMAILS` to match the servers, and leave `DEV` unset.
+
+Limit of the static build: it has no server rendering, so there is no per-page SEO. Marketing pages are not pre-rendered yet.
+
+## 4. Servers
+
+Each service has a Dockerfile (`apps/<service>/Dockerfile`) that builds from the repository root:
+
+```console
+docker build -f apps/app-server/Dockerfile -t deepnotes-app-server .
+```
+
+The images start with `pm2 -i max`. On small hosts that means one process per CPU, each with its own database pool (see `POSTGRES_POOL_MAX`). Realtime and collab use WebSockets, so the host or load balancer must support them. Cross-instance messaging goes through Redis (tested with two instances per service).
+
+The scheduler can run two ways:
+
+- As a container, with `node index.js`: it repeats its jobs on its own timers.
+- From any cron, with `node index.js --once`: it runs every job once and exits. Run it about every 5 minutes.
+
+## 5. What is still not provider-free
+
+- **Redis is required.** Even with `LOCK_BACKEND=postgres`, Redis still holds the data cache, pub/sub between server instances (also used for realtime updates), the collab edit buffer and rate limits. Removing it is planned in slices; it is not a setting.
+- **Always-on servers.** The three servers keep WebSockets and in-process state, so they cannot run on request-scoped serverless (Lambda, plain Workers) as they are. Cloudflare Containers or Durable Objects would need code changes.
+- **Cost floor** with the cheapest hosted pieces: a free Postgres, a free-tier Redis, the static client at no cost and three small always-on containers.
+
+## 6. Check it works
+
+`bash e2e/run.sh` builds all images and drives the app with a real browser (needs only Docker). It is the quickest way to confirm a change did not break hosting. It also runs with only URLs set: `REDIS_URL=… POSTGRES_URL=… bash e2e/run.sh`.
