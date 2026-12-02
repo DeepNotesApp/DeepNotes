@@ -54,8 +54,6 @@ declare namespace NodeJS {
     SES_SECRET_ACCESS_KEY?: string;
     SES_CONFIGURATION_SET?: string;
 
-    SENDGRID_API_KEY: string;
-
     STRIPE_SECRET_KEY: string;
     STRIPE_WEBHOOK_SECRET: string;
     STRIPE_MONTHLY_PRICE_ID: string;

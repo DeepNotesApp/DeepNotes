@@ -7,7 +7,6 @@ import { sendSesMail } from './ses';
 
 export { sendBrevoMail } from './brevo';
 export { sendMailjetMail } from './mailjet';
-export { sendSendGridMail } from './send-grid';
 export { sendSesMail } from './ses';
 
 export interface MailOptions {
