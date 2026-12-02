@@ -2,8 +2,9 @@ import { dataHashes } from '@deeplib/data';
 import { DataAbstraction } from '@stdlib/data';
 import { once } from 'lodash';
 
-import { getRedis, getSub } from './redis';
+import { getPubSub } from './pubsub';
+import { getRedis } from './redis';
 
 export const dataAbstraction = once(
-  () => new DataAbstraction(dataHashes, getRedis(), getSub()),
+  () => new DataAbstraction(dataHashes, getRedis(), getPubSub()),
 );

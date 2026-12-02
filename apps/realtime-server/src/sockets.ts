@@ -23,7 +23,7 @@ import type { WebSocket } from 'ws';
 
 import { dataAbstraction } from './data/data-abstraction';
 import { getRateLimits } from './data/rate-limits';
-import { getSub } from './data/redis';
+import { getPubSub } from './data/pubsub';
 import { allowEmailLookup } from './lookup-limit';
 import { isSettableValueSizeAllowed } from './value-size';
 
@@ -120,9 +120,9 @@ export class SocketAuxObject {
         throw new Error('Invalid session.');
       }
 
-      getSub().on('messageBuffer', this._handleUserNotification);
+      getPubSub().on('messageBuffer', this._handleUserNotification);
 
-      await getSub().subscribe(`user-notification:${this.userId}`);
+      await getPubSub().subscribe(`user-notification:${this.userId}`);
     }
 
     this._setupPromise.resolve();
@@ -523,9 +523,9 @@ export class SocketAuxObject {
 
     // Unsubscribe from user notifications
 
-    void getSub().unsubscribe(`user-notification:${this.userId}`);
+    void getPubSub().unsubscribe(`user-notification:${this.userId}`);
 
-    getSub().off('message', this._handleUserNotification);
+    getPubSub().off('messageBuffer', this._handleUserNotification);
 
     // Remove update listeners
 

@@ -3,7 +3,7 @@ import { bytesToText, equalUint8Arrays, splitStr } from '@stdlib/misc';
 import { mainLogger } from '@stdlib/misc';
 import type { WebSocket } from 'ws';
 
-import { getSub } from './data/redis';
+import { getPubSub } from './data/pubsub';
 
 const moduleLogger = mainLogger.sub('rooms.ts');
 
@@ -33,7 +33,7 @@ export class Room {
     }
 
     this.setupPromise = (async () => {
-      await getSub().subscribe(this.name);
+      await getPubSub().subscribe(this.name);
     })();
 
     return await this.setupPromise;
@@ -66,7 +66,7 @@ export class Room {
   destroy() {
     rooms.delete(this.name);
 
-    void getSub().unsubscribe(this.name);
+    void getPubSub().unsubscribe(this.name);
   }
 }
 
@@ -86,7 +86,7 @@ export function getRoom(name: string) {
   return room;
 }
 
-getSub().on('messageBuffer', (channelBuffer: Buffer, messageBuffer: Buffer) => {
+getPubSub().on('messageBuffer', (channelBuffer: Buffer, messageBuffer: Buffer) => {
   const channelStr = bytesToText(channelBuffer);
 
   if (

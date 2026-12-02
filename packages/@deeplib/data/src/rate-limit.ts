@@ -1,16 +1,17 @@
+import type { SqlRunner } from '@stdlib/data';
 import type Redis from 'ioredis';
 import type { Cluster } from 'ioredis';
+import { Model } from 'objection';
 
-/**
- * Runs one SQL statement with `$1`-style placeholders, each used once and in
- * order, and scalar parameters only (the same shape `@stdlib/redlock` uses).
- */
-export type SqlRunner = (sql: string, params: unknown[]) => Promise<any[]>;
 
 /**
  * Counters that expire, shared across every server process. A counter's window
  * starts at its first hit.
  */
+/** Runs SQL on whichever Knex instance the models were given, when called. */
+export const modelSqlRunner: SqlRunner = (sql, params) =>
+  knexSqlRunner(Model.knex() as any)(sql, params);
+
 /** Adapts a Knex instance to `SqlRunner`. */
 export function knexSqlRunner(knex: {
   raw(sql: string, bindings: any[]): PromiseLike<{ rows: any[] }>;

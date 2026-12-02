@@ -3,7 +3,7 @@ import { randomBytes } from 'crypto';
 import Redis from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { DataAbstraction, DEFAULT_REMOTE_TTL } from '../src';
+import { DataAbstraction, DEFAULT_REMOTE_TTL, RedisPubSub } from '../src';
 
 const enabled = process.env.INTEGRATION_TESTS === 'true';
 
@@ -54,7 +54,7 @@ describe.skipIf(!enabled)('cached hash fields', () => {
         },
       } as any,
       redis,
-      sub,
+      new RedisPubSub(redis, sub),
     );
   });
 
