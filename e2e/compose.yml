@@ -12,6 +12,10 @@ x-server: &server
     PAGE_UPDATES_BACKEND: ${PAGE_UPDATES_BACKEND:-redis}
     # DATA_CACHE_BACKEND=none reads the data straight from Postgres
     DATA_CACHE_BACKEND: ${DATA_CACHE_BACKEND:-redis}
+    # E2E_NO_REDIS=1 (see run.sh) sets all of these to postgres and starts no Redis
+    PUBSUB_BACKEND: ${PUBSUB_BACKEND:-redis}
+    AWARENESS_BACKEND: ${AWARENESS_BACKEND:-redis}
+    RATE_LIMIT_BACKEND: ${RATE_LIMIT_BACKEND:-redis}
     # Set these to run the whole test through connection URLs instead
     REDIS_URL: ${REDIS_URL:-}
     POSTGRES_URL: ${POSTGRES_URL:-}

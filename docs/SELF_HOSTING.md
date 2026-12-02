@@ -25,6 +25,9 @@ Copy `template.env` to `.env` (or set the same names in your host). Every servic
 - **Locks:** `LOCK_BACKEND=redis` (default) or `postgres`. Postgres locks create a small `locks` table by themselves, so the database user needs `CREATE` rights.
 - **Page updates:** `PAGE_UPDATES_BACKEND=redis` (default) buffers edits in Redis and saves them to Postgres every few seconds. `postgres` saves every edit at once and needs no Redis for them, at the cost of one database write per edit. Set it the same on `app-server` and `collab-server`, and don't switch a running system without draining first: edits still in the Redis buffer would not be read afterwards.
 - **Data cache:** `DATA_CACHE_BACKEND=redis` (default) keeps a copy of frequently read data (roles, plans, sessions) in Redis. `none` skips it: every read that misses the in-process cache goes to Postgres, mostly primary-key lookups. Set it the same on all services. Hot fields still use the in-process cache, so it is a latency cost, not a correctness one; it was not measured under load.
+- **Rate limits:** `RATE_LIMIT_BACKEND=redis` (default) or `postgres`. Postgres keeps login-attempt, demo, e-mail-code and look-up counters in a `rate_limits` table that creates itself. The general per-IP limit of the HTTP server (`@fastify/rate-limit`) then counts per process instead of being shared, so with `pm2 -i max` it is looser by the number of processes.
+- **Messaging:** `PUBSUB_BACKEND=redis` (default) or `postgres`. Postgres uses LISTEN/NOTIFY for everything that Redis pub/sub carried: live edits, realtime updates, notifications and cache coherence between processes. Sending works through any pooler, but each process holds one **listening connection that must be direct**: transaction poolers (PgBouncer in transaction mode, Neon's pooled host, Supabase port 6543) drop LISTEN. If `POSTGRES_URL` points at a pooler, set `POSTGRES_DIRECT_URL` to the direct address. Messages over ~4 KB wait in a `pubsub_messages` table (created automatically) and are cleaned after a minute. Every process is woken for every message, which is fine for a small deployment and wasteful for a large one. Set it the same on all services.
+- **Awareness:** `AWARENESS_BACKEND=redis` (default) or `postgres`. Who is on a page (cursors) lives for 30 seconds. In Postgres it is one small write per cursor update, so it is the busiest of the Postgres backends; it was not measured.
 - **Mail:** at least one of Amazon SES, Brevo or Mailjet, unless `SEND_EMAILS=false`.
 
 ## 2. Database
@@ -67,9 +70,9 @@ The scheduler can run two ways:
 
 ## 5. What is still not provider-free
 
-- **Redis is required.** Even with `LOCK_BACKEND=postgres` and `PAGE_UPDATES_BACKEND=postgres`, Redis still holds the data cache (unless `DATA_CACHE_BACKEND=none`), pub/sub between server instances (also used for realtime and collab messages) and rate limits. Removing it is planned in slices; it is not a setting.
+- **Redis is optional.** Set `LOCK_BACKEND`, `PAGE_UPDATES_BACKEND`, `DATA_CACHE_BACKEND=none`, `PUBSUB_BACKEND`, `AWARENESS_BACKEND` and `RATE_LIMIT_BACKEND` to `postgres` (`none` for the cache) and no Redis is contacted: the browser test passes that way with no Redis container at all (`E2E_NO_REDIS=1 bash e2e/run.sh`). Cost: more load on Postgres (not measured under real traffic), the listening-connection rule above, and the HTTP server's general per-IP limit counting per process. Redis stays the better choice once traffic grows. Don't switch a running system without draining first (see Page updates).
 - **Always-on servers.** The three servers keep WebSockets and in-process state, so they cannot run on request-scoped serverless (Lambda, plain Workers) as they are. Cloudflare Containers or Durable Objects would need code changes.
-- **Cost floor** with the cheapest hosted pieces: a free Postgres, a free-tier Redis, the static client at no cost and three small always-on containers.
+- **Cost floor** with the cheapest hosted pieces: a free Postgres, optionally a free-tier Redis, the static client at no cost and three small always-on containers.
 
 ## 6. Check it works
 

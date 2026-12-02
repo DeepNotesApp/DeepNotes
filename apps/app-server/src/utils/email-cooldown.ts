@@ -1,7 +1,7 @@
+import type { RateLimitStore } from '@deeplib/data';
 import { hashUserEmail } from '@deeplib/data';
 import { bytesToBase64 } from '@stdlib/base64';
 import { TRPCError } from '@trpc/server';
-import type { Cluster, Redis } from 'ioredis';
 
 const COOLDOWN_SECONDS = 60;
 
@@ -10,7 +10,7 @@ const COOLDOWN_SECONDS = 60;
  * address and minute.
  */
 export async function withVerificationEmailCooldown(
-  redis: Redis | Cluster,
+  limits: RateLimitStore,
   email: string,
   send: () => Promise<void>,
 ) {
@@ -18,7 +18,8 @@ export async function withVerificationEmailCooldown(
     hashUserEmail(email),
   )}`;
 
-  if ((await redis.set(key, '1', 'EX', COOLDOWN_SECONDS, 'NX')) == null) {
+  // The first hit in the window claims the cooldown; later ones are refused
+  if ((await limits.hit(key, COOLDOWN_SECONDS)) > 1) {
     throw new TRPCError({
       code: 'TOO_MANY_REQUESTS',
       message:
@@ -30,7 +31,7 @@ export async function withVerificationEmailCooldown(
     await send();
   } catch (error) {
     // Nothing was sent, so don't make the person wait
-    await redis.del(key);
+    await limits.clear(key);
 
     throw error;
   }

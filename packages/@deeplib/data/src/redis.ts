@@ -7,6 +7,9 @@ export function createRedisInstance() {
     return new Redis(process.env.REDIS_URL, {
       // A provider across the internet needs more than the local 500 ms
       connectTimeout: 5000,
+      // Connect on first use, so a deployment that never needs Redis never
+      // dials it (every backend can be moved to Postgres)
+      lazyConnect: true,
       maxRetriesPerRequest: 1,
 
       showFriendlyErrorStack: !!process.env.DEV,
@@ -30,6 +33,8 @@ export function createRedisInstance() {
           maxRetriesPerRequest: 1,
         },
 
+        lazyConnect: true,
+
         scaleReads: 'master',
 
         showFriendlyErrorStack: !!process.env.DEV,
@@ -43,6 +48,7 @@ export function createRedisInstance() {
 
       connectTimeout: 500,
       maxRetriesPerRequest: 1,
+      lazyConnect: true,
 
       showFriendlyErrorStack: !!process.env.DEV,
     });

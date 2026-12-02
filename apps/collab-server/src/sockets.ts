@@ -17,7 +17,9 @@ import type { IncomingMessage } from 'http';
 import { decoding, encoding } from 'lib0';
 import type { WebSocket } from 'ws';
 
+import { getAwarenessStore } from './data/awareness';
 import { dataAbstraction } from './data/data-abstraction';
+import { getPubSub } from './data/pubsub';
 import { getRedis } from './data/redis';
 import { bufferizePageUpdate } from './data/redis/bufferize-page-update';
 import { flushPageUpdateBuffer } from './data/redis/flush-page-update-buffer';
@@ -374,11 +376,7 @@ export class SocketAuxObject {
 
     encoding.writeVarUint(encoder, CollabMessageType.AWARENESS);
 
-    const awarenessUpdates = await getRedis().zrangebyscoreBuffer(
-      `page-awareness-buffer:{${this.room.pageId}}`,
-      Date.now(),
-      '+inf',
-    );
+    const awarenessUpdates = await getAwarenessStore().list(this.room.pageId);
 
     encoding.writeVarUint(encoder, awarenessUpdates.length);
 
@@ -448,43 +446,20 @@ export class SocketAuxObject {
     decoder: decoding.Decoder,
     message: Uint8Array,
   ) {
-    const promises: PromiseLike<any>[] = [];
-
     const numUpdates = decoding.readVarUint(decoder);
 
-    const expirationDate = Date.now() + 30 * 1000;
+    const updates: Uint8Array[] = [];
 
     for (let i = 0; i < numUpdates; i++) {
-      promises.push(
-        getRedis().zadd(
-          `page-awareness-buffer:{${this.room.pageId}}`,
-          expirationDate,
-          Buffer.from(decoding.readVarUint8Array(decoder)),
-        ),
-      );
+      updates.push(decoding.readVarUint8Array(decoder));
     }
 
-    // Remove expired awareness updates
+    await Promise.all([
+      getAwarenessStore().add(this.room.pageId, updates),
 
-    promises.push(
-      getRedis().zremrangebyscore(
-        `page-awareness-buffer:{${this.room.pageId}}`,
-        0,
-        Date.now(),
-      ),
-    );
-
-    // Reset expiration for awareness buffer
-
-    promises.push(
-      getRedis().expire(`page-awareness-buffer:{${this.room.pageId}}`, 30),
-    );
-
-    // Publish awareness message
-
-    promises.push(this._publish(message));
-
-    await Promise.all(promises);
+      // Publish awareness message
+      this._publish(message),
+    ]);
 
     moduleLogger.info(`[${this.room.name}] Awareness message received`);
   }
@@ -705,7 +680,7 @@ export class SocketAuxObject {
   private async _publish(message: Uint8Array) {
     this.room.broadcastExcept(message, this.socket);
 
-    await getRedis().publish(
+    await getPubSub().publish(
       this.room.name,
       Buffer.concat([getSelfPublisherIdBytes(), message]),
     );

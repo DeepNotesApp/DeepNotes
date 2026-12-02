@@ -18,6 +18,7 @@ import type { Logger } from 'unilogr';
 import type { DataField } from './data-field';
 import type { DataHash, DataHashes } from './data-hash';
 import { getSelfPublisherIdBytes } from './data-publishing';
+import type { PubSub } from './pubsub';
 
 export interface SimpleLRUCache {
   cache: Record<string, any>;
@@ -155,7 +156,7 @@ export class DataAbstraction<
   constructor(
     readonly dataHashes: DataHashes_,
     readonly redis: Redis | Cluster,
-    readonly sub: Redis | Cluster,
+    readonly sub: PubSub,
   ) {
     // Expiring a single hash field isn't standard: KeyDB has EXPIREMEMBER, and
     // Valkey 9 (like Redis 7.4) has HEXPIRE. Both servers are supported.
@@ -799,7 +800,7 @@ export class DataAbstraction<
             origin: params?.origin,
           });
 
-          return this.redis.publish(
+          return this.sub.publish(
             `data-update|${field.fullKey}`,
             Buffer.concat([getSelfPublisherIdBytes(), field.valueBuffer!]),
           );
@@ -845,7 +846,7 @@ export class DataAbstraction<
 
     if (Object.keys(localValues).length > 0) {
       this.addToTransaction(dtrx, () =>
-        this.redis.publish(
+        this.sub.publish(
           'local-cache-update',
           Buffer.concat([getSelfPublisherIdBytes(), pack(localValues)]),
         ),

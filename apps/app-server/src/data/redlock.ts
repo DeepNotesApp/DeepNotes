@@ -8,8 +8,8 @@ import { once } from 'lodash';
 import type { RedlockAbortSignal } from 'redlock';
 import Redlock from 'redlock';
 
-import { getRedis } from './redis';
 import { knex } from './knex';
+import { getRedis } from './redis';
 
 export const getRedlock = once((): Locker => {
   // LOCK_BACKEND=postgres keeps locks in Postgres, for hosts without Redis

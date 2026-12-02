@@ -6,7 +6,7 @@ import type {
 import { objEntries } from '@stdlib/misc';
 import { pack } from 'msgpackr';
 import { dataAbstraction } from 'src/data/data-abstraction';
-import { getRedis } from 'src/data/redis';
+import { getPubSub } from 'src/data/pubsub';
 import { z } from 'zod';
 
 export const notificationRequestSchema = z.object({
@@ -67,7 +67,7 @@ export async function notifyUsers(
                 encrypted_symmetric_key: encryptedSymmetricKey,
               });
 
-              await getRedis().publish(
+              await getPubSub().publish(
                 `user-notification:${userId}`,
                 pack({
                   id: notificationId,

@@ -72,7 +72,10 @@ export const fastify = once(async () => {
     timeWindow: 5 * 60 * 1000,
     keyGenerator: getClientIp,
 
-    redis: getRedis(),
+    // Without Redis the counters live in each process, so the limit is
+    // per process rather than shared
+    redis:
+      process.env.RATE_LIMIT_BACKEND === 'postgres' ? undefined : getRedis(),
   });
 
   // TRPC

@@ -3,7 +3,7 @@ import { randomBytes } from 'crypto';
 import Redis from 'ioredis';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { DataAbstraction } from '../src';
+import { DataAbstraction, RedisPubSub } from '../src';
 
 const enabled = process.env.INTEGRATION_TESTS === 'true';
 
@@ -48,7 +48,7 @@ describe.skipIf(!enabled)('DATA_CACHE_BACKEND', () => {
         },
       } as any,
       redis,
-      sub,
+      new RedisPubSub(redis, sub),
     );
   });
 

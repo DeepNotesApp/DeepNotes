@@ -851,6 +851,9 @@ importers:
       objection:
         specifier: 3.0.1
         version: 3.0.1(knex@2.5.1(pg@8.11.3))
+      pg:
+        specifier: ^8.11.3
+        version: 8.11.3
       unilogr:
         specifier: ^0.0.27
         version: 0.0.27

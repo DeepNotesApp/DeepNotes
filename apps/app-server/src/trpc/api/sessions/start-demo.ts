@@ -30,7 +30,7 @@ export async function startDemo({
 
   if (
     !(await consumeRateLimit(
-      ctx.redis,
+      ctx.rateLimits,
       `demo-accounts:${getClientIp(ctx.req)}`,
       DEMO_ACCOUNTS_PER_IP,
       DEMO_ACCOUNTS_WINDOW_SECONDS,
