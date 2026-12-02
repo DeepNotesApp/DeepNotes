@@ -100,6 +100,26 @@ services:
       <<: *listening
       test: ['CMD', 'node', '-e', "require('net').connect(3003, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
 
+  # E2E_CLIENT=spa bash e2e/run.sh: the client as static files, as on Cloudflare
+  client-spa:
+    <<: *server
+    profiles: [spa]
+    build:
+      context: ..
+      dockerfile: e2e/client-spa.Dockerfile
+      args:
+        HOST: localhost
+        CLIENT_PORT: '3003'
+        APP_SERVER_URL: http://localhost:3000/trpc
+        REALTIME_SERVER_URL: ws://localhost:3001
+        COLLAB_SERVER_URL: ws://localhost:3002
+    volumes:
+      - ./spa-server.mjs:/app/spa-server.mjs:ro
+    command: node spa-server.mjs
+    healthcheck:
+      <<: *listening
+      test: ['CMD', 'node', '-e', "require('net').connect(3003, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
+
   browser:
     build: browser
     network_mode: service:network

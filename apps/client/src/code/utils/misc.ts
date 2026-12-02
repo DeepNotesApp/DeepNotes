@@ -126,7 +126,7 @@ export function getNameInitials(name: string): string {
 }
 
 export function multiModePath(path: string) {
-  if (process.env.MODE === 'ssr') {
+  if (process.env.MODE === 'ssr' || process.env.VUE_ROUTER_MODE === 'history') {
     return path;
   } else {
     return `?rand=${nanoid()}#${path}`;
