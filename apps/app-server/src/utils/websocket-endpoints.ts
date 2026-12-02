@@ -1,4 +1,3 @@
-import type { SocketStream } from '@fastify/websocket';
 import { mainLogger, Resolvable } from '@stdlib/misc';
 import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import type { AnyProcedure } from '@trpc/server';
@@ -7,8 +6,15 @@ import { pack, unpack } from 'msgpackr';
 import type { RedlockAbortSignal } from 'redlock';
 import { createContext } from 'src/trpc/context';
 import { authHelper } from 'src/trpc/helpers';
+import type { WebSocket } from 'ws';
 
 const moduleLogger = mainLogger.sub('Websocket endpoints');
+
+// @fastify/websocket hands over the bare socket; closing it ends the exchange
+interface SocketStream {
+  socket: WebSocket;
+  end: () => void;
+}
 
 function sendErrorAndDisconnect(connection: SocketStream, error: string) {
   if (connection.socket.readyState !== connection.socket.OPEN) {
@@ -148,7 +154,9 @@ export function createWebsocketEndpoint<Input>(input: {
   }) => Promise<void>;
   procedures: [AnyProcedure, (...args: any) => any][];
 }) {
-  input.fastify.get(input.url, { websocket: true }, async (connection, req) => {
+  input.fastify.get(input.url, { websocket: true }, async (socket, req) => {
+    const connection: SocketStream = { socket, end: () => socket.close() };
+
     const ctxReadyPromise = new Resolvable();
 
     // Rejected when the connection fails to start, which has to be handled even
