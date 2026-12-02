@@ -1,6 +1,18 @@
 import Redis from 'ioredis';
 
 export function createRedisInstance() {
+  // One URL, as managed Redis/Valkey providers hand out. `rediss://` means TLS.
+  // It replaces KEYDB_HOSTS and KEYDB_PASSWORD, which still work without it.
+  if (process.env.REDIS_URL) {
+    return new Redis(process.env.REDIS_URL, {
+      // A provider across the internet needs more than the local 500 ms
+      connectTimeout: 5000,
+      maxRetriesPerRequest: 1,
+
+      showFriendlyErrorStack: !!process.env.DEV,
+    });
+  }
+
   const hosts = process.env.KEYDB_HOSTS ?? '';
 
   if (hosts.includes(',')) {

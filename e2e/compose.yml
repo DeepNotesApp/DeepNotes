@@ -8,6 +8,9 @@ x-server: &server
   environment:
     # LOCK_BACKEND=postgres runs the whole test with locks kept in Postgres
     LOCK_BACKEND: ${LOCK_BACKEND:-redis}
+    # Set these to run the whole test through connection URLs instead
+    REDIS_URL: ${REDIS_URL:-}
+    POSTGRES_URL: ${POSTGRES_URL:-}
   mem_limit: 1g
   # Two instances per service exercise cross-instance messaging without
   # starting one process per host CPU
