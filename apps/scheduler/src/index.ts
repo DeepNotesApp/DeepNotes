@@ -14,6 +14,12 @@ import { purgeDemoUsers } from './purge-demo-users';
 
 initKnex();
 
+// `--once` runs every job one time and exits, so any cron (a Cloudflare cron
+// trigger, a Kubernetes CronJob, GitHub Actions) can run it without a
+// long-lived process. Without it, the jobs repeat on their own timers.
+const once = process.argv.includes('--once');
+
+/** Returns false if the job failed */
 async function cleanDeletedObjects() {
   try {
     const [
@@ -97,12 +103,12 @@ async function cleanDeletedObjects() {
     }
   } catch (error) {
     console.error('Failed to clean deleted objects:', error);
+
+    return false;
   }
 
-  setTimeout(cleanDeletedObjects, 24 * 60 * 60 * 1000);
+  return true;
 }
-
-void cleanDeletedObjects();
 
 async function cleanDemoUsers() {
   try {
@@ -113,12 +119,31 @@ async function cleanDemoUsers() {
         `Purged ${result.deleted} of ${result.found} abandoned demo accounts (${result.failed} failed).`,
       );
     }
+
+    return result.failed === 0;
   } catch (error) {
     console.error('Failed to purge demo accounts:', error);
-  }
 
-  // Hourly, 200 at a time: a large backlog clears in days, without a long lock
-  setTimeout(cleanDemoUsers, 60 * 60 * 1000);
+    return false;
+  }
 }
 
-void cleanDemoUsers();
+async function loop(job: () => Promise<boolean>, intervalMs: number) {
+  await job();
+
+  setTimeout(() => void loop(job, intervalMs), intervalMs);
+}
+
+if (once) {
+  void (async () => {
+    const results = [await cleanDeletedObjects(), await cleanDemoUsers()];
+
+    // Close connections so the process can end
+    process.exit(results.every(Boolean) ? 0 : 1);
+  })();
+} else {
+  void loop(cleanDeletedObjects, 24 * 60 * 60 * 1000);
+
+  // Hourly, 200 at a time: a large backlog clears in days, without a long lock
+  void loop(cleanDemoUsers, 60 * 60 * 1000);
+}
