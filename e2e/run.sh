@@ -43,7 +43,17 @@ if [ -z "${E2E_NO_BUILD:-}" ]; then
 fi
 trap finish EXIT
 
-compose up -d --wait postgres keydb app-server realtime-server collab-server scheduler "$CLIENT"
+if [ -n "${E2E_NO_REDIS:-}" ]; then
+  # Every backend in Postgres and no Redis at all: anything that still needs
+  # it fails loudly, because nothing listens on its address
+  export LOCK_BACKEND=postgres PAGE_UPDATES_BACKEND=postgres \
+    DATA_CACHE_BACKEND=none PUBSUB_BACKEND=postgres \
+    AWARENESS_BACKEND=postgres RATE_LIMIT_BACKEND=postgres
+  compose up -d --wait postgres
+  compose up -d --wait --no-deps app-server realtime-server collab-server scheduler "$CLIENT"
+else
+  compose up -d --wait postgres keydb app-server realtime-server collab-server scheduler "$CLIENT"
+fi
 
 browser() { compose run --rm -T browser node "$@"; }
 
@@ -52,6 +62,7 @@ sql() {
 }
 
 keydb() {
+  [ -n "${E2E_NO_REDIS:-}" ] && return 0
   compose exec -T keydb "$E2E_REDIS_SERVER-cli" -a e2e-password "$@" 2>/dev/null
 }
 
@@ -84,7 +95,7 @@ reload_servers() {
   check "all page updates are saved" test -z "$(keydb --scan --pattern 'page-update-buffer:*')"
   keydb flushall >/dev/null
   compose restart -t 1 app-server realtime-server collab-server >/dev/null 2>&1
-  compose up -d --wait app-server realtime-server collab-server >/dev/null 2>&1
+  compose up -d --wait --no-deps app-server realtime-server collab-server >/dev/null 2>&1
 }
 
 browser basic.js

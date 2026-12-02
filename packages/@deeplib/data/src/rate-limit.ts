@@ -3,7 +3,6 @@ import type Redis from 'ioredis';
 import type { Cluster } from 'ioredis';
 import { Model } from 'objection';
 
-
 /**
  * Counters that expire, shared across every server process. A counter's window
  * starts at its first hit.

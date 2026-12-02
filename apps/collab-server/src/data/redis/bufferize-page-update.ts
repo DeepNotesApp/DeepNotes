@@ -6,8 +6,8 @@ import {
   updateBufferPageIdsSet,
 } from 'src/update-flushing';
 
-import { getRedis } from '../redis';
 import { insertPageUpdate, pageUpdatesInPostgres } from '../page-updates';
+import { getRedis } from '../redis';
 
 declare module 'ioredis' {
   interface RedisCommander<Context> {

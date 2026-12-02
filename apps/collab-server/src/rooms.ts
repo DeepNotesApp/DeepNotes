@@ -86,24 +86,27 @@ export function getRoom(name: string) {
   return room;
 }
 
-getPubSub().on('messageBuffer', (channelBuffer: Buffer, messageBuffer: Buffer) => {
-  const channelStr = bytesToText(channelBuffer);
+getPubSub().on(
+  'messageBuffer',
+  (channelBuffer: Buffer, messageBuffer: Buffer) => {
+    const channelStr = bytesToText(channelBuffer);
 
-  if (
-    !channelStr.startsWith('page:') ||
-    equalUint8Arrays(
-      messageBuffer.subarray(0, getSelfPublisherIdBytes().length),
-      getSelfPublisherIdBytes(),
-    )
-  ) {
-    return;
-  }
+    if (
+      !channelStr.startsWith('page:') ||
+      equalUint8Arrays(
+        messageBuffer.subarray(0, getSelfPublisherIdBytes().length),
+        getSelfPublisherIdBytes(),
+      )
+    ) {
+      return;
+    }
 
-  const broadcastMessage = messageBuffer.subarray(
-    getSelfPublisherIdBytes().length,
-  );
+    const broadcastMessage = messageBuffer.subarray(
+      getSelfPublisherIdBytes().length,
+    );
 
-  moduleLogger.info(`[${channelStr}] Redis received message`);
+    moduleLogger.info(`[${channelStr}] Redis received message`);
 
-  rooms.get(channelStr)?.broadcast(broadcastMessage);
-});
+    rooms.get(channelStr)?.broadcast(broadcastMessage);
+  },
+);

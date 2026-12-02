@@ -22,8 +22,8 @@ import { pack, unpack } from 'msgpackr';
 import type { WebSocket } from 'ws';
 
 import { dataAbstraction } from './data/data-abstraction';
-import { getRateLimits } from './data/rate-limits';
 import { getPubSub } from './data/pubsub';
+import { getRateLimits } from './data/rate-limits';
 import { allowEmailLookup } from './lookup-limit';
 import { isSettableValueSizeAllowed } from './value-size';
 

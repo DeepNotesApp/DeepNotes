@@ -148,7 +148,11 @@ export class PostgresPubSub implements PubSub {
   }
 
   private async receive(payload: string) {
-    const { c: channel, d: inline, r: ref } = JSON.parse(payload) as {
+    const {
+      c: channel,
+      d: inline,
+      r: ref,
+    } = JSON.parse(payload) as {
       c: string;
       d?: string;
       r?: string;

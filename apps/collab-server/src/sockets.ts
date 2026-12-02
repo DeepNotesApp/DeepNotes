@@ -17,8 +17,8 @@ import type { IncomingMessage } from 'http';
 import { decoding, encoding } from 'lib0';
 import type { WebSocket } from 'ws';
 
-import { dataAbstraction } from './data/data-abstraction';
 import { getAwarenessStore } from './data/awareness';
+import { dataAbstraction } from './data/data-abstraction';
 import { getPubSub } from './data/pubsub';
 import { getRedis } from './data/redis';
 import { bufferizePageUpdate } from './data/redis/bufferize-page-update';
@@ -376,9 +376,7 @@ export class SocketAuxObject {
 
     encoding.writeVarUint(encoder, CollabMessageType.AWARENESS);
 
-    const awarenessUpdates = await getAwarenessStore().list(
-      this.room.pageId,
-    );
+    const awarenessUpdates = await getAwarenessStore().list(this.room.pageId);
 
     encoding.writeVarUint(encoder, awarenessUpdates.length);
 
