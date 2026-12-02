@@ -7,21 +7,29 @@ import {
 import { createDecoder } from 'fast-jwt';
 import { createSigner, createVerifier } from 'fast-jwt';
 
+import { requireSecret } from './require-secret';
+
+const ACCESS_SECRET = requireSecret('ACCESS_SECRET', process.env.ACCESS_SECRET);
+const REFRESH_SECRET = requireSecret(
+  'REFRESH_SECRET',
+  process.env.REFRESH_SECRET,
+);
+
 const signAccessJWT = createSigner({
-  key: process.env.ACCESS_SECRET,
+  key: ACCESS_SECRET,
   expiresIn: ACCESS_TOKEN_DURATION,
 });
 const signShortRefreshJWT = createSigner({
-  key: process.env.REFRESH_SECRET,
+  key: REFRESH_SECRET,
   expiresIn: REFRESH_TOKEN_SHORT_DURATION,
 });
 const signLongRefreshJWT = createSigner({
-  key: process.env.REFRESH_SECRET,
+  key: REFRESH_SECRET,
   expiresIn: REFRESH_TOKEN_LONG_DURATION,
 });
 
 const _verifyAccessJWT = createVerifier({
-  key: process.env.ACCESS_SECRET,
+  key: ACCESS_SECRET,
 });
 export function verifyAccessJWT<TokenType>(
   token: string | Buffer,
@@ -33,7 +41,7 @@ export function verifyAccessJWT<TokenType>(
   }
 }
 const _verifyRefreshJWT = createVerifier({
-  key: process.env.REFRESH_SECRET,
+  key: REFRESH_SECRET,
 });
 export function verifyRefreshJWT<TokenType>(
   token: string | Buffer,
@@ -56,7 +64,7 @@ export function decodeAccessJWT<TokenType>(
   }
 }
 const _verifyExpiredRefreshJWT = createVerifier({
-  key: process.env.REFRESH_SECRET,
+  key: REFRESH_SECRET,
   ignoreExpiration: true,
 });
 /** Checks the signature only: for tokens that may have expired */
