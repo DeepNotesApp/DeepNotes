@@ -7,6 +7,7 @@ import {
 } from 'src/update-flushing';
 
 import { getRedis } from '../redis';
+import { insertPageUpdate, pageUpdatesInPostgres } from '../page-updates';
 
 declare module 'ioredis' {
   interface RedisCommander<Context> {
@@ -55,6 +56,10 @@ export async function bufferizePageUpdate(
   lastPageUpdateIndex: number | null,
   encryptedData: Uint8Array,
 ) {
+  if (pageUpdatesInPostgres()) {
+    return await insertPageUpdate(pageId, encryptedData);
+  }
+
   const pageUpdateIndex = await getRedis().bufferizePageUpdate(
     `page-update-index:{${pageId}}`,
     `page-update-buffer:{${pageId}}`,

@@ -2,6 +2,7 @@ import { mainLogger } from '@stdlib/misc';
 import { Cluster } from 'ioredis';
 import { unpack } from 'msgpackr';
 
+import { pageUpdatesInPostgres } from './data/page-updates';
 import { getRedis } from './data/redis';
 import {
   flushPageUpdatesThrottled,
@@ -24,6 +25,10 @@ let previousOldestIndexes = new Map<string, number>();
  * the previous call. Newer buffers are left to the instance that is editing them.
  */
 export async function recoverOrphanedPageUpdates() {
+  if (pageUpdatesInPostgres()) {
+    return;
+  }
+
   const oldestIndexes = new Map<string, number>();
   const redis = getRedis();
 

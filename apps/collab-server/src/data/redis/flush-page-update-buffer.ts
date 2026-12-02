@@ -1,5 +1,6 @@
 import type { Result } from 'ioredis';
 
+import { pageUpdatesInPostgres } from '../page-updates';
 import { getRedis } from '../redis';
 
 declare module 'ioredis' {
@@ -44,6 +45,11 @@ export async function flushPageUpdateBuffer(
   pageId: string,
   maxPageUpdateIndex: number,
 ) {
+  // Updates are already in Postgres: there is no Redis copy to trim
+  if (pageUpdatesInPostgres()) {
+    return;
+  }
+
   return await getRedis().flushPageUpdateBuffer(
     `page-update-buffer:{${pageId}}`,
     `page-update-cache:{${pageId}}`,
