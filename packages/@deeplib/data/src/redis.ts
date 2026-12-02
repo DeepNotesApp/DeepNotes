@@ -18,7 +18,6 @@ export function createRedisInstance() {
           maxRetriesPerRequest: 1,
         },
 
-        enableAutoPipelining: true,
         scaleReads: 'master',
 
         showFriendlyErrorStack: !!process.env.DEV,

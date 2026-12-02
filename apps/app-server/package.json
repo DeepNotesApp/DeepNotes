@@ -27,7 +27,7 @@
     "fastify": "^5.12.8",
     "fastify-raw-body": "^5.0.0",
     "http-status-codes": "^2.3.0",
-    "ioredis": "npm:@deepnotes/ioredis@^5.3.1",
+    "ioredis": "^5.3.1",
     "jws": "^4.0.0",
     "knex": "2.5.1",
     "libsodium-wrappers-sumo": "^0.7.13",
