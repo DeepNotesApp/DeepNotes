@@ -32,6 +32,15 @@ export interface SimpleLRUCache {
 
 export const classLogger: Logger = mainLogger.sub('DataAbstraction');
 
+/**
+ * DATA_CACHE_BACKEND=none turns the Redis copy of the data off: every read
+ * that misses the in-process cache goes to Postgres. Publishing updates
+ * (so other instances refresh their in-process caches) still uses Redis.
+ */
+export function remoteCacheEnabled() {
+  return process.env.DATA_CACHE_BACKEND !== 'none';
+}
+
 export const DEFAULT_LOCAL_TTL = 1 * 24 * 60 * 60; // 1 day
 export const DEFAULT_REMOTE_TTL = 7 * 24 * 60 * 60; // 7 days
 
@@ -58,6 +67,9 @@ interface HMGetInternalParams extends HMGetParams {
   remainingFields: FieldInfo[];
 
   dtrx: DataTransaction;
+
+  // Set when the database could not be read: the result must not be cached
+  databaseFailed?: boolean;
 }
 
 export interface HMSetParams {
@@ -317,6 +329,10 @@ export class DataAbstraction<
     // Reset remote cache TTLs
 
     this.addToTransaction(dtrx, () => {
+      if (!remoteCacheEnabled()) {
+        return;
+      }
+
       for (const field of fieldInfos) {
         void this.redis.expiremember(key, field.name, DEFAULT_REMOTE_TTL);
       }
@@ -391,10 +407,9 @@ export class DataAbstraction<
 
     // Check remote cache
 
-    const someFieldsCacheable = some(
-      remainingFields,
-      (field) => !field.infos?.dontCache,
-    );
+    const someFieldsCacheable =
+      remoteCacheEnabled() &&
+      some(remainingFields, (field) => !field.infos?.dontCache);
 
     let missedFields: FieldInfo[];
 
@@ -432,7 +447,7 @@ export class DataAbstraction<
 
       // Save missed values on remote cache
 
-      if (someFieldsCacheable) {
+      if (someFieldsCacheable && !params.databaseFailed) {
         this.addToTransaction(dtrx, async () => {
           const missedValues = objFromEntries(
             missedFields
@@ -476,6 +491,8 @@ export class DataAbstraction<
       });
     } catch (error) {
       classLogger.sub('hmget').error(error);
+
+      params.databaseFailed = true;
     }
 
     // Get values from model
@@ -843,6 +860,10 @@ export class DataAbstraction<
     await this._hmsetDatabase(params);
 
     // Save values on remote cache
+
+    if (!remoteCacheEnabled()) {
+      return;
+    }
 
     this.addToTransaction(dtrx, () =>
       this.redis.hsetxx(
