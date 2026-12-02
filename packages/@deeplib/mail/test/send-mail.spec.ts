@@ -13,7 +13,6 @@ vi.mock('../src/brevo', () => ({
 vi.mock('../src/mailjet', () => ({
   sendMailjetMail: (...args: any[]) => mailjet(...args),
 }));
-vi.mock('../src/send-grid', () => ({ sendSendGridMail: vi.fn() }));
 
 const mail = {
   from: { name: 'DeepNotes', email: 'account@example.com' },
