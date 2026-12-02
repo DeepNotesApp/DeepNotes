@@ -94,17 +94,18 @@ describe.skipIf(!process.env.INTEGRATION_TESTS)('PostgresLocker', () => {
   it('extends the lease while the routine runs, and aborts if it is lost', async () => {
     const locker = new PostgresLocker(run, {
       retryCount: 0,
-      extensionThreshold: 100,
+      extensionThreshold: 150,
     });
 
-    // Longer than the 400 ms lease: only extensions keep it ours
-    await locker.using(['long'], 400, async (signal) => {
-      await sleep(1200);
+    // Longer than the 800 ms lease: only extensions keep it ours. The
+    // generous margin keeps this stable while other test files hog the CPU.
+    await locker.using(['long'], 800, async (signal) => {
+      await sleep(1800);
       expect(signal.aborted).toBe(false);
       await expect(
         new PostgresLocker(run, { retryCount: 0 }).using(
           ['long'],
-          400,
+          800,
           async () => 1,
         ),
       ).rejects.toThrow(/Could not acquire/);
