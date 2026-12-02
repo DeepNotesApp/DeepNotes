@@ -7,7 +7,6 @@ import {
   sendBrevoMail,
   sendMail,
   sendMailjetMail,
-  sendSendGridMail,
   sendSesMail,
 } from '@deeplib/mail';
 import { mainLogger } from '@stdlib/misc';
@@ -41,7 +40,6 @@ function showHelp() {
   console.log('- delete-user <userId>');
   console.log('- hash-email <email>');
   console.log('- check-stripe');
-  console.log('- send-sendgrid-test-mail <from> <to>');
   console.log('- send-ses-test-mail <from> <to>');
   console.log('- send-brevo-test-mail <from> <to>');
   console.log('- send-mailjet-test-mail <from> <to>');
@@ -87,15 +85,6 @@ async function handleCommand(command: string) {
         );
         break;
 
-      case 'send-sendgrid-test-mail':
-        await sendSendGridMail({
-          from: { name: 'DeepNotes', email: args[0] },
-          to: [args[1]],
-
-          subject: 'SendGrid test mail',
-          html: 'SendGrid test mail',
-        });
-        break;
       case 'send-ses-test-mail':
         await sendSesMail({
           from: { name: 'DeepNotes', email: args[0] },
