@@ -30,6 +30,10 @@ git clone https://github.com/DeepNotesApp/DeepNotes && cd DeepNotes && cp templa
 
 (You must access the app through `http://localhost:60379` by default. Other URLs won't work. You can configure the host and ports in the `.env` file.)
 
+## Hosting
+
+See [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) for running DeepNotes on any provider.
+
 ## Tests
 
 - `pnpm test` runs the unit tests (after `pnpm run repo:build`).
