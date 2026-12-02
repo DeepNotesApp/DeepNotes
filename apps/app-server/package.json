@@ -24,7 +24,7 @@
     "crypto-js": "^4.2.0",
     "dotenv": "^16.3.1",
     "dotenv-expand": "9.0.0",
-    "fast-jwt": "^3.3.1",
+    "fast-jwt": "^6.3.7",
     "fastify": "^4.24.3",
     "fastify-raw-body": "^4.2.2",
     "http-status-codes": "^2.3.0",
