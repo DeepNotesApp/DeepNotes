@@ -1,15 +1,9 @@
-import * as Brevo from '@getbrevo/brevo';
 import { iif } from '@stdlib/misc';
-import { once } from 'lodash';
 
 import type { MailOptions } from '.';
+import { postJson } from './http';
 
-const _getBrevo = once(() => {
-  Brevo.ApiClient.instance.authentications['api-key'].apiKey =
-    process.env.BREVO_API_KEY;
-
-  return new Brevo.TransactionalEmailsApi();
-});
+// Brevo, through its v3 HTTPS API
 
 export async function sendBrevoMail({
   from,
@@ -18,17 +12,15 @@ export async function sendBrevoMail({
   html,
   text,
 }: MailOptions) {
-  await _getBrevo().sendTransacEmail({
-    sender: {
-      name: from.name,
-      email: from.email,
+  await postJson(
+    'https://api.brevo.com/v3/smtp/email',
+    { 'api-key': process.env.BREVO_API_KEY! },
+    {
+      sender: { name: from.name, email: from.email },
+      to: to.map((email) => ({ email })),
+      subject: iif(process.env.DEV, '[Brevo] ', '') + subject,
+      htmlContent: html,
+      textContent: text,
     },
-
-    to: to.map((email) => ({ email })),
-
-    subject: iif(process.env.DEV, '[Brevo] ', '') + subject,
-
-    htmlContent: html,
-    textContent: text,
-  });
+  );
 }

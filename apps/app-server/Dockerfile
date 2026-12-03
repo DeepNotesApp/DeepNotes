@@ -28,7 +28,7 @@ WORKDIR /app/apps/app-server
 COPY --from=builder /build/apps/app-server/dist/ ./
 # Fail the image build if a package left out of the bundle can't be loaded,
 # or if the serializer is incompatible with this Node.js version
-RUN node -e "['knex','pg','ws','@getbrevo/brevo'].forEach(require); require('msgpackr').pack('x'.repeat(100))"
+RUN node -e "['knex','pg','ws'].forEach(require); require('msgpackr').pack('x'.repeat(100))"
 # Start commands written for the earlier image layout still find the entry script
 RUN ln -s /app/apps/app-server/index.js /app/index.js
 CMD pm2 start index.js -i max && pm2 logs
