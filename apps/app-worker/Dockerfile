@@ -7,7 +7,7 @@ RUN npm install -g pnpm@9.15.9
 
 WORKDIR /build
 COPY ./ ./
-RUN --mount=type=cache,id=pnpm-store,sharing=locked,target=/pnpm-store \
+RUN --mount=type=cache,id=pnpm-store,sharing=shared,target=/pnpm-store \
   pnpm install --frozen-lockfile --store-dir /pnpm-store --filter @deepnotes/app-worker... \
   && pnpm --filter @deeplib/workers run build
 

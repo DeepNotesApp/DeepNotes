@@ -5,7 +5,7 @@ RUN npm install -g pnpm@9.15.9
 
 WORKDIR /build
 COPY ./ ./
-RUN --mount=type=cache,id=pnpm-store,sharing=locked,target=/pnpm-store \
+RUN --mount=type=cache,id=pnpm-store,sharing=shared,target=/pnpm-store \
   pnpm install --frozen-lockfile --store-dir /pnpm-store --filter deepnotes --filter @deepnotes/app-server...
 RUN pnpm --filter @deepnotes/app-server run bundle
 
@@ -16,7 +16,7 @@ RUN npm install -g pnpm@9.15.9
 
 WORKDIR /build
 COPY ./ ./
-RUN --mount=type=cache,id=pnpm-store,sharing=locked,target=/pnpm-store \
+RUN --mount=type=cache,id=pnpm-store,sharing=shared,target=/pnpm-store \
   pnpm install --frozen-lockfile --store-dir /pnpm-store --prod --filter @deepnotes/app-server...
 
 FROM node:22-alpine AS runner

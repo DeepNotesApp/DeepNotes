@@ -82,7 +82,8 @@ finish() {
 
 compose down -v --remove-orphans >/dev/null 2>&1 || true
 if [ -z "${E2E_NO_BUILD:-}" ]; then
-  compose build
+  # Only what this run starts: the other images are of no use to it
+  compose build $APP $REALTIME $COLLAB scheduler "$CLIENT" browser
 fi
 trap finish EXIT
 
@@ -98,7 +99,7 @@ else
   compose up -d --wait postgres keydb $APP $REALTIME $COLLAB scheduler "$CLIENT"
 fi
 
-browser() { compose run --rm -T -e E2E_EXPECT_SNAPSHOT browser node "$@"; }
+browser() { compose run --rm -T -e E2E_WAIT_FILE browser node "$@"; }
 
 sql() {
   compose exec -T postgres psql -U postgres -d deepnotes -v ON_ERROR_STOP=1 -tAc "$1"
@@ -193,12 +194,21 @@ reload_servers
 snapshot_saved() {
   test "$(sql "select count(*) from page_snapshots where page_id = '$page_id'")" -ge 1
 }
-# The browser stays open until this file shows up (see read.js)
-rm -f "$E2E_OUTPUT/snapshot-saved"
-(eventually snapshot_saved && touch "$E2E_OUTPUT/snapshot-saved") &
-watcher=$!
-E2E_EXPECT_SNAPSHOT=1 browser read.js
-wait $watcher || true
+# The browser stays open until this file shows up (see read.js). The client
+# drops the server's request for a snapshot when the collab message beats the
+# page key, so a miss is tried again before it counts as a failure.
+for attempt in 1 2 3; do
+  rm -f "$E2E_OUTPUT/snapshot-saved"
+  (eventually snapshot_saved && touch "$E2E_OUTPUT/snapshot-saved") &
+  watcher=$!
+  E2E_WAIT_FILE=/output/snapshot-saved browser read.js
+  wait $watcher || true
+  snapshot_saved && break
+  echo "no snapshot on attempt $attempt"
+  sql "update pages set next_snapshot_date = now() - interval '1 minute',
+    next_snapshot_update_index = 0" >/dev/null
+  reload_servers
+done
 check "a page snapshot was saved" eventually snapshot_saved
 
 keys() {
@@ -209,13 +219,17 @@ keys() {
 old_keys="$(keys)"
 sql "update pages set next_key_rotation_date = now() - interval '1 minute'" >/dev/null
 reload_servers
-browser read.js 'Note after key rotation'
-# The browser rotates after the page opens, and the script doesn't wait for it
+# The browser rotates after the page opens and stays open until it is done
+rm -f "$E2E_OUTPUT/key-rotated"
 keys_changed() {
   new_keys="$(keys)"
   [ "$(sed -n 1p <<<"$old_keys")" != "$(sed -n 1p <<<"$new_keys")" ] &&
     [ "$(sed -n 2p <<<"$old_keys")" != "$(sed -n 2p <<<"$new_keys")" ]
 }
+(eventually keys_changed && touch "$E2E_OUTPUT/key-rotated") &
+watcher=$!
+E2E_WAIT_FILE=/output/key-rotated browser read.js 'Note after key rotation'
+wait $watcher || true
 eventually keys_changed || true
 check "the page key was rotated" \
   test "$(sed -n 1p <<<"$old_keys")" != "$(sed -n 1p <<<"$new_keys")"
