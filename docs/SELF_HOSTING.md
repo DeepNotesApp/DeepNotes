@@ -71,8 +71,8 @@ The scheduler can run two ways:
 ## 5. What is still not provider-free
 
 - **Redis is optional.** Set `LOCK_BACKEND`, `PAGE_UPDATES_BACKEND`, `DATA_CACHE_BACKEND=none`, `PUBSUB_BACKEND`, `AWARENESS_BACKEND` and `RATE_LIMIT_BACKEND` to `postgres` (`none` for the cache) and no Redis is contacted: the browser test passes that way with no Redis container at all (`E2E_NO_REDIS=1 bash e2e/run.sh`). Cost: more load on Postgres (not measured under real traffic), the listening-connection rule above, and the HTTP server's general per-IP limit counting per process. Redis stays the better choice once traffic grows. Don't switch a running system without draining first (see Page updates).
-- **Always-on servers.** The three servers keep WebSockets and in-process state, so they cannot run on request-scoped serverless (Lambda, plain Workers) as they are. Cloudflare Containers or Durable Objects would need code changes.
-- **Cost floor** with the cheapest hosted pieces: a free Postgres, optionally a free-tier Redis, the static client at no cost and three small always-on containers.
+- **Cloudflare Workers.** `apps/app-worker`, `apps/realtime-worker`, `apps/collab-worker` (Durable Objects), `apps/scheduler-worker` (cron triggers) and the static client replace the four Node services, with every backend set to `postgres` (see each `wrangler.jsonc`). Tested only in workerd with Docker (`E2E_APP=worker`, `E2E_COLLAB=worker`), **not yet on a real account**. Put Hyperdrive in front of Postgres for the app Worker; the hubs' LISTEN connection needs `POSTGRES_DIRECT_URL`. Durable Objects with open WebSockets are billed for their duration (no hibernation yet).
+- **Cost floor** with the cheapest hosted pieces: a free Postgres, optionally a free-tier Redis, the static client at no cost and three small always-on containers (or the Workers above).
 
 ## 6. Check it works
 
