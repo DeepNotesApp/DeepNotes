@@ -4,11 +4,22 @@ import type { AnyProcedure } from '@trpc/server';
 import type Fastify from 'fastify';
 import { pack, unpack } from 'msgpackr';
 import type { RedlockAbortSignal } from 'redlock';
-import { createContext } from 'src/trpc/context';
+import type { Context } from 'src/trpc/build-context';
 import { authHelper } from 'src/trpc/helpers';
 import type { WebSocket } from 'ws';
 
 const moduleLogger = mainLogger.sub('Websocket endpoints');
+
+// Who makes the context depends on where the server runs: the Node server uses
+// its shared connections, a Worker makes them per connection. Kept out of this
+// file so that a Worker doesn't have to bundle the Node ones.
+let createContext: (input: { req: any; res: any }) => Context = () => {
+  throw new Error('Call setWebsocketContextFactory first.');
+};
+
+export function setWebsocketContextFactory(factory: typeof createContext) {
+  createContext = factory;
+}
 
 // @fastify/websocket hands over the bare socket; closing it ends the exchange
 interface SocketStream {

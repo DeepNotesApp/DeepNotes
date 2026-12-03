@@ -9,6 +9,7 @@ import { buildContext } from 'src/trpc/build-context';
 import { appRouter } from 'src/trpc/router';
 import { getClientIp } from 'src/utils/client-ip';
 
+import { handleMultiStep, isMultiStepEndpoint } from './multi-step';
 import { createRequestServices } from './services';
 
 interface Env {
@@ -16,8 +17,8 @@ interface Env {
   // near the database. Optional: without it, every request connects itself.
   HYPERDRIVE?: { connectionString: string };
 
-  // The server of the Node version, for what is not ported yet (the
-  // multi-step WebSocket endpoints, the payment webhooks). Optional.
+  // The server of the Node version, for what is not ported yet (the payment
+  // webhooks). Optional.
   LEGACY_APP_SERVER_URL?: string;
 }
 
@@ -184,6 +185,20 @@ export default {
       } finally {
         await request_.close().catch(() => undefined);
       }
+    }
+
+    if (isWebSocket && isMultiStepEndpoint(url.pathname)) {
+      const request_ = createRequestServices();
+
+      try {
+        if (await isOverLimit(request, request_)) {
+          return new Response('Too many requests.', { status: 429 });
+        }
+      } finally {
+        await request_.close().catch(() => undefined);
+      }
+
+      return handleMultiStep(request, url.pathname);
     }
 
     if (env.LEGACY_APP_SERVER_URL != null) {
