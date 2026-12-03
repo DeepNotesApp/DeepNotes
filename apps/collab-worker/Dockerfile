@@ -1,0 +1,17 @@
+# Runs the collab Worker in workerd (what Cloudflare runs), for the browser test
+# in e2e/. Production deploys with `wrangler deploy`, not with this image.
+# Every dependency comes from pnpm-lock.yaml. Never add unpinned installs.
+FROM node:22-bookworm
+
+RUN npm install -g pnpm@9.15.9
+
+WORKDIR /build
+COPY ./ ./
+RUN pnpm install --frozen-lockfile --filter @deepnotes/collab-worker... \
+  && pnpm --filter @deeplib/workers run build
+
+WORKDIR /build/apps/collab-worker
+ENV WRANGLER_SEND_METRICS=false CI=1
+# The test stack passes its settings as environment variables, which wrangler
+# reads from .dev.vars
+CMD ["sh", "-c", "env | grep -E '^(ACCESS_SECRET|POSTGRES_[A-Z_]+)=' > .dev.vars && exec pnpm exec wrangler dev --ip 0.0.0.0 --port ${COLLAB_SERVER_PORT:-3002}"]

@@ -1,0 +1,29 @@
+{
+  "name": "deepnotes-collab",
+  "main": "src/index.ts",
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "alias": {
+    "libsodium-sumo": "../../packages/@deeplib/workers/generated/libsodium-sumo.cjs"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "COLLAB_ROOM", "class_name": "CollabRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CollabRoom"] }],
+  "vars": {
+    // Every page is one Durable Object, so the other backends are not needed
+    "LOCK_BACKEND": "postgres",
+    "PAGE_UPDATES_BACKEND": "postgres",
+    "DATA_CACHE_BACKEND": "none",
+    // Nothing tells a Worker when cached data changes, so it never trusts a copy
+    "LOCAL_CACHE_BACKEND": "none",
+    "PUBSUB_BACKEND": "postgres",
+    "AWARENESS_BACKEND": "postgres",
+    "RATE_LIMIT_BACKEND": "postgres",
+    // A transaction holds one connection while its other queries need another,
+    // so one is not enough. Idle connections close after 30 seconds.
+    "POSTGRES_POOL_MAX": "3"
+  }
+}

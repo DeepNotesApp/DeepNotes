@@ -1,0 +1,25 @@
+{
+  "name": "@deeplib/workers",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Shims that let the server code run inside Cloudflare Workers",
+  "dependencies": {
+    "@deeplib/data": "workspace:*",
+    "knex": "2.5.1",
+    "libsodium-sumo": "0.7.13",
+    "objection": "3.0.1",
+    "pg": "^8.11.3"
+  },
+  "scripts": {
+    "build": "node scripts/build-sodium.mjs",
+    "typecheck": "tsc --noEmit -p .",
+    "fix": "eslint --fix --ext .js,.ts ./",
+    "preinstall": "npx only-allow pnpm"
+  },
+  "exports": {
+    "./sodium": "./src/sodium.ts",
+    "./knex": "./src/knex.ts",
+    "./libsodium-sumo.cjs": "./generated/libsodium-sumo.cjs"
+  }
+}

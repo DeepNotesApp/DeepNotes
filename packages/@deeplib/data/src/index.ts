@@ -3,6 +3,7 @@ import 'objection'; // Necessary for type inference
 export * from './data-hashes';
 export * from './delete-user';
 export * from './emails';
+export * from './jobs';
 export * from './page-updates';
 export * from './postgres';
 export * from './pubsub';

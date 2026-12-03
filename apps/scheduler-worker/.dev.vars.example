@@ -1,0 +1,7 @@
+# Copy to .dev.vars for `pnpm dev` (a local Postgres without TLS)
+POSTGRES_URL=postgres://postgres:postgres_password_here@localhost:5432/postgres
+POSTGRES_SSL=false
+USER_EMAIL_ENCRYPTION_KEY=
+USER_EMAIL_SECRET=
+# Lets you run the jobs once with GET /run. Never set this in production.
+RUN_ENDPOINT=1

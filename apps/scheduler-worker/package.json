@@ -1,0 +1,23 @@
+{
+  "name": "@deepnotes/scheduler-worker",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "@deeplib/data": "workspace:*",
+    "@deeplib/db": "workspace:*",
+    "@deeplib/workers": "workspace:*",
+    "@stdlib/data": "workspace:*",
+    "libsodium-wrappers-sumo": "^0.7.13"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @deeplib/workers build && wrangler dev",
+    "deploy": "pnpm --filter @deeplib/workers build && wrangler deploy",
+    "typecheck": "tsc --noEmit -p .",
+    "fix": "eslint --fix --ext .js,.ts ./",
+    "preinstall": "npx only-allow pnpm"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  }
+}
