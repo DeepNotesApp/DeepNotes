@@ -21,6 +21,8 @@ run('read', async ({ openPage, check }) => {
     await expectNotes(page, state.notes);
     // Time for the client to answer requests that came with the page
     await page.waitForTimeout(7000);
+    // Closing the browser would cancel what is still on its way
+    await page.waitForLoadState('networkidle');
   });
 
   if (newNote == null) return;
