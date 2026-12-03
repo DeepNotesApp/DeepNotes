@@ -4,10 +4,8 @@
   "version": "1.0.0",
   "author": "",
   "dependencies": {
-    "@getbrevo/brevo": "^1.0.1",
     "@stdlib/misc": "workspace:*",
-    "aws4fetch": "1.0.20",
-    "node-mailjet": "^6.0.4"
+    "aws4fetch": "1.0.20"
   },
   "keywords": [],
   "license": "ISC",

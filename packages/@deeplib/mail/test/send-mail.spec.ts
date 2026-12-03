@@ -4,16 +4,6 @@ import { sendMail } from '../src';
 import { describeMailError } from '../src/describe-error';
 import { htmlToText } from '../src/html-to-text';
 
-const brevo = vi.fn();
-const mailjet = vi.fn();
-
-vi.mock('../src/brevo', () => ({
-  sendBrevoMail: (...args: any[]) => brevo(...args),
-}));
-vi.mock('../src/mailjet', () => ({
-  sendMailjetMail: (...args: any[]) => mailjet(...args),
-}));
-
 const mail = {
   from: { name: 'DeepNotes', email: 'account@example.com' },
   to: ['someone@example.com'],
@@ -23,6 +13,10 @@ const mail = {
 
 describe('sendMail', () => {
   const fetch = vi.fn();
+
+  // Which provider received each request
+  const hosts = () =>
+    fetch.mock.calls.map((call) => new URL(call[0].url ?? call[0]).hostname);
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -55,28 +49,66 @@ describe('sendMail', () => {
 
   it('fails when no provider is configured', async () => {
     await expect(sendMail(mail)).rejects.toThrow('Failed to send mail.');
-    expect(brevo).not.toHaveBeenCalled();
-    expect(mailjet).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('uses only the configured providers', async () => {
-    vi.stubEnv('BREVO_API_KEY', 'key');
+  it('sends Brevo the mail through its API', async () => {
+    vi.stubEnv('BREVO_API_KEY', 'brevo-key');
+    fetch.mockResolvedValue(new Response('{}'));
+
+    await sendMail({ ...mail, text: 'Own text' });
+
+    const [url, init] = fetch.mock.calls[0];
+
+    expect(url).toBe('https://api.brevo.com/v3/smtp/email');
+    expect(init.headers['api-key']).toBe('brevo-key');
+    expect(JSON.parse(init.body)).toEqual({
+      sender: { name: 'DeepNotes', email: 'account@example.com' },
+      to: [{ email: 'someone@example.com' }],
+      subject: 'Subject',
+      htmlContent: mail.html,
+      textContent: 'Own text',
+    });
+  });
+
+  it('sends Mailjet the mail through its API', async () => {
+    vi.stubEnv('MAILJET_API_KEY', 'key');
+    vi.stubEnv('MAILJET_API_SECRET', 'secret');
+    fetch.mockResolvedValue(new Response('{}'));
 
     await sendMail(mail);
 
-    expect(brevo).toHaveBeenCalledWith(mail);
-    expect(mailjet).not.toHaveBeenCalled();
+    const [url, init] = fetch.mock.calls[0];
+
+    expect(url).toBe('https://api.mailjet.com/v3.1/send');
+    expect(init.headers.Authorization).toBe(`Basic ${btoa('key:secret')}`);
+    expect(JSON.parse(init.body)).toEqual({
+      Messages: [
+        {
+          From: { Name: 'DeepNotes', Email: 'account@example.com' },
+          To: [{ Email: 'someone@example.com' }],
+          Subject: 'Subject',
+          HTMLPart: mail.html,
+        },
+      ],
+    });
   });
 
   it('falls back to another provider', async () => {
     vi.stubEnv('BREVO_API_KEY', 'key');
     vi.stubEnv('MAILJET_API_KEY', 'key');
     vi.stubEnv('MAILJET_API_SECRET', 'secret');
-    brevo.mockRejectedValue(new Error('down'));
+    fetch.mockImplementation(async (url: string) =>
+      url.includes('brevo')
+        ? new Response('{"message":"down"}', { status: 503 })
+        : new Response('{}'),
+    );
 
     for (let i = 0; i < 20; i++) await sendMail(mail);
 
-    expect(mailjet).toHaveBeenCalledTimes(20);
+    expect(hosts().filter((host) => host === 'api.mailjet.com')).toHaveLength(
+      20,
+    );
   });
 
   it('sends a signed request to Amazon SES first', async () => {
@@ -86,7 +118,7 @@ describe('sendMail', () => {
 
     await sendMail(mail);
 
-    expect(brevo).not.toHaveBeenCalled();
+    expect(hosts()).toEqual(['email.eu-west-1.amazonaws.com']);
 
     const request: Request = fetch.mock.calls[0][0];
 
@@ -114,15 +146,20 @@ describe('sendMail', () => {
   it('falls back when Amazon SES rejects the mail', async () => {
     configureSes();
     vi.stubEnv('BREVO_API_KEY', 'key');
-    fetch.mockResolvedValue(
-      new Response('{"message":"Email address is not verified."}', {
-        status: 400,
-      }),
+    fetch.mockImplementation(async (url: any) =>
+      String(url.url ?? url).includes('amazonaws')
+        ? new Response('{"message":"Email address is not verified."}', {
+            status: 400,
+          })
+        : new Response('{}'),
     );
 
     await sendMail(mail);
 
-    expect(brevo).toHaveBeenCalledWith(mail);
+    expect(hosts()).toEqual([
+      'email.eu-west-1.amazonaws.com',
+      'api.brevo.com',
+    ]);
   });
 
   it('sends the plain text version that the mail provides', async () => {
