@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "deepnotes-client",
+  "main": "./src-worker/index.js",
   "compatibility_date": "2025-11-01",
   // Logs are searchable in the dashboard (Workers & Pages > the Worker > Logs).
   // Query strings carry tRPC inputs (ids, emails), so they stay out of the logs.
@@ -10,8 +11,25 @@
     "redact_query_string": true
   },
   "assets": {
-    "directory": "./dist/spa",
-    // Unknown paths get index.html, so client-side routes like /login work
-    "not_found_handling": "single-page-application"
+    "directory": "./dist/static",
+    "binding": "ASSETS",
+    // Public pages are prerendered files (scripts/prerender.mjs). Unknown paths
+    // get 404.html with status 404, so crawlers do not index them.
+    "not_found_handling": "404-page",
+    // The routes that cannot be prerendered (a session, a code in the URL...)
+    // run src-worker, which serves shell.html. Keep in step with SHELL_ROUTES in
+    // scripts/prerender.mjs, which fails the build when they disagree.
+    "run_worker_first": [
+      "/login",
+      "/register",
+      "/finish-registration",
+      "/verify-email/*",
+      "/subscribed",
+      "/account",
+      "/account/*",
+      "/groups/*",
+      "/pages",
+      "/pages/*"
+    ]
   }
 }

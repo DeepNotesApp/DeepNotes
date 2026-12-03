@@ -1,5 +1,5 @@
-# The client as static files, the way Cloudflare serves it (no server rendering).
-# For tests only: e2e/spa-server.mjs (mounted by compose.yml) stands in for Workers static assets.
+# The client as static files, the way Cloudflare serves it (prerendered public pages).
+# For tests only: e2e/static-server.mjs (mounted by compose.yml) stands in for Workers static assets.
 FROM node:22-bookworm AS builder
 
 ARG STAGING=${STAGING}
@@ -17,9 +17,10 @@ RUN --mount=type=cache,id=pnpm-store,sharing=shared,target=/pnpm-store \
   pnpm install --frozen-lockfile --store-dir /pnpm-store --filter deepnotes --filter @deepnotes/client...
 RUN pnpm turbo run build --filter @deepnotes/client...
 WORKDIR /build/apps/client
-RUN pnpm run build:spa
+RUN pnpm run build:static
 
 FROM node:22-alpine
 WORKDIR /app
-COPY --from=builder /build/apps/client/dist/spa ./spa
-CMD ["node", "spa-server.mjs"]
+COPY --from=builder /build/apps/client/dist/static ./static
+COPY --from=builder /build/apps/client/wrangler.jsonc ./wrangler.jsonc
+CMD ["node", "static-server.mjs"]

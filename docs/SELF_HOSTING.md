@@ -45,13 +45,13 @@ HOST=example.com CLIENT_PORT=443 \
 APP_SERVER_URL=https://api.example.com/trpc \
 REALTIME_SERVER_URL=wss://realtime.example.com \
 COLLAB_SERVER_URL=wss://collab.example.com \
-pnpm --filter @deepnotes/client run build:spa
+pnpm --filter @deepnotes/client run build:static
 cd apps/client && pnpm dlx wrangler deploy
 ```
 
-`apps/client/wrangler.jsonc` serves `dist/spa` as static assets and sends unknown paths to `index.html`, so routes like `/login` work. `apps/client/public/_headers` sets the security headers. Untested against a real Cloudflare account. The variables are the public ones listed in `PUBLIC_ENV` in `apps/client/quasar.config.js`; `e2e/client-spa.Dockerfile` is a working example. Also set `SEND_EMAILS` to match the servers, and leave `DEV` unset.
+`build:static` renders the public pages (home, pricing, help, articles...) to HTML files with the server-rendered build (`scripts/prerender.mjs`), so search engines and link previews see real content. `apps/client/wrangler.jsonc` serves `dist/static`: public pages straight from the files, unknown paths as a real 404, and the routes that need a session (`/account`, `/pages/*`, `/groups/*`, `/login`...) through the tiny worker in `src-worker/`, which returns an empty page that the browser fills in. The build fails if those two lists drift apart. `apps/client/public/_headers` sets the security headers. Untested against a real Cloudflare account. The variables are the public ones listed in `PUBLIC_ENV` in `apps/client/quasar.config.js`; `e2e/client-static.Dockerfile` is a working example. Also set `SEND_EMAILS` to match the servers, and leave `DEV` unset.
 
-Limit of the static build: it has no server rendering, so there is no per-page SEO. Marketing pages are not pre-rendered yet.
+Limits: the pages are rendered once at build time, logged out (a logged-in visitor sees the same HTML and the browser then takes over). Canonical links, `og:url` and the sitemap use `https://deepnotes.app`; change `SITE` in `apps/client/scripts/prerender.mjs` and `useMeta` for another domain.
 
 ## 4. Servers
 

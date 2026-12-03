@@ -58,7 +58,7 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
-    "spa:build": "pnpm --filter @deepnotes/client run build:spa",
+    "static:build": "pnpm --filter @deepnotes/client run build:static",
     "ssr:build": "pnpm --filter @deepnotes/client run build:ssr",
     "build:watch": "turbo run build:watch",
     "clean": "turbo run clean",

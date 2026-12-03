@@ -12,6 +12,13 @@ export function useMeta(options: MetaOptions | (() => MetaOptions)) {
 
     optionsObj.meta ??= {};
 
+    // Search engines index this URL, not the ones with query strings
+    optionsObj.link ??= {};
+    optionsObj.link.canonical = {
+      rel: 'canonical',
+      href: `https://deepnotes.app${route.path.replace(/(.)\/+$/, '$1')}`,
+    };
+
     optionsObj.meta['og:url'] = {
       name: 'og:url',
       content: `https://deepnotes.app${route.fullPath}`,

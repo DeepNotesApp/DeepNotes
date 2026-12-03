@@ -1,10 +1,11 @@
-# Cloudflare static assets: the headers the server-rendered site set in src/boot/http-headers
+# Cloudflare static assets: the headers the server-rendered site set in src/boot/http-headers.
+# Without a Cache-Control here, Workers assets sends max-age=0, must-revalidate
+# (with an ETag): browsers and crawlers revalidate pages on every visit, so a
+# deploy shows up at once, while unchanged files cost a 304.
 /*
-  Cache-Control: no-store
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer
 
 # Hashed build files never change
 /assets/*
-  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
