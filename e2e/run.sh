@@ -100,7 +100,7 @@ else
   compose up -d --wait postgres keydb $APP $REALTIME $COLLAB scheduler "$CLIENT"
 fi
 
-browser() { compose run --rm -T browser node "$@"; }
+browser() { compose run --rm -T -e E2E_EXPECT_SNAPSHOT browser node "$@"; }
 
 sql() {
   compose exec -T postgres psql -U postgres -d deepnotes -v ON_ERROR_STOP=1 -tAc "$1"
@@ -192,7 +192,7 @@ sql "update users set plan = 'pro';
   update pages set next_snapshot_date = now() - interval '1 minute',
     next_snapshot_update_index = 0" >/dev/null
 reload_servers
-browser read.js
+E2E_EXPECT_SNAPSHOT=1 browser read.js
 snapshot_saved() {
   test "$(sql "select count(*) from page_snapshots where page_id = '$page_id'")" -ge 1
 }
