@@ -65,6 +65,14 @@ export class RedisRateLimitStore implements RateLimitStore {
   }
 }
 
+// Set once the table exists. A plain flag, not a promise, because a Worker
+// can't share a pending operation between requests.
+let tableCreated = false;
+
+// Two processes creating the table at once can collide inside Postgres
+const isCreationRace = (error: any) =>
+  error?.code === '23505' || error?.code === '42P07';
+
 /**
  * Counters in a Postgres table, for hosts without Redis. Works through
  * transaction-pooling proxies and uses the database clock. The table creates
@@ -76,6 +84,10 @@ export class PostgresRateLimitStore implements RateLimitStore {
   constructor(private readonly run: SqlRunner) {}
 
   private ensureTable() {
+    if (tableCreated) {
+      return Promise.resolve();
+    }
+
     return (this.ready ??= this.run(
       `CREATE UNLOGGED TABLE IF NOT EXISTS rate_limits (
          key text PRIMARY KEY,
@@ -86,8 +98,15 @@ export class PostgresRateLimitStore implements RateLimitStore {
     )
       .then(() => undefined)
       .catch((error) => {
+        if (isCreationRace(error)) {
+          return;
+        }
+
         this.ready = undefined;
         throw error;
+      })
+      .then(() => {
+        tableCreated = true;
       }));
   }
 

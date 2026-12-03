@@ -57,6 +57,16 @@ if [ "${E2E_REALTIME:-}" = worker ]; then
   PROFILES+=(--profile worker)
 fi
 
+# E2E_APP=worker serves tRPC from a Cloudflare Worker in front of app-server,
+# which keeps the endpoints that are not ported yet
+APP=app-server
+if [ "${E2E_APP:-}" = worker ]; then
+  APP="app-worker app-server"
+  export E2E_LEGACY_PORT=3010
+  E2E_NO_REDIS=1
+  PROFILES+=(--profile worker)
+fi
+
 compose() { docker compose -p deepnotes-e2e -f compose.yml "${PROFILES[@]}" "$@"; }
 
 finish() {
@@ -85,9 +95,9 @@ if [ -n "${E2E_NO_REDIS:-}" ]; then
     DATA_CACHE_BACKEND=none PUBSUB_BACKEND=postgres \
     AWARENESS_BACKEND=postgres RATE_LIMIT_BACKEND=postgres
   compose up -d --wait postgres
-  compose up -d --wait --no-deps app-server $REALTIME $COLLAB scheduler "$CLIENT"
+  compose up -d --wait --no-deps $APP $REALTIME $COLLAB scheduler "$CLIENT"
 else
-  compose up -d --wait postgres keydb app-server $REALTIME $COLLAB scheduler "$CLIENT"
+  compose up -d --wait postgres keydb $APP $REALTIME $COLLAB scheduler "$CLIENT"
 fi
 
 browser() { compose run --rm -T browser node "$@"; }
@@ -129,8 +139,8 @@ reload_servers() {
   done
   check "all page updates are saved" test -z "$(keydb --scan --pattern 'page-update-buffer:*')"
   keydb flushall >/dev/null
-  compose restart -t 1 app-server $REALTIME $COLLAB >/dev/null 2>&1
-  compose up -d --wait --no-deps app-server $REALTIME $COLLAB >/dev/null 2>&1
+  compose restart -t 1 $APP $REALTIME $COLLAB >/dev/null 2>&1
+  compose up -d --wait --no-deps $APP $REALTIME $COLLAB >/dev/null 2>&1
 }
 
 # These three use accounts of their own, so they run side by side. Their
@@ -197,7 +207,13 @@ old_keys="$(keys)"
 sql "update pages set next_key_rotation_date = now() - interval '1 minute'" >/dev/null
 reload_servers
 browser read.js 'Note after key rotation'
-new_keys="$(keys)"
+# The browser rotates after the page opens, and the script doesn't wait for it
+keys_changed() {
+  new_keys="$(keys)"
+  [ "$(sed -n 1p <<<"$old_keys")" != "$(sed -n 1p <<<"$new_keys")" ] &&
+    [ "$(sed -n 2p <<<"$old_keys")" != "$(sed -n 2p <<<"$new_keys")" ]
+}
+eventually keys_changed || true
 check "the page key was rotated" \
   test "$(sed -n 1p <<<"$old_keys")" != "$(sed -n 1p <<<"$new_keys")"
 check "the snapshot keys were re-encrypted" \
@@ -209,7 +225,7 @@ browser read.js
 
 # Server errors fail the run even when the browser did not notice them
 errors() {
-  compose logs --no-color app-server $REALTIME $COLLAB scheduler client 2>&1 |
+  compose logs --no-color $APP $REALTIME $COLLAB scheduler client 2>&1 |
     sed 's/\x1b\[[0-9;]*m//g' |
     grep -E '\[ERROR\]|"level":(50|60)|TypeError|RangeError|ReferenceError|[Uu]nhandled|Failed to clean' || true
 }

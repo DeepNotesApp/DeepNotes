@@ -64,6 +64,14 @@ const MAX_INLINE_BYTES = 4500; // before base64 and JSON
 
 const RECONNECT_DELAY_MS = 1000;
 
+// Set once the table exists. A plain flag, not a promise, because a Worker
+// can't share a pending operation between requests.
+let tableCreated = false;
+
+// Two processes creating the table at once can collide inside Postgres
+const isCreationRace = (error: any) =>
+  error?.code === '23505' || error?.code === '42P07';
+
 /**
  * Messaging over Postgres LISTEN/NOTIFY, for hosts without Redis.
  *
@@ -91,6 +99,10 @@ export class PostgresPubSub implements PubSub {
   ) {}
 
   private ensureTable() {
+    if (tableCreated) {
+      return Promise.resolve();
+    }
+
     return (this.tableReady ??= this.run(
       `CREATE UNLOGGED TABLE IF NOT EXISTS pubsub_messages (
          id bigserial PRIMARY KEY,
@@ -102,8 +114,15 @@ export class PostgresPubSub implements PubSub {
     )
       .then(() => undefined)
       .catch((error) => {
+        if (isCreationRace(error)) {
+          return;
+        }
+
         this.tableReady = undefined;
         throw error;
+      })
+      .then(() => {
+        tableCreated = true;
       }));
   }
 

@@ -1,0 +1,24 @@
+{
+  "name": "deepnotes-app",
+  "main": "src/index.ts",
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "alias": {
+    "libsodium-sumo": "../../packages/@deeplib/workers/generated/libsodium-sumo.cjs"
+  },
+  // Argon2 (password hashing) needs more CPU than the free plan's 10 ms
+  "limits": { "cpu_ms": 30000 },
+  "vars": {
+    // Everything goes through Postgres: there is no Redis
+    "LOCK_BACKEND": "postgres",
+    "PAGE_UPDATES_BACKEND": "postgres",
+    "DATA_CACHE_BACKEND": "none",
+    "LOCAL_CACHE_BACKEND": "none",
+    "PUBSUB_BACKEND": "postgres",
+    "AWARENESS_BACKEND": "postgres",
+    "RATE_LIMIT_BACKEND": "postgres",
+    "POSTGRES_POOL_MAX": "3"
+  }
+}

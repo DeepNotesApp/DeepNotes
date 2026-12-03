@@ -1,0 +1,26 @@
+{
+  "name": "@deepnotes/app-worker",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "@deeplib/data": "workspace:*",
+    "@deeplib/workers": "workspace:*",
+    "@deepnotes/app-server": "workspace:*",
+    "@stdlib/data": "workspace:*",
+    "@stdlib/redlock": "workspace:*",
+    "@trpc/server": "^10.45.4",
+    "knex": "2.5.1",
+    "libsodium-wrappers-sumo": "^0.7.13"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @deeplib/workers build && wrangler dev",
+    "deploy": "pnpm --filter @deeplib/workers build && wrangler deploy",
+    "typecheck": "tsc --noEmit -p .",
+    "fix": "eslint --fix --ext .js,.ts ./",
+    "preinstall": "npx only-allow pnpm"
+  }
+}

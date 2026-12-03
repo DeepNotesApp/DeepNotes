@@ -16,6 +16,14 @@ export interface PostgresLockerOptions {
   extensionThreshold?: number;
 }
 
+// Set once the table exists. A plain flag, not a promise, because a Worker
+// can't share a pending operation between requests.
+let tableCreated = false;
+
+// Two processes creating the table at once can collide inside Postgres
+const isCreationRace = (error: any) =>
+  error?.code === '23505' || error?.code === '42P07';
+
 /**
  * Distributed locks as leases in a Postgres table.
  *
@@ -43,6 +51,10 @@ export class PostgresLocker implements Locker {
 
   private ensureTable() {
     // Self-bootstrapping so that existing databases need no manual migration
+    if (tableCreated) {
+      return Promise.resolve();
+    }
+
     return (this.ready ??= this.run(
       `CREATE UNLOGGED TABLE IF NOT EXISTS locks (
          resource text PRIMARY KEY,
@@ -53,8 +65,15 @@ export class PostgresLocker implements Locker {
     )
       .then(() => undefined)
       .catch((error) => {
+        if (isCreationRace(error)) {
+          return;
+        }
+
         this.ready = undefined;
         throw error;
+      })
+      .then(() => {
+        tableCreated = true;
       }));
   }
 
