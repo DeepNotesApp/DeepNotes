@@ -26,3 +26,5 @@ e2e/output/
 
 # Cloudflare local state
 .wrangler/
+.dev.vars
+packages/@deeplib/workers/generated

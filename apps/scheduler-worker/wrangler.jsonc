@@ -1,0 +1,21 @@
+{
+  "name": "deepnotes-scheduler",
+  "main": "src/index.ts",
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "alias": {
+    "libsodium-sumo": "../../packages/@deeplib/workers/generated/libsodium-sumo.cjs"
+  },
+  "triggers": { "crons": ["0 * * * *", "0 3 * * *"] },
+  "vars": {
+    "LOCK_BACKEND": "postgres",
+    "PAGE_UPDATES_BACKEND": "postgres",
+    "DATA_CACHE_BACKEND": "none",
+    "PUBSUB_BACKEND": "postgres",
+    "AWARENESS_BACKEND": "postgres",
+    "RATE_LIMIT_BACKEND": "postgres",
+    "POSTGRES_POOL_MAX": "2"
+  }
+}

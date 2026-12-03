@@ -1,0 +1,28 @@
+// Import this first in a Worker, and call `startSodium()` at the start of every
+// request or scheduled run.
+//
+// libsodium (aliased to the generated copy, see scripts/build-sodium.mjs) calls
+// `__sodiumInstantiate` instead of compiling WebAssembly from bytes, which
+// Workers forbid. It also draws random numbers while starting up, which Workers
+// only allow inside a request, so starting waits for the first call here.
+// @ts-ignore: a Wrangler module rule turns this into a compiled WebAssembly.Module
+import wasmModule from '../generated/libsodium-sumo.wasm';
+
+let start!: () => void;
+const started = new Promise<void>((resolve) => (start = resolve));
+
+(globalThis as any).__sodiumInstantiate = async (
+  _bytes: unknown,
+  imports: WebAssembly.Imports,
+) => {
+  await started;
+
+  return {
+    instance: await WebAssembly.instantiate(wasmModule, imports),
+    module: wasmModule,
+  };
+};
+
+export function startSodium() {
+  start();
+}
