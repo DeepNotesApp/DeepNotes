@@ -15,6 +15,18 @@ run('read', async ({ openPage, check }) => {
   const state = readState();
   const page = await openPage();
 
+  // The server asks for a snapshot when the page opens: on a slow machine the
+  // client needs longer than the fixed wait below, and closing the browser first
+  // would drop the request
+  const snapshotSaved = process.env.E2E_EXPECT_SNAPSHOT
+    ? page
+        .waitForResponse(
+          (response) => response.url().includes('pages.snapshots.save'),
+          { timeout: 60000 },
+        )
+        .catch(() => undefined)
+    : undefined;
+
   await check(`read ${state.notes.length} notes`, async () => {
     await logIn(page, state.account);
     await page.goto(state.pageUrl, { waitUntil: 'networkidle' });
@@ -22,6 +34,7 @@ run('read', async ({ openPage, check }) => {
     // Time for the client to answer requests that came with the page
     await page.waitForTimeout(7000);
     // Closing the browser would cancel what is still on its way
+    await snapshotSaved;
     await page.waitForLoadState('networkidle');
   });
 

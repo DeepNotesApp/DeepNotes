@@ -5,6 +5,7 @@ import { getRedis } from 'src/data/redis';
 import { createContext } from 'src/trpc/context';
 import { appRouter } from 'src/trpc/router';
 import { getClientIp } from 'src/utils/client-ip';
+import { setWebsocketContextFactory } from 'src/utils/websocket-endpoints';
 import { registerGroupsChangeUserRole } from 'src/websocket/groups/change-user-role';
 import { registerGroupsJoinInvitationsAccept } from 'src/websocket/groups/join-invitations/accept';
 import { registerGroupsJoinInvitationsCancel } from 'src/websocket/groups/join-invitations/cancel';
@@ -96,6 +97,8 @@ export const fastify = once(async () => {
   registerRevenueCatWebhook(fastify);
 
   // Websocket endpoints
+
+  setWebsocketContextFactory(createContext as any);
 
   registerUsersChangePassword(fastify);
   registerUsersRotateKeys(fastify);

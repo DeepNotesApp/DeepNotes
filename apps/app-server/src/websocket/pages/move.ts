@@ -296,14 +296,17 @@ export async function moveStep2({
         dtrx,
       });
 
-      ctx.dataAbstraction.addToTransaction(dtrx, () =>
-        getRedis().del(
-          `page-update-index:{${(ctx as Context).pageId}}`,
-          `page-update-cache:{${(ctx as Context).pageId}}`,
-          `page-update-buffer:{${(ctx as Context).pageId}}`,
-          `page-awareness-buffer:{${(ctx as Context).pageId}}`,
-        ),
-      );
+      // With Postgres holding the updates there is nothing in Redis to clear
+      if (process.env.PAGE_UPDATES_BACKEND !== 'postgres') {
+        ctx.dataAbstraction.addToTransaction(dtrx, () =>
+          getRedis().del(
+            `page-update-index:{${(ctx as Context).pageId}}`,
+            `page-update-cache:{${(ctx as Context).pageId}}`,
+            `page-update-buffer:{${(ctx as Context).pageId}}`,
+            `page-awareness-buffer:{${(ctx as Context).pageId}}`,
+          ),
+        );
+      }
     }
   });
 }
