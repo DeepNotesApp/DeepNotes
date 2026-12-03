@@ -51,7 +51,7 @@ The repository is a **TypeScript monorepo**: multiple Node.js backend services, 
 - **Role:** Primary **HTTP API** and auxiliary **WebSocket** routes on **Fastify**.
 - **tRPC:** Router combines `users`, `sessions`, `groups`, `pages` (`src/trpc/router.ts`). Implementation lives under `src/trpc/api/**`. Context (`src/trpc/context.ts`) exposes DB/Redis abstractions, locks, Stripe, etc.
 - **Auth:** Cookie-based access/refresh tokens; procedures use helpers such as `authProcedure` (`src/trpc/helpers.ts`) with JWT validation and session invalidation via Redis-backed `dataAbstraction`.
-- **Other HTTP:** Stripe / RevenueCat webhooks, rate limiting, CORS, helmet, raw body where needed for signatures.
+- **Other HTTP:** Stripe webhook, rate limiting, CORS, helmet, raw body where needed for signatures.
 - **WebSocket (`@fastify/websocket`):** Sensitive flows (password change, key rotation, group invites, page moves, etc.) under `src/websocket/`.
 - **Build/run:** TypeScript build + `tsc-alias`; production bundle via **tsup** (`bundle` script). Dockerfile uses **pnpm** and **pm2** for process management.
 
@@ -168,7 +168,7 @@ No separate S3-style client is central to the reviewed layout; large content is 
 - **Sessions:** HTTP-only cookies; **fast-jwt** / **jws** on server; **otplib** for 2FA-related flows.
 - **WebSocket auth:** Realtime and collab verify **`ACCESS_SECRET`**-signed JWTs (cookie names such as `accessToken` / `loggedIn` on upgrade paths).
 - **Crypto libraries:** libsodium (server and client wrappers), Argon2 in browser where applicable, workspace **`@stdlib/crypto`** for key handling patterns.
-- **Billing:** **Stripe** in app-server and manager; **@stripe/stripe-js** on client; webhook routes validate provider signatures. **RevenueCat** webhook support exists alongside Stripe.
+- **Billing:** **Stripe** in app-server and manager; **@stripe/stripe-js** on client; webhook routes validate provider signatures.
 
 Environment variable **names** and local defaults are documented in **`template.env`** (never commit real secrets).
 

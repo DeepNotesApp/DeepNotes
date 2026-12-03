@@ -59,7 +59,5 @@ declare namespace NodeJS {
     STRIPE_MONTHLY_PRICE_ID: string;
     STRIPE_YEARLY_PRICE_ID: string;
 
-    REVENUECAT_PUBLIC_APPLE_API_KEY: string;
-    REVENUECAT_WEBHOOK_SECRET: string;
   }
 }
