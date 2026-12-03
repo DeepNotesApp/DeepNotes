@@ -46,7 +46,7 @@ if (e.PIECE === 'app') {
     HOST: 'deepnotes.app',
     CLIENT_URL: e.CLIENT_URL,
     // Staging shares the production database: no mail to test addresses
-    ...(e.ENVIRONMENT === 'staging' ? { SEND_EMAILS: 'false' } : {}),
+    ...(e.ENVIRONMENT !== 'production' ? { SEND_EMAILS: 'false' } : {}),
   });
 }
 
@@ -57,7 +57,7 @@ if (e.PIECE === 'realtime' || e.PIECE === 'collab') {
   });
 }
 
-if (e.PIECE === 'scheduler') {
+if (e.PIECE === 'scheduler' && e.ENVIRONMENT !== 'production') {
   // Staging uses the production database: never purge from it
   delete config.triggers;
 }
