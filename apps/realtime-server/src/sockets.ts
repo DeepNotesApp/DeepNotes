@@ -1,5 +1,5 @@
 import type { DataPrefix } from '@deeplib/data';
-import { dataHashes } from '@deeplib/data';
+import { dataHashes, userMayGet } from '@deeplib/data';
 import {
   RealtimeClientMessageType,
   RealtimeCommandType,
@@ -263,11 +263,11 @@ export class SocketAuxObject {
     // Check if user can access value
 
     if (
-      !(dataHashes[prefix] as DataHash)?.fields[field]?.userGettable?.({
+      !(await userMayGet((dataHashes[prefix] as DataHash)?.fields[field], {
         dataAbstraction: dataAbstraction(),
         userId: this.userId,
         suffix,
-      })
+      }))
     ) {
       return;
     }

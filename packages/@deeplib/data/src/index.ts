@@ -11,4 +11,5 @@ export * from './rate-limit';
 export * from './redis';
 export * from './roles';
 export * from './snapshots';
+export * from './user-access';
 export * from './utils';
