@@ -57,12 +57,10 @@ if [ "${E2E_REALTIME:-}" = worker ]; then
   PROFILES+=(--profile worker)
 fi
 
-# E2E_APP=worker serves tRPC from a Cloudflare Worker in front of app-server,
-# which keeps the endpoints that are not ported yet
+# E2E_APP=worker serves the app server from a Cloudflare Worker, in workerd
 APP=app-server
 if [ "${E2E_APP:-}" = worker ]; then
-  APP="app-worker app-server"
-  export E2E_LEGACY_PORT=3010
+  APP=app-worker
   E2E_NO_REDIS=1
   PROFILES+=(--profile worker)
 fi
@@ -192,10 +190,15 @@ sql "update users set plan = 'pro';
   update pages set next_snapshot_date = now() - interval '1 minute',
     next_snapshot_update_index = 0" >/dev/null
 reload_servers
-E2E_EXPECT_SNAPSHOT=1 browser read.js
 snapshot_saved() {
   test "$(sql "select count(*) from page_snapshots where page_id = '$page_id'")" -ge 1
 }
+# The browser stays open until this file shows up (see read.js)
+rm -f "$E2E_OUTPUT/snapshot-saved"
+(eventually snapshot_saved && touch "$E2E_OUTPUT/snapshot-saved") &
+watcher=$!
+E2E_EXPECT_SNAPSHOT=1 browser read.js
+wait $watcher || true
 check "a page snapshot was saved" eventually snapshot_saved
 
 keys() {
@@ -222,6 +225,20 @@ check "the snapshot keys were re-encrypted" \
 # From the database alone, with the new keys
 reload_servers
 browser read.js
+
+# Stripe's webhook: a signed event changes the plan, a badly signed one doesn't
+sql "update users set plan = 'basic';
+  update users set customer_id = 'cus_e2e' where id = (select id from users limit 1)" >/dev/null
+reload_servers
+webhook_status() { browser stripe-webhook.js "$@" | tail -1; }
+plan() { sql "select plan from users where customer_id = 'cus_e2e'"; }
+check "a badly signed Stripe event is refused" \
+  test "$(webhook_status upgrade bad)" != 200
+check "a refused Stripe event changes nothing" test "$(plan)" = basic
+check "a signed Stripe event is accepted" test "$(webhook_status upgrade)" = 200
+check "the subscription upgrades the plan" eventually test "$(plan)" = pro
+check "the cancelation is accepted" test "$(webhook_status cancel)" = 200
+check "the cancelation downgrades the plan" eventually test "$(plan)" = basic
 
 # Server errors fail the run even when the browser did not notice them
 errors() {

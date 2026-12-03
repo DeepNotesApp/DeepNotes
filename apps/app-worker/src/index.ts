@@ -5,6 +5,10 @@ import { CookieJar, parseCookies } from '@deeplib/workers/cookies';
 import { startSodium } from '@deeplib/workers/sodium';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import sodium from 'libsodium-wrappers-sumo';
+import {
+  isSignatureError,
+  webhook as stripeWebhook,
+} from 'src/fastify/stripe-webhook';
 import { buildContext } from 'src/trpc/build-context';
 import { appRouter } from 'src/trpc/router';
 import { getClientIp } from 'src/utils/client-ip';
@@ -17,9 +21,6 @@ interface Env {
   // near the database. Optional: without it, every request connects itself.
   HYPERDRIVE?: { connectionString: string };
 
-  // The server of the Node version, for what is not ported yet (the payment
-  // webhooks). Optional.
-  LEGACY_APP_SERVER_URL?: string;
 }
 
 const MAX_REQUESTS = 5 * 60 * 5;
@@ -134,6 +135,51 @@ async function isOverLimit(
   }
 }
 
+async function handleStripeWebhook(request: Request) {
+  // The signature covers the exact bytes, so the body is read as text, once
+  const rawBody = await request.text();
+
+  const request_ = createRequestServices();
+
+  try {
+    // `run` makes the models use this request's database connection
+    await request_.run(() =>
+      stripeWebhook({
+        ctx: buildContext({
+          req: {
+            headers: Object.fromEntries(request.headers),
+            cookies: {},
+            rawBody,
+            socket: {},
+          },
+          res: null as any,
+          services: request_.services,
+        }),
+      }),
+    );
+
+    // Publishing to the realtime servers must finish before the connections do
+    await request_.close();
+
+    return new Response('ok');
+  } catch (error) {
+    await request_.close().catch(() => undefined);
+
+    // A bad signature is the sender's mistake; anything else is ours, and
+    // a 5xx makes Stripe send the event again
+    const isSignature = isSignatureError(error);
+
+    (isSignature ? console.warn : console.error)(
+      'Stripe webhook failed:',
+      isSignature ? 'bad signature' : error,
+    );
+
+    return new Response(isSignature ? 'Invalid signature.' : 'Failed.', {
+      status: isSignature ? 400 : 500,
+    });
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env) {
     if (env.HYPERDRIVE != null) {
@@ -201,13 +247,8 @@ export default {
       return handleMultiStep(request, url.pathname);
     }
 
-    if (env.LEGACY_APP_SERVER_URL != null) {
-      const target = new URL(
-        url.pathname + url.search,
-        env.LEGACY_APP_SERVER_URL,
-      );
-
-      return fetch(new Request(target, request));
+    if (url.pathname === '/stripe/webhook' && request.method === 'POST') {
+      return handleStripeWebhook(request);
     }
 
     return new Response('Not found.', { status: 404 });

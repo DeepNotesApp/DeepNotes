@@ -1,5 +1,6 @@
 // Logs in with a fresh browser and checks that every note written so far is
 // there. With an argument, it then writes one more note.
+const fs = require('fs');
 const {
   createNote,
   expectNotes,
@@ -15,17 +16,15 @@ run('read', async ({ openPage, check }) => {
   const state = readState();
   const page = await openPage();
 
-  // The server asks for a snapshot when the page opens: on a slow machine the
-  // client needs longer than the fixed wait below, and closing the browser first
-  // would drop the request
-  const snapshotSaved = process.env.E2E_EXPECT_SNAPSHOT
-    ? page
-        .waitForResponse(
-          (response) => response.url().includes('pages.snapshots.save'),
-          { timeout: 60000 },
-        )
-        .catch(() => undefined)
-    : undefined;
+  // The server asks for a snapshot when the page opens, and the client sends it
+  // over the collab connection. Closing the browser first would drop it, so
+  // run.sh says (with a file) when the database has it.
+  const snapshotFile = '/output/snapshot-saved';
+  const waitForSnapshot = async () => {
+    for (let i = 0; i < 120 && !fs.existsSync(snapshotFile); i++) {
+      await page.waitForTimeout(500);
+    }
+  };
 
   await check(`read ${state.notes.length} notes`, async () => {
     await logIn(page, state.account);
@@ -33,8 +32,7 @@ run('read', async ({ openPage, check }) => {
     await expectNotes(page, state.notes);
     // Time for the client to answer requests that came with the page
     await page.waitForTimeout(7000);
-    // Closing the browser would cancel what is still on its way
-    await snapshotSaved;
+    if (process.env.E2E_EXPECT_SNAPSHOT) await waitForSnapshot();
     await page.waitForLoadState('networkidle');
   });
 
