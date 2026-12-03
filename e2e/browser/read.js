@@ -19,9 +19,10 @@ run('read', async ({ openPage, check }) => {
   // The server asks for a snapshot when the page opens, and the client sends it
   // over the collab connection. Closing the browser first would drop it, so
   // run.sh says (with a file) when the database has it.
-  const snapshotFile = '/output/snapshot-saved';
-  const waitForSnapshot = async () => {
-    for (let i = 0; i < 120 && !fs.existsSync(snapshotFile); i++) {
+  // The same goes for rotating the page key (E2E_WAIT_FILE names the file)
+  const waitFile = process.env.E2E_WAIT_FILE;
+  const waitForServer = async () => {
+    for (let i = 0; i < 120 && !fs.existsSync(waitFile); i++) {
       await page.waitForTimeout(500);
     }
   };
@@ -31,8 +32,8 @@ run('read', async ({ openPage, check }) => {
     await page.goto(state.pageUrl, { waitUntil: 'networkidle' });
     await expectNotes(page, state.notes);
     // Time for the client to answer requests that came with the page
-    await page.waitForTimeout(7000);
-    if (process.env.E2E_EXPECT_SNAPSHOT) await waitForSnapshot();
+    if (waitFile) await waitForServer();
+    else await page.waitForTimeout(7000);
     await page.waitForLoadState('networkidle');
   });
 
