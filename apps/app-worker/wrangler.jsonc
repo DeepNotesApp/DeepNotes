@@ -1,6 +1,8 @@
 {
   "name": "deepnotes-app",
   "main": "src/index.ts",
+  // Next to the database (Render, Virginia): a request makes several queries in a row
+  "placement": { "region": "aws:us-east-1" },
   "workers_dev": false,
   "preview_urls": false,
   "compatibility_date": "2025-11-01",
