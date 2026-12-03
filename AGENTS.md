@@ -6,4 +6,5 @@
 - Watch out for naivety: verify assumptions and consider what could break.
 - Before merging code changes, run `bash scripts/test-integration.sh` and, for runtime changes, `bash e2e/run.sh`.
 - Pushing `main` deploys production: never push unless asked.
+- Docker disk: a full C: once hung WSL. `e2e/run.sh` checks free space and prunes after itself; never bypass it, never loop rebuilds, and check `docker system df` after heavy Docker work.
 - Future goal: faster tests (browser test in CI under 4 minutes).

@@ -7,7 +7,8 @@ RUN npm install -g pnpm@9.15.9
 
 WORKDIR /build
 COPY ./ ./
-RUN pnpm install --frozen-lockfile --filter @deepnotes/realtime-worker... \
+RUN --mount=type=cache,id=pnpm-store,sharing=locked,target=/pnpm-store \
+  pnpm install --frozen-lockfile --store-dir /pnpm-store --filter @deepnotes/realtime-worker... \
   && pnpm --filter @deeplib/workers run build
 
 WORKDIR /build/apps/realtime-worker

@@ -12,7 +12,8 @@ RUN npm install -g pnpm@9.15.9
 
 WORKDIR /build
 COPY ./ ./
-RUN pnpm install --frozen-lockfile --filter deepnotes --filter @deepnotes/client...
+RUN --mount=type=cache,id=pnpm-store,sharing=locked,target=/pnpm-store \
+  pnpm install --frozen-lockfile --store-dir /pnpm-store --filter deepnotes --filter @deepnotes/client...
 RUN pnpm turbo run build --filter @deepnotes/client...
 WORKDIR /build/apps/client
 RUN pnpm run build:ssr
@@ -25,7 +26,8 @@ RUN npm install -g pnpm@9.15.9
 
 WORKDIR /build
 COPY ./ ./
-RUN pnpm install --frozen-lockfile --prod --filter @deepnotes/client...
+RUN --mount=type=cache,id=pnpm-store,sharing=locked,target=/pnpm-store \
+  pnpm install --frozen-lockfile --store-dir /pnpm-store --prod --filter @deepnotes/client...
 
 FROM node:22-alpine AS runner
 

@@ -2,6 +2,13 @@
 # Every container shares one network namespace, so the URLs built into the web
 # client are plain localhost URLs.
 
+# Container logs would otherwise grow without limit
+x-logging: &logging
+  driver: local
+  options:
+    max-size: 10m
+    max-file: '3'
+
 x-server: &server
   network_mode: service:network
   env_file: test.env
@@ -19,6 +26,7 @@ x-server: &server
     # Set these to run the whole test through connection URLs instead
     REDIS_URL: ${REDIS_URL:-}
     POSTGRES_URL: ${POSTGRES_URL:-}
+  logging: *logging
   mem_limit: 1g
   # Two instances per service exercise cross-instance messaging without
   # starting one process per host CPU
@@ -31,12 +39,14 @@ x-server: &server
 
 services:
   network:
+    logging: *logging
     image: alpine:3.20
     command: sleep infinity
     stop_grace_period: 1s
     networks: [isolated]
 
   postgres:
+    logging: *logging
     image: postgres:15.3
     network_mode: service:network
     environment:
@@ -52,6 +62,7 @@ services:
       retries: 60
 
   keydb:
+    logging: *logging
     # run.sh sets these to test with Valkey instead
     image: ${E2E_REDIS_IMAGE:-eqalpha/keydb:alpine_x86_64_v6.3.3}
     network_mode: service:network
@@ -93,6 +104,7 @@ services:
 
   # E2E_COLLAB=worker bash e2e/run.sh: collab as a Cloudflare Worker, in workerd
   collab-worker:
+    logging: *logging
     network_mode: service:network
     env_file: test.env
     environment:
@@ -111,6 +123,7 @@ services:
 
   # E2E_REALTIME=worker bash e2e/run.sh: realtime as a Cloudflare Worker, in workerd
   realtime-worker:
+    logging: *logging
     network_mode: service:network
     env_file: test.env
     environment:
@@ -171,6 +184,7 @@ services:
       test: ['CMD', 'node', '-e', "require('net').connect(3003, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
 
   browser:
+    logging: *logging
     build: browser
     network_mode: service:network
     user: '${E2E_USER:-1000:1000}'

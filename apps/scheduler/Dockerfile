@@ -5,7 +5,8 @@ RUN npm install -g pnpm@9.15.9
 
 WORKDIR /build
 COPY ./ ./
-RUN pnpm install --frozen-lockfile --filter deepnotes --filter @deepnotes/scheduler...
+RUN --mount=type=cache,id=pnpm-store,sharing=locked,target=/pnpm-store \
+  pnpm install --frozen-lockfile --store-dir /pnpm-store --filter deepnotes --filter @deepnotes/scheduler...
 RUN pnpm --filter @deepnotes/scheduler run bundle
 
 # Runtime dependencies, installed on the same base image as the runner
@@ -15,7 +16,8 @@ RUN npm install -g pnpm@9.15.9
 
 WORKDIR /build
 COPY ./ ./
-RUN pnpm install --frozen-lockfile --prod --filter @deepnotes/scheduler...
+RUN --mount=type=cache,id=pnpm-store,sharing=locked,target=/pnpm-store \
+  pnpm install --frozen-lockfile --store-dir /pnpm-store --prod --filter @deepnotes/scheduler...
 
 FROM node:22-alpine AS runner
 
