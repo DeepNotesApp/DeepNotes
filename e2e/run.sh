@@ -32,12 +32,12 @@ docker builder prune -f --keep-storage "${E2E_CACHE_GB:-15}GB" >/dev/null 2>&1 |
 mkdir -p "$E2E_OUTPUT"
 rm -f "$E2E_OUTPUT"/*.png "$E2E_OUTPUT"/*.log "$E2E_OUTPUT"/state.json
 
-# E2E_CLIENT=spa tests the client built as static files (what Cloudflare serves)
+# E2E_CLIENT=static tests the client built as static files (what Cloudflare serves)
 CLIENT=client
 PROFILES=(--profile test)
-if [ "${E2E_CLIENT:-}" = spa ]; then
-  CLIENT=client-spa
-  PROFILES+=(--profile spa)
+if [ "${E2E_CLIENT:-}" = static ]; then
+  CLIENT=client-static
+  PROFILES+=(--profile static)
 fi
 
 # E2E_COLLAB=worker runs the collab server as a Cloudflare Worker (in workerd).

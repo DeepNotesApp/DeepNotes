@@ -2,3 +2,5 @@ User-agent: *
 Disallow: /pages/
 Disallow: /groups/
 Disallow: /account/
+
+Sitemap: https://deepnotes.app/sitemap.xml

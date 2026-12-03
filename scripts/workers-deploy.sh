@@ -82,7 +82,11 @@ for piece in "${PIECES[@]}"; do
           APP_SERVER_URL="https://$APP_HOST/trpc" \
           REALTIME_SERVER_URL="wss://$REALTIME_HOST" \
           COLLAB_SERVER_URL="wss://$COLLAB_HOST" \
-          pnpm run build:spa
+          pnpm run build:static
+        # Staging copies of the pages must not compete with production in search
+        if [ "$ENVIRONMENT" = staging ]; then
+          printf '\n/*\n  X-Robots-Tag: noindex, nofollow\n' >> dist/static/_headers
+        fi
         domains=(--domain "$CLIENT_HOST")
         for extra in $EXTRA_CLIENT_HOSTS; do domains+=(--domain "$extra"); done
         [ -n "${NO_DOMAINS:-}" ] && domains=()

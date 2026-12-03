@@ -1,0 +1,256 @@
+// Turns the server-rendered build (dist/ssr) into static files for Cloudflare
+// Workers assets (dist/static), so crawlers get real HTML without JavaScript.
+//
+//   pnpm run build:static     (= build:ssr, then this script)
+//
+// - Public pages are rendered once, logged out, and saved as <path>.html.
+//   The same client bundle then hydrates them, as the server-rendered site did.
+// - shell.html is an empty page of the same bundle. src-worker serves it for
+//   the routes that cannot be prerendered (accounts, pages, groups, login...).
+// - 404.html is the "not found" route, which Workers serves with status 404.
+// - sitemap.xml lists the public pages.
+//
+// Nothing user-specific may end up in these files: they are rendered without
+// cookies, and the script refuses to write a page that looks logged in.
+import { spawn } from 'node:child_process';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ssrDir = join(root, 'dist/ssr');
+const outDir = join(root, 'dist/static');
+
+const SITE = 'https://deepnotes.app';
+
+// Routes (by name, see src/router/routes.ts) that are NOT prerendered: they need
+// a session, a code in the URL, or redirect depending on who is logged in.
+// Keep in step with `run_worker_first` in wrangler.jsonc (checked below).
+const SHELL_ROUTES = new Set([
+  'login',
+  'register',
+  'finish-registration',
+  'verify-email',
+  'subscribed',
+  'account/general',
+  'account/billing',
+  'account/security',
+  'group',
+  'pages',
+  'page',
+]);
+
+// Public routes that stay out of the sitemap
+const NOT_IN_SITEMAP = new Set([]);
+
+// ---------------------------------------------------------------------------
+
+let server;
+
+function fail(message) {
+  console.error(`prerender: ${message}`);
+  server?.kill();
+  process.exit(1);
+}
+
+// Route names that the router declares
+const routesSource = await readFile(join(root, 'src/router/routes.ts'), 'utf8');
+const routeNames = [...routesSource.matchAll(/^\s*name: '([^']+)'/gm)].map(
+  (match) => match[1],
+);
+
+for (const name of SHELL_ROUTES) {
+  if (!routeNames.includes(name)) fail(`unknown shell route "${name}"`);
+}
+
+// Every other route is public; by convention its path is "/" + name
+const publicPaths = routeNames
+  .filter((name) => !SHELL_ROUTES.has(name))
+  .map((name) => (name === 'home' ? '/' : `/${name}`));
+
+// What wrangler.jsonc sends to the worker (the shell) instead of the assets
+const wranglerSource = await readFile(join(root, 'wrangler.jsonc'), 'utf8');
+const workerFirst = JSON.parse(
+  wranglerSource.replace(/^\s*\/\/.*$/gm, ''),
+).assets.run_worker_first;
+
+function matchesPattern(pattern, path) {
+  return pattern.endsWith('/*')
+    ? path === pattern.slice(0, -2) || path.startsWith(pattern.slice(0, -1))
+    : path === pattern;
+}
+
+// Paths the worker must answer: every shell route (with an example parameter)
+const shellExamples = {
+  login: '/login',
+  register: '/register',
+  'finish-registration': '/finish-registration',
+  'verify-email': '/verify-email/abc',
+  subscribed: '/subscribed',
+  'account/general': '/account/general',
+  'account/billing': '/account/billing',
+  'account/security': '/account/security',
+  group: '/groups/abc',
+  pages: '/pages',
+  page: '/pages/abc',
+};
+
+for (const name of SHELL_ROUTES) {
+  const path = shellExamples[name];
+  if (path == null) fail(`add an example path for shell route "${name}"`);
+  if (!workerFirst.some((pattern) => matchesPattern(pattern, path))) {
+    fail(`${path} is a shell route but run_worker_first in wrangler.jsonc does not cover it`);
+  }
+}
+for (const path of publicPaths) {
+  if (workerFirst.some((pattern) => matchesPattern(pattern, path))) {
+    fail(`${path} is prerendered but run_worker_first in wrangler.jsonc covers it`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Render with the built server (no backend is needed: logged-out public pages
+// never call it, and a failing call would make the page fail to render)
+
+const port = 20000 + Math.floor(Math.random() * 20000);
+
+server = spawn('node', ['index.js'], {
+  cwd: ssrDir,
+  env: { ...process.env, PORT: String(port), PROD: '1' },
+  stdio: ['ignore', 'pipe', 'pipe'],
+});
+
+let serverLog = '';
+server.stdout.on('data', (data) => (serverLog += data));
+server.stderr.on('data', (data) => (serverLog += data));
+
+async function waitForServer() {
+  for (let i = 0; i < 100; i++) {
+    try {
+      await fetch(`http://localhost:${port}/metrics`);
+      return;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
+  fail(`the server did not start:\n${serverLog}`);
+}
+
+async function render(path) {
+  // (the server redirects /help to /help/ because public/help/ is a folder)
+  const response = await fetch(`http://localhost:${port}${path}`);
+
+  if (response.status !== 200) {
+    fail(`${path} answered ${response.status}, expected 200\n${serverLog}`);
+  }
+
+  return await response.text();
+}
+
+// The page without its content: same head and scripts, empty #q-app
+const APP_OPEN = /<div id="?q-app"?[^>]*>/;
+const APP_CLOSE = '</div></body></html>';
+
+function toShell(html) {
+  const open = html.match(APP_OPEN);
+  if (open == null || !html.endsWith(APP_CLOSE)) {
+    fail('unexpected server-rendered markup: cannot build shell.html');
+  }
+
+  return (
+    html
+      .slice(0, open.index + open[0].length)
+      // Whatever the rendered route put in the head does not apply to other routes
+      .replace(/<title>[^<]*<\/title>/, '<title>DeepNotes</title>')
+      .replace(/<meta [^>]*data-qmeta[^>]*>/g, '')
+      .replace(/<link [^>]*data-qmeta[^>]*>/g, '')
+      // Quasar's client reads this to learn which tags the server put in the head
+      // (and removes it), so it must stay, describing the empty head above
+      .replace(
+        /<script id="?qmeta-init"?>.*?<\/script>/s,
+        '<script id="qmeta-init">window.__Q_META__={"title":"DeepNotes"}</script>',
+      )
+      .replace(/ data-server-rendered(="[^"]*")?/, '') + APP_CLOSE
+  );
+}
+
+const pagesWithoutH1 = [];
+
+function checkPage(path, html, notFoundHtml) {
+  const problems = [];
+
+  if (!/<title>[^<]+<\/title>/.test(html)) problems.push('no <title>');
+  if (!/<meta name="description" content="[^"]+"/.test(html)) {
+    problems.push('no meta description');
+  }
+  const text = html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/g, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ');
+  if (text.length < 300) problems.push('almost no text');
+  if (!/<h1[ >]/.test(html)) pagesWithoutH1.push(path);
+  // Rendered logged out, with nothing of a session
+  if (!html.includes('"auth":{"loggedIn":false,"userId":"","sessionId":""')) {
+    problems.push('initial state is not a logged-out one');
+  }
+  if (/<body[^>]*data-server-rendered/.test(html) === false) {
+    problems.push('not server-rendered');
+  }
+  if (html.includes('Oops. Nothing here...') || html === notFoundHtml) {
+    problems.push('rendered the "not found" page');
+  }
+
+  if (problems.length > 0) fail(`${path}: ${problems.join(', ')}`);
+}
+
+try {
+  await waitForServer();
+
+  await rm(outDir, { recursive: true, force: true });
+  await mkdir(outDir, { recursive: true });
+  await cp(join(ssrDir, 'client'), outDir, { recursive: true });
+
+  const notFoundHtml = await render('/this-page-does-not-exist');
+  if (!notFoundHtml.includes('Oops. Nothing here...')) {
+    fail('the catch-all route no longer renders the "not found" page');
+  }
+
+  await writeFile(join(outDir, '404.html'), notFoundHtml);
+  await writeFile(join(outDir, 'shell.html'), toShell(notFoundHtml));
+
+  for (const path of publicPaths) {
+    const html = await render(path);
+
+    checkPage(path, html, notFoundHtml);
+
+    // Workers serves /pricing from pricing.html, and / from index.html
+    const file = path === '/' ? 'index.html' : `${path.slice(1)}.html`;
+
+    await mkdir(dirname(join(outDir, file)), { recursive: true });
+    await writeFile(join(outDir, file), html);
+
+    console.log(`prerender: ${path} -> ${file}`);
+  }
+} finally {
+  server.kill();
+}
+
+// ---------------------------------------------------------------------------
+// Sitemap
+
+const sitemapPaths = publicPaths.filter((path) => !NOT_IN_SITEMAP.has(path));
+
+await writeFile(
+  join(outDir, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    sitemapPaths
+      .map((path) => `  <url><loc>${SITE}${path === '/' ? '/' : path}</loc></url>\n`)
+      .join('') +
+    `</urlset>\n`,
+);
+
+console.log(`prerender: ${publicPaths.length} pages, sitemap, shell, 404`);
+if (pagesWithoutH1.length > 0) {
+  console.warn(`prerender: no <h1> on ${pagesWithoutH1.join(' ')}`);
+}

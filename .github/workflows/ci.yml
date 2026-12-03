@@ -70,7 +70,7 @@ jobs:
           E2E_APP: ${{ matrix.mode == 'E2E_APP' && 'worker' || '' }}
           E2E_COLLAB: ${{ matrix.mode == 'E2E_COLLAB' && 'worker' || '' }}
           E2E_REALTIME: ${{ matrix.mode == 'E2E_REALTIME' && 'worker' || '' }}
-          E2E_CLIENT: ${{ matrix.mode == 'E2E_CLIENT' && 'spa' || '' }}
+          E2E_CLIENT: ${{ matrix.mode == 'E2E_CLIENT' && 'static' || '' }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

@@ -124,7 +124,7 @@
   "private": true,
   "productName": "DeepNotes",
   "scripts": {
-    "build:spa": "cross-env NODE_OPTIONS=--max_old_space_size=4096 quasar build -m spa",
+    "build:static": "pnpm run build:ssr && node scripts/prerender.mjs",
     "build:ssr": "cross-env NODE_OPTIONS=--max_old_space_size=4096 quasar build -m ssr",
     "clean": "rimraf --glob ./dist *.tsbuildinfo",
     "dev:spa": "quasar dev -m spa",
