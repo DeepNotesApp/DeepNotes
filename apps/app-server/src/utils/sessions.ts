@@ -1,7 +1,7 @@
 import { SessionModel } from '@deeplib/db';
 import type { DataTransaction } from '@stdlib/data';
 import { addDays } from '@stdlib/misc';
-import type { FastifyReply } from 'fastify';
+import type { ResponseLike } from 'src/trpc/build-context';
 import sodium from 'libsodium-wrappers-sumo';
 import { nanoid } from 'nanoid';
 import { dataAbstraction } from 'src/data/data-abstraction';
@@ -14,7 +14,7 @@ export async function generateSessionValues(input: {
   userId: string;
   deviceId?: string;
   rememberSession: boolean;
-  reply: FastifyReply;
+  reply: ResponseLike;
   dtrx?: DataTransaction;
 }) {
   // Generate session values

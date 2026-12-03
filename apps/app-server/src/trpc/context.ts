@@ -1,38 +1,21 @@
-import type { inferAsyncReturnType } from '@trpc/server';
 import type { CreateFastifyContextOptions } from '@trpc/server/adapters/fastify';
 import { dataAbstraction } from 'src/data/data-abstraction';
 import { getRateLimits } from 'src/data/rate-limits';
 import { usingLocks } from 'src/data/redlock';
-import { stripe } from 'src/stripe';
-import {
-  assertCorrectGroupPassword,
-  assertSufficientGroupPermissions,
-} from 'src/utils/groups';
-import {
-  assertCorrectUserPassword,
-  assertNonDemoAccount,
-  assertUserSubscribed,
-} from 'src/utils/users';
+
+import { buildContext } from './build-context';
+
+export type { Context } from './build-context';
 
 export function createContext({ req, res }: CreateFastifyContextOptions) {
-  return {
-    req,
+  return buildContext({
+    req: req as any,
     res,
 
-    rateLimits: getRateLimits(),
-    dataAbstraction: dataAbstraction(),
-
-    usingLocks,
-
-    assertSufficientGroupPermissions,
-    assertCorrectGroupPassword,
-
-    assertCorrectUserPassword,
-    assertUserSubscribed,
-    assertNonDemoAccount,
-
-    stripe,
-  };
+    services: {
+      rateLimits: getRateLimits(),
+      dataAbstraction: dataAbstraction(),
+      usingLocks,
+    },
+  });
 }
-
-export type Context = inferAsyncReturnType<typeof createContext>;

@@ -3,10 +3,12 @@ import {
   REFRESH_TOKEN_LONG_DURATION,
 } from '@deeplib/misc';
 import type { CookieSerializeOptions } from '@fastify/cookie';
-import type { FastifyReply } from 'fastify';
+import type { ResponseLike } from 'src/trpc/build-context';
+
+
 
 export function setCookie(
-  reply: FastifyReply,
+  reply: ResponseLike,
   name: string,
   value: string,
   options?: CookieSerializeOptions,
@@ -22,7 +24,7 @@ export function setCookie(
   });
 }
 export function clearCookie(
-  reply: FastifyReply,
+  reply: ResponseLike,
   name: string,
   options?: CookieSerializeOptions,
 ) {
@@ -38,7 +40,7 @@ export function clearCookie(
 }
 
 export function setCookies(input: {
-  reply: FastifyReply;
+  reply: ResponseLike;
   accessToken: string;
   refreshToken: string;
   rememberSession: boolean;
@@ -60,7 +62,7 @@ export function setCookies(input: {
     httpOnly: false,
   });
 }
-export function clearCookies(reply: FastifyReply) {
+export function clearCookies(reply: ResponseLike) {
   clearCookie(reply, 'accessToken');
   clearCookie(reply, 'refreshToken');
   clearCookie(reply, 'loggedIn', { httpOnly: false });

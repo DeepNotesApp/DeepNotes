@@ -75,7 +75,13 @@ const normalize = (address: string) =>
 export function getClientIp(request: {
   headers: IncomingHttpHeaders;
   socket: { remoteAddress?: string };
+  trustedClientIp?: string;
 }) {
+  // A Cloudflare Worker is told by Cloudflare itself
+  if (request.trustedClientIp != null) {
+    return request.trustedClientIp;
+  }
+
   let peer = normalize(request.socket.remoteAddress ?? '');
 
   // Behind a local proxy, the last forwarded address is the one the proxy saw.
