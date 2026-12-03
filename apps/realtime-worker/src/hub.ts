@@ -48,7 +48,11 @@ export class RealtimeHub extends DurableObject {
       return this._services;
     }
 
-    const knex = createWorkerKnex();
+    // Queries go through Hyperdrive when there is one; the LISTEN connection
+    // below can't (poolers drop it) and uses POSTGRES_* directly
+    const knex = createWorkerKnex({
+      hyperdrive: this.env.HYPERDRIVE?.connectionString,
+    });
     const sql = knexSqlRunner(knex as any);
 
     const basePubSub = createPubSub({

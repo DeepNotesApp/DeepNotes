@@ -33,6 +33,14 @@ const secretPatterns = {
   ],
 }[e.PIECE];
 
+// The queries of every Worker go through Hyperdrive, which caps what the shared
+// database sees. (Only the realtime hubs' LISTEN connection goes direct.)
+if (['app', 'realtime', 'collab'].includes(e.PIECE)) {
+  if (!e.HYPERDRIVE_ID) throw new Error('Set HYPERDRIVE_ID');
+
+  config.hyperdrive = [{ binding: 'HYPERDRIVE', id: e.HYPERDRIVE_ID }];
+}
+
 if (e.PIECE === 'app') {
   Object.assign(config.vars, {
     HOST: 'deepnotes.app',
@@ -40,10 +48,6 @@ if (e.PIECE === 'app') {
     // Staging shares the production database: no mail to test addresses
     ...(e.ENVIRONMENT === 'staging' ? { SEND_EMAILS: 'false' } : {}),
   });
-
-  if (!e.HYPERDRIVE_ID) throw new Error('Set HYPERDRIVE_ID');
-
-  config.hyperdrive = [{ binding: 'HYPERDRIVE', id: e.HYPERDRIVE_ID }];
 }
 
 if (e.PIECE === 'realtime' || e.PIECE === 'collab') {
