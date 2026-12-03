@@ -54,6 +54,7 @@ describe.skipIf(!enabled)('DATA_CACHE_BACKEND', () => {
 
   afterEach(async () => {
     delete process.env.DATA_CACHE_BACKEND;
+    delete process.env.LOCAL_CACHE_BACKEND;
 
     databaseReads = 0;
     databaseDown = false;
@@ -83,6 +84,44 @@ describe.skipIf(!enabled)('DATA_CACHE_BACKEND', () => {
 
     expect(databaseReads).toBe(2);
     await expect(redis.exists(key)).resolves.toBe(0);
+  });
+
+  it('shares one query between reads at the same time, with no cache', async () => {
+    process.env.DATA_CACHE_BACKEND = 'none';
+    process.env.LOCAL_CACHE_BACKEND = 'none';
+
+    const values = await Promise.all([
+      dataAbstraction.hget('thing', suffix, 'name'),
+      dataAbstraction.hget('thing', suffix, 'name'),
+      dataAbstraction.hget('thing', suffix, 'name'),
+    ]);
+
+    expect(values).toEqual(Array(3).fill('from the database'));
+    expect(databaseReads).toBe(1);
+
+    // Nothing is kept once the query is over
+    await dataAbstraction.hget('thing', suffix, 'name');
+
+    expect(databaseReads).toBe(2);
+  });
+
+  it('does not hand a read that began before a write to a read after it', async () => {
+    process.env.DATA_CACHE_BACKEND = 'none';
+    process.env.LOCAL_CACHE_BACKEND = 'none';
+
+    const before = dataAbstraction.hget('thing', suffix, 'name');
+
+    await dataAbstraction.hmset(
+      'thing',
+      suffix,
+      { name: 'new' },
+      { cacheOnly: true },
+    );
+
+    await dataAbstraction.hget('thing', suffix, 'name');
+    await before;
+
+    expect(databaseReads).toBe(2);
   });
 
   it('does not create Redis keys when writing, when "none"', async () => {
