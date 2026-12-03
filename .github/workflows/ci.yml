@@ -1,5 +1,6 @@
-# Checks only. Nothing here deploys or publishes: production is built by Dokploy
-# from the main branch.
+# Checks on every push and pull request. A push to main that passes every check
+# also deploys the Cloudflare Workers (the `deploy` job at the end). Dokploy still
+# builds the VPS from main until it is switched off.
 name: CI
 
 on:
@@ -15,7 +16,8 @@ env:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cancel a run on main: it could stop a deploy half way
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   test:
@@ -49,3 +51,74 @@ jobs:
           name: browser-test-output
           path: e2e/output
           retention-days: 7
+
+  # The default browser test runs the Node images. This one runs what is
+  # actually deployed: each Cloudflare Worker (and the static client) in turn.
+  browser-workers:
+    name: Browser test, ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # One at a time: combining Worker modes collides on a workerd port
+        mode: [E2E_APP, E2E_COLLAB, E2E_REALTIME, E2E_CLIENT]
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash e2e/run.sh
+        env:
+          E2E_APP: ${{ matrix.mode == 'E2E_APP' && 'worker' || '' }}
+          E2E_COLLAB: ${{ matrix.mode == 'E2E_COLLAB' && 'worker' || '' }}
+          E2E_REALTIME: ${{ matrix.mode == 'E2E_REALTIME' && 'worker' || '' }}
+          E2E_CLIENT: ${{ matrix.mode == 'E2E_CLIENT' && 'spa' || '' }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-test-output-${{ matrix.mode }}
+          path: e2e/output
+          retention-days: 7
+
+  # Needs, in the "production" environment of the repository:
+  #   secrets  CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, and one per variable
+  #            in scripts/workers-secret-names.mjs (set them all with
+  #            scripts/workers-secrets-upload.mjs)
+  #   Roll back with `pnpm exec wrangler rollback` in apps/<piece>-worker, or
+  #   re-run the workflow run of an older main commit.
+  deploy:
+    name: Deploy to Cloudflare
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, browser, browser-workers]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run repo:build
+      # One repository secret per variable (names: scripts/workers-secret-names.mjs)
+      - name: Write .env.prod (git-ignored)
+        run: node scripts/workers-env-write.mjs .env.prod
+        env:
+          SECRETS_JSON: ${{ toJSON(secrets) }}
+      # Backends first, the client (which points at them) last
+      - run: bash scripts/workers-deploy.sh production realtime collab scheduler app client
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # An id, not a secret
+          HYPERDRIVE_ID: cc228e93ca57460583969092dba4e1ac
+      - name: Check that production answers
+        run: |
+          for url in https://deepnotes.app https://app-server.deepnotes.app/ https://realtime-server.deepnotes.app/ https://collab-server.deepnotes.app/; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 5 --retry-all-errors "$url" || true)
+            echo "$url -> $code"
+            # Any answer under 500 proves the Worker runs; a 404 or 426 is fine
+            [ "${code:-000}" -ge 100 ] && [ "$code" -lt 500 ] || exit 1
+          done
