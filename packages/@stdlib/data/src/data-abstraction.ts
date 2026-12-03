@@ -149,6 +149,7 @@ export class DataAbstraction<
     string
   >,
 > {
+  private readonly _inflightReads = new Map<string, Promise<any[]>>();
   private readonly _fullKeysToListenersMap: Record<
     string,
     Set<DataUpdateListener>
@@ -297,6 +298,44 @@ export class DataAbstraction<
     return (await this.hmget(prefix, suffix, [field], params))[0] as any;
   }
   async hmget<
+    DataPrefix_ extends DataPrefix,
+    DataField_ extends Extract<
+      keyof DataHashes_[DataPrefix_]['fields'],
+      string
+    > = Extract<keyof DataHashes_[DataPrefix_]['fields'], string>,
+  >(
+    prefix: DataPrefix_,
+    suffix: string,
+    fields: DataField_[],
+    params?: HMGetParams,
+  ): Promise<any[]> {
+    // With no cache at all (a Worker), every read is a query: reads of the
+    // same fields that are already on their way share that query. Nothing is
+    // kept once it finishes, and any write from this instance drops them.
+    if (params == null && !localCacheEnabled() && !remoteCacheEnabled()) {
+      const inflightKey = `${prefix}:${suffix}>${fields.join(',')}`;
+
+      let promise = this._inflightReads.get(inflightKey);
+
+      if (promise == null) {
+        promise = this._hmgetNow(prefix, suffix, fields, params);
+
+        this._inflightReads.set(inflightKey, promise);
+
+        const done = () => {
+          if (this._inflightReads.get(inflightKey) === promise) {
+            this._inflightReads.delete(inflightKey);
+          }
+        };
+        promise.then(done, done);
+      }
+
+      return promise;
+    }
+
+    return this._hmgetNow(prefix, suffix, fields, params);
+  }
+  private async _hmgetNow<
     DataPrefix_ extends DataPrefix,
     DataField_ extends Extract<
       keyof DataHashes_[DataPrefix_]['fields'],
@@ -550,6 +589,8 @@ export class DataAbstraction<
       dtrx?: DataTransaction;
     },
   ) {
+    this._inflightReads.clear();
+
     let result;
 
     if (!params?.cacheOnly) {
@@ -604,6 +645,8 @@ export class DataAbstraction<
       dtrx?: DataTransaction;
     },
   ) {
+    this._inflightReads.clear();
+
     // Collect the extra columns of all fields affected
 
     const extraColumns = new Set<string>();
@@ -697,6 +740,8 @@ export class DataAbstraction<
       dtrx?: DataTransaction;
     },
   ) {
+    this._inflightReads.clear();
+
     try {
       // Delete on database
 
@@ -755,6 +800,8 @@ export class DataAbstraction<
     values: Record<DataField_, any>,
     params?: HMSetParams,
   ) {
+    this._inflightReads.clear();
+
     classLogger.sub('hmset').info(`${prefix}:${suffix}`);
 
     const dataHash = this.dataHashes[prefix];
