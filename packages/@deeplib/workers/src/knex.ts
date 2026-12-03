@@ -35,9 +35,24 @@ const originalKnex = (Model as any).knex;
   return originalKnex.apply(this, args);
 };
 
-/** Opens a pool. Close it with `knex.destroy()` when nobody needs it */
-export function createWorkerKnex() {
-  return Knex({ ...getKnexConfig(), client: WorkerPgClient } as any);
+/**
+ * Opens a pool. Close it with `knex.destroy()` when nobody needs it.
+ *
+ * With a Hyperdrive `connectionString` the pool talks to Hyperdrive, which keeps
+ * the (few) connections to the database and speaks TLS to it itself. Without
+ * one it connects to the database directly, as `POSTGRES_*` say.
+ */
+export function createWorkerKnex(options: { hyperdrive?: string } = {}) {
+  const config = getKnexConfig();
+
+  if (options.hyperdrive != null) {
+    (config as any).connection = {
+      connectionString: options.hyperdrive,
+      ssl: false,
+    };
+  }
+
+  return Knex({ ...config, client: WorkerPgClient } as any);
 }
 
 /** Everything `fn` does, however deep, uses this Knex */

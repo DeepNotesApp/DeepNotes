@@ -40,7 +40,9 @@ export class CollabRoom extends DurableObject {
   run<T>(fn: () => T) {
     clearTimeout(this._idleTimer);
 
-    this._knex ??= createWorkerKnex();
+    this._knex ??= createWorkerKnex({
+      hyperdrive: this.env.HYPERDRIVE?.connectionString,
+    });
     this._locker ??= new PostgresLocker(knexRunner(this._knex));
 
     return withKnex(this._knex, fn);
