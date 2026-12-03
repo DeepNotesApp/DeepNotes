@@ -25,6 +25,15 @@ if [ "${E2E_CLIENT:-}" = spa ]; then
   PROFILES+=(--profile spa)
 fi
 
+# E2E_COLLAB=worker runs the collab server as a Cloudflare Worker (in workerd).
+# It keeps everything in Postgres, so it only works without Redis.
+COLLAB=collab-server
+if [ "${E2E_COLLAB:-}" = worker ]; then
+  COLLAB=collab-worker
+  E2E_NO_REDIS=1
+  PROFILES+=(--profile worker)
+fi
+
 compose() { docker compose -p deepnotes-e2e -f compose.yml "${PROFILES[@]}" "$@"; }
 
 finish() {
@@ -50,9 +59,9 @@ if [ -n "${E2E_NO_REDIS:-}" ]; then
     DATA_CACHE_BACKEND=none PUBSUB_BACKEND=postgres \
     AWARENESS_BACKEND=postgres RATE_LIMIT_BACKEND=postgres
   compose up -d --wait postgres
-  compose up -d --wait --no-deps app-server realtime-server collab-server scheduler "$CLIENT"
+  compose up -d --wait --no-deps app-server realtime-server $COLLAB scheduler "$CLIENT"
 else
-  compose up -d --wait postgres keydb app-server realtime-server collab-server scheduler "$CLIENT"
+  compose up -d --wait postgres keydb app-server realtime-server $COLLAB scheduler "$CLIENT"
 fi
 
 browser() { compose run --rm -T browser node "$@"; }
@@ -94,8 +103,8 @@ reload_servers() {
   done
   check "all page updates are saved" test -z "$(keydb --scan --pattern 'page-update-buffer:*')"
   keydb flushall >/dev/null
-  compose restart -t 1 app-server realtime-server collab-server >/dev/null 2>&1
-  compose up -d --wait --no-deps app-server realtime-server collab-server >/dev/null 2>&1
+  compose restart -t 1 app-server realtime-server $COLLAB >/dev/null 2>&1
+  compose up -d --wait --no-deps app-server realtime-server $COLLAB >/dev/null 2>&1
 }
 
 browser basic.js
@@ -145,7 +154,7 @@ browser read.js
 
 # Server errors fail the run even when the browser did not notice them
 errors() {
-  compose logs --no-color app-server realtime-server collab-server scheduler client 2>&1 |
+  compose logs --no-color app-server realtime-server $COLLAB scheduler client 2>&1 |
     sed 's/\x1b\[[0-9;]*m//g' |
     grep -E '\[ERROR\]|"level":(50|60)|TypeError|RangeError|ReferenceError|[Uu]nhandled|Failed to clean' || true
 }

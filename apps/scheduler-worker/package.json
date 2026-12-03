@@ -16,5 +16,8 @@
     "typecheck": "tsc --noEmit -p .",
     "fix": "eslint --fix --ext .js,.ts ./",
     "preinstall": "npx only-allow pnpm"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
   }
 }

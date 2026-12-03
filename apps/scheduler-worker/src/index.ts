@@ -6,7 +6,7 @@ import {
   dataHashes,
   modelSqlRunner,
 } from '@deeplib/data';
-import { initWorkerKnex } from '@deeplib/workers/knex';
+import { createWorkerKnex, withKnex } from '@deeplib/workers/knex';
 import { startSodium } from '@deeplib/workers/sodium';
 import { DataAbstraction } from '@stdlib/data';
 import sodium from 'libsodium-wrappers-sumo';
@@ -19,7 +19,7 @@ async function run(jobs: 'all' | 'deleted' | 'demo' = 'all') {
   startSodium();
   await sodium.ready;
 
-  const knex = initWorkerKnex();
+  const knex = createWorkerKnex();
 
   try {
     const redis = createRedisInstance();
@@ -34,14 +34,18 @@ async function run(jobs: 'all' | 'deleted' | 'demo' = 'all') {
     );
 
     // One after the other: they share one small connection pool
-    const results: boolean[] = [];
+    const results = await withKnex(knex, async () => {
+      const results: boolean[] = [];
 
-    if (jobs !== 'demo') {
-      results.push(await cleanDeletedObjects(dataAbstraction));
-    }
-    if (jobs !== 'deleted') {
-      results.push(await cleanDemoUsers(dataAbstraction));
-    }
+      if (jobs !== 'demo') {
+        results.push(await cleanDeletedObjects(dataAbstraction));
+      }
+      if (jobs !== 'deleted') {
+        results.push(await cleanDemoUsers(dataAbstraction));
+      }
+
+      return results;
+    });
 
     if (!results.every(Boolean)) {
       throw new Error('A scheduled job failed.');

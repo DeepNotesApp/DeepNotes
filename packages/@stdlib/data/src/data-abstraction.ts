@@ -42,6 +42,15 @@ export function remoteCacheEnabled() {
   return process.env.DATA_CACHE_BACKEND !== 'none';
 }
 
+/**
+ * LOCAL_CACHE_BACKEND=none turns the in-process cache off. That cache is kept
+ * fresh by messages from the other services, so a process that doesn't receive
+ * them (a Cloudflare Worker) must read from Postgres instead of trusting it.
+ */
+export function localCacheEnabled() {
+  return process.env.LOCAL_CACHE_BACKEND !== 'none';
+}
+
 export const DEFAULT_LOCAL_TTL = 1 * 24 * 60 * 60; // 1 day
 export const DEFAULT_REMOTE_TTL = 7 * 24 * 60 * 60; // 7 days
 
@@ -364,6 +373,7 @@ export class DataAbstraction<
           classLogger.sub('hmget').info(`${field.fullKey}: Invalid key`);
         } else if (
           !field.infos?.dontCache &&
+          localCacheEnabled() &&
           field.infos?.cacheLocally &&
           this.localCache.cache[field.fullKey] != null
         ) {
@@ -389,7 +399,11 @@ export class DataAbstraction<
 
       this.addToTransaction(dtrx, () => {
         for (const field of missedFields) {
-          if (!field.infos?.dontCache && field.infos?.cacheLocally) {
+          if (
+            !field.infos?.dontCache &&
+            localCacheEnabled() &&
+            field.infos?.cacheLocally
+          ) {
             classLogger
               .sub('hmget')
               .info(
@@ -826,6 +840,7 @@ export class DataAbstraction<
     this.addToTransaction(dtrx, () => {
       for (const field of fields) {
         if (
+          localCacheEnabled() &&
           field.infos?.cacheLocally &&
           this.localCache.cache[field.fullKey] != null
         ) {
@@ -839,7 +854,7 @@ export class DataAbstraction<
     const localValues: Record<string, any> = {};
 
     for (const field of fields) {
-      if (field.infos?.cacheLocally) {
+      if (localCacheEnabled() && field.infos?.cacheLocally) {
         localValues[field.fullKey] = field.value;
       }
     }
