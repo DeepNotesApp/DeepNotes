@@ -11,13 +11,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.nvm/versions/node/v22.23.5/bin:$PATH"
 
-ENVIRONMENT="${1:?usage: workers-deploy.sh staging [piece...]}"
+ENVIRONMENT="${1:?usage: workers-deploy.sh staging|production [piece...]}"
 shift
 PIECES=("$@")
 [ ${#PIECES[@]} -eq 0 ] && PIECES=(app realtime collab client)
 
 ENV_FILE="${ENV_FILE:-.env.prod}"
 ZONE=deepnotes.app
+EXTRA_CLIENT_HOSTS=
+# NO_DOMAINS=1 deploys the Workers without attaching any hostname
 
 # One level under the zone: the free certificate does not cover two
 case "$ENVIRONMENT" in
@@ -27,6 +29,15 @@ case "$ENVIRONMENT" in
     REALTIME_HOST=staging-realtime.$ZONE
     COLLAB_HOST=staging-collab.$ZONE
     SUFFIX=-staging
+    ;;
+  production)
+    # The names the VPS answers to today, so nothing in the world changes
+    CLIENT_HOST=$ZONE
+    EXTRA_CLIENT_HOSTS="www.$ZONE client.$ZONE"
+    APP_HOST=app-server.$ZONE
+    REALTIME_HOST=realtime-server.$ZONE
+    COLLAB_HOST=collab-server.$ZONE
+    SUFFIX=
     ;;
   *) echo "unknown environment: $ENVIRONMENT"; exit 1 ;;
 esac
@@ -46,11 +57,13 @@ prepare() {
 deploy_worker() {
   local piece="$1" dir="apps/$1-worker"
   local host_var="$(tr a-z A-Z <<<"$piece")_HOST"
+  local host_name="${!host_var:-}"
+  [ -n "${NO_DOMAINS:-}" ] && host_name=
 
   (
     cd "$dir"
     pnpm --filter @deeplib/workers build >/dev/null
-    ENVIRONMENT=$ENVIRONMENT SUFFIX=$SUFFIX HOST_NAME="${!host_var:-}" \
+    ENVIRONMENT=$ENVIRONMENT SUFFIX=$SUFFIX HOST_NAME="$host_name" \
       CLIENT_URL="https://$CLIENT_HOST" LOCATION_HINT=$LOCATION_HINT \
       HYPERDRIVE_ID="${HYPERDRIVE_ID:-}" ENV_FILE="../../$ENV_FILE" \
       SECRETS_OUT="$tmp/$piece.json" PIECE=$piece \
@@ -70,7 +83,10 @@ for piece in "${PIECES[@]}"; do
           REALTIME_SERVER_URL="wss://$REALTIME_HOST" \
           COLLAB_SERVER_URL="wss://$COLLAB_HOST" \
           pnpm run build:spa
-        pnpm exec wrangler deploy --name "deepnotes-client$SUFFIX" --domain "$CLIENT_HOST"
+        domains=(--domain "$CLIENT_HOST")
+        for extra in $EXTRA_CLIENT_HOSTS; do domains+=(--domain "$extra"); done
+        [ -n "${NO_DOMAINS:-}" ] && domains=()
+        pnpm exec wrangler deploy --name "deepnotes-client$SUFFIX" "${domains[@]}"
       )
       ;;
     app|realtime|collab|scheduler) deploy_worker "$piece" ;;
