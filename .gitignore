@@ -28,3 +28,6 @@ e2e/output/
 .wrangler/
 .dev.vars
 packages/@deeplib/workers/generated
+
+# Made by scripts/workers-deploy.sh
+wrangler.generated.jsonc

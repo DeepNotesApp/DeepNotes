@@ -184,6 +184,8 @@ export default {
   async fetch(request: Request, env: Env) {
     if (env.HYPERDRIVE != null) {
       process.env.POSTGRES_URL = env.HYPERDRIVE.connectionString;
+      // Hyperdrive speaks TLS to the database itself: to the Worker it is local
+      process.env.POSTGRES_SSL = 'false';
     }
 
     const url = new URL(request.url);

@@ -3,7 +3,8 @@
 const fs = require('fs');
 const { chromium } = require('playwright');
 
-const BASE = 'http://localhost:3003';
+// E2E_BASE points the test at a deployed copy (staging)
+const BASE = process.env.E2E_BASE ?? 'http://localhost:3003';
 const STATE_FILE = '/output/state.json';
 
 const readState = () => JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
