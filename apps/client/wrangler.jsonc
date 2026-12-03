@@ -2,6 +2,13 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "deepnotes-client",
   "compatibility_date": "2025-11-01",
+  // Logs are searchable in the dashboard (Workers & Pages > the Worker > Logs).
+  // Query strings carry tRPC inputs (ids, emails), so they stay out of the logs.
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": true
+  },
   "assets": {
     "directory": "./dist/spa",
     // Unknown paths get index.html, so client-side routes like /login work
