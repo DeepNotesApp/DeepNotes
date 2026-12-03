@@ -1,6 +1,8 @@
 // Used by workers-deploy.sh: makes wrangler.generated.jsonc and the secrets file
 import fs from 'node:fs';
 
+import { secretNamesByPiece } from './workers-secret-names.mjs';
+
 const e = process.env;
 
 const config = JSON.parse(
@@ -15,23 +17,7 @@ config.vars ??= {};
 
 const origins = e.CLIENT_URL;
 
-const secretPatterns = {
-  app: [
-    /^(ACCESS_SECRET|REFRESH_SECRET|EMAIL_CASE_SENSITIVITY_EXCEPTIONS)$/,
-    /^(USER|GROUP|STRIPE|BREVO|MAILJET|SES)_/,
-  ],
-  realtime: [
-    /^(ACCESS_SECRET|EMAIL_CASE_SENSITIVITY_EXCEPTIONS)$/,
-    /^USER_EMAIL_/,
-    /^POSTGRES_(HOST|PORT|USER|PASSWORD|DATABASE)$/,
-  ],
-  collab: [/^ACCESS_SECRET$/, /^POSTGRES_(HOST|PORT|USER|PASSWORD|DATABASE)$/],
-  scheduler: [
-    /^(ACCESS_SECRET|EMAIL_CASE_SENSITIVITY_EXCEPTIONS)$/,
-    /^(USER|GROUP)_/,
-    /^POSTGRES_(HOST|PORT|USER|PASSWORD|DATABASE)$/,
-  ],
-}[e.PIECE];
+const secretNames = secretNamesByPiece[e.PIECE];
 
 // The queries of every Worker go through Hyperdrive, which caps what the shared
 // database sees. (Only the realtime hubs' LISTEN connection goes direct.)
@@ -68,17 +54,23 @@ if (e.HOST_NAME) {
 
 fs.writeFileSync('wrangler.generated.jsonc', JSON.stringify(config, null, 2));
 
-const secrets = {};
+const fromFile = {};
 
 for (const line of fs.readFileSync(e.ENV_FILE, 'utf8').split(/\r?\n/)) {
   const match = /^([A-Z0-9_]+)=(.*)$/.exec(line);
 
-  if (match == null) continue;
-
-  if (secretPatterns.some((pattern) => pattern.test(match[1]))) {
-    secrets[match[1]] = match[2].replace(/^"(.*)"$/, '$1');
-  }
+  if (match != null) fromFile[match[1]] = match[2].replace(/^"(.*)"$/, '$1');
 }
+
+const missing = secretNames.filter((name) => !fromFile[name]);
+
+if (missing.length > 0) {
+  throw new Error(`Missing from ${e.ENV_FILE}: ${missing.join(', ')}`);
+}
+
+const secrets = Object.fromEntries(
+  secretNames.map((name) => [name, fromFile[name]]),
+);
 
 fs.writeFileSync(e.SECRETS_OUT, JSON.stringify(secrets), { mode: 0o600 });
 console.log(`${e.PIECE}: ${Object.keys(secrets).length} secrets`);
