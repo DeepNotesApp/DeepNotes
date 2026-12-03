@@ -13,7 +13,7 @@ RUN npm install -g pnpm@9.15.9
 
 WORKDIR /build
 COPY ./ ./
-RUN --mount=type=cache,id=pnpm-store,sharing=locked,target=/pnpm-store \
+RUN --mount=type=cache,id=pnpm-store,sharing=shared,target=/pnpm-store \
   pnpm install --frozen-lockfile --store-dir /pnpm-store --filter deepnotes --filter @deepnotes/client...
 RUN pnpm turbo run build --filter @deepnotes/client...
 WORKDIR /build/apps/client
