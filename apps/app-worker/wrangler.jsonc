@@ -7,6 +7,13 @@
   "preview_urls": false,
   "compatibility_date": "2025-11-01",
   "compatibility_flags": ["nodejs_compat"],
+  // Logs are searchable in the dashboard (Workers & Pages > the Worker > Logs).
+  // Query strings carry tRPC inputs (ids, emails), so they stay out of the logs.
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": true
+  },
   "alias": {
     "libsodium-sumo": "../../packages/@deeplib/workers/generated/libsodium-sumo.cjs"
   },
