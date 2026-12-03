@@ -109,6 +109,24 @@ services:
       <<: *listening
       test: ['CMD', 'node', '-e', "require('net').connect(3002, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
 
+  # E2E_REALTIME=worker bash e2e/run.sh: realtime as a Cloudflare Worker, in workerd
+  realtime-worker:
+    network_mode: service:network
+    env_file: test.env
+    environment:
+      POSTGRES_POOL_MAX: '3'
+    build:
+      context: ..
+      dockerfile: apps/realtime-worker/Dockerfile
+    mem_limit: 1g
+    profiles: [worker]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      <<: *listening
+      test: ['CMD', 'node', '-e', "require('net').connect(3001, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
+
   scheduler:
     <<: *server
     build:

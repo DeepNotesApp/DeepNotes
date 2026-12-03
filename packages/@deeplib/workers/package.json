@@ -6,6 +6,9 @@
   "description": "Shims that let the server code run inside Cloudflare Workers",
   "dependencies": {
     "@deeplib/data": "workspace:*",
+    "@deeplib/misc": "workspace:*",
+    "cookie": "^0.5.0",
+    "jsonwebtoken": "^9.0.2",
     "knex": "2.5.1",
     "libsodium-sumo": "0.7.13",
     "objection": "3.0.1",
@@ -20,6 +23,11 @@
   "exports": {
     "./sodium": "./src/sodium.ts",
     "./knex": "./src/knex.ts",
+    "./auth": "./src/auth.ts",
     "./libsodium-sumo.cjs": "./generated/libsodium-sumo.cjs"
+  },
+  "devDependencies": {
+    "@types/cookie": "^0.5.3",
+    "@types/jsonwebtoken": "^9.0.4"
   }
 }
