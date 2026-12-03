@@ -14,6 +14,21 @@ export E2E_REDIS_SERVER="${REDIS_SERVER:-keydb}"
 if [ "$E2E_REDIS_SERVER" = valkey ]; then
   export E2E_REDIS_IMAGE=valkey/valkey:9.0-alpine
 fi
+
+# Every run rebuilds images of several GB. Docker Desktop's disk file on Windows
+# only ever grows, and a full C: hangs WSL, so refuse to start when space is
+# short, and keep Docker's own cache bounded.
+MIN_FREE_GB="${E2E_MIN_FREE_GB:-30}"
+for mount in /mnt/c /; do
+  [ -d "$mount" ] || continue
+  free_gb=$(df -Pk "$mount" | awk 'NR==2 { print int($4 / 1048576) }')
+  if [ "$free_gb" -lt "$MIN_FREE_GB" ]; then
+    echo "Only ${free_gb} GB free on $mount (needs $MIN_FREE_GB). Free some space, or run 'docker builder prune -af'." >&2
+    exit 1
+  fi
+done
+docker builder prune -f --keep-storage "${E2E_CACHE_GB:-15}GB" >/dev/null 2>&1 || true
+
 mkdir -p "$E2E_OUTPUT"
 rm -f "$E2E_OUTPUT"/*.png "$E2E_OUTPUT"/*.log "$E2E_OUTPUT"/state.json
 
@@ -50,6 +65,9 @@ finish() {
   if [ -z "${E2E_KEEP:-}" ]; then
     compose down -v --remove-orphans >/dev/null 2>&1 || true
   fi
+  # Rebuilt images leave the old ones behind without a name
+  docker image prune -f >/dev/null 2>&1 || true
+  docker builder prune -f --keep-storage "${E2E_CACHE_GB:-15}GB" >/dev/null 2>&1 || true
   echo "Logs: $E2E_OUTPUT/stack.log"
   exit "$status"
 }
@@ -115,17 +133,46 @@ reload_servers() {
   compose up -d --wait --no-deps app-server $REALTIME $COLLAB >/dev/null 2>&1
 }
 
-browser basic.js
-browser key-arrives-last.js
-browser account.js
-
-# Registration always lowercases, so turn the new account into an old one
-browser legacy-email.js register
+# These three use accounts of their own, so they run side by side. Their
+# output is kept apart and shown in order afterwards.
 legacy=Legacy.Case@Example.com
 hash_of() { echo "hmac('$1', 'e2e-email-secret', 'sha256')"; }
-sql "update users set email_hash = $(hash_of "$legacy")
-  where email_hash = $(hash_of "${legacy,,}")" >/dev/null
-browser legacy-email.js login
+
+legacy_email() {
+  # Registration always lowercases, so turn the new account into an old one
+  browser legacy-email.js register
+  sql "update users set email_hash = $(hash_of "$legacy")
+    where email_hash = $(hash_of "${legacy,,}")" >/dev/null
+  browser legacy-email.js login
+}
+
+parallel_pids=()
+parallel_names=()
+parallel() {
+  local name="$1"
+  shift
+  ("$@") >"$E2E_OUTPUT/$name.out" 2>&1 &
+  parallel_pids+=($!)
+  parallel_names+=("$name")
+}
+parallel_wait() {
+  local failed=0
+  for i in "${!parallel_pids[@]}"; do
+    wait "${parallel_pids[$i]}" || failed=1
+    cat "$E2E_OUTPUT/${parallel_names[$i]}.out"
+  done
+  [ "$failed" = 0 ] || exit 1
+}
+
+basic_flow() {
+  browser basic.js
+  browser key-arrives-last.js
+}
+
+parallel basic basic_flow
+parallel account browser account.js
+parallel legacy-email legacy_email
+parallel_wait
 
 # Page history and key rotation only happen after a while, so move the dates back
 page_id="$(sed -n 's|.*"pageUrl": ".*/pages/\([^"?#]*\).*|\1|p' "$E2E_OUTPUT/state.json")"
