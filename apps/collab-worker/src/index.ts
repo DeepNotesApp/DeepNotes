@@ -1,4 +1,4 @@
-import { getSessionId } from './auth';
+import { getSessionId, isOriginAllowed } from '@deeplib/workers/auth';
 
 export { CollabRoom } from './room';
 
@@ -7,6 +7,8 @@ interface Env {
   ACCESS_SECRET: string;
   // Where Durable Objects are created, close to the database (for example "weur")
   DO_LOCATION_HINT?: string;
+  // Origins of the web client, separated by commas. Unset accepts any.
+  ALLOWED_ORIGINS?: string;
 }
 
 // The name of a room is "page:" and a page ID (21 URL-safe characters)
@@ -23,6 +25,10 @@ export default {
 
     if (request.headers.get('upgrade') !== 'websocket') {
       return new Response('Expected a WebSocket.', { status: 426 });
+    }
+
+    if (!isOriginAllowed(request, env.ALLOWED_ORIGINS)) {
+      return new Response('Origin not allowed.', { status: 403 });
     }
 
     const pageId = match[1];

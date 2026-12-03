@@ -1,0 +1,32 @@
+{
+  "name": "deepnotes-realtime",
+  "main": "src/index.ts",
+  "workers_dev": false,
+  "preview_urls": false,
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "alias": {
+    "libsodium-sumo": "../../packages/@deeplib/workers/generated/libsodium-sumo.cjs"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "REALTIME_HUB", "class_name": "RealtimeHub" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RealtimeHub"] }],
+  "vars": {
+    // Everything goes through Postgres: there is no Redis
+    "LOCK_BACKEND": "postgres",
+    "PAGE_UPDATES_BACKEND": "postgres",
+    "DATA_CACHE_BACKEND": "none",
+    // A hub is told about changes through LISTEN, which a dropped connection
+    // misses, so it never trusts a copy
+    "LOCAL_CACHE_BACKEND": "none",
+    "PUBSUB_BACKEND": "postgres",
+    "AWARENESS_BACKEND": "postgres",
+    "RATE_LIMIT_BACKEND": "postgres",
+    "POSTGRES_POOL_MAX": "3",
+    // Connections are spread over this many Durable Objects. Each keeps one
+    // LISTEN connection and up to POSTGRES_POOL_MAX others open while it has
+    // sockets, so more shards use more of the database's connections.
+    "REALTIME_SHARDS": "1"
+  }
+}

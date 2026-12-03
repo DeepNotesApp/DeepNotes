@@ -1,0 +1,29 @@
+{
+  "name": "@deepnotes/realtime-worker",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "@deeplib/data": "workspace:*",
+    "@deeplib/misc": "workspace:*",
+    "@deeplib/workers": "workspace:*",
+    "@stdlib/data": "workspace:*",
+    "@stdlib/misc": "workspace:*",
+    "knex": "2.5.1",
+    "libsodium-wrappers-sumo": "^0.7.13",
+    "lib0": "^0.2.87",
+    "lodash": "^4.18.1",
+    "msgpackr": "^1.12.1",
+    "objection": "3.0.1"
+  },
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @deeplib/workers build && wrangler dev",
+    "deploy": "pnpm --filter @deeplib/workers build && wrangler deploy",
+    "typecheck": "tsc --noEmit -p .",
+    "fix": "eslint --fix --ext .js,.ts ./",
+    "preinstall": "npx only-allow pnpm"
+  }
+}

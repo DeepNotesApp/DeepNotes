@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+
+  "extends": "@deeplib/tsconfig/base.json",
+
+  "compilerOptions": {
+    "baseUrl": ".",
+    "noEmit": true,
+
+    "paths": {
+      "@deeplib/workers/*": ["../../packages/@deeplib/workers/src/*"],
+      "@deeplib/*": ["../../packages/@deeplib/*/src"],
+      "@stdlib/*": ["../../packages/@stdlib/*/src"]
+    },
+
+    "composite": false,
+    "incremental": false,
+    "declaration": false,
+    "declarationMap": false
+  },
+
+  "include": ["src/**/*.ts", "test/**/*.ts", "../../packages/@deeplib/workers/src/**/*.ts"]
+}

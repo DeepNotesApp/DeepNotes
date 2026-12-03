@@ -1,0 +1,26 @@
+// The few Workers types used here, so the project doesn't depend on
+// @cloudflare/workers-types
+
+declare module 'cloudflare:workers' {
+  export class DurableObject {
+    constructor(state: unknown, env: unknown);
+  }
+}
+
+declare class WebSocketPair {
+  0: WebSocket & { accept(): void };
+  1: WebSocket & { accept(): void };
+}
+
+interface DurableObjectStub {
+  fetch(request: Request): Promise<Response>;
+}
+
+interface DurableObjectNamespace {
+  idFromName(name: string): unknown;
+  get(id: unknown, options?: { locationHint?: string }): DurableObjectStub;
+}
+
+interface ResponseInit {
+  webSocket?: WebSocket;
+}
