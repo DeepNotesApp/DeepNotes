@@ -1,6 +1,14 @@
 import Redis from 'ioredis';
 
-export function createRedisInstance() {
+/**
+ * A `subscriber` connection must not run the ready check: it sends `INFO`, and
+ * with `lazyConnect` the first `subscribe` has already put the connection in
+ * subscriber mode, which refuses it (an unhandled rejection that stops the
+ * process).
+ */
+export function createRedisInstance(options: { subscriber?: boolean } = {}) {
+  const enableReadyCheck = !options.subscriber;
+
   // One URL, as managed Redis/Valkey providers hand out. `rediss://` means TLS.
   // It replaces KEYDB_HOSTS and KEYDB_PASSWORD, which still work without it.
   if (process.env.REDIS_URL) {
@@ -10,6 +18,7 @@ export function createRedisInstance() {
       // Connect on first use, so a deployment that never needs Redis never
       // dials it (every backend can be moved to Postgres)
       lazyConnect: true,
+      enableReadyCheck,
       maxRetriesPerRequest: 1,
 
       showFriendlyErrorStack: !!process.env.DEV,
@@ -28,6 +37,7 @@ export function createRedisInstance() {
       {
         redisOptions: {
           password: process.env.KEYDB_PASSWORD,
+          enableReadyCheck,
 
           connectTimeout: 500,
           maxRetriesPerRequest: 1,
@@ -49,6 +59,7 @@ export function createRedisInstance() {
       connectTimeout: 500,
       maxRetriesPerRequest: 1,
       lazyConnect: true,
+      enableReadyCheck,
 
       showFriendlyErrorStack: !!process.env.DEV,
     });
