@@ -4,6 +4,7 @@
 #   bash e2e/run.sh            build and test
 #   E2E_NO_BUILD=1 bash e2e/run.sh   reuse the images from the last build
 #   E2E_KEEP=1 bash e2e/run.sh       leave the stack running afterwards
+#   bash e2e/screenshots.sh          take the homepage screenshots instead
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -62,6 +63,12 @@ compose up -d --wait postgres
 compose up -d --wait --no-deps $APP $REALTIME $COLLAB $SCHEDULER "$CLIENT"
 
 browser() { compose run --rm -T -e E2E_WAIT_FILE browser node "$@"; }
+
+# Homepage screenshots instead of the tests: the same stack, see screenshots.sh
+if [ -n "${E2E_SCREENSHOTS:-}" ]; then
+  browser screenshots.js
+  exit
+fi
 
 sql() {
   compose exec -T postgres psql -U postgres -d deepnotes -v ON_ERROR_STOP=1 -tAc "$1"

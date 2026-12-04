@@ -13,7 +13,7 @@
 // Nothing user-specific may end up in these files: they are rendered without
 // cookies, and the script refuses to write a page that looks logged in.
 import { spawn } from 'node:child_process';
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -249,6 +249,20 @@ await writeFile(
       .join('') +
     `</urlset>\n`,
 );
+
+// ---------------------------------------------------------------------------
+// The stylesheets must have gone through Tailwind: when its Vite plugin does
+// not run, the build still succeeds but ships the raw directives.
+
+for (const file of await readdir(join(outDir, 'assets'))) {
+  if (!file.endsWith('.css')) continue;
+
+  const css = await readFile(join(outDir, 'assets', file), 'utf8');
+
+  if (/@tailwind\b|@theme\b/.test(css)) {
+    fail(`${file} still contains Tailwind directives: its plugin did not run`);
+  }
+}
 
 console.log(`prerender: ${publicPaths.length} pages, sitemap, shell, 404`);
 if (pagesWithoutH1.length > 0) {

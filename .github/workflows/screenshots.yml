@@ -1,0 +1,40 @@
+# Takes the homepage screenshots (light and dark) in the same isolated stack as
+# the browser test, and keeps them as a downloadable artifact to review. Run it
+# by hand: Actions > Homepage screenshots > Run workflow (it also runs on pull
+# requests that change the generator).
+name: Homepage screenshots
+
+on:
+  workflow_dispatch:
+  # So a change to the generator is tried before it is merged
+  pull_request:
+    paths:
+      - e2e/screenshots.sh
+      - e2e/browser/screenshots.js
+      - .github/workflows/screenshots.yml
+
+permissions:
+  contents: read
+
+env:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash e2e/screenshots.sh
+        env:
+          E2E_SCREENSHOTS_DEST: ${{ github.workspace }}/screenshots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: homepage-screenshots
+          path: |
+            screenshots
+            e2e/output/*.png
+            e2e/output/*.log
+            e2e/output/screenshots
+          if-no-files-found: ignore
