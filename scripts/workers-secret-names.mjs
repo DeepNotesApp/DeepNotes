@@ -58,9 +58,17 @@ export const secretNamesByPiece = {
 export const allSecretNames = [...new Set(Object.values(secretNamesByPiece).flat())];
 
 // Sent when set (CI: a repository secret of the same name, empty or missing
-// means unset), never required. Only used while the email key is replaced.
+// means unset), never required: the email key fallback is only used while the
+// key is replaced, and Amazon SES is used (first) only when its first three
+// values are all set.
 export const optionalSecretNamesByPiece = {
-  app: ['USER_EMAIL_ENCRYPTION_KEY_FALLBACK'],
+  app: [
+    'USER_EMAIL_ENCRYPTION_KEY_FALLBACK',
+    'SES_REGION',
+    'SES_ACCESS_KEY_ID',
+    'SES_SECRET_ACCESS_KEY',
+    'SES_CONFIGURATION_SET',
+  ],
   realtime: ['USER_EMAIL_ENCRYPTION_KEY_FALLBACK'],
   scheduler: ['USER_EMAIL_ENCRYPTION_KEY_FALLBACK'],
 };
