@@ -1,27 +1,16 @@
 <template>
-  <div
-    class="fullscreen text-center q-pa-md flex flex-center"
-    style="background: var(--background); color: var(--foreground)"
-  >
-    <div>
-      <div style="font-size: 30vh">404</div>
+  <div class="not-found">
+    <p class="code">404</p>
 
-      <div
-        class="text-h2"
-        style="color: var(--muted-foreground)"
-      >
-        Oops. Nothing here...
-      </div>
+    <h1 class="message">This page does not exist</h1>
 
-      <DeepBtn
-        class="q-mt-xl"
-        color="primary"
-        unelevated
-        :to="{ name: 'home' }"
-        label="Go Home"
-        no-caps
-      />
-    </div>
+    <Button
+      :as="RouterLink"
+      class="home"
+      :to="{ name: 'home' }"
+    >
+      Go home
+    </Button>
   </div>
 </template>
 
@@ -30,3 +19,39 @@ export default defineComponent({
   name: 'ErrorNotFound',
 });
 </script>
+
+<script setup lang="ts">
+import Button from 'src/ui/button/Button.vue';
+import { RouterLink } from 'vue-router';
+</script>
+
+<style scoped>
+.not-found {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--background);
+  color: var(--foreground);
+  text-align: center;
+}
+
+.code {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 6rem;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.message {
+  margin: 16px 0 32px;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+</style>
