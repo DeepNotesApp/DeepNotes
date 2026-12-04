@@ -1,12 +1,15 @@
-# Checks on every push and pull request. A push to main that passes every check
-# also deploys the Cloudflare Workers (the `deploy` job at the end). Dokploy still
-# builds the VPS from main until it is switched off.
+# Checks on every push to dev and every pull request. A push to main deploys the
+# Cloudflare Workers (the `deploy` job at the end), after the checks pass, or
+# straight away when this exact commit already passed them on dev.
 name: CI
 
 on:
   push:
     branches: [dev, main]
+    # Nothing here changes what runs
+    paths-ignore: ['**/*.md', 'docs/**']
   pull_request:
+    paths-ignore: ['**/*.md', 'docs/**']
 
 permissions:
   contents: read
@@ -20,10 +23,37 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # On main: did the checks already pass on dev for this very commit? (Pushing
+  # main as a fast-forward of dev gives it the same commit.) Anywhere else, no.
+  verify:
+    name: Look for a passing run of this commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      green: ${{ steps.look.outputs.green }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          green=false
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then
+            # Both jobs must have succeeded, not just the run having started
+            found=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&branch=dev&event=push&status=success" \
+              --jq '[.workflow_runs[] | select(.path == ".github/workflows/ci.yml")] | length')
+            [ "${found:-0}" -gt 0 ] && green=true
+          fi
+          echo "green=$green" >> "$GITHUB_OUTPUT"
+          echo "reuse a passing run: $green"
+
   test:
     name: Type check, lint and tests
+    needs: verify
+    if: needs.verify.outputs.green != 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -34,49 +64,30 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run repo:build
       - run: pnpm run lint
-      # Includes the tests that need KeyDB and Postgres
+      # Includes the tests that need Postgres and Redis (the Redis backends are
+      # still in the code, though production no longer uses Redis)
       - run: bash scripts/test-integration.sh
-      - run: REDIS_SERVER=valkey bash scripts/test-integration.sh
 
+  # What production runs, all together: the static client and the app, realtime
+  # and collab Workers, on Postgres alone. The scheduler Worker and the deploy
+  # script itself are not covered by any test.
   browser:
-    name: Browser test of the production images
+    name: Browser test of the Workers
+    needs: verify
+    if: needs.verify.outputs.green != 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - run: bash e2e/run.sh
+        env:
+          E2E_WORKERS: all
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: browser-test-output
           path: e2e/output
-          retention-days: 7
-
-  # The default browser test runs the Node images. This one runs what is
-  # actually deployed: each Cloudflare Worker (and the static client) in turn.
-  browser-workers:
-    name: Browser test, ${{ matrix.mode }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        # One at a time: combining Worker modes collides on a workerd port
-        mode: [E2E_APP, E2E_COLLAB, E2E_REALTIME, E2E_CLIENT]
-    steps:
-      - uses: actions/checkout@v7
-      - run: bash e2e/run.sh
-        env:
-          E2E_APP: ${{ matrix.mode == 'E2E_APP' && 'worker' || '' }}
-          E2E_COLLAB: ${{ matrix.mode == 'E2E_COLLAB' && 'worker' || '' }}
-          E2E_REALTIME: ${{ matrix.mode == 'E2E_REALTIME' && 'worker' || '' }}
-          E2E_CLIENT: ${{ matrix.mode == 'E2E_CLIENT' && 'static' || '' }}
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: browser-test-output-${{ matrix.mode }}
-          path: e2e/output
-          retention-days: 7
+          retention-days: 3
 
   # Needs, in the "production" environment of the repository:
   #   secrets  CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, and one per variable
@@ -86,8 +97,14 @@ jobs:
   #   re-run the workflow run of an older main commit.
   deploy:
     name: Deploy to Cloudflare
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test, browser, browser-workers]
+    needs: [verify, test, browser]
+    # The checks passed in this run, or in an earlier run of the same commit.
+    # (always() because a skipped check would otherwise skip the deploy.)
+    if: >-
+      always() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.verify.result == 'success' &&
+      (needs.verify.outputs.green == 'true' ||
+      (needs.test.result == 'success' && needs.browser.result == 'success'))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: production

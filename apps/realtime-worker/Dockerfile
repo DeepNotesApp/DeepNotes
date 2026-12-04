@@ -15,4 +15,4 @@ WORKDIR /build/apps/realtime-worker
 ENV WRANGLER_SEND_METRICS=false CI=1
 # The test stack passes its settings as environment variables, which wrangler
 # reads from .dev.vars
-CMD ["sh", "-c", "env | grep -E '^(ACCESS_SECRET|USER_EMAIL_[A-Z_]+|EMAIL_CASE_SENSITIVITY_EXCEPTIONS|POSTGRES_[A-Z_]+)=' > .dev.vars && exec pnpm exec wrangler dev --ip 0.0.0.0 --port ${REALTIME_SERVER_PORT:-3001}"]
+CMD ["sh", "-c", "env | grep -E '^(ACCESS_SECRET|USER_EMAIL_[A-Z_]+|EMAIL_CASE_SENSITIVITY_EXCEPTIONS|POSTGRES_[A-Z_]+)=' > .dev.vars && exec pnpm exec wrangler dev --ip 0.0.0.0 --port ${REALTIME_SERVER_PORT:-3001} --inspector-port 9231"]
