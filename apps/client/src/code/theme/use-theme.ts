@@ -3,13 +3,14 @@ import { computed, ref } from 'vue';
 
 import {
   applyTheme,
+  DEFAULT_THEME_PREFERENCE,
   readStoredPreference,
   resolveTheme,
   storePreference,
   type ThemePreference,
 } from './theme';
 
-const preference = ref<ThemePreference>('dark');
+const preference = ref<ThemePreference>(DEFAULT_THEME_PREFERENCE);
 const systemPrefersDark = ref(true);
 
 let started = false;
