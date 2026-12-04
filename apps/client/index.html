@@ -10,10 +10,23 @@
       name="msapplication-tap-highlight"
       content="no"
     />
+    <!-- Zoomable by default (accessibility). The canvas handles pinch itself, so
+         the script below locks the zoom on the app routes only. -->
     <meta
+      id="viewport"
       name="viewport"
-      content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width"
+      content="width=device-width, initial-scale=1"
     />
+    <script>
+      if (/^\/(pages|groups)(\/|$)/.test(location.pathname)) {
+        document
+          .getElementById('viewport')
+          .setAttribute(
+            'content',
+            'user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width',
+          );
+      }
+    </script>
 
     <!-- Primary Meta Tags -->
     <meta
@@ -113,6 +126,22 @@
 
         document.documentElement.classList.toggle('dark', theme === 'dark');
       })();
+    </script>
+      <!-- The home page's main picture depends on the theme, which only the
+         script above knows: start fetching the right one right away -->
+    <script>
+      if (location.pathname === '/') {
+        var hero = document.createElement('link');
+        hero.rel = 'preload';
+        hero.as = 'image';
+        hero.href =
+          '/screenshots/canvas-' +
+          (document.documentElement.classList.contains('dark')
+            ? 'dark'
+            : 'light') +
+          '.webp';
+        document.head.appendChild(hero);
+      }
     </script>
   </head>
   <body spellcheck="false">

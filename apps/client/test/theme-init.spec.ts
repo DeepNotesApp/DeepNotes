@@ -12,7 +12,9 @@ import {
 } from '../src/code/theme/theme';
 
 const html = readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+  .map((match) => match[1])
+  .find((code) => code.includes(THEME_STORAGE_KEY));
 
 function runInitScript(stored: string | null | 'throws', systemDark: boolean) {
   let isDark: boolean | undefined;

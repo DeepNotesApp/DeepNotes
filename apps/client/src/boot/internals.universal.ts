@@ -1,6 +1,6 @@
 import type { KeyPair, SymmetricKeyring } from '@stdlib/crypto';
-import { RealtimeClient } from 'src/code/areas/realtime/client';
-import { factories } from 'src/code/factories';
+import { initAppRuntime } from 'src/code/app-runtime';
+import type { RealtimeClient } from 'src/code/areas/realtime/client';
 import type { Pages } from 'src/code/pages/pages';
 import { shouldRememberSession, wrapStorage } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
@@ -28,7 +28,7 @@ export interface DeepNotesInternals {
   router: Router;
   route: Ref<RouteLocationNormalized>;
 
-  realtime: RealtimeClient;
+  realtime: InstanceType<ReturnType<typeof RealtimeClient>>;
 
   tiptap: typeof tiptap;
 
@@ -40,8 +40,6 @@ export interface DeepNotesInternals {
 moduleLogger.info('Initializing internals');
 
 internals.dict = {};
-
-internals.realtime = new (RealtimeClient())();
 
 if (process.env.CLIENT) {
   internals.localStorage ??= wrapStorage(globalThis.localStorage);
@@ -58,14 +56,19 @@ if (process.env.CLIENT) {
     Object.defineProperty(globalThis, 'sessionStorage', { value: undefined });
   }
 
-  internals.pages = factories().Pages({});
-
   if (process.env.DEV) {
     (globalThis as any).internals = internals;
   }
 }
 
 export default defineBoot(async ({ store }) => {
+  // The server renders every page, so it keeps what it always had. In the
+  // browser the router starts these before the first page that needs them
+  // (see app-modules.ts).
+  if (process.env.SERVER) {
+    await initAppRuntime();
+  }
+
   if (process.env.DEV) {
     (internals as any).appStore = appStore(store);
     (internals as any).authStore = authStore(store);

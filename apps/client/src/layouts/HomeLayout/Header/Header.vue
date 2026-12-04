@@ -2,6 +2,7 @@
   <q-header
     ref="headerRef"
     class="home-header"
+    :height-hint="64"
   >
     <q-toolbar
       style="

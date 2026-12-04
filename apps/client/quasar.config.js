@@ -111,10 +111,6 @@ export default defineConfig((ctx) => {
       { path: 'auth.client', server: false },
       { path: 'theme.client', server: false },
       { path: 'ui.client', server: false },
-      { path: 'prosemirror.client', server: false },
-      { path: 'syncedstore.client', server: false },
-      { path: 'tiptap.client', server: false },
-      { path: 'stripe.client', server: false },
     ],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#css
