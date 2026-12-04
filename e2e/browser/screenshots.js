@@ -53,7 +53,7 @@ const STILL_CSS =
   '*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }' +
   // The homepage shows only neutral and accent colors: the app's rainbow
   // palette, user bubbles and badges are shown without hue
-  ' .color-square, .q-badge, .q-avatar, .display-user-avatar { filter: grayscale(1) !important; }';
+  ' .color-square, .q-badge, .q-avatar, .display-user-avatar, .q-btn.bg-negative { filter: grayscale(1) !important; }';
 
 async function toWebp(page, png) {
   // The browser already knows how to encode WebP: no extra dependency

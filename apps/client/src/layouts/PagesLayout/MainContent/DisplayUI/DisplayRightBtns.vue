@@ -34,7 +34,7 @@
 
     <Gap style="height: 8px" />
 
-    <div style="color: white">
+    <div style="color: var(--foreground)">
       {{ Math.round(page.camera.react.zoom * 100) }}%
     </div>
 
