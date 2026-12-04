@@ -29,7 +29,7 @@ export default defineConfig({
   test: {
     globals: true,
 
-    // The dev database's data folder belongs to another user: scanning it fails
+    // Docker owns postgres_data (see docker-compose.yml): it cannot be scanned
     exclude: [...configDefaults.exclude, '**/postgres_data/**'],
 
     // The integration tests share one database and wipe tables they use, so
