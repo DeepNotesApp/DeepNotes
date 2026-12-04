@@ -28,7 +28,6 @@
           label-slot
           filled
           stack-label
-          label-color="grey-5"
           type="email"
           name="email"
           autocomplete="username"
@@ -63,7 +62,6 @@
           label-slot
           filled
           stack-label
-          label-color="grey-5"
           name="display-name"
           autocomplete="nickname"
           v-model="userName"

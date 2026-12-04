@@ -190,6 +190,10 @@ h3 {
   ) !important;
 }
 
+.q-field__label {
+  color: var(--muted-foreground);
+}
+
 .q-layout__section--marginal {
   color: inherit;
 }

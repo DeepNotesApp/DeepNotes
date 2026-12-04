@@ -8,7 +8,7 @@
       height: `${btnSize + 2}px`,
     }"
     :icon="icon"
-    color="grey-9"
+    color="secondary"
     dense
     class="display-btn"
   >

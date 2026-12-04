@@ -9,10 +9,7 @@
         color-mix(in srgb, var(--foreground) 16%, transparent);
     "
   >
-    <q-toolbar
-      class="bg-grey-10"
-      style="padding: 0"
-    >
+    <q-toolbar style="padding: 0; background-color: var(--toolbar)">
       <DeepBtn
         round
         style="

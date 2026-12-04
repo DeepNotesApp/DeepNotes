@@ -43,7 +43,7 @@
             <DisplayBtn
               icon="mdi-arrow-down"
               size="12px"
-              color="grey-8"
+              color="secondary"
               :btn-size="32"
               @click="page.findAndReplace.findNext()"
             >
@@ -62,7 +62,7 @@
             <DisplayBtn
               icon="mdi-arrow-up"
               size="12px"
-              color="grey-8"
+              color="secondary"
               :btn-size="32"
               @click="page.findAndReplace.findPrev()"
             >
@@ -86,7 +86,7 @@
               <DisplayBtn
                 icon="mdi-file-find-outline"
                 size="12px"
-                color="grey-8"
+                color="secondary"
                 :btn-size="32"
                 @click="page.findAndReplace.replace(replacement)"
               >
@@ -105,7 +105,7 @@
               <DisplayBtn
                 icon="mdi-find-replace"
                 size="12px"
-                color="grey-8"
+                color="secondary"
                 :btn-size="32"
                 @click="page.findAndReplace.replaceAll(replacement)"
               >

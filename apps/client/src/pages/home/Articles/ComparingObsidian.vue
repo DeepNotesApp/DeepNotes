@@ -188,7 +188,10 @@
             ✅ Obsidian supports light and dark themes by default. It also
             supports themes created by the community.
           </td>
-          <td>❌ DeepNotes offers only a dark theme for now.</td>
+          <td>
+            ✅ DeepNotes supports light and dark themes, and can follow your
+            system.
+          </td>
         </tr>
       </table>
 

@@ -16,7 +16,6 @@
 
   <TextField
     label="Recovery code"
-    label-color="grey-5"
     v-model="recoveryCode"
     name="recovery-code"
     autocomplete="off"
@@ -28,7 +27,7 @@
   <div style="display: flex">
     <DeepBtn
       label="Cancel"
-      color="grey-9"
+      color="secondary"
       style="flex: 1; font-size: 16px; padding: 8px 0px"
       @click="authType = 'authenticator'"
     />
