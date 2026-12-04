@@ -69,7 +69,7 @@ jobs:
       - run: node scripts/check-workflow-secrets.mjs
       - run: bash scripts/test-integration.sh
 
-  # What production runs, all together: the static client and the app, realtime
+  # What production runs, all together: the static client and the app, realtime,
   # collab and scheduler Workers, on Postgres alone. The deploy script itself is
   # not covered by any test.
   browser:
@@ -81,7 +81,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: bash e2e/run.sh
-        env:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
