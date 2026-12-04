@@ -31,7 +31,7 @@ export const colorMap = once(
       green: '#18990D',
       teal: '#00959E',
       sky: '#0284C7',
-      blue: '#1135B6',
+      blue: '#2F6FE8',
       violet: '#5E00D6',
       purple: '#7E22CE',
       pink: '#9C00B6',
@@ -46,7 +46,7 @@ export const colorMap = once(
       green: '#13A906',
       teal: '#14B8A6',
       sky: '#0EA5E9',
-      blue: '#1D4ED8',
+      blue: '#2F6FE8', // the accent color of the interface
       violet: '#7F2DFF',
       purple: '#9C29FF',
       pink: '#C91CDA',
