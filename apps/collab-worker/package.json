@@ -26,7 +26,7 @@
     "wrangler": "4.170.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @deeplib/workers build && wrangler dev",
+    "dev": "pnpm --filter @deeplib/workers build && wrangler dev --port 3002 --inspector-port 9232",
     "deploy": "pnpm --filter @deeplib/workers build && wrangler deploy",
     "typecheck": "tsc --noEmit -p .",
     "fix": "eslint --fix --ext .js,.ts ./",

@@ -32,8 +32,9 @@ interface RealtimeCommand {
 }
 /**
  * One browser connected to the hub. This is the protocol of the Node realtime
- * server (apps/realtime-server/src/sockets.ts), on a Cloudflare WebSocket. The
- * message formats must stay exactly the same: installed clients speak them.
+ * server (`sockets.ts`, since removed: see git history), on a Cloudflare
+ * WebSocket. The message formats must stay exactly the same: installed clients
+ * speak them.
  */
 export class RealtimeConnection {
   readonly sessionId?: string;

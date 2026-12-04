@@ -7,7 +7,7 @@
 //
 // If it fails, someone's access changed. Read the diff in the matrix: it is
 // meant to be reviewed. Only update the file for a change that is intended:
-//   UPDATE_MATRIX=true bash scripts/test-integration.sh apps/realtime-server
+//   UPDATE_MATRIX=true bash scripts/test-integration.sh apps/realtime-worker
 import { randomBytes } from 'crypto';
 import { readFileSync, writeFileSync } from 'fs';
 import path from 'path';
@@ -166,13 +166,11 @@ describe.skipIf(!enabled)('authorization matrix', () => {
   beforeAll(async () => {
     Object.assign(process.env, { POSTGRES_SSL: 'false' });
 
-    (await import('../src/data/knex')).initKnex();
+    (await import('./support/data')).getKnex();
     knex = (await import('@deeplib/db')).UserModel.knex();
-    redis = (await import('../src/data/redis')).getRedis();
+    redis = (await import('./support/data')).getRedis();
     dataHashes = (await import('@deeplib/data')).dataHashes;
-    dataAbstraction = (
-      await import('../src/data/data-abstraction')
-    ).dataAbstraction();
+    dataAbstraction = (await import('./support/data')).dataAbstraction();
 
     for (const actor of ACTORS.filter((actor) => actor !== 'anonymous')) {
       const id = newId();
