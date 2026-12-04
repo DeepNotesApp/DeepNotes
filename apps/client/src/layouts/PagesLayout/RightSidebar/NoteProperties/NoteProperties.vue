@@ -24,6 +24,7 @@
         icon="mdi-note-plus"
         class="new-page-button"
         color="primary"
+        dropdown-icon="mdi-chevron-down"
         split
         :menu-offset="[0, 2]"
         :disable="page.react.readOnly"

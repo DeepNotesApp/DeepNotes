@@ -113,7 +113,12 @@ provide('page', page);
       width: 36px !important;
       min-width: 36px;
       padding: 0;
-      border-left: 1px solid rgb(255 255 255 / 0.3);
+      border-left: 1px solid rgb(255 255 255 / 0.28);
+
+      .q-icon {
+        font-size: 18px;
+        margin: 0;
+      }
 
       .q-btn {
         width: 100%;
