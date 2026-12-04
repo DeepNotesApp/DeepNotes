@@ -1,6 +1,6 @@
 import { hashUserEmail } from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
-import { sendMail } from '@deeplib/mail';
+import { MAIL_FROM, sendMail } from '@deeplib/mail';
 import { w3cEmailRegex } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
@@ -114,10 +114,7 @@ export async function sendRegistrationEmail(input: {
   const link = `${process.env.CLIENT_URL}/verify-email/${input.emailVerificationCode}`;
 
   await sendMail({
-    from: {
-      name: 'DeepNotes',
-      email: 'account@deepnotes.app',
-    },
+    from: MAIL_FROM,
     to: [input.email],
     subject: 'Complete your registration',
     html: `

@@ -18,6 +18,13 @@ export interface MailOptions {
   text?: string;
 }
 
+/**
+ * The address every mail is sent from. Replies reach the owner through the
+ * Cloudflare Email Routing catch-all. The sender must also be allowed by the
+ * Amazon SES IAM policy and be a valid sender at Brevo and Mailjet, the fallbacks.
+ */
+export const MAIL_FROM = { name: 'DeepNotes', email: 'contact@deepnotes.app' };
+
 export type MailSendFunc = (opts: MailOptions) => Promise<void>;
 
 /** The configured providers, in the order in which to try them */

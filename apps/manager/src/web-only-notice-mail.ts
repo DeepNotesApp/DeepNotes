@@ -1,4 +1,4 @@
-import type { MailOptions } from '@deeplib/mail';
+import { MAIL_FROM, type MailOptions } from '@deeplib/mail';
 
 // The wording and design of the mail that retires the desktop and mobile apps.
 // Mail programs need tables and inline styles
@@ -137,7 +137,7 @@ const text = [
 ].join('\n\n');
 
 export const webOnlyNotice: Omit<MailOptions, 'to'> = {
-  from: { name: 'DeepNotes', email: 'account@deepnotes.app' },
+  from: MAIL_FROM,
   subject: title,
   html,
   text,
