@@ -12,25 +12,25 @@
 
   /* Light */
   --background: #ffffff;
-  --foreground: #14181f;
+  --foreground: #111216;
 
   --card: #ffffff;
-  --card-foreground: #14181f;
+  --card-foreground: #111216;
 
   --popover: #ffffff;
-  --popover-foreground: #14181f;
+  --popover-foreground: #111216;
 
-  --primary: #0063c4;
+  --primary: #4f46e5;
   --primary-foreground: #ffffff;
 
-  --secondary: #eef1f5;
-  --secondary-foreground: #14181f;
+  --secondary: #f1f1f4;
+  --secondary-foreground: #111216;
 
-  --muted: #eef1f5;
-  --muted-foreground: #505a68;
+  --muted: #f1f1f4;
+  --muted-foreground: #565a66;
 
-  --accent: #e3edf9;
-  --accent-foreground: #0b3d75;
+  --accent: #eceeff;
+  --accent-foreground: #312e81;
 
   --destructive: #c4262e;
   --destructive-foreground: #ffffff;
@@ -39,20 +39,37 @@
   --warning: #a15c00;
   --info: #0b6e99;
 
-  --border: #d8dde4;
-  --input: #c3cad4;
-  --ring: #1a78d6;
+  --border: #dedfe5;
+  --input: #c4c6cf;
+  --ring: #6366f1;
 
   /* Text links and other accent-colored text (not backgrounds) */
-  --link: #0b5cb3;
+  --link: #4338ca;
 
   /* App surfaces */
-  --canvas: #f4f6f9;
-  --canvas-grid: #dde2e9;
-  --sidebar: #f8f9fb;
-  --sidebar-foreground: #14181f;
-  --sidebar-border: #d8dde4;
+  --canvas: #f5f5f8;
+  --canvas-grid: #e0e1e8;
+  --sidebar: #fafafb;
+  --sidebar-foreground: #111216;
+  --sidebar-border: #dedfe5;
   --toolbar: #ffffff;
+
+  /* Note colors: pastel on light, deep on dark, so text stays readable */
+  --note-grey: #eceef2;
+  --note-red: #fbdada;
+  --note-brown: #efdfd0;
+  --note-orange: #fde3c8;
+  --note-yellow: #faefb8;
+  --note-green: #d9f2dc;
+  --note-teal: #cdf0ec;
+  --note-sky: #d3ebfa;
+  --note-blue: #d9e1fb;
+  --note-violet: #e4dafb;
+  --note-purple: #eddaf9;
+  --note-pink: #f9d9ee;
+  --note-fg: #16171c;
+  --note-link: #4338ca;
+  --note-mark: #fbe38a;
 
   /* Stacking order shared by everything that floats */
   --z-sidebar: 10;
@@ -63,26 +80,26 @@
 }
 
 .dark {
-  --background: #1d1d1d;
-  --foreground: #ececec;
+  --background: #131316;
+  --foreground: #ededf0;
 
-  --card: #232323;
-  --card-foreground: #ececec;
+  --card: #18181c;
+  --card-foreground: #ededf0;
 
-  --popover: #292929;
-  --popover-foreground: #ececec;
+  --popover: #202025;
+  --popover-foreground: #ededf0;
 
-  --primary: #0a72dc;
+  --primary: #5b5bd6;
   --primary-foreground: #ffffff;
 
-  --secondary: #2e2e2e;
-  --secondary-foreground: #ececec;
+  --secondary: #26262c;
+  --secondary-foreground: #ededf0;
 
-  --muted: #2a2a2a;
-  --muted-foreground: #a3a3a3;
+  --muted: #202025;
+  --muted-foreground: #a1a1ad;
 
-  --accent: #1e3550;
-  --accent-foreground: #cfe3fb;
+  --accent: #26274f;
+  --accent-foreground: #dfe2ff;
 
   --destructive: #d23b3b;
   --destructive-foreground: #ffffff;
@@ -91,18 +108,35 @@
   --warning: #f2c037;
   --info: #4cc9ec;
 
-  --border: #3a3a3a;
-  --input: #4a4a4a;
-  --ring: #4da3ff;
+  --border: #2f2f36;
+  --input: #44444d;
+  --ring: #8b8cf8;
 
-  --link: #5aa9ff;
+  --link: #a5a8ff;
 
-  --canvas: #181818;
-  --canvas-grid: #262626;
-  --sidebar: #1d1d1d;
-  --sidebar-foreground: #ececec;
-  --sidebar-border: #333333;
-  --toolbar: #242424;
+  --canvas: #101013;
+  --canvas-grid: #222227;
+  --sidebar: #16161a;
+  --sidebar-foreground: #ededf0;
+  --sidebar-border: #2a2a31;
+  --toolbar: #1c1c21;
+
+
+  --note-grey: #2a2a30;
+  --note-red: #6C1313;
+  --note-brown: #542D11;
+  --note-orange: #7B2F07;
+  --note-yellow: #776109;
+  --note-green: #0E5428;
+  --note-teal: #08564E;
+  --note-sky: #065072;
+  --note-blue: #102C7A;
+  --note-violet: #3E177A;
+  --note-purple: #4B1972;
+  --note-pink: #61116B;
+  --note-fg: #f2f2f5;
+  --note-link: #aab0ff;
+  --note-mark: #6b5d00;
 
   color-scheme: dark;
 }

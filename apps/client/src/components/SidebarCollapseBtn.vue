@@ -7,7 +7,7 @@
       [`border-top-${side}-radius`]: 0,
       [`border-bottom-${side}-radius`]: 0,
     }"
-    class="bg-grey-9"
+    class="bg-secondary"
     @click="uiStore()[`toggle${upperFirst(side) as 'Left' | 'Right'}Sidebar`]()"
   >
     <q-icon

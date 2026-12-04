@@ -55,6 +55,6 @@ const subscriptionExpired = computed(
 
 <style scoped lang="scss">
 .selection-count {
-  color: lighten(#006dd2, 23%);
+  color: var(--link);
 }
 </style>

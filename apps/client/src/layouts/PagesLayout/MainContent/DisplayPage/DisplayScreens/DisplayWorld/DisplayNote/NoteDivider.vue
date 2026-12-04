@@ -7,7 +7,9 @@
     "
     style="position: relative"
   >
-    <q-separator style="background: rgba(255, 255, 255, 0.35)" />
+    <q-separator
+      style="background: color-mix(in srgb, var(--foreground) 35%, transparent)"
+    />
 
     <NoteResizeBar
       side="s"

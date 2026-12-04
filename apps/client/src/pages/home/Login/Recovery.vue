@@ -7,7 +7,7 @@
 
   <div style="text-align: center">
     <span style="color: red">Note: </span>
-    <span style="color: #c0c0c0">
+    <span style="color: var(--muted-foreground)">
       The recovery code provided will be disabled after you use it to log in.
     </span>
   </div>

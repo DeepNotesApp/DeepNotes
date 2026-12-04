@@ -8,13 +8,13 @@
       style="
         border-radius: 6px;
         height: 220px;
-        background-color: #383838;
+        background-color: var(--secondary);
         overflow: auto;
       "
     >
       <q-item
         v-if="backlinks.length === 0"
-        style="color: #b0b0b0"
+        style="color: var(--muted-foreground)"
       >
         <q-item-section>
           <q-item-label>No backlinks available</q-item-label>
@@ -91,7 +91,7 @@ async function deleteBacklink(backlinkPageId: string) {
 
 <style scoped lang="scss">
 .group-name {
-  color: #60b2ff;
+  color: var(--link);
 }
 
 .backlink {

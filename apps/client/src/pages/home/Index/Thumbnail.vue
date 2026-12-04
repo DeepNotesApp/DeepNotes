@@ -45,7 +45,7 @@ defineProps<{
 .highlight {
   flex: 1;
   margin: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
   border-radius: 8px;
 
   background-size: contain;
@@ -60,12 +60,12 @@ defineProps<{
   overflow: hidden;
 }
 .highlight-text {
-  background-color: rgba(0, 0, 0, 0.4);
+  background-color: color-mix(in srgb, var(--foreground) 12%, transparent);
   padding: 12px;
 }
 .highlight-date {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.7);
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
 }
 .highlight-title {
   font-size: 15px;
@@ -83,6 +83,6 @@ defineProps<{
   pointer-events: none;
 }
 .highlight:hover > .highlight-overlay {
-  background-color: rgba(255, 255, 255, 0.05);
+  background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
 }
 </style>

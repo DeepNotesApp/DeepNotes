@@ -1,12 +1,13 @@
 <template>
   <q-header
     ref="headerRef"
-    style="background-color: #181818"
+    style="background-color: var(--canvas)"
   >
     <q-toolbar
       style="
         height: 64px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        border-bottom: 1px solid
+          color-mix(in srgb, var(--foreground) 20%, transparent);
         padding: 0;
         min-height: 0;
       "
@@ -65,7 +66,7 @@
               style="
                 font-size: 20px;
                 font-weight: bold;
-                color: rgba(255, 255, 255, 0.9);
+                color: var(--foreground);
                 position: relative;
               "
             >
@@ -87,7 +88,7 @@
             :style="{
               'background-color':
                 $route.name === 'pricing'
-                  ? 'rgba(255,255,255,0.15)'
+                  ? 'color-mix(in srgb, var(--foreground) 15%, transparent)'
                   : undefined,
             }"
           />
@@ -102,7 +103,7 @@
             :style="{
               'background-color':
                 $route.name === 'whitepaper'
-                  ? 'rgba(255,255,255,0.15)'
+                  ? 'color-mix(in srgb, var(--foreground) 15%, transparent)'
                   : undefined,
             }"
           />
@@ -116,7 +117,9 @@
             :to="{ name: 'help' }"
             :style="{
               'background-color':
-                $route.name === 'help' ? 'rgba(255,255,255,0.15)' : undefined,
+                $route.name === 'help'
+                  ? 'color-mix(in srgb, var(--foreground) 15%, transparent)'
+                  : undefined,
             }"
           />
         </template>

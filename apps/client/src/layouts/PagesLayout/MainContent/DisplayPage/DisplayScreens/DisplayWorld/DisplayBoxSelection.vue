@@ -45,8 +45,8 @@ const boxSelection = page.boxSelection;
 .box-selection {
   position: absolute;
 
-  border: 1px solid rgba(66, 165, 245, 0.8);
+  border: 1px solid color-mix(in srgb, var(--primary) 80%, transparent);
 
-  background-color: rgba(33, 150, 243, 0.4);
+  background-color: color-mix(in srgb, var(--primary) 40%, transparent);
 }
 </style>

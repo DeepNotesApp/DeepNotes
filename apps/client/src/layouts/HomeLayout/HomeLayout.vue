@@ -20,7 +20,7 @@ import Header from './Header/Header.vue';
 
 <style>
 body {
-  background-color: #181818 !important;
+  background-color: var(--canvas) !important;
 }
 </style>
 
@@ -30,12 +30,12 @@ body {
     a:not(.q-hoverable) {
       text-decoration: none;
 
-      color: #47a7ff;
+      color: var(--link);
 
       cursor: pointer;
 
       &:hover {
-        color: #4fc3f7;
+        color: var(--link);
       }
     }
 

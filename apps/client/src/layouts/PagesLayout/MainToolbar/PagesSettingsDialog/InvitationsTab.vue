@@ -36,7 +36,7 @@
             padding: 0;
             overflow-y: auto;
             max-height: 100%;
-            background-color: #383838;
+            background-color: var(--secondary);
           "
         >
           <template #item="{ itemId: groupId }">

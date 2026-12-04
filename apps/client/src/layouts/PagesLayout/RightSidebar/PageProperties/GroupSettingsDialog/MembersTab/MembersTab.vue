@@ -31,7 +31,7 @@
           padding: 0;
           overflow-y: auto;
           max-height: 100%;
-          background-color: #383838;
+          background-color: var(--secondary);
         "
       >
         <template #item="{ itemId: userId }">
@@ -40,7 +40,7 @@
               {{ groupMemberNames()(`${groupId}:${userId}`).get().text }}
               <span
                 v-if="authStore().userId === userId"
-                style="color: #c0c0c0"
+                style="color: var(--muted-foreground)"
                 >(You)</span
               >
             </q-item-label>

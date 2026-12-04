@@ -21,7 +21,7 @@
         <path
           d="M 100 0 L 0 0 0 100"
           fill="none"
-          stroke="#484848"
+          stroke="var(--canvas-grid)"
           stroke-width="1"
         />
       </pattern>

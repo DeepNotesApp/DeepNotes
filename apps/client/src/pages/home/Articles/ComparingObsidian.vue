@@ -7,7 +7,12 @@
 
       <Gap style="height: 4px" />
 
-      <div style="color: rgba(255, 255, 255, 0.7); font-size: 14px">
+      <div
+        style="
+          color: color-mix(in srgb, var(--foreground) 70%, transparent);
+          font-size: 14px;
+        "
+      >
         Dec 17, 2023
       </div>
 
@@ -242,7 +247,7 @@ table {
   th,
   td {
     padding: 5px 8px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
 
     vertical-align: top;
   }

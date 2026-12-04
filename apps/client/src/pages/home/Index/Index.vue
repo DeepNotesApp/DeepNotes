@@ -24,8 +24,8 @@
               <span
                 style="
                   text-transform: uppercase;
-                  background-color: #309cff;
-                  color: #101010;
+                  background-color: var(--primary);
+                  color: var(--primary-foreground);
                   font-weight: bold;
                   font-size: 11.3px;
                   border-radius: 8px;

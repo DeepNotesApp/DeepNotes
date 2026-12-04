@@ -2,7 +2,7 @@
   <q-page-container
     style="position: absolute; top: 0; right: 0; bottom: 0; left: 0"
   >
-    <q-page style="background-color: #181818">
+    <q-page style="background-color: var(--canvas)">
       <DisplayPage
         v-for="page in internals.pages?.pageCache.react.cache"
         :key="page.id"

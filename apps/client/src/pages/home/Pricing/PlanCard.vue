@@ -5,11 +5,11 @@
       margin-bottom: 40px;
       width: 300px;
 
-      border: 1px solid rgba(255, 255, 255, 0.13);
+      border: 1px solid color-mix(in srgb, var(--foreground) 13%, transparent);
       border-radius: 12px;
       padding: 28px;
 
-      background-color: #222222;
+      background-color: var(--card);
 
       display: flex;
       flex-direction: column;
@@ -23,7 +23,9 @@
 
     <div style="text-align: center; position: relative">
       <span style="font-size: 46px">${{ monthlyPrice }}</span>
-      <span style="font-size: 12px; color: #d0d0d0">/ month</span>
+      <span style="font-size: 12px; color: var(--muted-foreground)"
+        >/ month</span
+      >
 
       <div
         v-if="billingFrequency === 'yearly' && parseFloat(monthlyPrice) > 0"
@@ -33,7 +35,7 @@
           margin-top: -6px;
           text-align: center;
           font-size: 13px;
-          color: #d0d0d0;
+          color: var(--muted-foreground);
         "
       >
         (${{ parseFloat(monthlyPrice) * 12 }} / year)
@@ -42,7 +44,7 @@
 
     <Gap style="height: 47px" />
 
-    <div style="font-weight: bold; color: #2d9aff; font-size: 14px">
+    <div style="font-weight: bold; color: var(--link); font-size: 14px">
       <template v-if="previous == null">Features:</template>
       <template v-else>Everything in {{ previous }}, plus:</template>
     </div>

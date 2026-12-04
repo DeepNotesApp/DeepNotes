@@ -266,7 +266,7 @@ const html = marked(`
 
     text-align: center;
     font-size: 0.9em;
-    color: #999;
+    color: var(--muted-foreground);
   }
 }
 </style>

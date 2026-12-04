@@ -7,7 +7,7 @@
       v-bind="$attrs"
       :data-page-id="pageId"
       clickable
-      active-class="bg-grey-9"
+      active-class="bg-secondary"
       v-ripple
       @click="
         internals.pages.goToPage(pageId, {

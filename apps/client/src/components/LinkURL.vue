@@ -58,6 +58,6 @@ const linkOptions = computed(() =>
 
 <style scoped>
 .group-name {
-  color: #60b2ff;
+  color: var(--link);
 }
 </style>

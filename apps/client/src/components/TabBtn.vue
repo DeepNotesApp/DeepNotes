@@ -2,7 +2,7 @@
   <q-item
     clickable
     :active="currentTab === name"
-    active-class="bg-grey-9 text-grey-1"
+    active-class="bg-secondary text-foreground"
     v-ripple
     @click="$emit('set-tab', name)"
   >

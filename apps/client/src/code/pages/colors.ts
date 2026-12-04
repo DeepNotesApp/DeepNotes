@@ -73,6 +73,11 @@ export function colorNameToColorHex(
   type: 'ui' | 'arrows' | 'notes',
   colorName: any,
 ): string {
+  // Note colors change with the theme, so they are CSS variables (tokens.css)
+  if (type === 'notes') {
+    return `var(--note-${colorName in colorMap().notes ? colorName : 'grey'})`;
+  }
+
   return (colorMap()[type] as any)[colorName] ?? colorMap()[type].grey;
 }
 

@@ -7,7 +7,7 @@
       style="
         border-radius: 4px;
         padding: 8px;
-        background-color: #404040;
+        background-color: var(--border);
         pointer-events: auto;
 
         display: flex;

@@ -16,7 +16,7 @@
         clickable
         v-ripple
         :style="{
-          'background-color': selectedItemIds.has(itemId) ? '#505050' : '',
+          'background-color': selectedItemIds.has(itemId) ? 'var(--input)' : '',
         }"
         @click="(event) => selectItem(itemId, event as any)"
         v-bind="props.itemProps?.(itemId, itemIndex)"

@@ -2,7 +2,7 @@
   <q-toolbar
     style="
       padding: 0;
-      background-color: #141414;
+      background-color: var(--canvas);
       min-height: 0;
       overflow: hidden;
     "
@@ -25,7 +25,7 @@
           style="
             margin-left: -2px;
             text-align: left;
-            color: rgba(255, 255, 255, 0.85);
+            color: var(--foreground);
             font-size: 13.5px;
           "
         >
@@ -104,7 +104,10 @@
     <q-item v-if="selectedPageIds.length === 0">
       <q-item-section>
         <q-item-label
-          style="color: rgba(255, 255, 255, 0.7); font-size: 13.5px"
+          style="
+            color: color-mix(in srgb, var(--foreground) 70%, transparent);
+            font-size: 13.5px;
+          "
         >
           No pages selected.
         </q-item-label>

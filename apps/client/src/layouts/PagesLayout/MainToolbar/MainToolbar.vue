@@ -5,7 +5,8 @@
     v-show="uiStore().width >= 840"
     style="
       background-color: transparent;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 1px solid
+        color-mix(in srgb, var(--foreground) 16%, transparent);
     "
   >
     <q-toolbar
@@ -20,7 +21,7 @@
           min-height: 42px;
           min-width: 42px;
         "
-        class="bg-grey-9"
+        class="bg-secondary"
         @click="uiStore().toggleLeftSidebar()"
       >
         <q-icon
@@ -95,7 +96,7 @@
           min-height: 42px;
           min-width: 42px;
         "
-        class="bg-grey-9"
+        class="bg-secondary"
         @click="uiStore().toggleRightSidebar()"
       >
         <q-icon

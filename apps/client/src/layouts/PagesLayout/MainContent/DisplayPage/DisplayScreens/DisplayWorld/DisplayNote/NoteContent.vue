@@ -10,8 +10,9 @@
       class="note-content"
       :style="{
         'background-color': note.react.color,
+        color: 'var(--note-fg)',
 
-        'border-color': note.react.selected ? '#2196f3' : undefined,
+        'border-color': note.react.selected ? 'var(--primary)' : undefined,
       }"
       @touchstart="onTouchStart"
       @pointerdown.left.stop="onLeftPointerDown"
@@ -77,7 +78,7 @@ function onLeftPointerDown(event: PointerEvent) {
 .note-content {
   border-radius: 7px;
 
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid color-mix(in srgb, var(--foreground) 30%, transparent);
 
   height: 100%;
 }
@@ -91,7 +92,7 @@ function onLeftPointerDown(event: PointerEvent) {
   left: -1px;
 
   border-radius: 8px;
-  border: 1px solid #2196f3;
+  border: 1px solid var(--primary);
   pointer-events: none;
 }
 </style>

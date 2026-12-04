@@ -3,7 +3,7 @@
     style="
       background-color: transparent;
 
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
       border-radius: 8px;
 
       padding: 2px;
@@ -29,7 +29,11 @@
 
         border-radius: 6px;
 
-        background-color: rgba(255, 255, 255, 0.2);
+        background-color: color-mix(
+          in srgb,
+          var(--foreground) 20%,
+          transparent
+        );
 
         left: 2px;
         top: 2px;
@@ -65,7 +69,7 @@
           padding: 0 8px;
 
           border-radius: 4px;
-          background-color: #006dd2;
+          background-color: var(--primary);
 
           font-size: 12px;
           font-weight: bold;
@@ -79,7 +83,7 @@
 
         <Indicator
           pos="bottom"
-          color="#006dd2"
+          color="primary"
         />
       </div>
     </div>

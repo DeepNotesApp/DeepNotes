@@ -15,7 +15,7 @@
     <div
       style="
         padding: 8px;
-        background-color: #5e00d6;
+        background-color: var(--primary);
         border-radius: 4px;
         overflow: hidden;
         white-space: nowrap;
@@ -29,7 +29,11 @@
         <a
           v-if="internals.pages.react.tutorialStep > 1"
           href="javascript:undefined"
-          style="color: aqua; font-size: 12px"
+          style="
+            color: var(--primary-foreground);
+            text-decoration: underline;
+            font-size: 12px;
+          "
           @click="
             internals.pages.react.tutorialStep = Math.max(
               1,
@@ -44,7 +48,11 @@
 
         <a
           href="javascript:undefined"
-          style="color: aqua; font-size: 12px"
+          style="
+            color: var(--primary-foreground);
+            text-decoration: underline;
+            font-size: 12px;
+          "
           @click="internals.pages.react.tutorialStep++"
         >
           Next
@@ -54,7 +62,7 @@
 
     <Indicator
       :pos="flippedPos"
-      color="#5e00d6"
+      color="primary"
     />
   </q-menu>
 </template>

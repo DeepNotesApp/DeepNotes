@@ -76,7 +76,7 @@ async function onLeftClick(event: MouseEvent) {
   width: 10px;
   height: 10px;
 
-  background-color: #2196f3;
+  background-color: var(--primary);
   pointer-events: auto;
   z-index: 2147483647;
 }
