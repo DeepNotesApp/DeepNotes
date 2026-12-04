@@ -1,5 +1,5 @@
 <template>
-  <div style="font-size: 28px; font-weight: bold">{{ title }}</div>
+  <h1 class="display-title left">{{ title }}</h1>
 
   <Gap style="height: 36px" />
 

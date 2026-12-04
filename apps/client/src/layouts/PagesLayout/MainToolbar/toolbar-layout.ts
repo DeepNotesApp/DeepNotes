@@ -1,7 +1,7 @@
 // Which toolbar buttons fit in a given width. Pure, so it is unit tested
 // (test/toolbar-layout.spec.ts); the component only measures and renders.
 
-export const BUTTON_WIDTH = 28;
+export const BUTTON_WIDTH = 32;
 export const DIVIDER_WIDTH = 15;
 
 /** A group is a list of subgroups, a subgroup a list of buttons */

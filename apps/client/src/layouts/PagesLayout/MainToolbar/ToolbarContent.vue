@@ -1,84 +1,84 @@
 <template>
+  <!-- The outer box is only measured; the pill is as wide as its buttons -->
   <div
     ref="toolbarRef"
-    style="flex: 1; width: 0; display: flex; align-items: center"
+    class="format-toolbar"
   >
-    <template
-      v-for="(numSubgroups, groupIndex) in toolbarStructure"
-      :key="groupIndex"
-    >
-      <q-separator
-        v-if="groupIndex > 0"
-        vertical
-      />
-
+    <div class="pill">
       <template
-        v-for="subgroupIndex in numSubgroups"
-        :key="subgroupIndex"
+        v-for="(numSubgroups, groupIndex) in toolbarStructure"
+        :key="groupIndex"
       >
         <q-separator
-          v-if="subgroupIndex > 1"
+          v-if="groupIndex > 0"
           vertical
         />
 
         <template
-          v-for="(button, buttonIndex) in toolbarGroups[groupIndex].subgroups[
-            subgroupIndex - 1
-          ]"
-          :key="buttonIndex"
+          v-for="subgroupIndex in numSubgroups"
+          :key="subgroupIndex"
         >
-          <ToolbarBtn
-            v-bind="button"
-            :disable="button.disable?.(page)"
-            @click="button.click?.(page)"
+          <q-separator
+            v-if="subgroupIndex > 1"
+            vertical
           />
+
+          <template
+            v-for="(button, buttonIndex) in toolbarGroups[groupIndex].subgroups[
+              subgroupIndex - 1
+            ]"
+            :key="buttonIndex"
+          >
+            <ToolbarBtn
+              v-bind="button"
+              :disable="button.disable?.(page)"
+              @click="button.click?.(page)"
+            />
+          </template>
+        </template>
+
+        <template
+          v-if="numSubgroups < toolbarGroups[groupIndex].subgroups.length"
+        >
+          <q-separator
+            v-if="numSubgroups > 0"
+            vertical
+          />
+
+          <ToolbarBtn v-bind="toolbarGroups[groupIndex]">
+            <q-menu
+              class="toolbar-menu"
+              :offset="[0, 6]"
+              auto-close
+            >
+              <template
+                v-for="subgroupIndex in toolbarGroups[groupIndex].subgroups
+                  .length - numSubgroups"
+                :key="subgroupIndex"
+              >
+                <q-separator
+                  v-if="subgroupIndex > 1"
+                  vertical
+                  class="popup"
+                />
+
+                <template
+                  v-for="(button, buttonIndex) in toolbarGroups[groupIndex]
+                    .subgroups[numSubgroups + subgroupIndex - 1]"
+                  :key="buttonIndex"
+                >
+                  <ToolbarBtn
+                    v-bind="button"
+                    :disable="button.disable?.(page)"
+                    @click="button.click?.(page)"
+                  />
+                </template>
+              </template>
+            </q-menu>
+          </ToolbarBtn>
         </template>
       </template>
-
-      <template
-        v-if="numSubgroups < toolbarGroups[groupIndex].subgroups.length"
-      >
-        <q-separator
-          v-if="numSubgroups > 0"
-          vertical
-        />
-
-        <ToolbarBtn
-          v-bind="toolbarGroups[groupIndex]"
-          icon-size="24px"
-        >
-          <q-menu
-            style="padding: 0px 4px"
-            :offset="[0, 4]"
-            auto-close
-          >
-            <template
-              v-for="subgroupIndex in toolbarGroups[groupIndex].subgroups
-                .length - numSubgroups"
-              :key="subgroupIndex"
-            >
-              <q-separator
-                v-if="subgroupIndex > 1"
-                vertical
-                class="popup"
-              />
-
-              <template
-                v-for="(button, buttonIndex) in toolbarGroups[groupIndex]
-                  .subgroups[numSubgroups + subgroupIndex - 1]"
-                :key="buttonIndex"
-              >
-                <ToolbarBtn
-                  v-bind="button"
-                  :disable="button.disable?.(page)"
-                  @click="button.click?.(page)"
-                />
-              </template>
-            </template>
-          </q-menu>
-        </ToolbarBtn>
-      </template>
-    </template>
+    </div>
   </div>
 </template>
 
@@ -96,7 +96,8 @@ const toolbarWidth = ref(0);
 useResizeObserver(
   () => toolbarRef.value!,
   (entry) => {
-    toolbarWidth.value = entry.contentRect.width;
+    // Minus the pill's own padding and border
+    toolbarWidth.value = entry.contentRect.width - 10;
   },
 );
 
@@ -106,10 +107,40 @@ const toolbarStructure = computed(() =>
 </script>
 
 <style scoped lang="scss">
+.format-toolbar {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  padding: 3px 4px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px);
+  background-color: var(--card);
+  pointer-events: auto;
+}
+
 .q-separator {
-  margin: 6px 7px;
+  margin: 8px 7px;
+  align-self: stretch;
 }
 .q-separator.popup {
   margin: 0;
+}
+</style>
+
+<style>
+/* The menu with what did not fit: the buttons in a row, like the bar */
+.toolbar-menu {
+  display: flex;
+  align-items: center;
+  padding: 3px 4px;
 }
 </style>

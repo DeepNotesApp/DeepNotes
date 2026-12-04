@@ -1,28 +1,6 @@
 <template>
-  <!-- Collapsed sidebar -->
-
-  <q-list v-if="!uiStore().rightSidebarExpanded">
-    <MiniSidebarBtn
-      tooltip="Group settings"
-      icon="mdi-account-cog"
-      @click="
-        $q.dialog({
-          component: GroupSettingsDialog,
-
-          componentProps: {
-            groupId: page.react.groupId,
-          },
-        })
-      "
-    />
-  </q-list>
-
-  <!-- Expanded sidebar -->
-
-  <div v-else>
-    <div style="padding: 20px; display: flex; flex-direction: column">
-      <!-- Relative title -->
-
+  <div>
+    <PanelSection title="Title">
       <TextField
         label="Relative title"
         dense
@@ -34,10 +12,6 @@
         title="Title displayed in the page path"
       />
 
-      <Gap style="height: 16px" />
-
-      <!-- Absolute title -->
-
       <TextField
         label="Absolute title"
         dense
@@ -48,25 +22,11 @@
         :maxlength="maxPageTitleLength"
         title="Title displayed outside the page path"
       />
-    </div>
+    </PanelSection>
 
-    <q-separator />
-
-    <div style="padding: 20px; display: flex; flex-direction: column">
-      <!-- Page ID -->
-
-      <TextField
-        label="Page ID"
-        dense
-        :model-value="page.id"
-        copy-btn
-        readonly
-      />
-
-      <Gap style="height: 16px" />
-
+    <PanelSection title="Page">
       <DeepBtn
-        label="Copy link to this page"
+        label="Copy link"
         icon="mdi-content-copy"
         color="primary"
         @click="
@@ -80,11 +40,33 @@
           }
         "
       />
-    </div>
 
-    <q-separator />
+      <DeepBtn
+        v-if="internals.pages.react.favoritePageIds.includes(page.id)"
+        label="Remove from favorites"
+        icon="mdi-star"
+        color="primary"
+        :disable="page.react.readOnly"
+        @click="removeFavoritePages([page.id])"
+      />
+      <DeepBtn
+        v-else
+        label="Add to favorites"
+        icon="mdi-star"
+        color="primary"
+        :disable="page.react.readOnly"
+        @click="addFavoritePages([page.id])"
+      />
 
-    <div style="padding: 20px; display: flex; flex-direction: column">
+      <DeepBtn
+        label="Move page"
+        icon="mdi-file-move"
+        color="primary"
+        :disable="page.react.readOnly"
+        title="Move page to another group or set as group's main page"
+        @click="_movePage"
+      />
+
       <DeepBtn
         label="Group settings"
         icon="mdi-account-cog"
@@ -99,60 +81,31 @@
           })
         "
       />
-    </div>
+    </PanelSection>
 
-    <q-separator />
+    <PageSelection />
 
-    <div style="padding: 20px; display: flex; flex-direction: column">
-      <DeepBtn
-        label="Move page"
-        icon="mdi-file-move"
-        color="primary"
-        :disable="page.react.readOnly"
-        title="Move page to another group or set as group's main page"
-        @click="_movePage"
+    <VersionHistory />
+
+    <PageBacklinks />
+
+    <PanelSection>
+      <TextField
+        label="Page ID"
+        dense
+        :model-value="page.id"
+        copy-btn
+        readonly
       />
-
-      <Gap style="height: 16px" />
-
-      <DeepBtn
-        v-if="internals.pages.react.favoritePageIds.includes(page.id)"
-        label="Remove from favorites"
-        icon="mdi-star"
-        color="negative"
-        :disable="page.react.readOnly"
-        @click="removeFavoritePages([page.id])"
-      />
-      <DeepBtn
-        v-else
-        label="Add to favorites"
-        icon="mdi-star"
-        color="primary"
-        :disable="page.react.readOnly"
-        @click="addFavoritePages([page.id])"
-      />
-
-      <Gap style="height: 16px" />
 
       <DeepBtn
         label="Delete page"
+        icon="mdi-trash-can"
         color="negative"
         :disable="page.react.readOnly"
         @click="_deletePage"
       />
-    </div>
-
-    <q-separator />
-
-    <PageSelection />
-
-    <q-separator />
-
-    <VersionHistory />
-
-    <q-separator />
-
-    <PageBacklinks />
+    </PanelSection>
   </div>
 </template>
 
@@ -171,6 +124,7 @@ import { asyncDialog, handleError } from 'src/code/utils/misc';
 import DeletionDialog from 'src/components/DeletionDialog.vue';
 import type { Ref } from 'vue';
 
+import PanelSection from '../PanelSection.vue';
 import GroupSettingsDialog from './GroupSettingsDialog/GroupSettingsDialog.vue';
 import MovePageDialog from './MovePageDialog.vue';
 import PageBacklinks from './PageBacklinks.vue';

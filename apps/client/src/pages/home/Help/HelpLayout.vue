@@ -1,28 +1,18 @@
 <template>
   <q-page>
     <ResponsiveContainer>
-      <Gap style="height: 150px" />
+      <Gap style="height: 96px" />
 
       <router-link
-        style="font-size: 14.5px"
+        class="back-link"
         :to="{ name: 'help' }"
       >
-        <span
-          style="
-            position: relative;
-            top: 1px;
-            font-weight: bold;
-            font-size: 1.3em;
-          "
-        >
-          ←
-        </span>
-        <span style="font-weight: bold">Back to help page</span>
+        ← Back to help
       </router-link>
 
-      <Gap style="height: 64px" />
+      <Gap style="height: 40px" />
 
-      <div style="font-size: 16px">
+      <div class="prose">
         <router-view />
       </div>
 
@@ -36,3 +26,14 @@ useMeta(() => ({
   title: 'How to create a group? - Help - DeepNotes',
 }));
 </script>
+
+<style scoped>
+.back-link {
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 500;
+}
+.back-link:hover {
+  color: var(--foreground);
+}
+</style>

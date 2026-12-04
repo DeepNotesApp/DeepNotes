@@ -3,7 +3,7 @@
     :is="as"
     :class="
       cn(
-        'rounded-lg border border-border bg-card p-6 text-card-foreground',
+        'rounded-xl border border-border bg-card p-6 text-card-foreground',
         $attrs.class as string,
       )
     "

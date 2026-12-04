@@ -3,26 +3,19 @@
     type="a"
     dense
     flat
-    :round="round"
-    style="padding: 0; margin: 4px 0px"
-    :style="{
-      'min-width': round ? undefined : btnSize ?? '28px',
-      height: btnSize ?? '28px',
-      width: btnSize ?? '28px',
-    }"
+    :round="false"
+    class="toolbar-btn"
+    :class="{ active }"
+    :aria-label="label"
+    :icon="icon"
   >
-    <q-icon
-      :size="iconSize ?? '19px'"
-      :name="icon"
-    />
-
     <slot></slot>
 
     <q-tooltip
       v-if="tooltip != null"
       anchor="bottom middle"
       self="top middle"
-      :offset="[10, 10]"
+      :offset="[0, 6]"
       style="text-align: center"
     >
       <div
@@ -38,13 +31,35 @@
 <script setup lang="ts">
 import type { QBtnProps } from 'quasar';
 
+// The one icon button of the interface chrome: always 32px, icon 18px.
+// (`round` and `iconSize` are gone on purpose: sizes were tuned per icon
+// and that is what made some icons look bigger than others.)
 interface Props extends /* @vue-ignore */ QBtnProps {
   icon: string;
   tooltip?: string;
-  iconSize?: string;
-  btnSize?: string;
-  round?: boolean;
+  // Pressed look, for a toggle that is on
+  active?: boolean;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
+
+const label = computed(() => props.tooltip?.split('\n')[0]);
 </script>
+
+<style scoped>
+.toolbar-btn {
+  flex: none;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  color: var(--foreground);
+}
+.toolbar-btn.active {
+  background-color: var(--hover-strong);
+}
+.toolbar-btn.disabled {
+  opacity: 0.35 !important;
+}
+</style>

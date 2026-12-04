@@ -1,8 +1,9 @@
 <template>
   <a
-    class="horizontal-page"
+    class="path-item"
     :class="{ active }"
     :href="`https://deepnotes.app/pages/${pageId}`"
+    :title="`${groupNameInfo.text} / ${pageTitleInfo.text}`"
     @click.prevent.stop="
       (event) => {
         internals.pages.goToPage(pageId, {
@@ -19,23 +20,15 @@
       }
     "
   >
-    <div
-      class="group-title"
-      :title="groupNameInfo.text"
-    >
-      {{ groupNameInfo.text }}
-    </div>
-
-    <div
+    <span
       class="page-title"
       :class="{
         encrypted: pageTitleInfo.status === 'encrypted',
         empty: isEmpty,
       }"
-      :title="pageTitleInfo.text"
     >
       {{ pageTitleInfo.text }}
-    </div>
+    </span>
 
     <TutorialTooltip
       v-if="
@@ -97,47 +90,25 @@ const isEmpty = computed(
 );
 </script>
 
-<style scoped lang="scss">
-.horizontal-page {
-  pointer-events: auto;
-  cursor: pointer;
-
-  max-width: min(120px, 100vw / 4);
-
-  padding-top: 1.5px;
-  padding-right: 5px;
-  padding-bottom: 2px;
-  padding-left: 5px;
-}
-.horizontal-page.active {
-  border-radius: 4px;
-
-  background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
-}
-
-.group-title {
-  color: var(--link);
-
-  font-size: 12px;
-
+<style scoped>
+.path-item {
+  max-width: 180px;
+  padding: 2px 6px;
   overflow: hidden;
-  text-overflow: ellipsis;
-}
-.horizontal-page:hover > .group-title {
-  color: var(--link);
-}
-
-.page-title {
-  margin-top: -3px;
-
+  border-radius: var(--radius);
   color: var(--muted-foreground);
-
-  overflow: hidden;
   text-overflow: ellipsis;
+  cursor: pointer;
 }
-.horizontal-page:hover > .page-title {
+.path-item:hover {
+  background: var(--hover);
   color: var(--foreground);
 }
+.path-item.active {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
 .page-title.encrypted {
   color: var(--link);
 }

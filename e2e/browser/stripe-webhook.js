@@ -21,14 +21,24 @@ const events = {
 };
 
 (async () => {
-  const body = JSON.stringify({ id: 'evt_e2e', object: 'event', ...events[kind] });
+  const body = JSON.stringify({
+    id: 'evt_e2e',
+    object: 'event',
+    ...events[kind],
+  });
   const t = Math.floor(Date.now() / 1000);
   const secret = mode === 'bad' ? 'whsec_wrong' : 'whsec_e2e';
-  const v1 = crypto.createHmac('sha256', secret).update(`${t}.${body}`).digest('hex');
+  const v1 = crypto
+    .createHmac('sha256', secret)
+    .update(`${t}.${body}`)
+    .digest('hex');
 
   const response = await fetch('http://localhost:3000/stripe/webhook', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'stripe-signature': `t=${t},v1=${v1}` },
+    headers: {
+      'content-type': 'application/json',
+      'stripe-signature': `t=${t},v1=${v1}`,
+    },
     body,
   });
 

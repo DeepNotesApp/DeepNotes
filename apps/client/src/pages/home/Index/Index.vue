@@ -83,13 +83,34 @@
 
         <p class="section-text">Start for free. Upgrade when you need more.</p>
 
-        <div style="display: flex; justify-content: center">
+        <div class="toggle">
           <BillingFrequencyToggle v-model="billingFrequency" />
         </div>
 
-        <Gap style="height: 40px" />
-
-        <PricingSection :billing-frequency="billingFrequency" />
+        <PricingPlans :billing-frequency="billingFrequency">
+          <template #default="{ plan }">
+            <Button
+              :as="RouterLink"
+              :variant="plan.id === 'pro' ? 'default' : 'outline'"
+              :to="
+                authStore().loggedIn
+                  ? { name: 'pricing' }
+                  : {
+                      name: 'register',
+                      query: plan.id === 'pro' ? { plan: 'pro' } : {},
+                    }
+              "
+            >
+              {{
+                authStore().loggedIn
+                  ? 'See details'
+                  : plan.id === 'pro'
+                  ? 'Get Pro'
+                  : 'Get started'
+              }}
+            </Button>
+          </template>
+        </PricingPlans>
       </section>
 
       <!-- Use cases -->
@@ -131,8 +152,8 @@ import Badge from 'src/ui/badge/Badge.vue';
 import Button from 'src/ui/button/Button.vue';
 import { RouterLink } from 'vue-router';
 
+import PricingPlans from '../Pricing/PricingPlans.vue';
 import FeatureGrid from './FeatureGrid.vue';
-import PricingSection from './PricingSection.vue';
 
 const USE_CASES = [
   'Mind maps',
@@ -243,6 +264,12 @@ const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
   .section-text {
     margin-bottom: 0;
   }
+}
+
+.toggle {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 40px;
 }
 
 .use-cases {

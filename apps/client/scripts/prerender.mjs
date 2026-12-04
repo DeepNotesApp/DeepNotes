@@ -196,7 +196,7 @@ function checkPage(path, html, notFoundHtml) {
   if (/<body[^>]*data-server-rendered/.test(html) === false) {
     problems.push('not server-rendered');
   }
-  if (html.includes('Oops. Nothing here...') || html === notFoundHtml) {
+  if (html.includes('data-page="not-found"') || html === notFoundHtml) {
     problems.push('rendered the "not found" page');
   }
 
@@ -211,7 +211,7 @@ try {
   await cp(join(ssrDir, 'client'), outDir, { recursive: true });
 
   const notFoundHtml = await render('/this-page-does-not-exist');
-  if (!notFoundHtml.includes('Oops. Nothing here...')) {
+  if (!notFoundHtml.includes('data-page="not-found"')) {
     fail('the catch-all route no longer renders the "not found" page');
   }
 

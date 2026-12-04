@@ -1,10 +1,8 @@
 <template>
-  <NoteMiniProperties v-if="!uiStore().rightSidebarExpanded" />
-
-  <div v-else>
+  <div>
     <!-- Link -->
 
-    <div style="padding: 20px; display: flex; flex-direction: column">
+    <PanelSection title="Link">
       <LinkURL
         :model-value="note.react.collab.link"
         @update:model-value="
@@ -20,8 +18,6 @@
           }
         "
       />
-
-      <Gap style="height: 16px" />
 
       <DeepBtnDropdown
         label="Create new page"
@@ -62,14 +58,12 @@
           </TutorialTooltip>
         </template>
       </DeepBtnDropdown>
-    </div>
-
-    <q-separator />
+    </PanelSection>
 
     <!-- Head and body -->
 
-    <div style="padding: 20px; display: flex; flex-direction: column">
-      <div style="display: flex">
+    <PanelSection title="Content">
+      <div class="check-grid">
         <Checkbox
           label="Head"
           :disable="page.react.readOnly"
@@ -83,8 +77,6 @@
             })
           "
         />
-
-        <Gap style="width: 16px" />
 
         <Checkbox
           label="Body"
@@ -118,8 +110,6 @@
         </Checkbox>
       </div>
 
-      <Gap style="height: 16px" />
-
       <div style="display: flex">
         <DeepBtn
           label="Swap head and body"
@@ -140,7 +130,7 @@
           "
         />
       </div>
-    </div>
+    </PanelSection>
 
     <template
       v-if="
@@ -149,9 +139,7 @@
         page.collab.store.notes[note.id]?.movedAt != null
       "
     >
-      <q-separator />
-
-      <div style="padding: 16px 20px; display: flex; flex-direction: column">
+      <PanelSection class="meta">
         <div v-if="page.collab.store.notes[note.id]?.createdAt != null">
           <b>Created at: </b>
           <span style="font-size: 13px">
@@ -190,12 +178,10 @@
             }}
           </span>
         </div>
-      </div>
+      </PanelSection>
     </template>
 
-    <q-separator />
-
-    <div style="padding: 20px; display: flex; flex-direction: column">
+    <PanelSection>
       <DeepBtn
         label="Copy link to this note"
         icon="mdi-content-copy"
@@ -214,8 +200,6 @@
         "
       />
 
-      <Gap style="height: 16px" />
-
       <DeepBtn
         label="Set as default note style"
         icon="mdi-content-save"
@@ -224,13 +208,11 @@
         @click="setAsDefault()"
         :disable="page.react.readOnly"
       />
-    </div>
-
-    <q-separator />
+    </PanelSection>
 
     <!-- Anchor -->
 
-    <div style="padding: 20px; display: flex; flex-direction: column">
+    <PanelSection title="Position">
       <div class="display: flex">
         <div style="flex: 1">
           <TextField
@@ -247,7 +229,7 @@
           />
         </div>
 
-        <Gap style="width: 16px" />
+        <Gap style="width: 8px" />
 
         <div style="flex: 1">
           <TextField
@@ -264,8 +246,6 @@
           />
         </div>
       </div>
-
-      <Gap style="height: 16px" />
 
       <div class="display: flex">
         <div style="flex: 1">
@@ -293,7 +273,7 @@
           />
         </div>
 
-        <Gap style="width: 16px" />
+        <Gap style="width: 8px" />
 
         <div style="flex: 1">
           <q-select
@@ -320,11 +300,9 @@
           />
         </div>
       </div>
-    </div>
+    </PanelSection>
 
-    <q-separator />
-
-    <div style="padding: 20px; display: flex; flex-direction: column">
+    <PanelSection title="Size">
       <div style="display: flex">
         <Combobox
           label="Width"
@@ -344,7 +322,7 @@
           style="flex: 1; min-width: 0"
         />
 
-        <Gap style="width: 16px" />
+        <Gap style="width: 8px" />
 
         <Combobox
           label="Head height"
@@ -361,8 +339,6 @@
         />
       </div>
 
-      <Gap style="height: 16px" />
-
       <div style="display: flex">
         <Combobox
           label="Body height"
@@ -378,7 +354,7 @@
           style="flex: 1; min-width: 0"
         />
 
-        <Gap style="width: 16px" />
+        <Gap style="width: 8px" />
 
         <Combobox
           label="Container height"
@@ -394,11 +370,9 @@
           style="flex: 1; min-width: 0"
         />
       </div>
-    </div>
+    </PanelSection>
 
-    <q-separator />
-
-    <div style="padding: 20px">
+    <PanelSection title="Color">
       <Checkbox
         label="Inherit color from parent"
         :disable="page.react.readOnly"
@@ -410,34 +384,26 @@
         "
       />
 
-      <Gap style="height: 16px" />
+      <ColorPicker
+        type="notes"
+        :model-value="note.react.collab.color.value"
+        :disable="page.react.readOnly"
+        @select="
+          changeProp($event, (selectedNote, value) => {
+            if (selectedNote.react.region.type === 'note') {
+              selectedNote.react.collab.color.inherit = false;
+            }
 
-      <div style="display: flex; justify-content: center">
-        <ColorPalette
-          type="notes"
-          orientation="horizontal"
-          :split="2"
-          :disable="page.react.readOnly"
-          style="width: 160px"
-          @select="
-            changeProp($event, (selectedNote, value) => {
-              if (selectedNote.react.region.type === 'note') {
-                selectedNote.react.collab.color.inherit = false;
-              }
-
-              selectedNote.react.collab.color.value = value;
-            })
-          "
-        />
-      </div>
-    </div>
-
-    <q-separator />
+            selectedNote.react.collab.color.value = value;
+          })
+        "
+      />
+    </PanelSection>
 
     <!-- Collapsing -->
 
-    <div style="padding: 20px; display: flex; flex-direction: column">
-      <div style="display: flex">
+    <PanelSection title="Collapsing">
+      <div class="check-row">
         <Checkbox
           label="Collapsible"
           class="collapsible-checkbox"
@@ -467,8 +433,6 @@
           </TutorialTooltip>
         </Checkbox>
 
-        <Gap style="width: 16px" />
-
         <Checkbox
           label="Collapsed"
           :model-value="note.react.collab.collapsing.collapsed"
@@ -483,9 +447,7 @@
         />
       </div>
 
-      <Gap style="height: 16px" />
-
-      <div style="display: flex">
+      <div class="check-row">
         <Checkbox
           label="Local collapsing"
           :model-value="note.react.collab.collapsing.localCollapsing"
@@ -498,8 +460,6 @@
             page.react.readOnly || !note.react.collab.collapsing.enabled
           "
         />
-
-        <Gap style="width: 16px" />
 
         <Checkbox
           label="Locally collapsed"
@@ -516,15 +476,14 @@
           "
         />
       </div>
-    </div>
-
-    <q-separator />
+    </PanelSection>
 
     <NoteContainerProperties />
 
-    <q-separator />
-
-    <div style="padding: 20px; display: flex">
+    <PanelSection
+      title="Behavior"
+      columns
+    >
       <Checkbox
         label="Movable"
         :disable="page.react.readOnly"
@@ -536,8 +495,6 @@
         "
       />
 
-      <Gap style="width: 16px" />
-
       <Checkbox
         label="Resizable"
         :disable="page.react.readOnly"
@@ -548,11 +505,7 @@
           })
         "
       />
-    </div>
 
-    <q-separator />
-
-    <div style="padding: 20px; display: flex">
       <Checkbox
         label="Wrap head"
         :disable="page.react.readOnly"
@@ -564,8 +517,6 @@
         "
       />
 
-      <Gap style="width: 16px" />
-
       <Checkbox
         label="Wrap body"
         :disable="page.react.readOnly"
@@ -576,11 +527,7 @@
           })
         "
       />
-    </div>
 
-    <q-separator />
-
-    <div style="padding: 20px; display: flex">
       <Checkbox
         label="Read-only"
         :disable="page.react.readOnly"
@@ -591,13 +538,7 @@
           })
         "
       />
-
-      <Gap style="width: 16px" />
-
-      <div style="flex: 1"></div>
-    </div>
-
-    <q-separator />
+    </PanelSection>
 
     <NoteExport />
   </div>
@@ -609,12 +550,13 @@ import { useIntervalFn } from '@vueuse/core';
 import { createPageBacklink } from 'src/code/areas/api-interface/pages/backlinks/create';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
+import ColorPicker from 'src/components/ColorPicker.vue';
 import TutorialTooltip from 'src/components/TutorialTooltip.vue';
 import type { Ref } from 'vue';
 
+import PanelSection from '../PanelSection.vue';
 import NoteContainerProperties from './NoteContainerProperties.vue';
 import NoteExport from './NoteExport.vue';
-import NoteMiniProperties from './NoteMiniProperties.vue';
 import { setAsDefault } from './set-default-note';
 import { useNewPageFromNote } from './use-new-page-from-note';
 

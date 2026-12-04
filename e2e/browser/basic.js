@@ -18,10 +18,13 @@ const notes = ['First note ' + Date.now(), 'Second note ' + Date.now()];
 run('basic', async ({ openPage, check }) => {
   let page = await openPage();
 
-  await check('old download links explain that only the web app remains', async () => {
-    await page.goto(BASE + '/download', { waitUntil: 'networkidle' });
-    await page.getByText('DeepNotes is now web only').waitFor();
-  });
+  await check(
+    'old download links explain that only the web app remains',
+    async () => {
+      await page.goto(BASE + '/download', { waitUntil: 'networkidle' });
+      await page.getByText('DeepNotes is now web only').waitFor();
+    },
+  );
 
   await check('pricing page renders', async () => {
     await page.goto(BASE + '/pricing', { waitUntil: 'networkidle' });

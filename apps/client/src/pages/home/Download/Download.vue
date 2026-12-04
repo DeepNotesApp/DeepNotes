@@ -3,9 +3,7 @@
     <ResponsiveContainer>
       <Gap style="height: 150px" />
 
-      <div style="font-size: 45px; font-weight: bold; text-align: center">
-        DeepNotes is now web only
-      </div>
+      <h1 class="display-title">DeepNotes is now web only</h1>
 
       <Gap style="height: 40px" />
 

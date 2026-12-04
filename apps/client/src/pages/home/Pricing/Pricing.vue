@@ -1,139 +1,63 @@
 <template>
   <q-page>
-    <Gap style="height: 120px" />
+    <ResponsiveContainer>
+      <section class="page-section">
+        <h1 class="display-title">Pricing Plans</h1>
 
-    <div style="font-size: 45px; font-weight: bold; text-align: center">
-      Pricing Plans
-    </div>
+        <p class="page-subtitle">Start for free. Upgrade when you need more.</p>
 
-    <Gap style="height: 52px" />
+        <div class="toggle">
+          <BillingFrequencyToggle v-model="billingFrequency" />
+        </div>
 
-    <div style="display: flex; justify-content: center">
-      <BillingFrequencyToggle v-model="billingFrequency" />
-    </div>
+        <PricingPlans :billing-frequency="billingFrequency">
+          <template #default="{ plan }">
+            <template v-if="plan.id === 'basic'">
+              <Button
+                v-if="!authStore().loggedIn"
+                :as="RouterLink"
+                variant="outline"
+                :to="{ name: 'register' }"
+              >
+                Get started
+              </Button>
 
-    <Gap style="height: 62px" />
+              <Button
+                v-else
+                variant="outline"
+                disabled
+              >
+                {{ currentPlan !== 'pro' ? 'Current plan' : 'Included' }}
+              </Button>
+            </template>
 
-    <div
-      class="row"
-      style="justify-content: center"
-    >
-      <PlanCard
-        title="Basic"
-        monthly-price="0"
-        :billing-frequency="billingFrequency"
-        :features="[
-          {
-            icon: 'mdi-note',
-            text: 'Create up to 50 pages',
-          },
-          {
-            icon: 'mdi-server-security',
-            text: 'End-to-end encryption',
-          },
-          {
-            icon: 'mdi-axis-arrow',
-            text: 'Spatial note-taking',
-          },
-          {
-            icon: 'mdi-graph-outline',
-            text: 'Graph-based navigation',
-          },
-          {
-            icon: 'mdi-cellphone-link',
-            text: 'Collaborate between devices',
-          },
-          {
-            icon: 'mdi-shield-account',
-            text: 'Two-factor authentication',
-          },
-        ]"
-      >
-        <DeepBtn
-          v-if="!authStore().loggedIn"
-          label="Choose"
-          color="primary"
-          :to="{ name: 'register' }"
-        />
+            <template v-else>
+              <Button
+                v-if="!authStore().loggedIn"
+                :as="RouterLink"
+                :to="{ name: 'register', query: { plan: 'pro' } }"
+              >
+                Choose Pro
+              </Button>
 
-        <DeepBtn
-          v-else-if="plan !== 'pro'"
-          label="Current"
-          color="primary"
-          disable
-        />
+              <Button
+                v-else-if="currentPlan !== 'pro'"
+                @click="createCheckoutSession()"
+              >
+                Choose Pro
+              </Button>
 
-        <DeepBtn
-          v-else
-          style="visibility: hidden"
-        />
-      </PlanCard>
-
-      <PlanCard
-        title="Pro"
-        :monthly-price="billingFrequency === 'monthly' ? '4.99' : '3.99'"
-        :billing-frequency="billingFrequency"
-        previous="Basic"
-        :features="[
-          {
-            icon: 'mdi-note',
-            text: 'Unlimited pages',
-          },
-          {
-            icon: 'mdi-account-group',
-            text: 'Collaborative groups',
-            tooltip: 'Collaborate with other subscribed members.',
-            tooltipMaxWidth: '150px',
-          },
-          {
-            icon: 'mdi-earth',
-            text: 'Private and public groups',
-            tooltip:
-              'Public groups are viewable by anyone with a link to one of its pages, but only editable by its members.',
-            tooltipMaxWidth: '180px',
-          },
-          {
-            icon: 'mdi-lock',
-            text: 'Password protected groups',
-          },
-          {
-            icon: 'mdi-account-supervisor',
-            text: 'Manage user roles',
-          },
-          {
-            icon: 'mdi-history',
-            text: '14-day page history',
-          },
-        ]"
-      >
-        <DeepBtn
-          v-if="!authStore().loggedIn"
-          label="Choose"
-          color="primary"
-          :to="{ name: 'register', query: { plan: 'pro' } }"
-        />
-
-        <DeepBtn
-          v-else-if="plan !== 'pro'"
-          label="Choose"
-          color="primary"
-          type="submit"
-          style="flex: 1"
-          @click="createCheckoutSession()"
-        />
-
-        <DeepBtn
-          v-else
-          label="Manage"
-          color="primary"
-          type="submit"
-          style="flex: 1"
-          @click="createPortalSession()"
-        />
-      </PlanCard>
-    </div>
-
-    <Gap style="height: 128px" />
+              <Button
+                v-else
+                @click="createPortalSession()"
+              >
+                Manage subscription
+              </Button>
+            </template>
+          </template>
+        </PricingPlans>
+      </section>
+    </ResponsiveContainer>
 
     <ViewportLoadingOverlay v-if="loading" />
   </q-page>
@@ -142,8 +66,10 @@
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
 import { handleError } from 'src/code/utils/misc';
+import Button from 'src/ui/button/Button.vue';
+import { RouterLink } from 'vue-router';
 
-import PlanCard from './PlanCard.vue';
+import PricingPlans from './PricingPlans.vue';
 
 useMeta(() => ({
   title: 'Pricing - DeepNotes',
@@ -151,7 +77,7 @@ useMeta(() => ({
 
 const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
 
-const plan = computed(() =>
+const currentPlan = computed(() =>
   internals.realtime.globalCtx.hget('user', authStore().userId, 'plan'),
 );
 
@@ -187,3 +113,20 @@ async function createPortalSession() {
   }
 }
 </script>
+
+<style scoped>
+.page-section {
+  padding: 96px 0 128px;
+  text-align: center;
+}
+
+.page-subtitle {
+  margin: 12px 0 32px;
+  color: var(--muted-foreground);
+  font-size: 1.0625rem;
+}
+
+.toggle {
+  margin-bottom: 40px;
+}
+</style>

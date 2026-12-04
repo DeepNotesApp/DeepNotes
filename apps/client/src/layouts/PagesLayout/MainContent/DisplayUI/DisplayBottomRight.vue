@@ -3,8 +3,8 @@
     style="
       position: absolute;
 
-      bottom: 12px;
-      right: 14px;
+      bottom: 60px;
+      right: 16px;
 
       text-align: right;
 

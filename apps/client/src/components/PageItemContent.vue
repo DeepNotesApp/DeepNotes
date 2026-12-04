@@ -6,29 +6,26 @@
     <q-icon
       name="mdi-note-text"
       class="page-icon"
-      :class="{
-        encrypted: pageTitleInfo.status === 'encrypted',
-        empty: isEmpty,
-      }"
+      :class="{ empty: isEmpty }"
     />
   </q-item-section>
 
   <q-item-section>
     <q-item-label
-      class="group-name"
-      caption
+      class="page-line"
+      lines="1"
     >
-      {{ groupNameInfo.text }}
-    </q-item-label>
+      <span
+        class="page-title"
+        :class="{
+          encrypted: pageTitleInfo.status === 'encrypted',
+          empty: isEmpty,
+        }"
+      >
+        {{ pageTitleInfo.text }}
+      </span>
 
-    <q-item-label
-      class="page-title"
-      :class="{
-        encrypted: pageTitleInfo.status === 'encrypted',
-        empty: isEmpty,
-      }"
-    >
-      {{ pageTitleInfo.text }}
+      <span class="group-name">{{ groupNameInfo.text }}</span>
     </q-item-label>
   </q-item-section>
 </template>
@@ -81,17 +78,45 @@ const isEmpty = computed(
 </script>
 
 <style scoped lang="scss">
-.group-name {
-  color: var(--link);
+// Title first, the group it belongs to as a quiet suffix: titles repeat
+// across groups, but a second line per row made the lists twice as tall
+.page-line {
+  container-type: inline-size;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .page-title {
-  font-size: 13.8px;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .page-title.encrypted {
   color: var(--link);
 }
-.page-title.empty {
+.page-title.empty,
+.page-icon.empty {
   color: var(--destructive);
+}
+
+.group-name {
+  flex: 0 1 auto;
+  max-width: 45%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+/* Not enough room for both: the title wins */
+@container (max-width: 200px) {
+  .group-name {
+    display: none;
+  }
 }
 </style>

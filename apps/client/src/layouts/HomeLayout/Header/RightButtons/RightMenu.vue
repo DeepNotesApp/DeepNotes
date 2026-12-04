@@ -2,12 +2,7 @@
   <template v-if="uiStore().loggedIn || uiStore().width < BREAKPOINT_LG_MIN">
     <Gap style="width: 20px" />
 
-    <ToolbarBtn
-      :icon="uiStore().loggedIn ? 'mdi-account-circle' : 'mdi-menu'"
-      :icon-size="uiStore().loggedIn ? '38px' : '32px'"
-      :btn-size="uiStore().loggedIn ? '36px' : '46px'"
-      :round="uiStore().loggedIn"
-    >
+    <ToolbarBtn :icon="uiStore().loggedIn ? 'mdi-account' : 'mdi-menu'">
       <q-menu
         anchor="bottom right"
         self="top right"

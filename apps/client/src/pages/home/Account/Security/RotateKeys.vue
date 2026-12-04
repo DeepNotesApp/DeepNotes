@@ -2,7 +2,6 @@
   <div style="display: flex; flex-direction: column; max-width: 300px">
     <DeepBtn
       label="Rotate encryption keys"
-      type="submit"
       color="primary"
       delay
       @click.prevent="_rotateKeys()"

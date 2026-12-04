@@ -22,15 +22,13 @@
         >
           <Gap style="height: 96px" />
 
-          <div style="font-size: 40px; font-weight: bold; text-align: center">
-            Terms of Service
-          </div>
+          <h1 class="display-title">Terms of Service</h1>
 
           <Gap style="height: 56px" />
 
           <div
             v-html="html"
-            style="font-size: 16px"
+            class="prose"
           ></div>
 
           <Gap style="height: 140px" />

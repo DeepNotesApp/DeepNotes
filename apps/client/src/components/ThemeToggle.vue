@@ -2,38 +2,47 @@
   <button
     type="button"
     class="theme-toggle"
-    :title="`Theme: ${label} (click to change)`"
-    :aria-label="`Theme: ${label}. Click to change.`"
-    @click="cycle"
+    aria-label="Change theme"
+    :style="{ '--size': `${size}px` }"
   >
     <component
       :is="icon"
-      :size="20"
+      :size="18"
       :stroke-width="1.75"
     />
+
+    <q-tooltip
+      anchor="bottom middle"
+      self="top middle"
+      :offset="[0, 6]"
+    >
+      Theme
+    </q-tooltip>
+
+    <q-menu
+      anchor="bottom right"
+      self="top right"
+      :offset="[0, 6]"
+    >
+      <q-list style="min-width: 160px">
+        <ThemeOptions />
+      </q-list>
+    </q-menu>
   </button>
 </template>
 
 <script setup lang="ts">
-import { Monitor, Moon, Sun } from '@lucide/vue';
-import type { ThemePreference } from 'src/code/theme/theme';
+import { Moon, Sun } from '@lucide/vue';
 import { useTheme } from 'src/code/theme/use-theme';
 
-const ORDER: ThemePreference[] = ['light', 'dark', 'system'];
+import ThemeOptions from './ThemeOptions.vue';
+
+withDefaults(defineProps<{ size?: number }>(), { size: 36 });
 
 const theme = useTheme();
 
-const icon = computed(
-  () => ({ light: Sun, dark: Moon, system: Monitor })[theme.preference.value],
-);
-const label = computed(() => theme.preference.value);
-
-function cycle() {
-  const next =
-    ORDER[(ORDER.indexOf(theme.preference.value) + 1) % ORDER.length];
-
-  theme.setPreference(next);
-}
+// Shows the theme in use, so it also says what "System" resolved to
+const icon = computed(() => (theme.resolved.value === 'dark' ? Moon : Sun));
 </script>
 
 <style scoped>
@@ -41,8 +50,8 @@ function cycle() {
   display: grid;
   place-items: center;
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: var(--size);
+  height: var(--size);
   border: 0;
   border-radius: var(--radius);
   background: transparent;
@@ -50,11 +59,7 @@ function cycle() {
   cursor: pointer;
 }
 .theme-toggle:hover {
-  background: var(--secondary);
+  background: var(--hover);
   color: var(--foreground);
-}
-.theme-toggle:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
 }
 </style>

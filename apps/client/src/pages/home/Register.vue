@@ -1,7 +1,14 @@
 <template>
   <q-page>
-    <ResponsiveContainer style="padding: 120px 32px">
-      <q-form style="margin: 0px auto; max-width: 270px">
+    <ResponsiveContainer style="padding: 96px 32px">
+      <q-form style="margin: 0px auto; max-width: 320px">
+        <h1
+          class="display-title"
+          style="margin-bottom: 28px; font-size: 1.75rem"
+        >
+          Create your account
+        </h1>
+
         <div
           style="
             display: flex;

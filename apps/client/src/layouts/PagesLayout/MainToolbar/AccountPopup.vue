@@ -55,6 +55,27 @@
         <slot></slot>
       </template>
 
+      <q-item clickable>
+        <q-item-section avatar>
+          <q-icon name="mdi-theme-light-dark" />
+        </q-item-section>
+        <q-item-section>Theme</q-item-section>
+        <q-item-section side>
+          <q-icon name="mdi-chevron-right" />
+        </q-item-section>
+
+        <q-menu
+          anchor="top end"
+          self="top start"
+        >
+          <q-list style="min-width: 160px">
+            <ThemeOptions />
+          </q-list>
+        </q-menu>
+      </q-item>
+
+      <q-separator />
+
       <q-item
         clickable
         v-close-popup
@@ -107,4 +128,5 @@
 import { logout } from 'src/code/areas/auth/logout';
 import { selfUserName } from 'src/code/self-user-name';
 import { multiModePath } from 'src/code/utils/misc';
+import ThemeOptions from 'src/components/ThemeOptions.vue';
 </script>

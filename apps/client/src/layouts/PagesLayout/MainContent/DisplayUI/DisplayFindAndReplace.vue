@@ -1,134 +1,55 @@
 <template>
   <div
     v-if="page.findAndReplace.react.active"
-    style="position: absolute; right: 64px; top: 16px"
+    class="find-and-replace"
   >
-    <div
-      style="
-        border-radius: 4px;
-        padding: 8px;
-        background-color: var(--border);
-        pointer-events: auto;
+    <div class="fields">
+      <TextField
+        dense
+        placeholder="Find"
+        v-model="find"
+        autofocus
+      />
 
-        display: flex;
-        flex-direction: column;
-      "
-    >
-      <div style="display: flex">
-        <div style="display: flex; flex-direction: column">
-          <TextField
-            dense
-            placeholder="Find"
-            style="font-size: 13px; width: 140px"
-            v-model="find"
-            autofocus
-          />
+      <TextField
+        v-if="page.findAndReplace.react.replace"
+        dense
+        placeholder="Replace"
+        v-model="replacement"
+      />
+    </div>
 
-          <template v-if="page.findAndReplace.react.replace">
-            <Gap style="height: 8px" />
+    <div class="buttons">
+      <div>
+        <ToolbarBtn
+          tooltip="Find next"
+          icon="mdi-arrow-down"
+          @click="page.findAndReplace.findNext()"
+        />
 
-            <TextField
-              dense
-              placeholder="Replace"
-              style="font-size: 13px; width: 140px"
-              v-model="replacement"
-            />
-          </template>
-        </div>
-
-        <div style="display: flex; flex-direction: column">
-          <div style="display: flex">
-            <Gap style="width: 4px" />
-
-            <DisplayBtn
-              icon="mdi-arrow-down"
-              size="12px"
-              color="secondary"
-              :btn-size="32"
-              @click="page.findAndReplace.findNext()"
-            >
-              <q-tooltip
-                anchor="bottom middle"
-                self="top middle"
-                transition-show="jump-down"
-                transition-hide="jump-up"
-              >
-                Find next
-              </q-tooltip>
-            </DisplayBtn>
-
-            <Gap style="width: 4px" />
-
-            <DisplayBtn
-              icon="mdi-arrow-up"
-              size="12px"
-              color="secondary"
-              :btn-size="32"
-              @click="page.findAndReplace.findPrev()"
-            >
-              <q-tooltip
-                anchor="bottom middle"
-                self="top middle"
-                transition-show="jump-down"
-                transition-hide="jump-up"
-              >
-                Find previous
-              </q-tooltip>
-            </DisplayBtn>
-          </div>
-
-          <template v-if="page.findAndReplace.react.replace">
-            <Gap style="height: 8px" />
-
-            <div style="display: flex">
-              <Gap style="width: 4px" />
-
-              <DisplayBtn
-                icon="mdi-file-find-outline"
-                size="12px"
-                color="secondary"
-                :btn-size="32"
-                @click="page.findAndReplace.replace(replacement)"
-              >
-                <q-tooltip
-                  anchor="bottom middle"
-                  self="top middle"
-                  transition-show="jump-down"
-                  transition-hide="jump-up"
-                >
-                  Replace
-                </q-tooltip>
-              </DisplayBtn>
-
-              <Gap style="width: 4px" />
-
-              <DisplayBtn
-                icon="mdi-find-replace"
-                size="12px"
-                color="secondary"
-                :btn-size="32"
-                @click="page.findAndReplace.replaceAll(replacement)"
-              >
-                <q-tooltip
-                  anchor="bottom middle"
-                  self="top middle"
-                  transition-show="jump-down"
-                  transition-hide="jump-up"
-                >
-                  Replace all
-                </q-tooltip>
-              </DisplayBtn>
-            </div>
-          </template>
-        </div>
+        <ToolbarBtn
+          tooltip="Find previous"
+          icon="mdi-arrow-up"
+          @click="page.findAndReplace.findPrev()"
+        />
       </div>
 
-      <Gap style="height: 8px" />
+      <div v-if="page.findAndReplace.react.replace">
+        <ToolbarBtn
+          tooltip="Replace"
+          icon="mdi-file-find-outline"
+          @click="page.findAndReplace.replace(replacement)"
+        />
 
-      <div style="font-size: 12px; color: limegreen">
-        {{ page.findAndReplace.react.resultCount }} results
+        <ToolbarBtn
+          tooltip="Replace all"
+          icon="mdi-find-replace"
+          @click="page.findAndReplace.replaceAll(replacement)"
+        />
       </div>
     </div>
+
+    <div class="count">{{ page.findAndReplace.react.resultCount }} results</div>
   </div>
 </template>
 
@@ -150,9 +71,41 @@ watch(
 </script>
 
 <style lang="scss" scoped>
-.q-input :deep() {
-  .q-field__control {
-    height: 34px;
+.find-and-replace {
+  position: absolute;
+  top: 56px;
+  right: 12px;
+  display: grid;
+  grid-template-columns: 160px auto;
+  gap: 4px 8px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px);
+  background-color: var(--card);
+  pointer-events: auto;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  > div {
+    display: flex;
+    height: 40px;
+    align-items: center;
   }
+}
+
+.count {
+  grid-column: 1 / -1;
+  color: var(--muted-foreground);
+  font-size: 12px;
 }
 </style>

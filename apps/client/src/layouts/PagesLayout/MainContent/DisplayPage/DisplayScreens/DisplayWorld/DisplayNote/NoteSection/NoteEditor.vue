@@ -143,14 +143,26 @@ async function updateOverflow() {
   hideUI.value = false;
 }
 
-useResizeObserver(
-  async () => {
+// The editor draws its .ProseMirror element a little after this component is
+// mounted, and later when the editor code is still loading: wait for it
+// (a few seconds at most) instead of observing something that is not there
+async function findProseMirror(): Promise<Element> {
+  for (let attempt = 0; attempt < 120; attempt++) {
     await nextTick();
 
-    return editorElem.value!.$el.querySelector('.ProseMirror');
-  },
-  () => updateOverflow(),
-);
+    const elem = editorElem.value?.$el?.querySelector('.ProseMirror');
+
+    if (elem != null) {
+      return elem;
+    }
+
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+
+  return editorElem.value!.$el;
+}
+
+useResizeObserver(findProseMirror, () => updateOverflow());
 </script>
 
 <style scoped lang="scss">

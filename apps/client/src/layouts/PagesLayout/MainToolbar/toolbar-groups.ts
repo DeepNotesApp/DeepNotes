@@ -11,7 +11,6 @@ import InsertLinkDialog from './InsertLinkDialog.vue';
 export type ToolbarButton = {
   tooltip: string;
   icon: string;
-  iconSize?: string;
   style?: Record<string, string>;
   disable?: (page: Page) => boolean;
   click: (page: Page) => void;
@@ -61,13 +60,11 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Select all\n(${getCtrlKeyName()} + A)`,
           icon: 'mdi-select-all',
-          iconSize: '24px',
           click: (page: Page) => page.selection.selectAll(),
         },
         {
           tooltip: 'Delete\n(Del)',
           icon: 'mdi-delete-outline',
-          iconSize: '24px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) => page.deleting.perform(),
@@ -83,7 +80,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Bold\n(${getCtrlKeyName()} + B)`,
           icon: 'mdi-format-bold',
-          iconSize: '25px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) => page.selection.toggleMark('bold'),
@@ -91,7 +87,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Italic\n(${getCtrlKeyName()} + I)`,
           icon: 'mdi-format-italic',
-          iconSize: '25px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) => page.selection.toggleMark('italic'),
@@ -99,7 +94,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Strikethrough\n(${getCtrlKeyName()} + Shift + X)`,
           icon: 'mdi-format-strikethrough',
-          iconSize: '25px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) => page.selection.toggleMark('strike'),
@@ -107,7 +101,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Underline\n(${getCtrlKeyName()} + U)`,
           icon: 'mdi-format-underline',
-          iconSize: '25px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) => page.selection.toggleMark('underline'),
@@ -115,7 +108,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Clear formatting\n(${getCtrlKeyName()} + Space)`,
           icon: 'mdi-format-clear',
-          iconSize: '24px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -128,7 +120,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Align left\n(${getCtrlKeyName()} + Shift + L)`,
           icon: 'mdi-format-align-left',
-          iconSize: '21px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -137,7 +128,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Align center\n(${getCtrlKeyName()} + Shift + E)`,
           icon: 'mdi-format-align-center',
-          iconSize: '21px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -146,7 +136,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Align right\n(${getCtrlKeyName()} + Shift + R)`,
           icon: 'mdi-format-align-right',
-          iconSize: '21px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -155,7 +144,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Justify\n(${getCtrlKeyName()} + Shift + J)`,
           icon: 'mdi-format-align-justify',
-          iconSize: '21px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -164,7 +152,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Highlight\n(${getCtrlKeyName()} + Shift + H)`,
           icon: 'mdi-marker',
-          iconSize: '20px',
           style: { 'padding-top': '1px' },
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
@@ -176,7 +163,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Subscript\n(${getCtrlKeyName()} + ,)`,
           icon: 'mdi-format-subscript',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) => page.selection.toggleMark('subscript'),
@@ -184,7 +170,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Superscript\n(${getCtrlKeyName()} + .)`,
           icon: 'mdi-format-superscript',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) => page.selection.toggleMark('superscript'),
@@ -192,7 +177,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Insert link\n(${getCtrlKeyName()} + K)`,
           icon: 'mdi-link',
-          iconSize: '24px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (_page: Page) =>
@@ -201,7 +185,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Remove link\n(${getCtrlKeyName()} + Shift + K)`,
           icon: 'mdi-link-off',
-          iconSize: '24px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -210,7 +193,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Code\n(${getCtrlKeyName()} + E)`,
           icon: 'mdi-code-tags',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) => page.selection.toggleMark('code'),
@@ -220,7 +202,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Heading 1\n(${getAltKeyName()} + 1)`,
           icon: 'mdi-format-header-1',
-          iconSize: '24px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -229,7 +210,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Heading 2\n(${getAltKeyName()} + 2)`,
           icon: 'mdi-format-header-2',
-          iconSize: '24px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -238,7 +218,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Heading 3\n(${getAltKeyName()} + 3)`,
           icon: 'mdi-format-header-3',
-          iconSize: '24px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -247,7 +226,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Remove heading\n(${getAltKeyName()} + 0)`,
           icon: 'mdi-format-header-pound',
-          iconSize: '24px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -266,7 +244,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Ordered list\n(${getCtrlKeyName()} + Shift + 7)`,
           icon: 'mdi-format-list-numbered',
-          iconSize: '24px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -275,7 +252,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Bullet list\n(${getCtrlKeyName()} + Shift + 8)`,
           icon: 'mdi-format-list-bulleted',
-          iconSize: '24px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -284,7 +260,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Checklist\n(${getCtrlKeyName()} + Shift + 9)`,
           icon: 'mdi-checkbox-marked-outline',
-          iconSize: '22px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -293,7 +268,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Inline math\n(${getCtrlKeyName()} + M)`,
           icon: 'mdi-sigma-lower',
-          iconSize: '24px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -302,7 +276,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Math block\n(${getCtrlKeyName()} + Shift + M)`,
           icon: 'mdi-sigma',
-          iconSize: '24px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -313,7 +286,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Blockquote\n(${getAltKeyName()} + Shift + Q)`,
           icon: 'mdi-format-quote-close',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -322,7 +294,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Codeblock\n(${getAltKeyName()} + Shift + C)`,
           icon: 'mdi-code-braces',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
@@ -331,7 +302,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Rule\n(${getAltKeyName()} + Shift + R)`,
           icon: 'mdi-minus',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.editing.react.active,
           click: (page: Page) =>
@@ -340,7 +310,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Image\n(${getAltKeyName()} + Shift + I)`,
           icon: 'mdi-image',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.editing.react.active,
           click: (_page: Page) =>
@@ -349,7 +318,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `YouTube video\n(${getAltKeyName()} + Shift + Y)`,
           icon: 'mdi-youtube',
-          iconSize: '24px',
           disable: (page: Page) =>
             page.react.readOnly || !page.editing.react.active,
           click: (page: Page) =>
@@ -382,7 +350,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Insert table\n(${getAltKeyName()} + Shift + T)`,
           icon: 'mdi-table-large-plus',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.editing.react.active,
           click: (page: Page) =>
@@ -397,7 +364,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Remove table',
           icon: 'mdi-table-large-remove',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.editing.react.active,
           click: (page: Page) =>
@@ -406,7 +372,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Insert column before',
           icon: 'mdi-table-column-plus-before',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.editing.react.active,
           click: (page: Page) =>
@@ -415,7 +380,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Insert column after',
           icon: 'mdi-table-column-plus-after',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.editing.react.active,
           click: (page: Page) =>
@@ -424,7 +388,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Remove column',
           icon: 'mdi-table-column-remove',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.editing.react.active,
           click: (page: Page) =>
@@ -435,7 +398,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Merge cells',
           icon: 'mdi-table-merge-cells',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.editing.react.active,
           click: (page: Page) =>
@@ -444,7 +406,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Split cell',
           icon: 'mdi-table-split-cell',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.editing.react.active,
           click: (page: Page) =>
@@ -453,7 +414,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Insert row before',
           icon: 'mdi-table-row-plus-before',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.editing.react.active,
           click: (page: Page) =>
@@ -462,7 +422,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Insert row after',
           icon: 'mdi-table-row-plus-after',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.editing.react.active,
           click: (page: Page) =>
@@ -471,7 +430,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Remove row',
           icon: 'mdi-table-row-remove',
-          iconSize: '23px',
           disable: (page: Page) =>
             page.react.readOnly || !page.editing.react.active,
           click: (page: Page) =>
@@ -488,7 +446,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Align left',
           icon: 'mdi-align-horizontal-left',
-          iconSize: '25px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) => page.aligning.alignLeft(),
@@ -496,7 +453,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Align center',
           icon: 'mdi-align-horizontal-center',
-          iconSize: '25px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) => page.aligning.alignCenterHorizontal(),
@@ -504,7 +460,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Align right',
           icon: 'mdi-align-horizontal-right',
-          iconSize: '25px',
           disable: (page: Page) =>
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) => page.aligning.alignRight(),
@@ -514,7 +469,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Align top',
           icon: 'mdi-align-vertical-top',
-          iconSize: '25px',
           disable: (page: Page) =>
             page.react.readOnly || page.selection.react.notes.length < 2,
           click: (page: Page) => page.aligning.alignTop(),
@@ -522,7 +476,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Center vertically',
           icon: 'mdi-align-vertical-center',
-          iconSize: '25px',
           disable: (page: Page) =>
             page.react.readOnly || page.selection.react.notes.length < 2,
           click: (page: Page) => page.aligning.alignCenterVertical(),
@@ -530,7 +483,6 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Align bottom',
           icon: 'mdi-align-vertical-bottom',
-          iconSize: '25px',
           disable: (page: Page) =>
             page.react.readOnly || page.selection.react.notes.length < 2,
           click: (page: Page) => page.aligning.alignBottom(),

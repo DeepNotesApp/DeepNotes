@@ -13,10 +13,15 @@
       v-for="(userState, index) in page.collab.presence.react.userStates"
       :key="userState[0]"
       class="display-user-avatar"
+      :class="{ self: userState[0] === authStore().userId }"
       :style="{
-        left: `${($q.platform.is.mobile ? 82 : 20) + 44 * index}px`,
+        left: `${($q.platform.is.mobile ? 82 : 16) + 40 * index}px`,
 
-        'background-color': userState[1].user.color,
+        // You are not told apart from yourself: only the others get a hue
+        'background-color':
+          userState[0] === authStore().userId
+            ? undefined
+            : userState[1].user.color,
       }"
     >
       {{ getNameInitials(userState[1].user.name ?? '') }}
@@ -44,12 +49,15 @@ const page = computed(() => internals.pages.react.page);
 <style scoped>
 .display-user-avatar {
   position: absolute;
-  bottom: 20px;
+  bottom: 16px;
 
   border-radius: 9999px;
+  background-color: var(--foreground);
+  color: var(--background);
 
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
 
   display: flex;
   justify-content: center;
@@ -57,6 +65,9 @@ const page = computed(() => internals.pages.react.page);
 
   pointer-events: auto;
 
-  font-weight: bold;
+  font-weight: 600;
+}
+.display-user-avatar:not(.self) {
+  color: #fff;
 }
 </style>

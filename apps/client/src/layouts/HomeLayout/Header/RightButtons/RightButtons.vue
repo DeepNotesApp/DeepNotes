@@ -1,56 +1,38 @@
 <template>
   <template v-if="!uiStore().loggedIn && uiStore().width >= BREAKPOINT_MD_MIN">
-    <DeepBtn
-      label="Login"
-      flat
-      class="toolbar-btn"
+    <Button
+      :as="RouterLink"
+      variant="ghost"
+      size="sm"
       :to="{ name: 'login' }"
-    />
+    >
+      Login
+    </Button>
 
-    <div style="width: 16px"></div>
-
-    <DeepBtn
-      label="Start for free"
-      class="toolbar-btn"
-      color="primary"
+    <Button
+      :as="RouterLink"
+      size="sm"
+      class="ml-2"
       :to="{ name: 'register' }"
-    />
+    >
+      Start for free
+    </Button>
   </template>
 
-  <template v-if="uiStore().loggedIn">
-    <DeepBtn
-      v-if="uiStore().width >= BREAKPOINT_MD_MIN"
-      color="primary"
-      :href="multiModePath('/pages')"
-      style="height: 46px"
-    >
-      <span style="font-weight: bold">Go to pages</span>
-      <span
-        style="
-          position: relative;
-          top: -1px;
-          margin-left: 3px;
-          font-weight: bold;
-          font-size: 1.3em;
-        "
-      >
-        →
-      </span>
-    </DeepBtn>
-
-    <DeepBtn
-      v-if="uiStore().width < BREAKPOINT_MD_MIN"
-      class="toolbar-btn"
-      color="primary"
-      round
-      :href="multiModePath('/pages')"
-    >
-      <span style="font-weight: bold; font-size: 1.3em"> → </span>
-    </DeepBtn>
-  </template>
+  <Button
+    v-if="uiStore().loggedIn"
+    as="a"
+    size="sm"
+    :href="multiModePath('/pages')"
+  >
+    Go to pages
+    <span aria-hidden="true">→</span>
+  </Button>
 </template>
 
 <script setup lang="ts">
 import { BREAKPOINT_MD_MIN } from '@stdlib/misc';
 import { multiModePath } from 'src/code/utils/misc';
+import Button from 'src/ui/button/Button.vue';
+import { RouterLink } from 'vue-router';
 </script>
