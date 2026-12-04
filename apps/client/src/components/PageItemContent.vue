@@ -12,20 +12,21 @@
 
   <q-item-section>
     <q-item-label
-      class="page-line"
+      class="page-title"
+      :class="{
+        encrypted: pageTitleInfo.status === 'encrypted',
+        empty: isEmpty,
+      }"
       lines="1"
     >
-      <span
-        class="page-title"
-        :class="{
-          encrypted: pageTitleInfo.status === 'encrypted',
-          empty: isEmpty,
-        }"
-      >
-        {{ pageTitleInfo.text }}
-      </span>
+      {{ pageTitleInfo.text }}
+    </q-item-label>
 
-      <span class="group-name">{{ groupNameInfo.text }}</span>
+    <q-item-label
+      caption
+      lines="1"
+    >
+      {{ groupNameInfo.text }}
     </q-item-label>
   </q-item-section>
 </template>
@@ -78,21 +79,14 @@ const isEmpty = computed(
 </script>
 
 <style scoped lang="scss">
-// Title first, the group it belongs to as a quiet suffix: titles repeat
-// across groups, but a second line per row made the lists twice as tall
-.page-line {
-  container-type: inline-size;
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
+// Two lines: the title, and the group it belongs to underneath. Titles repeat
+// across groups, and both lines get the full width instead of cutting each other
 .page-title {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+}
+.page-title + :deep(.q-item__label--caption) {
+  margin-top: 0;
+  line-height: 1.3;
 }
 .page-title.encrypted {
   color: var(--link);
@@ -100,23 +94,5 @@ const isEmpty = computed(
 .page-title.empty,
 .page-icon.empty {
   color: var(--destructive);
-}
-
-.group-name {
-  flex: 0 1 auto;
-  max-width: 45%;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--muted-foreground);
-  font-size: 12px;
-}
-
-/* Not enough room for both: the title wins */
-@container (max-width: 200px) {
-  .group-name {
-    display: none;
-  }
 }
 </style>
