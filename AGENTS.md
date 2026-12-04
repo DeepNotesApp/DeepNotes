@@ -4,8 +4,9 @@
 - For each subject: branch from `dev`, work there, merge into `dev`, delete the branch.
 - Make a Conventional Commit per completed task; a branch may hold several tasks on one subject.
 - Watch out for naivety: verify assumptions and consider what could break.
-- Before merging code changes, run `bash scripts/test-integration.sh` and, for runtime changes, `bash e2e/run.sh`.
-- Once the required tests pass, merge into `dev` and delete the branch without asking: that is the standing workflow. Ask only about pushing `main` or what these rules do not cover.
+- Before merging code changes, run `bash scripts/test-integration.sh`.
+- Leave the browser E2E tests (`e2e/run.sh`) to CI: never run them locally, and check their result in CI.
+- Once the required local tests pass, merge into `dev` and delete the branch without asking: that is the standing workflow. Ask only about pushing `main` or what these rules do not cover.
 - Pushing `main` deploys production: never push unless asked.
 - Docker disk: a full C: once hung WSL. `e2e/run.sh` checks free space and prunes after itself; never bypass it, never loop rebuilds, and check `docker system df` after heavy Docker work.
 - Future goal: faster tests (browser test in CI under 4 minutes).
