@@ -3,12 +3,7 @@ import './stripe';
 
 import { deleteUser as deleteUserAndData, hashUserEmail } from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
-import {
-  sendBrevoMail,
-  sendMail,
-  sendMailjetMail,
-  sendSesMail,
-} from '@deeplib/mail';
+import { sendMail, sendSesMail } from '@deeplib/mail';
 import { mainLogger } from '@stdlib/misc';
 import { writeFileSync } from 'fs';
 import { resolve } from 'path';
@@ -41,8 +36,6 @@ function showHelp() {
   console.log('- hash-email <email>');
   console.log('- check-stripe');
   console.log('- send-ses-test-mail <from> <to>');
-  console.log('- send-brevo-test-mail <from> <to>');
-  console.log('- send-mailjet-test-mail <from> <to>');
   console.log('- rotate-email-key [apply]');
   console.log('- web-only-notice [test <to> | send [limit]]');
   console.log('Enter your commands:');
@@ -92,24 +85,6 @@ async function handleCommand(command: string) {
 
           subject: 'Amazon SES test mail',
           html: 'Amazon SES test mail',
-        });
-        break;
-      case 'send-brevo-test-mail':
-        await sendBrevoMail({
-          from: { name: 'DeepNotes', email: args[0] },
-          to: [args[1]],
-
-          subject: 'Brevo test mail',
-          html: 'Brevo test mail',
-        });
-        break;
-      case 'send-mailjet-test-mail':
-        await sendMailjetMail({
-          from: { name: 'DeepNotes', email: args[0] },
-          to: [args[1]],
-
-          subject: 'Mailjet test mail',
-          html: 'Mailjet test mail',
         });
         break;
       case 'rotate-email-key':

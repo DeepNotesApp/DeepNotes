@@ -11,9 +11,9 @@ export const secretNamesByPiece = {
     'USER_AUTHENTICATOR_SECRET_ENCRYPTION_KEY',
     'USER_RECOVERY_CODES_ENCRYPTION_KEY',
     'GROUP_REHASHED_PASSWORD_HASH_ENCRYPTION_KEY',
-    'MAILJET_API_KEY',
-    'MAILJET_API_SECRET',
-    'BREVO_API_KEY',
+    'SES_REGION',
+    'SES_ACCESS_KEY_ID',
+    'SES_SECRET_ACCESS_KEY',
     'STRIPE_SECRET_KEY',
     'STRIPE_WEBHOOK_SECRET',
     'STRIPE_MONTHLY_PRICE_ID',
@@ -59,14 +59,10 @@ export const allSecretNames = [...new Set(Object.values(secretNamesByPiece).flat
 
 // Sent when set (CI: a repository secret of the same name, empty or missing
 // means unset), never required: the email key fallback is only used while the
-// key is replaced, and Amazon SES is used (first) only when its first three
-// values are all set.
+// key is replaced, and the SES configuration set is optional.
 export const optionalSecretNamesByPiece = {
   app: [
     'USER_EMAIL_ENCRYPTION_KEY_FALLBACK',
-    'SES_REGION',
-    'SES_ACCESS_KEY_ID',
-    'SES_SECRET_ACCESS_KEY',
     'SES_CONFIGURATION_SET',
   ],
   realtime: ['USER_EMAIL_ENCRYPTION_KEY_FALLBACK'],
