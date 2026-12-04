@@ -64,6 +64,7 @@ async function _changeEmail() {
         type: 'password',
         model: '',
         filled: true,
+        attrs: { autocomplete: 'current-password' },
       },
       style: {
         maxWidth: '350px',

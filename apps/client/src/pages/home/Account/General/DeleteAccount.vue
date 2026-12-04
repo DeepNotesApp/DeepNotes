@@ -34,6 +34,7 @@ async function _deleteAccount() {
         type: 'password',
         model: '',
         filled: true,
+        attrs: { autocomplete: 'current-password' },
       },
       style: {
         maxWidth: '350px',

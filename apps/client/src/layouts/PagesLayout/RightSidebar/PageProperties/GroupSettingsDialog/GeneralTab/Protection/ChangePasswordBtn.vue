@@ -22,6 +22,7 @@ async function changeGroupPassword() {
         type: 'password',
         model: '',
         filled: true,
+        attrs: { autocomplete: 'off' },
       },
       style: {
         maxWidth: '350px',
@@ -37,6 +38,7 @@ async function changeGroupPassword() {
         type: 'password',
         model: '',
         filled: true,
+        attrs: { autocomplete: 'new-password' },
       },
       style: {
         maxWidth: '350px',

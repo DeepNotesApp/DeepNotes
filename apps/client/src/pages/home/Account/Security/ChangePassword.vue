@@ -1,7 +1,29 @@
 <template>
   <q-form style="display: flex; flex-direction: column; max-width: 300px">
+    <!-- Lets password managers pair the new password with this account -->
+    <input
+      type="text"
+      name="username"
+      autocomplete="username"
+      tabindex="-1"
+      aria-hidden="true"
+      readonly
+      :value="
+        internals.realtime.globalCtx.hget('user', authStore().userId, 'email')
+      "
+      style="
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+        padding: 0;
+        border: 0;
+      "
+    />
+
     <PasswordField
       label="Old password"
+      name="current-password"
       dense
       autocomplete="current-password"
       v-model="oldPassword"
@@ -11,6 +33,7 @@
 
     <EvaluatedPasswordField
       label="New password"
+      name="new-password"
       dense
       autocomplete="new-password"
       v-model="newPassword"
@@ -20,6 +43,7 @@
 
     <PasswordField
       label="Confirm new password"
+      name="confirm-new-password"
       dense
       autocomplete="new-password"
       v-model="confirmNewPassword"

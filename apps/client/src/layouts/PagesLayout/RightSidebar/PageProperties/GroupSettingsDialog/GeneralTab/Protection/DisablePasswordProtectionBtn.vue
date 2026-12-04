@@ -22,6 +22,7 @@ async function disablePasswordProtection() {
         type: 'password',
         model: '',
         filled: true,
+        attrs: { autocomplete: 'off' },
       },
       style: {
         maxWidth: '350px',

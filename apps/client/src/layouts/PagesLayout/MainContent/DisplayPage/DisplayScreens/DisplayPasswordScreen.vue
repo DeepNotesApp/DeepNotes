@@ -10,8 +10,29 @@
   <Gap style="height: 12px" />
 
   <q-form style="display: flex; flex-direction: column; width: 240px">
+    <!-- A group-specific username keeps managers from filling the account
+         password here, or overwriting it with the group password -->
+    <input
+      type="text"
+      name="username"
+      autocomplete="username"
+      tabindex="-1"
+      aria-hidden="true"
+      readonly
+      :value="`Group: ${groupNames()(page.react.groupId).get().text}`"
+      style="
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+        padding: 0;
+        border: 0;
+      "
+    />
+
     <PasswordField
       placeholder="Password"
+      name="group-password"
       autocomplete="current-password"
       v-model="password"
     />

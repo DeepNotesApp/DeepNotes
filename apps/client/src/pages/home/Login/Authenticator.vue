@@ -9,6 +9,9 @@
     label="6-digit code"
     label-color="grey-5"
     v-model="authenticatorToken"
+    name="otp"
+    autocomplete="one-time-code"
+    inputmode="numeric"
     :maxlength="6"
   />
 

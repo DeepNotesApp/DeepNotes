@@ -18,6 +18,8 @@
     label="Recovery code"
     label-color="grey-5"
     v-model="recoveryCode"
+    name="recovery-code"
+    autocomplete="off"
     :maxlength="32"
   />
 
