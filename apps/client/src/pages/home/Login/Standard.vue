@@ -25,6 +25,8 @@
     label="Email"
     label-color="grey-5"
     v-model="email"
+    type="email"
+    name="email"
     autocomplete="username"
     :maxlength="maxEmailLength"
   />
@@ -34,6 +36,7 @@
   <PasswordField
     label="Password"
     v-model="password"
+    name="password"
     autocomplete="current-password"
   />
 

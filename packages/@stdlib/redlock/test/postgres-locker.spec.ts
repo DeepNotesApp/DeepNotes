@@ -97,15 +97,15 @@ describe.skipIf(!process.env.INTEGRATION_TESTS)('PostgresLocker', () => {
       extensionThreshold: 150,
     });
 
-    // Longer than the 800 ms lease: only extensions keep it ours. The
-    // generous margin keeps this stable while other test files hog the CPU.
-    await locker.using(['long'], 800, async (signal) => {
-      await sleep(1800);
+    // Longer than the 1200 ms lease: only extensions keep it ours. Extensions
+    // run at half the lease, so a stall must outlast 600 ms to lose it.
+    await locker.using(['long'], 1200, async (signal) => {
+      await sleep(2600);
       expect(signal.aborted).toBe(false);
       await expect(
         new PostgresLocker(run, { retryCount: 0 }).using(
           ['long'],
-          800,
+          1200,
           async () => 1,
         ),
       ).rejects.toThrow(/Could not acquire/);
@@ -113,7 +113,11 @@ describe.skipIf(!process.env.INTEGRATION_TESTS)('PostgresLocker', () => {
 
     await locker.using(['lost'], 400, async (signal) => {
       await run(`DELETE FROM locks WHERE resource = 'lost'`, []);
-      await sleep(500);
+
+      // The next extension notices; wait for it instead of guessing when
+      const deadline = Date.now() + 5000;
+      while (!signal.aborted && Date.now() < deadline) await sleep(25);
+
       expect(signal.aborted).toBe(true);
       expect(signal.error?.message).toMatch(/Lost locks/);
     });

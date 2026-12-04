@@ -29,6 +29,9 @@
           filled
           stack-label
           label-color="grey-5"
+          type="email"
+          name="email"
+          autocomplete="username"
           v-model="email"
           :maxlength="maxEmailLength"
         >
@@ -61,7 +64,8 @@
           filled
           stack-label
           label-color="grey-5"
-          autocomplete="username"
+          name="display-name"
+          autocomplete="nickname"
           v-model="userName"
           :maxlength="maxNameLength"
         >
@@ -91,6 +95,7 @@
         <EvaluatedPasswordField
           label="Password"
           stack-label
+          name="password"
           autocomplete="new-password"
           v-model="password"
         />
@@ -100,6 +105,7 @@
         <PasswordField
           label="Repeat password"
           stack-label
+          name="repeat-password"
           autocomplete="new-password"
           v-model="repeatPassword"
         />
