@@ -44,20 +44,14 @@ declare namespace NodeJS {
     POSTGRES_CA_CERTIFICATE: string;
     POSTGRES_SSL: string;
 
-    MAILJET_API_KEY: string;
-    MAILJET_API_SECRET: string;
-
-    BREVO_API_KEY: string;
-
-    SES_REGION?: string;
-    SES_ACCESS_KEY_ID?: string;
-    SES_SECRET_ACCESS_KEY?: string;
+    SES_REGION: string;
+    SES_ACCESS_KEY_ID: string;
+    SES_SECRET_ACCESS_KEY: string;
     SES_CONFIGURATION_SET?: string;
 
     STRIPE_SECRET_KEY: string;
     STRIPE_WEBHOOK_SECRET: string;
     STRIPE_MONTHLY_PRICE_ID: string;
     STRIPE_YEARLY_PRICE_ID: string;
-
   }
 }

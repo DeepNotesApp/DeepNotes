@@ -87,7 +87,7 @@ The repository is a **TypeScript monorepo**: multiple Node.js backend services, 
 |---------|----------------------|
 | `@deeplib/db` | **Objection** models on **Knex** (`UserModel`, `PageModel`, `SessionModel`, etc.). |
 | `@deeplib/data` | Domain data helpers: hashing, cache-oriented patterns, integration with **data abstraction** over KeyDB. |
-| `@deeplib/mail` | Email providers (Amazon SES, Brevo, Mailjet). |
+| `@deeplib/mail` | Email sending through Amazon SES. |
 | `@deeplib/misc` | Shared enums, roles, small domain utilities (includes tests such as `roles.spec.ts`). |
 | `@deeplib/tsconfig` | Shared TS config base for packages. |
 
