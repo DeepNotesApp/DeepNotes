@@ -1,5 +1,5 @@
 <template>
-  <div style="display: flex; flex-direction: column; max-width: 300px">
+  <div>
     <DeepBtn
       label="Rotate encryption keys"
       color="primary"
