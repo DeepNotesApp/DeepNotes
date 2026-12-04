@@ -25,7 +25,7 @@
     "tsconfig-paths": "^4.2.0",
     "tsx": "^4.19.2",
     "turbo": "^1.10.16",
-    "typescript": "^5.2.2",
+    "typescript": "^5.4.5",
     "vitest": "^0.34.6"
   },
   "engines": {
@@ -35,8 +35,7 @@
   "packageManager": "pnpm@9.15.9",
   "pnpm": {
     "patchedDependencies": {
-      "dotenv-expand@9.0.0": "patches/dotenv-expand@9.0.0.patch",
-      "quasar@2.13.1": "patches/quasar@2.13.1.patch"
+      "dotenv-expand@9.0.0": "patches/dotenv-expand@9.0.0.patch"
     },
     "overrides": {
       "ws@>=8.0.0 <8.23.1": "8.23.1",

@@ -9,8 +9,10 @@ const EditorContent = internals.tiptap().EditorContent;
 
 type _EditorContent = typeof EditorContent;
 
+// Vue >= 3.3 cannot resolve this type at compile time. Ignoring it keeps the
+// Vue 3.2 behavior: the props (editor...) fall through to <editor-content>.
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
-interface Props extends _EditorContent {}
+interface Props extends /* @vue-ignore */ _EditorContent {}
 
 defineProps<Props>();
 </script>

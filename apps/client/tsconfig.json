@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
 
-  "extends": "@quasar/app-vite/tsconfig-preset",
+  "extends": "./.quasar/tsconfig.json",
 
   "compilerOptions": {
     "baseUrl": ".",
@@ -29,7 +29,7 @@
     { "path": "../../packages/@stdlib/vue/tsconfig.json" }
   ],
 
-  "include": ["*.ts", "*.js", "src*/**/*.ts", "src/**/*.vue"],
+  "include": [".quasar/*.d.ts", "*.ts", "*.js", "src*/**/*.ts", "src/**/*.vue"],
 
   "tsc-alias": {
     "replacers": {
