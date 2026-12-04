@@ -1,13 +1,12 @@
 <template>
   <q-header
     ref="headerRef"
-    style="background-color: var(--canvas)"
+    class="home-header"
   >
     <q-toolbar
       style="
         height: 64px;
-        border-bottom: 1px solid
-          color-mix(in srgb, var(--foreground) 20%, transparent);
+        border-bottom: 1px solid var(--border);
         padding: 0;
         min-height: 0;
       "
@@ -55,10 +54,7 @@
             :to="{ name: 'home' }"
             style="display: flex; align-items: center"
           >
-            <img
-              src="~assets/white-logo-outline.webp"
-              style="width: 39px; height: 39px; opacity: 95%"
-            />
+            <BrandLogo :size="36" />
 
             <div style="width: 8px"></div>
 
@@ -68,6 +64,7 @@
                 font-weight: bold;
                 color: var(--foreground);
                 position: relative;
+                letter-spacing: -0.01em;
               "
             >
               DeepNotes
@@ -125,6 +122,10 @@
         </template>
 
         <q-space />
+
+        <ThemeToggle />
+
+        <Gap style="width: 8px" />
 
         <RightButtons></RightButtons>
         <RightMenu></RightMenu>

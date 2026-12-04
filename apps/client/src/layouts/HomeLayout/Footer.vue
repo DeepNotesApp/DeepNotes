@@ -19,15 +19,7 @@
               class="footer-header"
               style="display: flex; align-items: center"
             >
-              <img
-                src="~assets/white-logo-outline.webp"
-                style="
-                  margin-top: -2px;
-                  width: 28px;
-                  height: 28px;
-                  opacity: 95%;
-                "
-              />
+              <BrandLogo :size="28" />
 
               <Gap style="width: 4px" />
 

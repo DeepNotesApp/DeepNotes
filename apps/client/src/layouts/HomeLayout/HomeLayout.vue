@@ -20,7 +20,15 @@ import Header from './Header/Header.vue';
 
 <style>
 body {
-  background-color: var(--canvas) !important;
+  background-color: var(--background) !important;
+}
+</style>
+
+<style lang="scss">
+.home-header.q-header {
+  background: color-mix(in srgb, var(--background) 86%, transparent);
+  color: var(--foreground);
+  backdrop-filter: blur(12px);
 }
 </style>
 
