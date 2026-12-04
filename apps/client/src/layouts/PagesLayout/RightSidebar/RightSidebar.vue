@@ -100,6 +100,26 @@ provide('page', page);
     }
   }
 
+  // The two halves of the split button are one control
+  .q-btn-dropdown--split {
+    .q-btn-dropdown--left {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .q-btn-dropdown__arrow-container {
+      flex: none;
+      width: 36px;
+      border-left: 1px solid rgb(255 255 255 / 0.3);
+
+      .q-btn {
+        width: 100%;
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+      }
+    }
+  }
+
   // The split dropdown is made of several buttons inside .new-page-button
   .new-page-button .q-btn.bg-primary,
   .q-btn.bg-primary.new-page-button {
