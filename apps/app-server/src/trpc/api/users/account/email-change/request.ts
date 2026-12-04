@@ -1,6 +1,6 @@
 import { encryptUserEmail, hashUserEmail } from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
-import { sendMail } from '@deeplib/mail';
+import { MAIL_FROM, sendMail } from '@deeplib/mail';
 import { padZeroes } from '@stdlib/misc';
 import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { TRPCError } from '@trpc/server';
@@ -76,10 +76,7 @@ export async function request({
 
         if (process.env.SEND_EMAILS !== 'false') {
           await sendMail({
-            from: {
-              name: 'DeepNotes',
-              email: 'account@deepnotes.app',
-            },
+            from: MAIL_FROM,
             to: [input.newEmail],
             subject: 'Verify your email address',
             html: `
