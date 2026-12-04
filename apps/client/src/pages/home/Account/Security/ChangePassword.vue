@@ -86,7 +86,7 @@ async function _changePassword() {
 
     // Check password strength
 
-    const zxcvbnResult = zxcvbn(newPassword.value);
+    const zxcvbnResult = await zxcvbn(newPassword.value);
 
     if (zxcvbnResult.score <= 1) {
       $quasar().notify({

@@ -197,7 +197,7 @@ async function register() {
 
     // Check password strength
 
-    const zxcvbnResult = zxcvbn(password.value);
+    const zxcvbnResult = await zxcvbn(password.value);
 
     if (zxcvbnResult.score <= 0) {
       $quasar().notify({

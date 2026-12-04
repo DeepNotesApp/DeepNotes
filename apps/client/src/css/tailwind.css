@@ -4,8 +4,7 @@
  * weaker than Quasar's unlayered CSS on Quasar's own elements, and the reset
  * below is limited to what shadcn-vue components expect.
  */
-@import '@fontsource-variable/geist/wght.css';
-@import '@fontsource-variable/geist-mono/wght.css';
+@import './fonts.css';
 
 @layer theme, base, components, utilities;
 
