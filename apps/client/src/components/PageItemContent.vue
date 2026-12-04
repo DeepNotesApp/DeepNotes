@@ -103,6 +103,7 @@ const isEmpty = computed(
 
 .group-name {
   flex: 0 1 auto;
+  max-width: 45%;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

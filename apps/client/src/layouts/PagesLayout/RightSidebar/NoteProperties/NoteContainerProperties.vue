@@ -1,6 +1,6 @@
 <template>
   <PanelSection title="Container">
-    <div style="display: flex">
+    <div class="check-row">
       <Checkbox
         label="Container"
         class="container-checkbox"
@@ -32,8 +32,6 @@
         </TutorialTooltip>
       </Checkbox>
 
-      <Gap style="width: 8px" />
-
       <Checkbox
         label="Spatial"
         :model-value="note.react.collab.container.spatial"
@@ -46,7 +44,7 @@
       />
     </div>
 
-    <div style="display: flex">
+    <div class="check-row">
       <Checkbox
         label="Horizontal"
         :model-value="note.react.collab.container.horizontal"
@@ -61,8 +59,6 @@
           note.react.collab.container.spatial
         "
       />
-
-      <Gap style="width: 8px" />
 
       <Checkbox
         label="Stretch children"

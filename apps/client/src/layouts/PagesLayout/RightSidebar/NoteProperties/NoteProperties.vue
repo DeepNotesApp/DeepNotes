@@ -63,7 +63,7 @@
     <!-- Head and body -->
 
     <PanelSection title="Content">
-      <div style="display: flex">
+      <div class="check-row">
         <Checkbox
           label="Head"
           :disable="page.react.readOnly"
@@ -77,8 +77,6 @@
             })
           "
         />
-
-        <Gap style="width: 8px" />
 
         <Checkbox
           label="Body"
@@ -405,7 +403,7 @@
     <!-- Collapsing -->
 
     <PanelSection title="Collapsing">
-      <div style="display: flex">
+      <div class="check-row">
         <Checkbox
           label="Collapsible"
           class="collapsible-checkbox"
@@ -435,8 +433,6 @@
           </TutorialTooltip>
         </Checkbox>
 
-        <Gap style="width: 8px" />
-
         <Checkbox
           label="Collapsed"
           :model-value="note.react.collab.collapsing.collapsed"
@@ -451,7 +447,7 @@
         />
       </div>
 
-      <div style="display: flex">
+      <div class="check-row">
         <Checkbox
           label="Local collapsing"
           :model-value="note.react.collab.collapsing.localCollapsing"
@@ -464,8 +460,6 @@
             page.react.readOnly || !note.react.collab.collapsing.enabled
           "
         />
-
-        <Gap style="width: 8px" />
 
         <Checkbox
           label="Locally collapsed"

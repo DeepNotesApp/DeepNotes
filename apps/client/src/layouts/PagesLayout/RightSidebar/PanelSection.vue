@@ -33,6 +33,14 @@ defineProps<{ title?: string; columns?: boolean }>();
 .body.columns {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* Checkboxes with long labels: one per line */
+.body :deep(.check-row) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .panel-section.meta {
