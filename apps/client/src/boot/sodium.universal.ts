@@ -1,6 +1,7 @@
 import sodium from 'libsodium-wrappers-sumo';
-import { boot } from 'quasar/wrappers';
 
-export default boot(async () => {
+import { defineBoot } from '#q-app/wrappers';
+
+export default defineBoot(async () => {
   await sodium.ready;
 });

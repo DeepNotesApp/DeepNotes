@@ -29,7 +29,7 @@
 <script setup lang="ts">
 import type { DeepBtnProps } from './DeepBtn.vue';
 
-interface Props extends DeepBtnProps {
+interface Props extends /* @vue-ignore */ DeepBtnProps {
   icon: string;
   tooltip?: string;
 

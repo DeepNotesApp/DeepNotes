@@ -3,5 +3,7 @@
 /src-cordova
 /.quasar
 /node_modules
-.eslintrc.js
+.eslintrc.cjs
 /src-ssr
+auto-imports.d.ts
+components.d.ts

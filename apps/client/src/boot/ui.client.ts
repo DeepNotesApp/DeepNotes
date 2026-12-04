@@ -1,6 +1,6 @@
-import { boot } from 'quasar/wrappers';
+import { defineBoot } from '#q-app/wrappers';
 
-export default boot(({ store }) => {
+export default defineBoot(({ store }) => {
   if (internals.localStorage.getItem('leftSidebarExpanded') != null) {
     uiStore(store).leftSidebarExpanded =
       internals.localStorage.getItem('leftSidebarExpanded') === 'true';

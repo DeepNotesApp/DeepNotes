@@ -16,7 +16,7 @@ export default {
   inheritAttrs: false,
 };
 
-export interface DeepBtnProps extends QBtnProps {
+export interface DeepBtnProps extends /* @vue-ignore */ QBtnProps {
   delay?: boolean;
 }
 </script>

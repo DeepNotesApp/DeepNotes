@@ -1,6 +1,6 @@
-import { boot } from 'quasar/wrappers';
+import { defineBoot } from '#q-app/wrappers';
 
-export default boot(async ({ app }) => {
+export default defineBoot(async ({ app }) => {
   app.config.unwrapInjectedRef = true;
 
   app.config.globalProperties.global = globalThis;

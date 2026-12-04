@@ -76,6 +76,12 @@ useEventListener(globalThis.window, 'resize', onWindowResize);
 
   box-shadow: none !important;
 }
+
+/* Quasar >= 2.14 wraps icon ligature text in a <span>, which the rule above
+   would give the text font, so the icon font must be inherited back */
+.q-icon * {
+  font-family: inherit;
+}
 *::before {
   box-shadow: none !important;
 }

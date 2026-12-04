@@ -1,7 +1,8 @@
 import { objEntries } from '@stdlib/misc';
-import { boot } from 'quasar/wrappers';
 
-export default boot(async () => {
+import { defineBoot } from '#q-app/wrappers';
+
+export default defineBoot(async () => {
   const originalSetItem = internals.sessionStorage.setItem;
   const originalRemoveItem = internals.sessionStorage.removeItem;
   const originalClear = internals.sessionStorage.clear;

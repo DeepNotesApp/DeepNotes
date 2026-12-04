@@ -30,7 +30,7 @@
 import { setClipboardText } from '@stdlib/misc';
 import type { QIconProps } from 'quasar';
 
-interface Props extends QIconProps {
+interface Props extends /* @vue-ignore */ QIconProps {
   text: string;
 }
 

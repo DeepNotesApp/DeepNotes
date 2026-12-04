@@ -1,6 +1,6 @@
-import { boot } from 'quasar/wrappers';
+import { defineBoot } from '#q-app/wrappers';
 
-export default boot(async ({ app, store }) => {
+export default defineBoot(async ({ app, store }) => {
   $quasar(app.config.globalProperties.$q);
 
   if (process.env.CLIENT) {
