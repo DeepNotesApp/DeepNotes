@@ -109,7 +109,9 @@ provide('page', page);
 
     .q-btn-dropdown__arrow-container {
       flex: none;
-      width: 36px;
+      width: 36px !important;
+      min-width: 36px;
+      padding: 0;
       border-left: 1px solid rgb(255 255 255 / 0.3);
 
       .q-btn {

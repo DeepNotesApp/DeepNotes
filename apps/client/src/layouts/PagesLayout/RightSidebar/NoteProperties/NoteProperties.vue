@@ -63,7 +63,7 @@
     <!-- Head and body -->
 
     <PanelSection title="Content">
-      <div class="check-row">
+      <div class="check-grid">
         <Checkbox
           label="Head"
           :disable="page.react.readOnly"
