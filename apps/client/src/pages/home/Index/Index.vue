@@ -37,7 +37,7 @@
         <div class="window hero-window">
           <ThemedImage
             base="/screenshots/canvas"
-            alt="The DeepNotes canvas with four connected notes"
+            alt="A product roadmap as a mind map of formatted, connected notes"
             :width="2880"
             :height="1800"
           />
@@ -62,15 +62,38 @@
           <h2 class="section-title left">Simple, yet powerful notes</h2>
 
           <p class="section-text left">
-            Double-click to create a note and explore the possibilities. Move,
-            resize, colorize, and use containers to nest notes inside notes.
+            Double-click to create a note and start typing. Format text with
+            headings, lists, checklists, code and highlights, then move, resize
+            and colorize your notes.
           </p>
         </div>
 
         <div class="window">
           <ThemedImage
             base="/screenshots/notes"
-            alt="A selected note with its properties open in the sidebar"
+            alt="Research notes with headings, lists, a quote and a checklist"
+            :width="2880"
+            :height="1800"
+          />
+        </div>
+      </section>
+
+      <!-- Containers -->
+      <section class="section showcase reverse">
+        <div class="showcase-text">
+          <h2 class="section-title left">Notes inside notes</h2>
+
+          <p class="section-text left">
+            Turn any note into a container and put other notes inside it. Build
+            boards, outlines and diagrams that you can zoom into, level by
+            level.
+          </p>
+        </div>
+
+        <div class="window">
+          <ThemedImage
+            base="/screenshots/boards"
+            alt="A sprint board whose columns are containers holding notes"
             :width="2880"
             :height="1800"
           />
@@ -118,14 +141,16 @@
         <h2 class="section-title">Made for how you think</h2>
 
         <ul class="use-cases">
-          <li
+          <Card
             v-for="useCase in USE_CASES"
-            :key="useCase"
+            :key="useCase.title"
+            as="li"
+            class="use-case"
           >
-            <Badge class="text-[0.9375rem] text-foreground">{{
-              useCase
-            }}</Badge>
-          </li>
+            <h3 class="use-case-title">{{ useCase.title }}</h3>
+
+            <p class="use-case-text">{{ useCase.text }}</p>
+          </Card>
         </ul>
       </section>
 
@@ -149,6 +174,7 @@
 
 <script setup lang="ts">
 import Badge from 'src/ui/badge/Badge.vue';
+import Card from 'src/ui/card/Card.vue';
 import Button from 'src/ui/button/Button.vue';
 import { RouterLink } from 'vue-router';
 
@@ -156,14 +182,17 @@ import PricingPlans from '../Pricing/PricingPlans.vue';
 import FeatureGrid from './FeatureGrid.vue';
 
 const USE_CASES = [
-  'Mind maps',
-  'Diagrams',
-  'Kanban boards',
-  'Database diagrams',
-  'Family trees',
-  'Flashcards',
-  'Cheat sheets',
-  'Study notes',
+  { title: 'Mind maps', text: 'Branch ideas outward from a single note.' },
+  { title: 'Diagrams', text: 'Connect notes with arrows, however you like.' },
+  { title: 'Kanban boards', text: 'Columns are containers, cards are notes.' },
+  {
+    title: 'Database diagrams',
+    text: 'Tables as notes, relations as arrows.',
+  },
+  { title: 'Family trees', text: 'Link generations and nest whole branches.' },
+  { title: 'Flashcards', text: 'Collapse a note to hide the answer.' },
+  { title: 'Cheat sheets', text: 'Keep everything on one canvas.' },
+  { title: 'Study notes', text: 'Link topics, then zoom into the details.' },
 ];
 
 const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
@@ -269,6 +298,17 @@ const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
   .section-text {
     margin-bottom: 0;
   }
+
+  // The picture first, then the text
+  &.reverse {
+    @media (min-width: $breakpoint-lg-min) {
+      grid-template-columns: 1fr 340px;
+
+      .showcase-text {
+        order: 2;
+      }
+    }
+  }
 }
 
 .toggle {
@@ -279,12 +319,26 @@ const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
 
 .use-cases {
   list-style: none;
-  margin: 32px 0 0;
+  margin: 40px 0 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.use-case {
+  padding: 20px;
+}
+.use-case-title {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.use-case-text {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
 .closing {
