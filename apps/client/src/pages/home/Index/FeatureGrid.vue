@@ -1,8 +1,9 @@
 <template>
   <ul class="feature-grid">
-    <li
+    <Card
       v-for="feature in FEATURES"
       :key="feature.title"
+      as="li"
       class="feature"
     >
       <span class="feature-icon">
@@ -16,12 +17,13 @@
       <h3 class="feature-title">{{ feature.title }}</h3>
 
       <p class="feature-text">{{ feature.text }}</p>
-    </li>
+    </Card>
   </ul>
 </template>
 
 <script setup lang="ts">
 import { Code, KeyRound, Layers, Lock, Orbit, Users } from '@lucide/vue';
+import Card from 'src/ui/card/Card.vue';
 
 // Same claims the rest of the site makes (help pages, whitepaper)
 const FEATURES = [
@@ -67,13 +69,6 @@ const FEATURES = [
   display: grid;
   gap: 16px;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-}
-
-.feature {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 24px;
-  background: var(--card);
 }
 
 .feature-icon {

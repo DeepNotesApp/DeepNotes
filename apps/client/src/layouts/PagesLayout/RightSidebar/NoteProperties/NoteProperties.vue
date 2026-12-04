@@ -604,22 +604,19 @@
 </template>
 
 <script setup lang="ts">
-import { splitStr } from '@stdlib/misc';
 import { setClipboardText } from '@stdlib/misc';
 import { useIntervalFn } from '@vueuse/core';
-import { pack } from 'msgpackr';
 import { createPageBacklink } from 'src/code/areas/api-interface/pages/backlinks/create';
-import { createPage } from 'src/code/areas/api-interface/pages/create';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
-import { handleError } from 'src/code/utils/misc';
 import TutorialTooltip from 'src/components/TutorialTooltip.vue';
 import type { Ref } from 'vue';
 
-import NewPageDialog from './NewPageDialog.vue';
 import NoteContainerProperties from './NoteContainerProperties.vue';
 import NoteExport from './NoteExport.vue';
 import NoteMiniProperties from './NoteMiniProperties.vue';
+import { setAsDefault } from './set-default-note';
+import { useNewPageFromNote } from './use-new-page-from-note';
 
 const page = inject<Ref<Page>>('page')!;
 
@@ -651,115 +648,8 @@ function changeProp(value: any, func: (note: PageNote, value: any) => void) {
   });
 }
 
-function getInitialPageTitle() {
-  let initialPageTitle = splitStr(getSelection()?.toString() ?? '', '\n')[0];
-
-  if (initialPageTitle === '') {
-    const activeElem = internals.pages.react.page.activeElem.react.value;
-
-    if (activeElem?.type !== 'note') {
-      return '';
-    }
-
-    const editorElems = activeElem.getElems('ProseMirror');
-
-    for (const editorElem of editorElems) {
-      initialPageTitle = splitStr(editorElem.innerText, '\n')[0];
-
-      if (initialPageTitle !== '') {
-        break;
-      }
-    }
-  }
-
-  return initialPageTitle;
-}
-
-async function createNewPageQuick() {
-  const initialPageTitle = getInitialPageTitle();
-
-  if (initialPageTitle === '') {
-    $quasar().notify({
-      html: true,
-      message:
-        'Cannot create a page from an empty note.<br/>Please write something in it first.',
-      color: 'negative',
-    });
-    return;
-  }
-
-  const response = await createPage({
-    parentPageId: page.value.id,
-    destGroupId: page.value.react.groupId,
-
-    pageRelativeTitle: initialPageTitle,
-  });
-
-  changeProp(`/pages/${response.pageId}`, (selectedNote, url) => {
-    selectedNote.react.collab.link = url;
-  });
-
-  await internals.pages.goToPage(response.pageId, { fromParent: true });
-
-  $quasar().notify({
-    message:
-      'Page created successfully.' +
-      (response.numFreePages != null
-        ? ` (${response.numFreePages + 1}/50)`
-        : ''),
-    type: 'positive',
-  });
-
-  if (internals.pages.react.tutorialStep === 4) {
-    internals.pages.react.tutorialStep++;
-  }
-}
-
-function showNewPageDialog() {
-  $quasar()
-    .dialog({
-      component: NewPageDialog,
-
-      componentProps: {
-        initialPageTitle: getInitialPageTitle(),
-      },
-    })
-    .onOk((url) => {
-      changeProp(url, (selectedNote, url) => {
-        selectedNote.react.collab.link = url;
-      });
-
-      if (internals.pages.react.tutorialStep === 4) {
-        internals.pages.react.tutorialStep++;
-      }
-    });
-}
-
-async function setAsDefault() {
-  try {
-    const serialObject = internals.pages.serialization.serialize({
-      notes: [internals.pages.react.page.activeElem.react.value as PageNote],
-      arrows: [],
-    });
-
-    internals.pages.defaultNote = serialObject;
-
-    await trpcClient.users.pages.setEncryptedDefaultNote.mutate(
-      internals.symmetricKeyring.encrypt(pack(serialObject), {
-        padding: true,
-        associatedData: {
-          context: 'UserDefaultNote',
-          userId: authStore().userId,
-        },
-      }),
-    );
-
-    $quasar().notify({
-      message: 'Default note updated.',
-      type: 'positive',
-    });
-  } catch (error: any) {
-    handleError(error);
-  }
-}
+const { createNewPageQuick, showNewPageDialog } = useNewPageFromNote(
+  page,
+  changeProp,
+);
 </script>
