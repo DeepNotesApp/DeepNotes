@@ -5,7 +5,8 @@
     no-swipe-open
     no-swipe-close
     no-swipe-backdrop
-    behavior="desktop"
+    :behavior="$q.screen.lt.md ? 'mobile' : 'desktop'"
+    @update:model-value="uiStore().leftSidebarExpanded = $event"
     :width="uiStore().leftSidebarWidth"
   >
     <div class="column">
