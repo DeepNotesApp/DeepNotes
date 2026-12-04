@@ -84,6 +84,8 @@
   },
   "workspaces": [
     "apps/**",
-    "packages/**"
+    "packages/**",
+    "!**/dist/**",
+    "!**/node_modules/**"
   ]
 }

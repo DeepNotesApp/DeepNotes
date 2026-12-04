@@ -2,20 +2,26 @@ import { readdirSync, readFileSync, statSync } from 'fs';
 import path from 'path';
 import { describe, expect, it } from 'vitest';
 
-import { isPublicPath } from '../src/code/app-modules';
+import { isPublicPath, needsAppModules } from '../src/code/app-modules';
 
 describe('which pages skip the editor stack', () => {
   it('lets the public pages skip it', () => {
-    for (const p of ['/', '/pricing', '/help', '/help/creating-group', '/download', '/whitepaper', '/articles/comparing-obsidian', '/privacy-policy', '/terms-of-service']) {
+    for (const p of ['/', '/help', '/help/creating-group', '/download', '/whitepaper', '/articles/comparing-obsidian', '/privacy-policy', '/terms-of-service']) {
       expect(isPublicPath(p), p).toBe(true);
     }
   });
 
   it('loads it for everything else, including look-alike paths', () => {
-    for (const p of ['/pages/abc', '/pages', '/login', '/register', '/account/general', '/groups/x', '/subscribed', '/pricingx', '/helper', '/nope']) {
+    for (const p of ['/pages/abc', '/pages', '/login', '/register', '/account/general', '/groups/x', '/subscribed', '/pricing', '/pricing/x', '/pricingx', '/helper', '/nope']) {
       expect(isPublicPath(p), p).toBe(false);
     }
   });
+});
+
+it('always loads them for a logged-in user', () => {
+  expect(needsAppModules('/', true)).toBe(true);
+  expect(needsAppModules('/', false)).toBe(false);
+  expect(needsAppModules('/pricing', false)).toBe(true);
 });
 
 // The modules the router loads on demand must not come back through a static

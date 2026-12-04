@@ -1,0 +1,48 @@
+# Keeps the public pages fast and accessible: builds the static client and
+# audits the home and help pages with Lighthouse (desktop), failing under the
+# scores and size budgets in apps/client/lighthouserc.json. Runs on pull
+# requests that touch the client.
+name: Lighthouse
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apps/client/**'
+      - 'packages/**'
+      - .github/workflows/lighthouse.yml
+
+permissions:
+  contents: read
+
+env:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run repo:build
+      - run: pnpm --filter @deepnotes/client run build:static
+      - name: Audit
+        working-directory: apps/client
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: npx --yes @lhci/cli@0.14 autorun
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse-report
+          path: lighthouse-report
+          if-no-files-found: ignore

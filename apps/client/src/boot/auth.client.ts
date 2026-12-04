@@ -1,5 +1,5 @@
 import { sleep } from '@stdlib/misc';
-import { tryRefreshTokens } from 'src/code/areas/auth/refresh';
+import { isLoggedInHint } from 'src/code/app-modules';
 
 import { defineBoot } from '#q-app/wrappers';
 
@@ -10,9 +10,7 @@ export default defineBoot(async ({ store }) => {
 
   _moduleLogger.info('Initializing authStore().loggedIn');
 
-  authStore(store).loggedIn =
-    Cookies.get('loggedIn') === 'true' ||
-    internals.storage.getItem('loggedIn') === 'true';
+  authStore(store).loggedIn = isLoggedInHint();
 
   if (authStore(store).loggedIn && internals.storage.length === 0) {
     await sleep(500); // Required for cross-tab sessionStorage to work
@@ -23,8 +21,12 @@ export default defineBoot(async ({ store }) => {
 
   // Try to refresh tokens
 
+  // The refresh code pulls in the crypto library (1 MB): only visitors who
+  // are logged in, or become so, need it
   await (async function refreshLoop() {
-    await tryRefreshTokens();
+    if (authStore(store).loggedIn) {
+      await (await import('src/code/areas/auth/refresh')).tryRefreshTokens();
+    }
 
     setTimeout(refreshLoop, 60000);
   })();

@@ -1,5 +1,9 @@
 import { bytesToBase64 } from '@stdlib/base64';
-import { isPublicPath, loadAppModules } from 'src/code/app-modules';
+import {
+  loadAppModules,
+  loadStripeNear,
+  needsAppModules,
+} from 'src/code/app-modules';
 import { clearCookie } from 'src/code/cookies';
 import { getRedirectDest } from 'src/code/routing';
 import type { RouteLocationRaw } from 'vue-router';
@@ -99,8 +103,12 @@ export default defineRouter(async function ({ store, ssrContext }) {
 
     // The editor stack is not part of the first load of the public pages
 
-    if (process.env.CLIENT && !isPublicPath(to.path)) {
-      await loadAppModules();
+    if (process.env.CLIENT) {
+      loadStripeNear(to.path);
+
+      if (needsAppModules(to.path, auth.loggedIn)) {
+        await loadAppModules();
+      }
     }
 
     // Compute redirect

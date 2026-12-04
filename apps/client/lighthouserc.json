@@ -1,0 +1,26 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "npx --yes serve dist/static -l 5055",
+      "startServerReadyPattern": "Accepting connections",
+      "url": ["http://localhost:5055/", "http://localhost:5055/help"],
+      "numberOfRuns": 3,
+      "settings": {
+        "preset": "desktop",
+        "chromeFlags": "--no-sandbox --headless=new"
+      }
+    },
+    "assert": {
+      "aggregationMethod": "median-run",
+      "assertions": {
+        "categories:performance": ["error", { "minScore": 0.9 }],
+        "categories:accessibility": ["error", { "minScore": 0.9 }],
+        "categories:best-practices": ["error", { "minScore": 0.95 }],
+        "categories:seo": ["error", { "minScore": 0.95 }],
+        "resource-summary:script:size": ["error", { "maxNumericValue": 450000 }],
+        "resource-summary:font:size": ["error", { "maxNumericValue": 150000 }]
+      }
+    },
+    "upload": { "target": "filesystem", "outputDir": "../../lighthouse-report" }
+  }
+}

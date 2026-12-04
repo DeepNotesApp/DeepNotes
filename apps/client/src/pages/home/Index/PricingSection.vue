@@ -41,7 +41,7 @@
 
         <Gap style="height: 32px" />
 
-        <ul style="margin: 0; padding-inline-start: 48px; font-size: 14px">
+        <ul class="features">
           <li>
             <q-icon
               name="mdi-note"
@@ -51,8 +51,6 @@
 
             Create up to <b>50 pages</b>
           </li>
-
-          <Gap style="height: 8px" />
 
           <li>
             <q-icon
@@ -125,7 +123,7 @@
 
         <Gap style="height: 32px" />
 
-        <ul style="margin: 0; padding-inline-start: 48px; font-size: 14px">
+        <ul class="features">
           <li>
             <q-icon
               name="mdi-note"
@@ -135,8 +133,6 @@
 
             Create <b>unlimited pages</b>
           </li>
-
-          <Gap style="height: 8px" />
 
           <li>
             <q-icon

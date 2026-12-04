@@ -8,7 +8,7 @@
 
       <div
         class="text-h2"
-        style="opacity: 0.4"
+        style="color: var(--muted-foreground)"
       >
         Oops. Nothing here...
       </div>

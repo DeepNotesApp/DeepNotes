@@ -31,3 +31,7 @@ packages/@deeplib/workers/generated
 
 # Made by scripts/workers-deploy.sh
 wrangler.generated.jsonc
+
+# Lighthouse CI output
+lighthouse-report/
+.lighthouseci/

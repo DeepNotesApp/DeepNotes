@@ -70,6 +70,7 @@
 
           border-radius: 4px;
           background-color: var(--primary);
+          color: var(--primary-foreground);
 
           font-size: 12px;
           font-weight: bold;
