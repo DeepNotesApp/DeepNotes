@@ -174,8 +174,8 @@
 
 <script setup lang="ts">
 import Badge from 'src/ui/badge/Badge.vue';
-import Card from 'src/ui/card/Card.vue';
 import Button from 'src/ui/button/Button.vue';
+import Card from 'src/ui/card/Card.vue';
 import { RouterLink } from 'vue-router';
 
 import PricingPlans from '../Pricing/PricingPlans.vue';
