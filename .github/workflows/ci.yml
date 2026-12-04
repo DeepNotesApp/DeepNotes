@@ -66,6 +66,7 @@ jobs:
       - run: pnpm run lint
       # Includes the tests that need Postgres and Redis (the Redis backends are
       # still in the code, though production no longer uses Redis)
+      - run: node scripts/check-workflow-secrets.mjs
       - run: bash scripts/test-integration.sh
 
   # What production runs, all together: the static client and the app, realtime
@@ -123,7 +124,28 @@ jobs:
       - name: Write .env.prod (git-ignored)
         run: node scripts/workers-env-write.mjs .env.prod
         env:
-          SECRETS_JSON: ${{ toJSON(secrets) }}
+          ACCESS_SECRET: ${{ secrets.ACCESS_SECRET }}
+          REFRESH_SECRET: ${{ secrets.REFRESH_SECRET }}
+          EMAIL_CASE_SENSITIVITY_EXCEPTIONS: ${{ secrets.EMAIL_CASE_SENSITIVITY_EXCEPTIONS }}
+          USER_EMAIL_ENCRYPTION_KEY: ${{ secrets.USER_EMAIL_ENCRYPTION_KEY }}
+          USER_EMAIL_SECRET: ${{ secrets.USER_EMAIL_SECRET }}
+          USER_REHASHED_LOGIN_HASH_ENCRYPTION_KEY: ${{ secrets.USER_REHASHED_LOGIN_HASH_ENCRYPTION_KEY }}
+          USER_AUTHENTICATOR_SECRET_ENCRYPTION_KEY: ${{ secrets.USER_AUTHENTICATOR_SECRET_ENCRYPTION_KEY }}
+          USER_RECOVERY_CODES_ENCRYPTION_KEY: ${{ secrets.USER_RECOVERY_CODES_ENCRYPTION_KEY }}
+          GROUP_REHASHED_PASSWORD_HASH_ENCRYPTION_KEY: ${{ secrets.GROUP_REHASHED_PASSWORD_HASH_ENCRYPTION_KEY }}
+          MAILJET_API_KEY: ${{ secrets.MAILJET_API_KEY }}
+          MAILJET_API_SECRET: ${{ secrets.MAILJET_API_SECRET }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          STRIPE_MONTHLY_PRICE_ID: ${{ secrets.STRIPE_MONTHLY_PRICE_ID }}
+          STRIPE_YEARLY_PRICE_ID: ${{ secrets.STRIPE_YEARLY_PRICE_ID }}
+          POSTGRES_HOST: ${{ secrets.POSTGRES_HOST }}
+          POSTGRES_PORT: ${{ secrets.POSTGRES_PORT }}
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_DATABASE: ${{ secrets.POSTGRES_DATABASE }}
+          USER_EMAIL_ENCRYPTION_KEY_FALLBACK: ${{ secrets.USER_EMAIL_ENCRYPTION_KEY_FALLBACK }}
       # Backends first, the client (which points at them) last
       - run: bash scripts/workers-deploy.sh production realtime collab scheduler app client
         env:
