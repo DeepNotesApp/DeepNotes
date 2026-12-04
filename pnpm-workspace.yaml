@@ -1,3 +1,6 @@
 packages:
   - 'apps/**'
   - 'packages/**'
+  # Build outputs can hold copies of a package.json (apps/client/dist/ssr)
+  - '!**/dist/**'
+  - '!**/node_modules/**'
