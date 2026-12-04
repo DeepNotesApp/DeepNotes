@@ -90,5 +90,13 @@ provide('page', page);
       background-color: var(--secondary) !important;
     }
   }
+
+  // The split dropdown is made of several buttons inside .new-page-button
+  .new-page-button .q-btn.bg-primary,
+  .q-btn.bg-primary.new-page-button {
+    background-color: var(--primary) !important;
+    border-color: transparent;
+    color: var(--primary-foreground) !important;
+  }
 }
 </style>
