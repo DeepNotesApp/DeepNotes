@@ -2,6 +2,7 @@
 
 - Keep this file small: one short bullet per rule.
 - For each subject: branch from `dev`, work there, merge into `dev`, delete the branch.
+- Other agents share this repo's `dev`: keep local `dev` and `origin/dev` identical. `git fetch` before branching; after merging into `dev`, push it; if they differ, merge `origin/dev` into `dev`, verify, push. Never `git stash`, never rewrite `dev`.
 - Make a Conventional Commit per completed task; a branch may hold several tasks on one subject.
 - Watch out for naivety: verify assumptions and consider what could break.
 - Before merging code changes, run `bash scripts/test-integration.sh`.
