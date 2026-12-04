@@ -92,7 +92,7 @@
           <ThemeToggle />
 
           <template #placeholder>
-            <div style="width: 36px; height: 36px"></div>
+            <div style="width: 32px; height: 32px"></div>
           </template>
         </q-no-ssr>
 
@@ -108,6 +108,7 @@
 <script setup lang="ts">
 import { BREAKPOINT_LG_MIN } from '@stdlib/misc';
 import { useResizeObserver } from 'src/code/utils/misc';
+import ThemeToggle from 'src/components/ThemeToggle.vue';
 import AccountItems from 'src/pages/home/Account/AccountItems.vue';
 import PrivacyPolicyItems from 'src/pages/home/PrivacyPolicy/PrivacyPolicyItems.vue';
 import TermsOfServiceItems from 'src/pages/home/TermsOfService/TermsOfServiceItems.vue';
