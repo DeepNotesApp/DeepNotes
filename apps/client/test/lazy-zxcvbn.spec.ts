@@ -20,7 +20,7 @@ it('nothing imports the zxcvbn packages or zxcvbn-core statically', () => {
   const offenders = files(path.resolve(__dirname, '../src'))
     .filter((file) => !file.endsWith('zxcvbn-core.ts'))
     .filter((file) =>
-      /^\s*import[^(]*from ['"](@zxcvbn-ts\/|.*zxcvbn-core)/m.test(
+      /^\s*import(?!\s+type)[^(]*from ['"](@zxcvbn-ts\/|.*zxcvbn-core)/m.test(
         readFileSync(file, 'utf8'),
       ),
     );
