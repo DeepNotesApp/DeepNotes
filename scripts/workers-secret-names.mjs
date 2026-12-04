@@ -56,3 +56,15 @@ export const secretNamesByPiece = {
 };
 
 export const allSecretNames = [...new Set(Object.values(secretNamesByPiece).flat())];
+
+// Sent when set (CI: a repository secret of the same name, empty or missing
+// means unset), never required. Only used while the email key is replaced.
+export const optionalSecretNamesByPiece = {
+  app: ['USER_EMAIL_ENCRYPTION_KEY_FALLBACK'],
+  realtime: ['USER_EMAIL_ENCRYPTION_KEY_FALLBACK'],
+  scheduler: ['USER_EMAIL_ENCRYPTION_KEY_FALLBACK'],
+};
+
+export const allOptionalSecretNames = [
+  ...new Set(Object.values(optionalSecretNamesByPiece).flat()),
+];
