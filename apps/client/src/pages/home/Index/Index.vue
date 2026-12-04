@@ -222,6 +222,11 @@ const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
 
 .section {
   margin-top: 128px;
+
+  // Room before the footer, whichever section ends the page
+  &:last-child {
+    margin-bottom: 128px;
+  }
 }
 
 .section-title {
@@ -283,7 +288,6 @@ const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
 }
 
 .closing {
-  margin-bottom: 128px;
   display: flex;
   flex-direction: column;
   align-items: center;
