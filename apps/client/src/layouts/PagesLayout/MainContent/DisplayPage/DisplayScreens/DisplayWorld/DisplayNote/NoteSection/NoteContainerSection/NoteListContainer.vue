@@ -271,12 +271,12 @@ useResizeObserver(
   align-items: center;
   justify-content: center;
 
-  color: #e0e0e0;
+  color: var(--foreground);
   font-size: 12px;
 }
 
 .note-container-drop-zone {
-  background-color: #42a5f5;
+  background-color: var(--primary);
 
   opacity: 0;
 }

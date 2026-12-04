@@ -67,7 +67,7 @@ async function enablePasswordProtection() {
       throw new Error('Passwords do not match.');
     }
 
-    if (zxcvbn(password.value).score <= 2) {
+    if ((await zxcvbn(password.value)).score <= 2) {
       await asyncDialog({
         title: 'Weak password',
         html: true,

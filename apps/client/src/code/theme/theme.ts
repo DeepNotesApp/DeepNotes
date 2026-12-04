@@ -8,9 +8,7 @@ export type ResolvedTheme = 'light' | 'dark';
 
 export const THEME_STORAGE_KEY = 'deepnotes-theme';
 
-// Stays 'dark' until every screen has a finished light theme. Then it becomes
-// 'system'.
-export const DEFAULT_THEME_PREFERENCE: ThemePreference = 'dark';
+export const DEFAULT_THEME_PREFERENCE: ThemePreference = 'system';
 
 export function parseThemePreference(value: unknown): ThemePreference {
   return value === 'light' || value === 'dark' || value === 'system'

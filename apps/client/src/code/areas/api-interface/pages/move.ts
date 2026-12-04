@@ -68,7 +68,7 @@ export async function movePage(input: {
 
       if (
         input.groupCreation.groupPassword != null &&
-        zxcvbn(input.groupCreation.groupPassword).score <= 2
+        (await zxcvbn(input.groupCreation.groupPassword)).score <= 2
       ) {
         await asyncDialog({
           title: 'Weak password',

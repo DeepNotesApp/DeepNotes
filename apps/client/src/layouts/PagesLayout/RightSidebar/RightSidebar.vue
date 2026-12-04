@@ -11,7 +11,7 @@
     style="
       display: flex;
       flex-direction: column;
-      background-color: rgb(33, 33, 33);
+      background-color: var(--sidebar);
       min-width: 299px;
       max-width: 299px;
     "
@@ -20,7 +20,7 @@
       style="
         padding: 0;
         flex: none;
-        background-color: #141414;
+        background-color: var(--canvas);
         height: 32px;
         min-height: 0;
         overflow: hidden;
@@ -38,7 +38,7 @@
         style="
           margin-left: -2px;
           text-align: left;
-          color: rgba(255, 255, 255, 0.85);
+          color: var(--foreground);
           font-size: 13.5px;
         "
       >
@@ -75,7 +75,8 @@ provide('page', page);
 <style scoped lang="scss">
 .q-drawer-container :deep() {
   .q-drawer {
-    border-left: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-left: 1px solid
+      color-mix(in srgb, var(--foreground) 12%, transparent) !important;
   }
 }
 </style>

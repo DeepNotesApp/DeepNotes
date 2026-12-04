@@ -89,7 +89,7 @@ defineProps<Props>();
 
         td,
         th {
-          border: 1px solid #ccc;
+          border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
 
           padding: 2px 5px;
 
@@ -103,7 +103,7 @@ defineProps<Props>();
         }
 
         .selectedCell:after {
-          background: rgba(200, 200, 255, 0.4);
+          background: color-mix(in srgb, var(--primary) 35%, transparent);
           content: '';
           left: 0;
           right: 0;
@@ -115,7 +115,7 @@ defineProps<Props>();
         }
 
         .column-resize-handle {
-          background-color: #adf;
+          background-color: var(--primary);
           bottom: -2px;
           position: absolute;
           right: -2px;
@@ -185,7 +185,7 @@ defineProps<Props>();
 
         content: '';
 
-        border-left: 1px solid rgba(255, 255, 255, 0.15);
+        border-left: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 
         overflow: hidden;
 
@@ -201,9 +201,9 @@ defineProps<Props>();
 
         padding: 0.25em;
 
-        color: #fff;
+        color: inherit;
 
-        background: #202020;
+        background: color-mix(in srgb, currentColor 14%, transparent);
       }
 
       // Code blocks
@@ -216,7 +216,7 @@ defineProps<Props>();
         border-radius: 0.4rem;
         padding: 0.4rem 0.5rem;
 
-        background: #202020;
+        background: color-mix(in srgb, currentColor 14%, transparent);
       }
 
       // Headings
@@ -240,16 +240,16 @@ defineProps<Props>();
       hr {
         border: none;
         height: 1px;
-        background-color: rgba(255, 255, 255, 0.35);
+        background-color: color-mix(in srgb, currentColor 35%, transparent);
       }
 
       // Links
 
       a {
-        color: #60b2ff !important;
+        color: var(--note-link) !important;
       }
       &[contenteditable='false'] a:hover {
-        color: lighten(#60b2ff, 10%) !important;
+        text-decoration: underline;
       }
 
       // Blockquotes
@@ -257,7 +257,7 @@ defineProps<Props>();
       blockquote {
         margin: 4px 0px 4px 4px;
 
-        border-left: 5px solid rgba(#fff, 0.5);
+        border-left: 5px solid color-mix(in srgb, currentColor 50%, transparent);
 
         padding-left: 1.3rem;
       }
@@ -267,13 +267,13 @@ defineProps<Props>();
       mark {
         color: unset;
 
-        background-color: #585800;
+        background-color: var(--note-mark);
       }
 
       // Find results
 
       .find-result {
-        background-color: #585800;
+        background-color: var(--note-mark);
       }
 
       // Cursors

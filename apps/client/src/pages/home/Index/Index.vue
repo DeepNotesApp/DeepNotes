@@ -1,322 +1,278 @@
 <template>
   <q-page>
     <ResponsiveContainer>
-      <div class="main-section">
-        <div style="grid-area: text; display: grid; place-items: center">
-          <div
-            style="display: flex; flex-direction: column; align-items: center"
-          >
-            <div
-              style="
-                font-weight: bold;
-                font-size: 46px;
-                line-height: 1.2em;
-                text-align: center;
-              "
-            >
-              Dive into your<br />note universe
-            </div>
+      <!-- Hero -->
+      <section class="hero">
+        <span class="badge">Open source · End-to-end encrypted</span>
 
-            <Gap style="height: 12px" />
+        <h1 class="hero-title">Dive into your<br />note universe</h1>
 
-            <div style="font-size: 15px; max-width: 283px">
-              An open source,
-              <span
-                style="
-                  text-transform: uppercase;
-                  background-color: #309cff;
-                  color: #101010;
-                  font-weight: bold;
-                  font-size: 11.3px;
-                  border-radius: 8px;
-                  padding: 1px 5px;
-                "
-                >end-to-end encrypted</span
-              >
-              infinite canvas tool with deep nesting and realtime collaboration.
-            </div>
+        <p class="hero-text">
+          An infinite canvas for your notes, with deep nesting and realtime
+          collaboration. Encrypted on your device, so only you can read it.
+        </p>
 
-            <template v-if="!authStore().loggedIn">
-              <Gap style="height: 30px" />
+        <div
+          v-if="!authStore().loggedIn"
+          class="hero-actions"
+        >
+          <DeepBtn
+            label="Get started for free"
+            color="primary"
+            class="hero-cta"
+            :to="{ name: 'register' }"
+          />
 
-              <DeepBtn
-                label="Get started for free"
-                color="primary"
-                style="padding: 14px 25px; font-size: 15.5px; font-weight: bold"
-                :to="{ name: 'register' }"
-              />
-            </template>
-          </div>
+          <DeepBtn
+            label="Read the whitepaper"
+            flat
+            class="hero-cta"
+            :to="{ name: 'whitepaper' }"
+          />
         </div>
 
-        <div style="grid-area: image">
-          <video
-            style="width: 100%; image-rendering: pixelated"
-            autoplay
-            muted
-            loop
-            playsinline
-          >
-            <source
-              src="~assets/main.mp4"
-              type="video/mp4"
-            />
-          </video>
+        <div class="window hero-window">
+          <ThemedImage
+            base="/screenshots/canvas"
+            alt="The DeepNotes canvas with four connected notes"
+            :width="2880"
+            :height="1800"
+          />
         </div>
-      </div>
+      </section>
 
-      <div class="collab-section">
-        <div style="grid-area: image">
-          <video
-            style="width: 100%; image-rendering: pixelated"
-            autoplay
-            muted
-            loop
-            playsinline
-          >
-            <source
-              src="~assets/collab.mp4"
-              type="video/mp4"
-            />
-          </video>
-        </div>
+      <!-- Features -->
+      <section class="section">
+        <h2 class="section-title">Everything a note universe needs</h2>
 
-        <div style="grid-area: text; display: grid; place-items: center">
-          <div
-            style="display: flex; flex-direction: column; align-items: center"
-          >
-            <div
-              style="
-                font-weight: bold;
-                font-size: 44px;
-                line-height: 1.2em;
-                text-align: center;
-              "
-            >
-              Collaborate in<br />real-time
-            </div>
+        <p class="section-text">
+          Simple to start, with room to grow from a single note to a whole
+          knowledge base.
+        </p>
 
-            <Gap style="height: 12px" />
+        <FeatureGrid />
+      </section>
 
-            <div style="font-size: 15px; max-width: 369px">
-              Collaborate with your team or work simultaneously from multiple
-              devices. Password-protect your groups for an extra level of
-              protection.
-            </div>
-          </div>
-        </div>
-      </div>
+      <!-- Notes -->
+      <section class="section showcase">
+        <div class="showcase-text">
+          <h2 class="section-title left">Simple, yet powerful notes</h2>
 
-      <div class="notes-section">
-        <div style="grid-area: text; display: grid; place-items: center">
-          <div
-            style="display: flex; flex-direction: column; align-items: center"
-          >
-            <div
-              style="
-                font-weight: bold;
-                font-size: 44px;
-                line-height: 1.2em;
-                text-align: center;
-              "
-            >
-              Simple, yet<br />powerful notes
-            </div>
-
-            <Gap style="height: 12px" />
-
-            <div style="font-size: 15px; max-width: 300px">
-              Double-click to create a note and explore the possibilities. Move,
-              expand, colorize. Use containers to create nested notes.
-            </div>
-          </div>
+          <p class="section-text left">
+            Double-click to create a note and explore the possibilities. Move,
+            resize, colorize, and use containers to nest notes inside notes.
+          </p>
         </div>
 
-        <div style="grid-area: image">
-          <video
-            style="width: 100%; image-rendering: pixelated"
-            autoplay
-            muted
-            loop
-            playsinline
-          >
-            <source
-              src="~assets/notes.mp4"
-              type="video/mp4"
-            />
-          </video>
+        <div class="window">
+          <ThemedImage
+            base="/screenshots/notes"
+            alt="A selected note with its properties open in the sidebar"
+            :width="2880"
+            :height="1800"
+          />
         </div>
-      </div>
+      </section>
 
-      <Gap style="height: 170px" />
+      <!-- Pricing -->
+      <section class="section">
+        <h2 class="section-title">Plans</h2>
 
-      <div style="display: flex; justify-content: center">
-        <BillingFrequencyToggle v-model="billingFrequency" />
-      </div>
+        <p class="section-text">Start for free. Upgrade when you need more.</p>
 
-      <Gap style="height: 48px" />
-
-      <PricingSection :billing-frequency="billingFrequency" />
-
-      <div>
-        <Gap style="height: 150px" />
-
-        <div style="text-align: center; font-size: 42px; font-weight: bold">
-          Use cases
+        <div style="display: flex; justify-content: center">
+          <BillingFrequencyToggle v-model="billingFrequency" />
         </div>
 
         <Gap style="height: 40px" />
 
-        <div class="row">
-          <Thumbnail
-            thumbnail-image="/applications/mind-map.webp"
-            title="Mind maps"
-            href="https://deepnotes.app/pages/cMwNNxpa2jZKuP_0zzrMP"
-          />
+        <PricingSection :billing-frequency="billingFrequency" />
+      </section>
 
-          <Thumbnail
-            thumbnail-image="/applications/diagram-thumbnail.webp"
-            title="Diagrams"
-            href="https://deepnotes.app/pages/lZ0M_o6493_D2mqYe9AoY"
-          />
+      <!-- Use cases -->
+      <section class="section">
+        <h2 class="section-title">Made for how you think</h2>
 
-          <Thumbnail
-            thumbnail-image="/applications/kanban-board-thumbnail.webp"
-            title="Kanban boards"
-            href="https://deepnotes.app/pages/rUgBRksD5jyM6TDF_U_WN"
-          />
+        <ul class="use-cases">
+          <li
+            v-for="useCase in USE_CASES"
+            :key="useCase"
+          >
+            {{ useCase }}
+          </li>
+        </ul>
+      </section>
 
-          <Thumbnail
-            thumbnail-image="/applications/database-structure-thumbnail.webp"
-            title="Database diagrams"
-            href="https://deepnotes.app/pages/Gl8IxI7j9mKUsWyKHkv3V"
-          />
+      <section
+        v-if="!authStore().loggedIn"
+        class="section closing"
+      >
+        <h2 class="section-title">Ready to dive in?</h2>
 
-          <Thumbnail
-            thumbnail-image="/applications/family-tree-thumbnail.webp"
-            title="Family trees"
-            href="https://deepnotes.app/pages/5QyqYGXVzHF_10dNC4uux"
-          />
-
-          <Thumbnail
-            thumbnail-image="/applications/flashcards-thumbnail.webp"
-            title="Flashcards"
-            href="https://deepnotes.app/pages/CPvCy_IjiRWqQNBj0cikY"
-          />
-
-          <Thumbnail
-            thumbnail-image="/applications/cheat-sheet-thumbnail.webp"
-            title="Cheat sheets"
-            href="https://deepnotes.app/pages/nRea-8JgIXvbIyEi0ONCN"
-          />
-
-          <Thumbnail
-            thumbnail-image="/applications/history-study-thumbnail.webp"
-            title="Studies"
-            href="https://deepnotes.app/pages/soL5nZWNv_elUnh78iVsN"
-          />
-        </div>
-      </div>
-
-      <template v-if="!authStore().loggedIn">
-        <Gap style="height: 150px" />
-
-        <div style="text-align: center">
-          <DeepBtn
-            label="Get started - It's free!"
-            color="primary"
-            style="padding: 15px 25px; font-size: 16.5px; font-weight: bold"
-            :to="{ name: 'register' }"
-          />
-        </div>
-      </template>
-
-      <Gap style="height: 190px" />
+        <DeepBtn
+          label="Get started - It's free!"
+          color="primary"
+          class="hero-cta"
+          :to="{ name: 'register' }"
+        />
+      </section>
     </ResponsiveContainer>
-
-    <ViewportLoadingOverlay v-if="loading" />
   </q-page>
 </template>
 
 <script setup lang="ts">
+import FeatureGrid from './FeatureGrid.vue';
 import PricingSection from './PricingSection.vue';
-import Thumbnail from './Thumbnail.vue';
 
-const loading = ref(true);
-
-onMounted(async () => {
-  const images = document.querySelectorAll('img');
-
-  await Promise.all(
-    Array.from(images).map(
-      (image) =>
-        new Promise<void>((resolve) => {
-          if (image.complete && image.naturalHeight !== 0) {
-            resolve();
-          } else {
-            image.addEventListener('load', () => resolve());
-          }
-        }),
-    ),
-  );
-
-  loading.value = false;
-});
+const USE_CASES = [
+  'Mind maps',
+  'Diagrams',
+  'Kanban boards',
+  'Database diagrams',
+  'Family trees',
+  'Flashcards',
+  'Cheat sheets',
+  'Study notes',
+];
 
 const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
 </script>
 
-<style lang="scss">
-.main-section {
-  margin-top: 150px;
+<style lang="scss" scoped>
+.hero {
+  padding-top: 72px;
 
-  display: grid;
-  gap: 83px;
-  grid-template-areas: 'text' 'image';
-  grid-template-rows: auto 1fr;
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  text-align: center;
+}
 
-  @media (min-width: $breakpoint-lg-min) {
-    margin-top: 140px;
+.badge {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
 
-    grid-template-areas: 'text image';
-    grid-template-columns: 312px 1fr;
-    grid-template-rows: auto;
-    gap: 46px;
+.hero-title {
+  margin: 24px 0 0;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.hero-text {
+  margin: 20px 0 0;
+  max-width: 560px;
+  color: var(--muted-foreground);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.hero-actions {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+
+.hero-cta {
+  padding: 12px 22px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* App screenshots sit in a window frame. box-shadow is disabled app-wide
+   (App.vue), so the depth comes from a border and a drop-shadow filter. */
+.window {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--card);
+  filter: drop-shadow(
+    0 24px 48px color-mix(in srgb, var(--foreground) 10%, transparent)
+  );
+}
+
+.hero-window {
+  margin-top: 56px;
+}
+
+.section {
+  margin-top: 128px;
+}
+
+.section-title {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+
+  &.left {
+    text-align: left;
   }
 }
 
-.collab-section {
-  margin-top: 160px;
+.section-text {
+  margin: 14px auto 40px;
+  max-width: 520px;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 1.0625rem;
+  line-height: 1.6;
 
-  display: grid;
-  grid-template-areas: 'text' 'image';
-  grid-template-rows: auto 1fr;
-  gap: 61px;
-  align-items: center;
-
-  @media (min-width: $breakpoint-lg-min) {
-    grid-template-areas: 'image text';
-    grid-template-columns: 1fr 367px;
-    grid-template-rows: auto;
-    gap: 48px;
+  &.left {
+    margin-left: 0;
+    text-align: left;
   }
 }
 
-.notes-section {
-  margin-top: 160px;
-
+.showcase {
   display: grid;
-  grid-template-areas: 'text' 'image';
-  grid-template-rows: auto 1fr;
-  gap: 56px;
+  gap: 40px;
   align-items: center;
 
   @media (min-width: $breakpoint-lg-min) {
-    grid-template-areas: 'text image';
-    grid-template-columns: 356px 1fr;
-    grid-template-rows: auto;
-    gap: 32px;
+    grid-template-columns: 340px 1fr;
+    gap: 56px;
   }
+
+  .section-text {
+    margin-bottom: 0;
+  }
+}
+
+.use-cases {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+
+  li {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 16px;
+    background: var(--card);
+    font-size: 0.9375rem;
+  }
+}
+
+.closing {
+  margin-bottom: 128px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
 }
 </style>

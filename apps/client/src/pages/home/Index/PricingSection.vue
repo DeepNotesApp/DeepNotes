@@ -16,10 +16,11 @@
           margin: 16px;
           padding: 28px;
 
-          border: 1px solid rgba(255, 255, 255, 0.13);
+          border: 1px solid
+            color-mix(in srgb, var(--foreground) 13%, transparent);
           border-radius: 12px;
 
-          background-color: #222222;
+          background-color: var(--card);
         "
       >
         <div style="font-size: 30px; font-weight: bold">Basic plan</div>
@@ -28,7 +29,12 @@
 
         <div style="text-align: center">
           <span style="font-size: 46px">$0</span>
-          <span style="font-size: 12px; color: #d0d0d0; font-weight: bold"
+          <span
+            style="
+              font-size: 12px;
+              color: var(--muted-foreground);
+              font-weight: bold;
+            "
             >/ month</span
           >
         </div>
@@ -83,10 +89,11 @@
           margin: 16px;
           padding: 28px;
 
-          border: 1px solid rgba(255, 255, 255, 0.13);
+          border: 1px solid
+            color-mix(in srgb, var(--foreground) 13%, transparent);
           border-radius: 12px;
 
-          background-color: #222222;
+          background-color: var(--card);
         "
       >
         <div style="font-size: 30px; font-weight: bold">Pro plan</div>
@@ -97,7 +104,9 @@
           <span style="font-size: 46px">
             ${{ billingFrequency === 'monthly' ? 4.99 : 3.99 }}
           </span>
-          <span style="font-size: 12px; color: #d0d0d0">/ month</span>
+          <span style="font-size: 12px; color: var(--muted-foreground)"
+            >/ month</span
+          >
 
           <div
             v-if="billingFrequency === 'yearly'"
@@ -107,7 +116,7 @@
               margin-top: -7px;
               text-align: center;
               font-size: 13px;
-              color: #d0d0d0;
+              color: var(--muted-foreground);
             "
           >
             (billed anually)

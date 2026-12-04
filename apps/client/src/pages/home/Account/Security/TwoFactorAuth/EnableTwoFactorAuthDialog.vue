@@ -22,7 +22,9 @@
           position: relative;
         "
       >
-        <div style="color: #c0c0c0">1. Get an authenticator app:</div>
+        <div style="color: var(--muted-foreground)">
+          1. Get an authenticator app:
+        </div>
 
         <Gap style="height: 8px" />
 
@@ -65,7 +67,9 @@
 
         <Gap style="height: 16px" />
 
-        <div style="color: #c0c0c0">2. Scan the QR code below:</div>
+        <div style="color: var(--muted-foreground)">
+          2. Scan the QR code below:
+        </div>
 
         <Gap style="height: 8px" />
 
@@ -93,7 +97,7 @@
 
         <Gap style="height: 16px" />
 
-        <div style="color: #c0c0c0">
+        <div style="color: var(--muted-foreground)">
           3. Enter the 6-digit verification code below:
         </div>
 
@@ -221,12 +225,12 @@ async function verify() {
   a:not(.q-hoverable) {
     text-decoration: none;
 
-    color: #29b6f6;
+    color: var(--link);
 
     cursor: pointer;
 
     &:hover {
-      color: #4fc3f7;
+      color: var(--link);
     }
   }
 }

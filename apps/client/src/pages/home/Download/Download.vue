@@ -16,7 +16,7 @@
           font-size: 17px;
           line-height: 1.6;
           text-align: center;
-          color: #d0d0d0;
+          color: var(--muted-foreground);
         "
       >
         <p>

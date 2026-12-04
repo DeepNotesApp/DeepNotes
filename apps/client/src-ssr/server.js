@@ -143,12 +143,13 @@ export const renderPreloadTag = defineSsrRenderPreloadTag((file/* , { ssrContext
     return `<link rel="stylesheet" href="${file}" crossorigin>`
   }
 
-  if (woffRE.test(file) === true) {
-    return `<link rel="preload" href="${file}" as="font" type="font/woff" crossorigin>`
-  }
-
-  if (woff2RE.test(file) === true) {
-    return `<link rel="preload" href="${file}" as="font" type="font/woff2" crossorigin>`
+  // Fonts are not preloaded, except the text font: a preload is downloaded
+  // whether the page uses the font or not (Quasar would preload every icon
+  // font and every format, about 1.4 MB on the home page)
+  if (woffRE.test(file) === true || woff2RE.test(file) === true) {
+    return woff2RE.test(file) === true && file.includes('geist-latin-wght')
+      ? `<link rel="preload" href="${file}" as="font" type="font/woff2" crossorigin>`
+      : ''
   }
 
   if (gifRE.test(file) === true) {

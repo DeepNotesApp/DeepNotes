@@ -119,7 +119,7 @@ async function onLeftClick(event: MouseEvent) {
 
   border-radius: 5px;
 
-  background-color: #181818;
+  background-color: var(--canvas);
 }
 
 .text-editor {

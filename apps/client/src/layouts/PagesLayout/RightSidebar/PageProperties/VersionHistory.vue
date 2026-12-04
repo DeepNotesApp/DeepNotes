@@ -8,7 +8,7 @@
       style="
         border-radius: 6px;
         height: 220px;
-        background-color: #383838;
+        background-color: var(--secondary);
         overflow: auto;
       "
       :item-ids="snapshotInfos.map((snapshotInfo) => snapshotInfo.id)"
@@ -17,7 +17,7 @@
       @unselect="(snapshotId) => baseSelectedSnapshotIds.delete(snapshotId)"
     >
       <template #empty>
-        <q-item style="color: #b0b0b0">
+        <q-item style="color: var(--muted-foreground)">
           <q-item-section>
             <q-item-label>No versions available</q-item-label>
           </q-item-section>

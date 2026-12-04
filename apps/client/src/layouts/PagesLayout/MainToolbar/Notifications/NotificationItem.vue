@@ -33,6 +33,6 @@ defineProps<{
 
   padding: 12px 14px;
 
-  background-color: #2a2a2a;
+  background-color: var(--secondary);
 }
 </style>

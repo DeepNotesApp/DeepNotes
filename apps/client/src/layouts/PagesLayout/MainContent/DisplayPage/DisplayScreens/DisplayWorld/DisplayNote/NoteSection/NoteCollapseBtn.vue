@@ -47,7 +47,7 @@ function onClick() {
 
 <style scoped>
 .note-collapse-button {
-  color: white; /* Fix color on note links */
+  color: var(--note-fg); /* Fix color on note links */
 
   min-width: 0 !important;
   width: 32px;

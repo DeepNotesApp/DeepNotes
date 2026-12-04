@@ -73,7 +73,7 @@ function onResizeHandleLeftPointerDown(event: PointerEvent) {
   > .resize-handle {
     position: absolute;
 
-    border: 1px solid #3259a5;
+    border: 1px solid var(--border);
     border-radius: 9999px;
 
     right: -6px;

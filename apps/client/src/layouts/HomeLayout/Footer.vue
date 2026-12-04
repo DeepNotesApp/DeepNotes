@@ -1,8 +1,9 @@
 <template>
   <q-footer
     style="
-      background-color: #202020;
-      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      background-color: var(--card);
+      border-top: 1px solid
+        color-mix(in srgb, var(--foreground) 15%, transparent);
     "
   >
     <ResponsiveContainer>
@@ -18,19 +19,11 @@
               class="footer-header"
               style="display: flex; align-items: center"
             >
-              <img
-                src="~assets/white-logo-outline.webp"
-                style="
-                  margin-top: -2px;
-                  width: 28px;
-                  height: 28px;
-                  opacity: 95%;
-                "
-              />
+              <BrandLogo :size="28" />
 
               <Gap style="width: 4px" />
 
-              <div style="color: rgba(255, 255, 255, 0.9); font-size: 17px">
+              <div style="color: var(--foreground); font-size: 17px">
                 DeepNotes
               </div>
             </div>
@@ -135,9 +128,9 @@
 
   margin-top: 6px;
 
-  color: #c8c8c8 !important;
+  color: var(--muted-foreground) !important;
 }
 .footer-item:hover {
-  color: #ffffff !important;
+  color: var(--foreground) !important;
 }
 </style>

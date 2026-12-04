@@ -5,13 +5,11 @@
     v-show="uiStore().width >= 840"
     style="
       background-color: transparent;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 1px solid
+        color-mix(in srgb, var(--foreground) 16%, transparent);
     "
   >
-    <q-toolbar
-      class="bg-grey-10"
-      style="padding: 0"
-    >
+    <q-toolbar style="padding: 0; background-color: var(--toolbar)">
       <DeepBtn
         round
         style="
@@ -20,7 +18,7 @@
           min-height: 42px;
           min-width: 42px;
         "
-        class="bg-grey-9"
+        class="bg-secondary"
         @click="uiStore().toggleLeftSidebar()"
       >
         <q-icon
@@ -95,7 +93,7 @@
           min-height: 42px;
           min-width: 42px;
         "
-        class="bg-grey-9"
+        class="bg-secondary"
         @click="uiStore().toggleRightSidebar()"
       >
         <q-icon

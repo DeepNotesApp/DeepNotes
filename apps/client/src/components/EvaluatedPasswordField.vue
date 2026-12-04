@@ -89,13 +89,26 @@ const passwordStrength = ref(0);
 const passwordFeedback = ref<string[]>([]);
 const passwordWarning = ref('');
 
-watchEffect(() => {
-  const zxcvbnResult = zxcvbn(props.modelValue);
+// The result of an older, slower check must not replace a newer one
+let checkId = 0;
 
-  passwordStrength.value = zxcvbnResult.score;
-  passwordFeedback.value = zxcvbnResult.feedback.suggestions;
-  passwordWarning.value = zxcvbnResult.feedback.warning;
-});
+watch(
+  () => props.modelValue,
+  async (password) => {
+    const id = ++checkId;
+
+    const zxcvbnResult = await zxcvbn(password);
+
+    if (id !== checkId) {
+      return;
+    }
+
+    passwordStrength.value = zxcvbnResult.score;
+    passwordFeedback.value = zxcvbnResult.feedback.suggestions;
+    passwordWarning.value = zxcvbnResult.feedback.warning;
+  },
+  { immediate: true },
+);
 </script>
 
 <style scoped lang="scss">

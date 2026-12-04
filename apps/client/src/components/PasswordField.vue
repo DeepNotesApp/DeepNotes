@@ -2,7 +2,6 @@
   <q-input
     :type="showPassword ? 'text' : 'password'"
     filled
-    label-color="grey-5"
     :model-value="modelValue"
     :autocomplete="autocomplete"
     @update:model-value="$emit('update:modelValue', $event)"

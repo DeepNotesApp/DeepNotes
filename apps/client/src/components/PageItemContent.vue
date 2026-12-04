@@ -82,16 +82,16 @@ const isEmpty = computed(
 
 <style scoped lang="scss">
 .group-name {
-  color: lighten(#006dd2, 23%);
+  color: var(--link);
 }
 
 .page-title {
   font-size: 13.8px;
 }
 .page-title.encrypted {
-  color: rgba(150, 150, 255, 1);
+  color: var(--link);
 }
 .page-title.empty {
-  color: rgba(255, 150, 150, 1);
+  color: var(--destructive);
 }
 </style>

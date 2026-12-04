@@ -1,7 +1,7 @@
 <template>
   <q-input
     filled
-    :input-style="{ color: readonly ? '#d8d8d8' : undefined }"
+    :input-style="{ color: readonly ? 'var(--muted-foreground)' : undefined }"
     :readonly="readonly"
     :model-value="modelValue"
     @update:model-value="$emit('update:model-value', $event)"

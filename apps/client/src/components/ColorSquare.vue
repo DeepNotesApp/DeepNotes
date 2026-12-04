@@ -2,7 +2,8 @@
   <div
     class="color-square"
     :style="{
-      'background-color': colorMap()['ui'][color],
+      'background-color':
+        type === 'notes' ? `var(--note-${color})` : colorMap()['ui'][color],
     }"
     @click="
       () => {

@@ -143,7 +143,7 @@
         min-width: 42px;
         pointer-events: auto;
       "
-      class="bg-grey-9"
+      class="bg-secondary"
       @click="uiStore().toggleLeftSidebar()"
     >
       <q-icon
@@ -170,7 +170,7 @@
         min-width: 42px;
         pointer-events: auto;
       "
-      class="bg-grey-9"
+      class="bg-secondary"
       @click="uiStore().toggleRightSidebar()"
     >
       <q-icon

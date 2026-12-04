@@ -56,7 +56,7 @@ function onLeftPointerUp() {
 
 <style scoped lang="scss">
 .arrow-link-zone {
-  fill: #42a5f5;
+  fill: var(--primary);
 
   opacity: 0;
 }

@@ -26,7 +26,7 @@
         >
           <span
             v-if="index > 0"
-            style="color: #808080; margin-top: -1px"
+            style="color: var(--muted-foreground); margin-top: -1px"
           >
             >
           </span>

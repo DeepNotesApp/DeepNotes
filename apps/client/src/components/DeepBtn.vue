@@ -60,15 +60,15 @@ async function onClick(args: any[], attrs: any) {
 .q-btn.bg-secondary {
   background-color: transparent !important;
 
-  border: 1px solid rgb(255, 255, 255, 0.25);
+  border: 1px solid var(--input);
 }
 
 .q-btn.bg-negative {
   background-color: transparent !important;
 
-  border: 1px solid rgb(110, 54, 48);
+  border: 1px solid color-mix(in srgb, var(--destructive) 45%, transparent);
 
-  color: rgb(235, 87, 87) !important;
+  color: var(--destructive) !important;
 }
 </style>
 

@@ -35,6 +35,12 @@ const SCENES = [
       { x: 720, y: 640, text: 'Research' },
     ],
   },
+  {
+    // Same page: selecting a note opens its properties in the sidebar
+    name: 'notes',
+    notes: [],
+    select: { x: 720, y: 330 },
+  },
 ];
 
 const account = {
@@ -44,7 +50,10 @@ const account = {
 
 // Transitions and cursors would make two runs differ
 const STILL_CSS =
-  '*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }';
+  '*, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }' +
+  // The homepage shows only neutral and accent colors: the app's rainbow
+  // palette, user bubbles and badges are shown without hue
+  ' .color-square, .q-badge, .q-avatar, .display-user-avatar, .q-btn.bg-negative { filter: grayscale(1) !important; }';
 
 async function toWebp(page, png) {
   // The browser already knows how to encode WebP: no extra dependency
@@ -166,6 +175,12 @@ run('screenshots', async ({ openPage, check }) => {
     for (const theme of THEMES) {
       await check(`capture "${scene.name}" (${theme})`, async () => {
         await setTheme(page, theme);
+
+        if (scene.select) {
+          await page.mouse.click(scene.select.x, scene.select.y);
+          await page.waitForTimeout(800);
+        }
+
         await expectNotes(
           page,
           scene.notes.map((note) => note.text),

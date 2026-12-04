@@ -22,7 +22,8 @@
           <img
             style="
               vertical-align: top;
-              border: 1px solid rgba(255, 255, 255, 0.3);
+              border: 1px solid
+                color-mix(in srgb, var(--foreground) 30%, transparent);
             "
             src="/help/creating-group/create-new-page.webp"
           />
@@ -32,7 +33,8 @@
           <img
             style="
               vertical-align: top;
-              border: 1px solid rgba(255, 255, 255, 0.3);
+              border: 1px solid
+                color-mix(in srgb, var(--foreground) 30%, transparent);
             "
             src="/help/creating-group/create-with-options.webp"
           />
@@ -50,7 +52,8 @@
           <img
             style="
               vertical-align: top;
-              border: 1px solid rgba(255, 255, 255, 0.3);
+              border: 1px solid
+                color-mix(in srgb, var(--foreground) 30%, transparent);
             "
             src="/help/creating-group/new-page-dialog.webp"
           />
@@ -60,7 +63,8 @@
           <img
             style="
               vertical-align: top;
-              border: 1px solid rgba(255, 255, 255, 0.3);
+              border: 1px solid
+                color-mix(in srgb, var(--foreground) 30%, transparent);
             "
             src="/help/creating-group/new-page-dialog-group.webp"
           />
@@ -77,7 +81,8 @@
         <img
           style="
             vertical-align: top;
-            border: 1px solid rgba(255, 255, 255, 0.3);
+            border: 1px solid
+              color-mix(in srgb, var(--foreground) 30%, transparent);
           "
           src="/help/creating-group/new-group.webp"
         />

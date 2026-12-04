@@ -100,7 +100,7 @@ async function _changeEmail() {
         html: true,
         title: 'Verify the new email',
         message: `Enter the verification code sent to the new email:<br/>
-        <span style="color: #a0a0a0">
+        <span style="color: var(--muted-foreground)">
           <span style="color: red">Note</span>: This action will log you out of all devices.
         </span>`,
 

@@ -36,7 +36,11 @@
         :selected-item-ids="baseSelectedPageIds"
         @select="(pageId) => baseSelectedPageIds.add(pageId)"
         @unselect="(pageId) => baseSelectedPageIds.delete(pageId)"
-        style="max-height: 100%; border-radius: 10px; background-color: #383838"
+        style="
+          max-height: 100%;
+          border-radius: 10px;
+          background-color: var(--secondary);
+        "
         class="overflow-auto"
         :item-props="
           (pageId) => ({
@@ -44,7 +48,7 @@
               color:
                 realtimeCtx.hget('page', pageId, 'permanent-deletion-date') !=
                 null
-                  ? '#ff9696'
+                  ? 'var(--destructive)'
                   : undefined,
             },
           })

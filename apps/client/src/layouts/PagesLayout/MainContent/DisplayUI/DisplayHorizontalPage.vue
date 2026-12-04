@@ -112,11 +112,11 @@ const isEmpty = computed(
 .horizontal-page.active {
   border-radius: 4px;
 
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
 }
 
 .group-title {
-  color: lighten(#006dd2, 23%);
+  color: var(--link);
 
   font-size: 12px;
 
@@ -124,24 +124,24 @@ const isEmpty = computed(
   text-overflow: ellipsis;
 }
 .horizontal-page:hover > .group-title {
-  color: lighten(lighten(#006dd2, 23%), 10%);
+  color: var(--link);
 }
 
 .page-title {
   margin-top: -3px;
 
-  color: #d0d0d0;
+  color: var(--muted-foreground);
 
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .horizontal-page:hover > .page-title {
-  color: lighten(#d0d0d0, 10%);
+  color: var(--foreground);
 }
 .page-title.encrypted {
-  color: rgba(150, 150, 255, 1);
+  color: var(--link);
 }
 .page-title.empty {
-  color: rgba(255, 150, 150, 1);
+  color: var(--destructive);
 }
 </style>

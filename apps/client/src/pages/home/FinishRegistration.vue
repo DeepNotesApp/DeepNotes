@@ -4,7 +4,7 @@
       <template v-if="internals.sessionStorage?.getItem('email') != null">
         <div style="font-size: 16px">
           We've sent a verification link to<br />
-          <span style="color: #03a9f4">{{
+          <span style="color: var(--link)">{{
             internals.sessionStorage?.getItem('email')
           }}</span
           >.<br />

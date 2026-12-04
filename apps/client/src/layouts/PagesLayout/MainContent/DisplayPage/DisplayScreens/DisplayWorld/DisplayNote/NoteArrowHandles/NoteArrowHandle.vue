@@ -15,7 +15,7 @@
     <path
       d="M 6 27 L 14 27 L 14 14 L 20 14 L 10 0 L 0 14 L 6 14 Z"
       stroke="none"
-      fill="#2196f3"
+      fill="var(--primary)"
     />
   </svg>
 </template>

@@ -147,7 +147,7 @@ async function onLeftClick(event: MouseEvent) {
 
   border-radius: 5px;
 
-  background-color: rgba(0, 0, 0, 0.4);
+  background-color: color-mix(in srgb, var(--foreground) 12%, transparent);
 
   cursor: default;
 
@@ -166,7 +166,7 @@ async function onLeftClick(event: MouseEvent) {
   align-items: center;
   justify-content: center;
 
-  color: #e0e0e0;
+  color: var(--foreground);
   font-size: 12px;
 }
 
@@ -180,7 +180,7 @@ async function onLeftClick(event: MouseEvent) {
 
   border-radius: 5px;
 
-  background-color: #42a5f5;
+  background-color: var(--primary);
   opacity: 0.25;
 
   pointer-events: none;

@@ -99,6 +99,7 @@ export default defineConfig((ctx) => {
       { path: 'sodium.universal' },
       { path: 'i18n.universal' },
       { path: 'vue.universal' },
+      { path: 'icons.universal' },
 
       { path: 'http-headers/disable-cache.universal' },
       { path: 'http-headers/x-frame-options.universal' },
@@ -117,20 +118,16 @@ export default defineConfig((ctx) => {
     ],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#css
-    css: ['tailwind.css', 'app.scss'],
+    css: ['tailwind.css', 'icons.css', 'app.scss'],
 
     // https://github.com/quasarframework/quasar/tree/dev/extras
     extras: [
       // 'ionicons-v4',
-      'mdi-v7',
       // 'fontawesome-v6',
       // 'eva-icons',
       // 'themify',
       // 'line-awesome',
       // 'roboto-font-latin-ext', // this or either 'roboto-font', NEVER both!
-
-      'roboto-font', // optional, you are not bound to it
-      'material-icons', // optional, you are not bound to it
     ],
 
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#build
@@ -265,7 +262,8 @@ export default defineConfig((ctx) => {
         dark: true,
       },
 
-      // iconSet: 'material-icons', // Quasar icon set
+      // Quasar's own icons (select arrows, checkboxes...) are inline SVG paths: no icon font
+      iconSet: 'svg-mdi-v7',
       // lang: 'en-US', // Quasar language pack
 
       // For special cases outside of where the auto-import strategy can have an impact

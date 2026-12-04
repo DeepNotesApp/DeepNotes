@@ -1,15 +1,7 @@
-import { zxcvbnOptions } from '@zxcvbn-ts/core';
-import * as zxcvbnCommonPackage from '@zxcvbn-ts/language-common';
-import * as zxcvbnEnPackage from '@zxcvbn-ts/language-en';
-export { zxcvbn } from '@zxcvbn-ts/core';
+import type { ZxcvbnResult } from '@zxcvbn-ts/core';
 
-zxcvbnOptions.setOptions({
-  translations: zxcvbnEnPackage.translations,
-
-  graphs: zxcvbnCommonPackage.adjacencyGraphs,
-
-  dictionary: {
-    ...zxcvbnCommonPackage.dictionary,
-    ...zxcvbnEnPackage.dictionary,
-  },
-});
+// The dictionaries weigh about 1.7 MB: they are loaded the first time a
+// password is checked, not with the app (see zxcvbn-core.ts).
+export async function zxcvbn(password: string): Promise<ZxcvbnResult> {
+  return (await import('./zxcvbn-core')).zxcvbn(password);
+}

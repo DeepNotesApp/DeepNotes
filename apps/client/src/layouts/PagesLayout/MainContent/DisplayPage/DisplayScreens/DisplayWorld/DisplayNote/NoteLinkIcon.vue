@@ -15,7 +15,7 @@ const note = inject<PageNote>('note')!;
 
 <style scoped>
 .note-link-icon {
-  color: white; /* Fix color on note links */
+  color: var(--note-fg); /* Fix color on note links */
 
   position: absolute;
 

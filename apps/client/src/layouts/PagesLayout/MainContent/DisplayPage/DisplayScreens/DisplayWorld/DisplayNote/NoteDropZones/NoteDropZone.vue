@@ -69,7 +69,7 @@ async function onLeftPointerUp() {
   top: 0;
   bottom: 0;
 
-  background-color: #42a5f5;
+  background-color: var(--primary);
   opacity: 0;
 
   z-index: 2147483640;

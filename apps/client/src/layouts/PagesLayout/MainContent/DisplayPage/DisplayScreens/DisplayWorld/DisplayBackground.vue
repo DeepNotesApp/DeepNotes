@@ -73,6 +73,6 @@ async function onLeftClick(event: MouseEvent) {
   bottom: -999999px;
   left: -999999px;
 
-  background-color: rgb(24, 24, 24);
+  background-color: var(--canvas);
 }
 </style>

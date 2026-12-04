@@ -1,9 +1,9 @@
 <template>
   <DeepBtn
     v-if="$q.platform.is.mobile"
-    color="grey-9"
+    color="secondary"
     style="
-      background-color: #808080;
+      background-color: var(--muted-foreground);
 
       position: absolute;
 

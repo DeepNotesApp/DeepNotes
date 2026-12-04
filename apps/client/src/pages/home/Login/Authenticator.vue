@@ -7,7 +7,6 @@
 
   <TextField
     label="6-digit code"
-    label-color="grey-5"
     v-model="authenticatorToken"
     name="otp"
     autocomplete="one-time-code"
@@ -27,7 +26,7 @@
   <div style="display: flex">
     <DeepBtn
       label="Cancel"
-      color="grey-9"
+      color="secondary"
       style="flex: 1; font-size: 16px; padding: 8px 0px"
       @click="authType = 'standard'"
     />

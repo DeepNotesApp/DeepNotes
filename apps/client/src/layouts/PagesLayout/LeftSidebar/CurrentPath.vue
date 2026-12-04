@@ -2,7 +2,7 @@
   <q-toolbar
     style="
       padding: 0;
-      background-color: #141414;
+      background-color: var(--canvas);
       min-height: 0;
       overflow: hidden;
     "
@@ -25,7 +25,7 @@
           style="
             margin-left: -2px;
             text-align: left;
-            color: rgba(255, 255, 255, 0.85);
+            color: var(--foreground);
             font-size: 13.5px;
           "
         >
@@ -78,7 +78,15 @@
     ></div>
   </div>
 
-  <q-separator style="background-color: rgba(255, 255, 255, 0.15) !important" />
+  <q-separator
+    style="
+      background-color: color-mix(
+        in srgb,
+        var(--foreground) 15%,
+        transparent
+      ) !important;
+    "
+  />
 </template>
 
 <script setup lang="ts">

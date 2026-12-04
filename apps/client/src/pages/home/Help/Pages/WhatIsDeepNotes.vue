@@ -68,7 +68,7 @@ useMeta(() => ({
 
 <style scoped lang="scss">
 .highlight {
-  background-color: #585800;
+  background-color: var(--accent);
 }
 
 li {

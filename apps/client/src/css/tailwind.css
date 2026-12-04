@@ -4,6 +4,8 @@
  * weaker than Quasar's unlayered CSS on Quasar's own elements, and the reset
  * below is limited to what shadcn-vue components expect.
  */
+@import './fonts.css';
+
 @layer theme, base, components, utilities;
 
 @import 'tailwindcss/theme.css' layer(theme);
@@ -13,8 +15,9 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-sans: 'Roboto', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+@theme static {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
 @theme inline {

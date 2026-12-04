@@ -29,7 +29,7 @@ defineProps<{
   right: 0;
   bottom: 0;
 
-  background-color: #181818;
+  background-color: var(--canvas);
 
   z-index: 2147483646;
 

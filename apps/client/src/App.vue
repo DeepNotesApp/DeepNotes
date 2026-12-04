@@ -70,7 +70,7 @@ useEventListener(globalThis.window, 'resize', onWindowResize);
 
 <style>
 * {
-  font-family: Inter, sans-serif;
+  font-family: var(--font-sans);
 
   box-sizing: border-box;
 
@@ -113,14 +113,15 @@ body,
 }
 
 body {
-  color: rgba(255, 255, 255, 0.9) !important;
+  color: var(--foreground) !important;
+  background: var(--background);
 }
 
 code *,
 kbd *,
 pre *,
 samp * {
-  font-family: monospace;
+  font-family: var(--font-mono);
 }
 
 html {
@@ -162,6 +163,12 @@ h3 {
   color: inherit !important;
 }
 
+/* Text on a filled brand color, readable in both themes (tokens.css) */
+.bg-primary,
+.q-btn.bg-primary {
+  color: var(--primary-foreground) !important;
+}
+
 .q-tooltip {
   font-size: 12px;
 }
@@ -182,7 +189,15 @@ h3 {
 }
 
 .q-separator {
-  background-color: rgba(255, 255, 255, 0.2) !important;
+  background-color: color-mix(
+    in srgb,
+    var(--foreground) 20%,
+    transparent
+  ) !important;
+}
+
+.q-field__label {
+  color: var(--muted-foreground);
 }
 
 .q-layout__section--marginal {
@@ -197,7 +212,7 @@ h3 {
 
 .q-list--dark,
 .q-item--dark {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--foreground);
 }
 
 .q-item__section--side {
@@ -210,13 +225,13 @@ h3 {
   width: 15px;
 }
 ::-webkit-scrollbar-track {
-  background: #202020;
+  background: var(--card);
 }
 ::-webkit-scrollbar-thumb {
-  background: #303030;
-  border: solid 1px #404040;
+  background: var(--secondary);
+  border: solid 1px var(--border);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #404040;
+  background: var(--border);
 }
 </style>

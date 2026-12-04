@@ -86,7 +86,7 @@ async function _changePassword() {
 
     // Check password strength
 
-    const zxcvbnResult = zxcvbn(newPassword.value);
+    const zxcvbnResult = await zxcvbn(newPassword.value);
 
     if (zxcvbnResult.score <= 1) {
       $quasar().notify({
@@ -117,7 +117,7 @@ async function _changePassword() {
       html: true,
       title: 'Change password',
       message: `Are you sure you want to change password?<br/>
-      <span style="color: #a0a0a0">
+      <span style="color: var(--muted-foreground)">
         <span style="color: red">Note</span>: This action will log you out of all devices.
       </span>`,
 

@@ -18,7 +18,7 @@
       :offset="[0, 8]"
       :transition-duration="200"
     >
-      <div style="background-color: rgb(29, 29, 29); padding: 8px">
+      <div style="background-color: var(--card); padding: 8px">
         <q-input
           :model-value="node.attrs.input"
           @update:model-value="(value) => updateAttributes({ input: value })"
@@ -88,9 +88,9 @@ const renderedFormula = computed(() => {
 .text-editor.editing .inline-math:hover {
   cursor: pointer;
 
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: color-mix(in srgb, var(--foreground) 10%, transparent);
 }
 .text-editor.editing .inline-math.selected {
-  background-color: rgba(0, 109, 210, 0.2);
+  background-color: color-mix(in srgb, var(--primary) 20%, transparent);
 }
 </style>

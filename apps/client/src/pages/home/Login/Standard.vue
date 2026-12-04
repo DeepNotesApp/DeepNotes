@@ -23,7 +23,6 @@
 
   <TextField
     label="Email"
-    label-color="grey-5"
     v-model="email"
     type="email"
     name="email"
