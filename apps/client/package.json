@@ -131,7 +131,6 @@
     "build:static": "pnpm run build:ssr && node scripts/prerender.mjs",
     "clean": "rimraf --glob ./dist *.tsbuildinfo",
     "dev:spa": "quasar dev -m spa",
-    "dev:ssr": "quasar dev -m ssr",
     "fix": "eslint --fix --ext .js,.ts,.vue ./",
     "format": "prettier --write \"**/*.{js,ts,vue,scss,html,md,json}\" --ignore-path .gitignore",
     "lint": "eslint --cache --cache-location node_modules/.cache/eslint --ext .js,.ts,.vue ./",

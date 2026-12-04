@@ -69,7 +69,10 @@ const publicEnv = objFromEntries(
 );
 
 export default defineConfig((ctx) => {
+  // CLIENT_PORT is also what the Workers allow in CORS (CLIENT_URL), so the dev
+  // server must use exactly it. The hash is only a fallback when it is unset.
   const port =
+    Number(env.CLIENT_PORT) ||
     1024 + (Math.abs(hashFNV1a(JSON.stringify(ctx.mode))) % (65536 - 1024));
 
   console.log(`Port: ${port}`);
@@ -252,6 +255,7 @@ export default defineConfig((ctx) => {
       https: false,
       open: false, // opens browser window automatically
       port: port,
+      strictPort: true, // never move to another port: CORS only allows CLIENT_URL
       host: '0.0.0.0',
     },
 

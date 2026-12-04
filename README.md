@@ -18,17 +18,21 @@ DeepNotes is an open source, end-to-end encrypted infinite canvas tool with deep
 You need Node.js 22 (newer versions don't work yet), pnpm 9 and Docker.
 
 ```console
-git clone https://github.com/DeepNotesApp/DeepNotes && cd DeepNotes && cp template.env .env && corepack enable && pnpm install && pnpm run repo:build && docker compose up -d
+git clone https://github.com/DeepNotesApp/DeepNotes && cd DeepNotes && corepack enable && pnpm install && pnpm run dev
 ```
 
 (On Windows, use WSL or Git Bash to run the commands above)
 
-1. Run `pnpm run dev` to start the four Workers (`wrangler dev`, ports 3000, 3001, 3002 and 3004). Each reads its settings from a `.dev.vars` file in its folder; `apps/*-worker/Dockerfile` shows which variables each one needs.
-2. Run one of these commands to start the frontend server:
-   - `pnpm run spa:dev` to start the Single Page Application app.
-   - `pnpm run ssr:dev` to start the Server Side Rendered app.
+`pnpm run dev` does the rest, and is safe to run again:
 
-(You must access the app through `http://localhost:60379` by default. Other URLs won't work. You can configure the host and ports in the `.env` file.)
+- creates `.env` from `template.env` and each Worker's `.dev.vars` from `.env` (a `.dev.vars` you edited by hand is left alone);
+- starts Postgres with Docker and waits for it (`--no-db` skips this, to use your own database set in `.env`);
+- builds the workspace packages;
+- runs the four Workers (`wrangler dev`, ports 3000, 3001, 3002 and 3004) and the frontend (`quasar dev -m spa`).
+
+Open `http://localhost:60379` (the `CLIENT_URL` in `.env`). Other URLs won't work: the Workers only allow that origin. Ctrl+C stops everything.
+
+To run only a part, use `pnpm run workers:dev` or `pnpm run spa:dev`.
 
 ## Hosting
 
