@@ -79,10 +79,10 @@ async function run(name, test) {
     console.log('FAIL', step, '-', error.message.split('\n')[0]);
     console.log('     url:', current?.url());
     await current
-      ?.screenshot({ path: `/output/${name}-failure.png` })
+      ?.screenshot({ path: `${OUTPUT_DIR}/${name}-failure.png` })
       .catch(() => {});
     process.exitCode = 1;
-    fs.writeFileSync(`/output/${name}-trace.log`, trace.join('\n'));
+    fs.writeFileSync(`${OUTPUT_DIR}/${name}-trace.log`, trace.join('\n'));
   }
 
   const counts = new Map();
