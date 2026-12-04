@@ -30,29 +30,169 @@ const VIEWPORT = { width: 1440, height: 900 };
 const SCALE = 2;
 const WEBP_QUALITY = 0.88;
 
-// One page is built through the real interface, then photographed in several
-// views. Positions are in page pixels of the VIEWPORT, with the right panel
-// closed (the canvas then spans from the left sidebar's edge to the right).
-const PAGE_TITLE = 'Product roadmap';
-const NOTES = [
-  { x: 840, y: 300, text: 'Product roadmap' },
-  { x: 520, y: 470, text: 'Research' },
-  { x: 840, y: 520, text: 'Design' },
-  { x: 1160, y: 470, text: 'Build' },
-  { x: 840, y: 700, text: 'Launch' },
-];
-const ARROWS = [
-  ['Product roadmap', 'Research'],
-  ['Product roadmap', 'Design'],
-  ['Product roadmap', 'Build'],
-  ['Design', 'Launch'],
-];
+// Three pages are built through the real interface, the way someone would use
+// the app: a product roadmap, a sprint board (notes nested in containers) and
+// research notes (formatted text). Each is photographed with the right panel
+// open and one note selected. Positions are in page pixels of the VIEWPORT;
+// the canvas is the area between the sidebars (x from 240 to 1140).
+//
+// A step is text to type, or { key } to press (Control+b is bold, "## " at the
+// start of a line makes a heading, "- " a list, "[ ] " a task, ``code`` and
+// ==highlight== work as in Markdown).
+const BOLD = { key: 'Control+b' };
+const ITALIC = { key: 'Control+i' };
+const ENTER = { key: 'Enter' };
+
+const PAGES = {
+  // The first page, kept as a favorite. Its notes lead to the other two pages.
+  a: {
+    title: 'Product roadmap',
+    favorite: true,
+    notes: [
+      { x: 690, y: 200, steps: ['# ', 'Product roadmap'] },
+      {
+        x: 400,
+        y: 420,
+        steps: [
+          '## ',
+          'Research',
+          ENTER,
+          '- ',
+          'Interview 12 users',
+          ENTER,
+          'Review competitors',
+        ],
+      },
+      {
+        x: 690,
+        y: 440,
+        steps: [
+          '## ',
+          'Design',
+          ENTER,
+          'Wireframes and ',
+          BOLD,
+          'prototypes',
+          BOLD,
+          ' for ',
+          ITALIC,
+          'onboarding',
+          ITALIC,
+        ],
+      },
+      {
+        x: 990,
+        y: 420,
+        steps: [
+          '## ',
+          'Build',
+          ENTER,
+          '[ ] ',
+          'API',
+          ENTER,
+          'Web app',
+          ENTER,
+          'Mobile app',
+        ],
+      },
+      {
+        x: 690,
+        y: 700,
+        steps: ['## ', 'Launch', ENTER, 'Target: ', BOLD, 'June 12', BOLD],
+      },
+    ],
+    arrows: [
+      ['Product roadmap', 'Research'],
+      ['Product roadmap', 'Design'],
+      ['Product roadmap', 'Build'],
+      ['Design', 'Launch'],
+    ],
+    select: 'Product roadmap',
+  },
+
+  // Made from the note "Build" of page A
+  b: {
+    title: 'Sprint board',
+    from: { page: 'a', note: 'Build' },
+    // Columns are containers, each holding a note written inside it
+    // (A note written inside a container takes plain text only: no lists)
+    columns: [
+      { x: 420, y: 220, title: 'To do', steps: ['Write onboarding copy'] },
+      {
+        x: 690,
+        y: 220,
+        title: 'Doing',
+        color: 8, // blue
+        steps: ['Design pricing page'],
+      },
+      { x: 960, y: 220, title: 'Done', steps: ['Ship the landing page'] },
+    ],
+    select: 'Doing',
+  },
+
+  // Made from the note "Research" of page A
+  c: {
+    title: 'Research notes',
+    from: { page: 'a', note: 'Research' },
+    notes: [
+      { x: 690, y: 200, steps: ['# ', 'Interview takeaways'] },
+      {
+        x: 420,
+        y: 430,
+        steps: [
+          '## ',
+          'Pain points',
+          ENTER,
+          '- ',
+          BOLD,
+          'Onboarding',
+          BOLD,
+          ' feels long',
+          ENTER,
+          'Notes get lost in long lists',
+        ],
+      },
+      {
+        x: 960,
+        y: 430,
+        steps: [
+          '## ',
+          'Quote',
+          ENTER,
+          ITALIC,
+          '"I never know where I saved it"',
+          ITALIC,
+          ENTER,
+          'Wants ==one place== for everything',
+        ],
+      },
+      {
+        x: 690,
+        y: 680,
+        steps: [
+          '## ',
+          'Next steps',
+          ENTER,
+          '[ ] ',
+          'Prototype a search bar',
+          ENTER,
+          'Goal: `time to find` under 10s',
+        ],
+      },
+    ],
+    arrows: [
+      ['Interview takeaways', 'Pain points'],
+      ['Interview takeaways', 'Quote'],
+      ['Pain points', 'Next steps'],
+    ],
+    select: 'Interview takeaways',
+  },
+};
 
 const VIEWS = [
-  // The canvas alone
-  { name: 'canvas', rightPanel: false },
-  // A selected note, with its properties on the right
-  { name: 'notes', rightPanel: true, select: 'Product roadmap' },
+  { name: 'canvas', page: 'a' },
+  { name: 'notes', page: 'c' },
+  { name: 'boards', page: 'b' },
 ];
 
 const account = {
@@ -182,30 +322,124 @@ run('screenshots', async ({ openPage, check }) => {
 
   const manifest = [];
 
-  await check('build the page', async () => {
+  const urls = {};
+  const world = page.locator('.display-world');
+  const emptySpot = () => page.mouse.click(VIEWPORT.width - 40, 780);
+
+  async function writeNote(x, y, steps) {
+    // The first double click creates the note, the second one starts editing
+    await page.mouse.dblclick(x, y);
+    await page.waitForTimeout(1500);
+    await page.mouse.dblclick(x, y);
+    await page.waitForTimeout(800);
+
+    for (const step of steps) {
+      if (typeof step === 'string') {
+        await page.keyboard.type(step, { delay: 20 });
+      } else {
+        await page.keyboard.press(step.key);
+      }
+    }
+
+    // Long enough for the update to be sent and flushed to the database
+    await page.waitForTimeout(7000);
+    await emptySpot();
+    await page.waitForTimeout(500);
+  }
+
+  async function openNewPageFrom(spec) {
+    if (page.url() !== urls[spec.from.page]) {
+      await page.goto(urls[spec.from.page], { waitUntil: 'networkidle' });
+      await world.first().waitFor({ state: 'attached' });
+      await page.waitForTimeout(1500);
+    }
+
+    const before = page.url();
+
+    // "Create new page" on a note makes a page below it and opens it
+    await world.getByText(spec.from.note, { exact: true }).first().click();
+    await page.waitForTimeout(800);
+    await page.locator('.new-page-button').first().click();
+    await page.waitForURL((url) => url.toString() !== before, {
+      timeout: 30000,
+    });
+    await world.first().waitFor({ state: 'attached' });
+    await page.waitForTimeout(1500);
+    await page.getByLabel('Relative title').fill(spec.title);
+    await page.waitForTimeout(800);
+  }
+
+  async function buildNotesAndArrows(spec) {
+    for (const note of spec.notes) {
+      await writeNote(note.x, note.y, note.steps);
+    }
+
+    for (const [from, to] of spec.arrows) {
+      await createArrow(page, from, to);
+    }
+
+    await emptySpot();
+  }
+
+  await check('build the roadmap page', async () => {
     await dismissTutorial(page);
+    await setRightPanel(page, true);
 
     // Name the page and make it a favorite, so the sidebar has something in it
-    await page.getByLabel('Relative title').fill(PAGE_TITLE);
+    await page.getByLabel('Relative title').fill(PAGES.a.title);
     await page.waitForTimeout(800);
     await page.getByText('Add to favorites').click();
     await page.waitForTimeout(800);
 
-    await setRightPanel(page, false);
-
-    for (const note of NOTES) {
-      await createNote(page, note.x, note.y, note.text);
-    }
-
-    for (const [from, to] of ARROWS) {
-      await createArrow(page, from, to);
-    }
-
-    await page.mouse.click(VIEWPORT.width - 40, 140);
+    await buildNotesAndArrows(PAGES.a);
     await expectNotes(
       page,
-      NOTES.map((note) => note.text),
+      PAGES.a.notes.map((note) => note.steps[1]),
     );
+
+    urls.a = page.url();
+  });
+
+  await check('build the sprint board', async () => {
+    await openNewPageFrom(PAGES.b);
+
+    for (const column of PAGES.b.columns) {
+      await createNote(page, column.x, column.y, column.title);
+      await emptySpot();
+
+      // Make the note a container, then write a note inside it
+      const title = world.getByText(column.title, { exact: true }).first();
+      await title.click();
+      await page.waitForTimeout(500);
+      await page.locator('.container-checkbox').click();
+      await page.waitForTimeout(1000);
+
+      if (column.color != null) {
+        await page.locator('.color-picker').first().click();
+        await page.locator('.q-menu .color-square').nth(column.color).click();
+        await page.waitForTimeout(500);
+      }
+
+      await emptySpot();
+
+      const box = await title.boundingBox();
+      await writeNote(column.x, box.y + 85, column.steps);
+    }
+
+    await expectNotes(
+      page,
+      PAGES.b.columns.map((column) => column.title),
+    );
+
+    urls.b = page.url();
+  });
+
+  await check('build the research notes', async () => {
+    await openNewPageFrom(PAGES.c);
+    await buildNotesAndArrows(PAGES.c);
+    await expectNotes(page, ['Interview takeaways', 'Pain points', 'Quote']);
+
+    urls.c = page.url();
   });
 
   for (const theme of THEMES) {
@@ -215,19 +449,22 @@ run('screenshots', async ({ openPage, check }) => {
 
     for (const view of VIEWS) {
       await check(`capture "${view.name}" (${theme})`, async () => {
-        await setRightPanel(page, view.rightPanel);
+        const spec = PAGES[view.page];
 
-        // Select nothing, or the note this view is about
-        await page.mouse.click(VIEWPORT.width - 40, 140);
-
-        if (view.select) {
-          await page
-            .locator('.display-world')
-            .getByText(view.select, { exact: true })
-            .first()
-            .click();
-          await page.waitForTimeout(800);
+        // setTheme reloaded whichever page was open: go to the one of the view
+        if (page.url() !== urls[view.page]) {
+          await page.goto(urls[view.page], { waitUntil: 'networkidle' });
+          await world.first().waitFor({ state: 'attached' });
+          await page.addStyleTag({ content: STILL_CSS });
+          await dismissTutorial(page);
         }
+
+        await setRightPanel(page, true);
+
+        // Select nothing, then the note this view is about
+        await emptySpot();
+        await world.getByText(spec.select, { exact: true }).first().click();
+        await page.waitForTimeout(800);
 
         await capture(page, view, theme, manifest);
       });
