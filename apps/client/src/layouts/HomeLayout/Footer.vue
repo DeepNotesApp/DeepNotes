@@ -1,136 +1,150 @@
 <template>
-  <q-footer
-    style="
-      background-color: var(--card);
-      border-top: 1px solid
-        color-mix(in srgb, var(--foreground) 15%, transparent);
-    "
-  >
+  <q-footer class="footer">
     <ResponsiveContainer>
-      <Gap style="height: 64px" />
+      <div class="grid">
+        <div class="brand">
+          <router-link
+            :to="{ name: 'home' }"
+            class="logo"
+          >
+            <BrandLogo :size="24" />
 
-      <div class="row">
-        <div
-          class="footer-section col-12 col-md-3"
-          style="margin-top: -2px"
-        >
-          <router-link :to="{ name: 'home' }">
-            <div
-              class="footer-header"
-              style="display: flex; align-items: center"
+            DeepNotes
+          </router-link>
+
+          <p class="copyright">
+            © {{ new Date().getFullYear() }} DeepNotes<br />
+            <a
+              class="mail"
+              href="mailto:contact@deepnotes.app"
+              >contact@deepnotes.app</a
             >
-              <BrandLogo :size="28" />
-
-              <Gap style="width: 4px" />
-
-              <div style="color: var(--foreground); font-size: 17px">
-                DeepNotes
-              </div>
-            </div>
-          </router-link>
+          </p>
         </div>
 
-        <div class="footer-section col-4 col-md-3">
-          <div class="footer-header">Product</div>
+        <nav
+          v-for="column in COLUMNS"
+          :key="column.title"
+          class="column"
+        >
+          <h3>{{ column.title }}</h3>
 
-          <router-link
-            :to="{ name: 'pricing' }"
-            class="footer-item"
+          <template
+            v-for="link in column.links"
+            :key="link.label"
           >
-            Pricing
-          </router-link>
+            <router-link
+              v-if="'to' in link"
+              :to="{ name: link.to }"
+            >
+              {{ link.label }}
+            </router-link>
 
-          <router-link
-            :to="{ name: 'whitepaper' }"
-            class="footer-item"
-          >
-            Whitepaper
-          </router-link>
-
-          <router-link
-            :to="{ name: 'help' }"
-            class="footer-item"
-          >
-            Help
-          </router-link>
-        </div>
-
-        <div class="footer-section col-4 col-md-3">
-          <div class="footer-header">Socials</div>
-
-          <a
-            class="footer-item"
-            href="https://discord.gg/UaF2gPTUPh"
-          >
-            Discord
-          </a>
-
-          <a
-            class="footer-item"
-            href="https://www.reddit.com/r/DeepNotesApp/"
-          >
-            Reddit
-          </a>
-
-          <a
-            class="footer-item"
-            href="https://github.com/DeepNotesApp/DeepNotes"
-          >
-            GitHub
-          </a>
-        </div>
-
-        <div class="footer-section col-4 col-md-3">
-          <div class="footer-header">Legal</div>
-
-          <router-link
-            :to="{ name: 'privacy-policy' }"
-            class="footer-item"
-          >
-            Privacy policy
-          </router-link>
-
-          <router-link
-            :to="{ name: 'terms-of-service' }"
-            class="footer-item"
-          >
-            Terms of service
-          </router-link>
-        </div>
+            <a
+              v-else
+              class="external"
+              :href="link.href"
+            >
+              {{ link.label }}
+            </a>
+          </template>
+        </nav>
       </div>
-
-      <Gap style="height: 100px" />
-
-      <q-separator />
-
-      <Gap style="height: 20px" />
-
-      <div style="font-size: 13px; text-align: center">
-        @ {{ new Date().getFullYear() }} DeepNotes |
-        <a href="mailto:contact@deepnotes.app">contact@deepnotes.app</a>
-      </div>
-
-      <Gap style="height: 20px" />
     </ResponsiveContainer>
   </q-footer>
 </template>
 
+<script setup lang="ts">
+const COLUMNS = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'Pricing', to: 'pricing' },
+      { label: 'Whitepaper', to: 'whitepaper' },
+      { label: 'Help', to: 'help' },
+    ],
+  },
+  {
+    title: 'Community',
+    links: [
+      { label: 'Discord', href: 'https://discord.gg/UaF2gPTUPh' },
+      { label: 'Reddit', href: 'https://www.reddit.com/r/DeepNotesApp/' },
+      { label: 'GitHub', href: 'https://github.com/DeepNotesApp/DeepNotes' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Privacy policy', to: 'privacy-policy' },
+      { label: 'Terms of service', to: 'terms-of-service' },
+    ],
+  },
+];
+</script>
+
 <style scoped>
-.footer-section {
-  margin-bottom: 48px;
+.footer {
+  border-top: 1px solid var(--border);
+  background-color: var(--background);
+  color: var(--foreground);
 }
-.footer-header {
-  font-weight: bold;
-  font-size: 15px;
-}
-.footer-item {
-  display: block;
 
-  margin-top: 6px;
-
-  color: var(--muted-foreground) !important;
+.grid {
+  display: grid;
+  gap: 40px 24px;
+  padding: 56px 0 48px;
+  grid-template-columns: repeat(3, 1fr);
 }
-.footer-item:hover {
-  color: var(--foreground) !important;
+.brand {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: 2fr repeat(3, 1fr);
+  }
+  .brand {
+    grid-column: auto;
+  }
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.copyright {
+  margin: 12px 0 0;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+.column h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mail {
+  color: var(--muted-foreground);
+}
+.mail:hover {
+  color: var(--foreground);
+}
+
+.column a {
+  color: var(--muted-foreground);
+}
+.column a:hover {
+  color: var(--foreground);
 }
 </style>

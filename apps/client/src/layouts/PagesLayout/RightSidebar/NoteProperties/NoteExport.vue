@@ -1,5 +1,5 @@
 <template>
-  <div style="padding: 20px; display: flex; flex-direction: column">
+  <PanelSection>
     <DeepBtn
       label="Export"
       icon="mdi-export"
@@ -12,7 +12,7 @@
         style="width: 244px"
         auto-close
       >
-        <q-list class="bg-primary">
+        <q-list>
           <q-item
             clickable
             @click="copyAsMarkdown({ includeDescendants: false })"
@@ -71,7 +71,7 @@
         </q-list>
       </q-menu>
     </DeepBtn>
-  </div>
+  </PanelSection>
 </template>
 
 <script setup lang="ts">
@@ -83,6 +83,8 @@ import type { Page } from 'src/code/pages/page/page';
 import { handleError } from 'src/code/utils/misc';
 import TurndownService from 'turndown';
 import type { Ref } from 'vue';
+
+import PanelSection from '../PanelSection.vue';
 
 const page = inject<Ref<Page>>('page')!;
 

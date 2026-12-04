@@ -22,15 +22,13 @@
         >
           <Gap style="height: 130px" />
 
-          <div style="font-size: 40px; font-weight: bold; text-align: center">
-            Whitepaper
-          </div>
+          <h1 class="display-title">Whitepaper</h1>
 
           <Gap style="height: 70px" />
 
           <div
             v-html="html"
-            style="font-size: 16px"
+            class="prose"
           ></div>
 
           <Gap style="height: 140px" />

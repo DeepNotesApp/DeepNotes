@@ -24,11 +24,7 @@
               $route.path.startsWith('/account/'))
           "
         >
-          <ToolbarBtn
-            icon="mdi-menu"
-            icon-size="32px"
-            btn-size="46px"
-          >
+          <ToolbarBtn icon="mdi-menu">
             <q-menu
               anchor="bottom left"
               self="top left"
@@ -55,14 +51,14 @@
             :to="{ name: 'home' }"
             style="display: flex; align-items: center"
           >
-            <BrandLogo :size="36" />
+            <BrandLogo :size="28" />
 
             <div style="width: 8px"></div>
 
             <div
               style="
-                font-size: 20px;
-                font-weight: bold;
+                font-size: 17px;
+                font-weight: 600;
                 color: var(--foreground);
                 position: relative;
                 letter-spacing: -0.01em;
@@ -76,50 +72,17 @@
         <!-- Center buttons -->
 
         <template v-if="uiStore().width >= BREAKPOINT_LG_MIN">
-          <Gap style="width: 32px" />
+          <Gap style="width: 24px" />
 
-          <DeepBtn
-            label="Pricing"
-            flat
-            class="toolbar-btn"
-            :to="{ name: 'pricing' }"
-            :style="{
-              'background-color':
-                $route.name === 'pricing'
-                  ? 'color-mix(in srgb, var(--foreground) 15%, transparent)'
-                  : undefined,
-            }"
-          />
-
-          <Gap style="width: 12px" />
-
-          <DeepBtn
-            label="Whitepaper"
-            flat
-            class="toolbar-btn"
-            :to="{ name: 'whitepaper' }"
-            :style="{
-              'background-color':
-                $route.name === 'whitepaper'
-                  ? 'color-mix(in srgb, var(--foreground) 15%, transparent)'
-                  : undefined,
-            }"
-          />
-
-          <Gap style="width: 12px" />
-
-          <DeepBtn
-            label="Help"
-            flat
-            class="toolbar-btn"
-            :to="{ name: 'help' }"
-            :style="{
-              'background-color':
-                $route.name === 'help'
-                  ? 'color-mix(in srgb, var(--foreground) 15%, transparent)'
-                  : undefined,
-            }"
-          />
+          <router-link
+            v-for="item in NAV"
+            :key="item.name"
+            :to="{ name: item.name }"
+            class="nav-link"
+            :class="{ active: $route.name === item.name }"
+          >
+            {{ item.label }}
+          </router-link>
         </template>
 
         <q-space />
@@ -129,7 +92,7 @@
           <ThemeToggle />
 
           <template #placeholder>
-            <div style="width: 40px; height: 40px"></div>
+            <div style="width: 36px; height: 36px"></div>
           </template>
         </q-no-ssr>
 
@@ -154,6 +117,12 @@ import type { ComponentPublicInstance } from 'vue';
 import RightButtons from './RightButtons/RightButtons.vue';
 import RightMenu from './RightButtons/RightMenu.vue';
 
+const NAV = [
+  { name: 'pricing', label: 'Pricing' },
+  { name: 'whitepaper', label: 'Whitepaper' },
+  { name: 'help', label: 'Help' },
+];
+
 const headerRef = ref<ComponentPublicInstance>();
 
 useResizeObserver(
@@ -163,3 +132,20 @@ useResizeObserver(
   },
 );
 </script>
+
+<style scoped>
+.nav-link {
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 500;
+}
+.nav-link:hover {
+  background: var(--hover);
+  color: var(--foreground);
+}
+.nav-link.active {
+  color: var(--foreground);
+}
+</style>

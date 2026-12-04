@@ -1,9 +1,7 @@
 <template>
   <q-page style="font-size: 16px; margin-top: 150px; margin-bottom: 150px">
     <ResponsiveContainer style="max-width: 1000px">
-      <h1 style="font-size: 32px; font-weight: bold; margin: 0">
-        Comparing Obsidian and DeepNotes
-      </h1>
+      <h1 class="display-title left">Comparing Obsidian and DeepNotes</h1>
 
       <Gap style="height: 4px" />
 
@@ -18,7 +16,7 @@
 
       <Gap style="height: 56px" />
 
-      <div style="max-width: 600px">
+      <div class="prose">
         <p>
           <b>Obsidian</b> is a note-taking application first released by Shida
           Li and Erica Xu in 2020 that works with Markdown files. It is similar
@@ -197,7 +195,7 @@
 
       <Gap style="height: 48px" />
 
-      <h2 style="font-size: 28px; font-weight: bold">Conclusion</h2>
+      <h2>Conclusion</h2>
 
       <Gap style="height: 16px" />
 

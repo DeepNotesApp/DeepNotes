@@ -1,72 +1,7 @@
 <template>
-  <q-list v-if="!uiStore().rightSidebarExpanded">
-    <MiniSidebarBtn
-      tooltip="Backward"
-      icon="mdi-arrow-left-thick"
-      :active="arrow.react.collab.sourceHead === 'open'"
-      :disable="page.react.readOnly"
-      @click="
-        changeProp(arrow.react.collab.sourceHead !== 'open', (arrow, value) => {
-          arrow.react.collab.sourceHead = value ? 'open' : 'none';
-        })
-      "
-    />
-
-    <MiniSidebarBtn
-      tooltip="Swap"
-      icon="mdi-cached"
-      :disable="page.react.readOnly"
-      @click="swapArrowheads"
-    />
-
-    <MiniSidebarBtn
-      tooltip="Forward"
-      icon="mdi-arrow-right-thick"
-      :active="arrow.react.collab.targetHead === 'open'"
-      :disable="page.react.readOnly"
-      @click="
-        changeProp(arrow.react.collab.targetHead !== 'open', (arrow, value) => {
-          arrow.react.collab.targetHead = value ? 'open' : 'none';
-        })
-      "
-    />
-
-    <q-separator />
-
-    <MiniSidebarBtn
-      tooltip="Dashed"
-      icon="mdi-dots-horizontal"
-      :active="arrow.react.collab.bodyStyle === 'dashed'"
-      :disable="page.react.readOnly"
-      @click="
-        changeProp(
-          arrow.react.collab.bodyStyle !== 'dashed',
-          (arrow, value) => {
-            arrow.react.collab.bodyStyle = value ? 'dashed' : 'solid';
-          },
-        )
-      "
-    />
-
-    <q-separator />
-
-    <ColorPalette
-      type="arrows"
-      orientation="vertical"
-      :split="2"
-      style="margin: 6px; width: 44px"
-      :disable="page.react.readOnly"
-      @select="
-        changeProp($event, (arrow, value) => {
-          arrow.react.collab.color = value;
-        })
-      "
-    />
-  </q-list>
-
-  <div v-else>
-    <div style="padding: 20px; display: flex; flex-direction: column">
-      <div class="display: flex">
+  <div>
+    <PanelSection title="Anchors">
+      <div style="display: flex">
         <div style="flex: 1">
           <q-select
             label="Source anchor"
@@ -91,7 +26,7 @@
           />
         </div>
 
-        <Gap style="width: 16px" />
+        <Gap style="width: 8px" />
 
         <div style="flex: 1">
           <q-select
@@ -117,12 +52,10 @@
           />
         </div>
       </div>
-    </div>
+    </PanelSection>
 
-    <q-separator />
-
-    <div style="padding: 20px; display: flex; flex-direction: column">
-      <div class="display: flex">
+    <PanelSection title="Heads">
+      <div style="display: flex">
         <div style="flex: 1">
           <q-select
             label="Source head"
@@ -144,7 +77,7 @@
           />
         </div>
 
-        <Gap style="width: 16px" />
+        <Gap style="width: 8px" />
 
         <div style="flex: 1">
           <q-select
@@ -168,20 +101,16 @@
         </div>
       </div>
 
-      <Gap style="height: 16px" />
-
       <DeepBtn
         label="Swap arrowheads"
         icon="mdi-cached"
         color="primary"
         @click="swapArrowheads"
       />
-    </div>
+    </PanelSection>
 
-    <q-separator />
-
-    <div style="padding: 20px; display: flex; flex-direction: column">
-      <div class="display: flex">
+    <PanelSection title="Body">
+      <div style="display: flex">
         <div style="flex: 1">
           <q-select
             label="Body type"
@@ -203,7 +132,7 @@
           />
         </div>
 
-        <Gap style="width: 16px" />
+        <Gap style="width: 8px" />
 
         <div style="flex: 1">
           <q-select
@@ -226,30 +155,22 @@
           />
         </div>
       </div>
-    </div>
+    </PanelSection>
 
-    <q-separator />
+    <PanelSection title="Color">
+      <ColorPicker
+        type="arrows"
+        :model-value="arrow.react.collab.color"
+        :disable="page.react.readOnly"
+        @select="
+          changeProp($event, (arrow, value) => {
+            arrow.react.collab.color = value;
+          })
+        "
+      />
+    </PanelSection>
 
-    <div style="padding: 20px">
-      <div style="display: flex; justify-content: center">
-        <ColorPalette
-          type="arrows"
-          orientation="horizontal"
-          :split="2"
-          :disable="page.react.readOnly"
-          style="width: 160px"
-          @select="
-            changeProp($event, (arrow, value) => {
-              arrow.react.collab.color = value;
-            })
-          "
-        />
-      </div>
-    </div>
-
-    <q-separator />
-
-    <div style="padding: 20px; display: flex; flex-direction: column">
+    <PanelSection>
       <DeepBtn
         label="Copy link to this arrow"
         icon="mdi-content-copy"
@@ -268,8 +189,6 @@
         "
       />
 
-      <Gap style="height: 12px" />
-
       <DeepBtn
         label="Set as default arrow style"
         icon="mdi-content-save"
@@ -277,7 +196,7 @@
         :disable="page.react.readOnly"
         @click="setAsDefault()"
       />
-    </div>
+    </PanelSection>
 
     <template
       v-if="
@@ -285,9 +204,7 @@
         page.collab.store.arrows[arrow.id]?.editedAt != null
       "
     >
-      <q-separator />
-
-      <div style="padding: 16px 20px; display: flex; flex-direction: column">
+      <PanelSection class="meta">
         <div v-if="page.collab.store.arrows[arrow.id]?.createdAt != null">
           <b>Created at: </b>
           <span style="font-size: 13px">
@@ -311,7 +228,7 @@
             }}
           </span>
         </div>
-      </div>
+      </PanelSection>
     </template>
   </div>
 </template>
@@ -324,8 +241,11 @@ import type { Page } from 'src/code/pages/page/page';
 import type { ISerialArrowInput } from 'src/code/pages/serialization';
 import { ISerialArrow } from 'src/code/pages/serialization';
 import { handleError } from 'src/code/utils/misc';
+import ColorPicker from 'src/components/ColorPicker.vue';
 import type { Ref } from 'vue';
 import { yXmlFragmentToProsemirrorJSON } from 'y-prosemirror';
+
+import PanelSection from './PanelSection.vue';
 
 const page = inject<Ref<Page>>('page')!;
 

@@ -5,7 +5,8 @@ const { chromium } = require('playwright');
 
 // E2E_BASE points the test at a deployed copy (staging)
 const BASE = process.env.E2E_BASE ?? 'http://localhost:3003';
-const STATE_FILE = '/output/state.json';
+const OUTPUT_DIR = process.env.E2E_OUTPUT_DIR ?? '/output';
+const STATE_FILE = OUTPUT_DIR + '/state.json';
 
 const readState = () => JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
 const writeState = (state) =>
@@ -121,10 +122,7 @@ async function logIn(page, { email, password }) {
 async function expectNotes(page, notes) {
   for (const note of notes) {
     // Not an exact match: someone's cursor label may be inside the note
-    await page
-      .getByText(note)
-      .first()
-      .waitFor({ timeout: 60000 });
+    await page.getByText(note).first().waitFor({ timeout: 60000 });
   }
 }
 
@@ -139,8 +137,53 @@ async function createNote(page, x, y, text) {
   await page.waitForTimeout(7000);
 }
 
+// Drags from the arrow handle of the note showing `from` toward the note showing
+// `to`. Texts are looked up inside the canvas, so the sidebar's page titles
+// cannot be mistaken for notes.
+async function createArrow(page, from, to) {
+  const world = page.locator('.display-world');
+  const fromNote = world.getByText(from, { exact: true }).first();
+
+  await fromNote.click();
+  await page.waitForTimeout(400);
+
+  const a = await fromNote.boundingBox();
+  const b = await world.getByText(to, { exact: true }).first().boundingBox();
+  const ax = a.x + a.width / 2;
+  const ay = a.y + a.height / 2;
+  const bx = b.x + b.width / 2;
+  const by = b.y + b.height / 2;
+
+  // The four handles sit around the note: use the one facing the target
+  const handles = await page.locator('.note-arrow-handle').evaluateAll((els) =>
+    els.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    }),
+  );
+  const facing = (h) => (h.x - ax) * (bx - ax) + (h.y - ay) * (by - ay);
+  const handle = handles.sort((h1, h2) => facing(h2) - facing(h1))[0];
+
+  if (handle == null) {
+    throw new Error(`No arrow handle on the note "${from}"`);
+  }
+
+  await page.mouse.move(handle.x, handle.y);
+  await page.mouse.down();
+  for (let step = 1; step <= 12; step++) {
+    await page.mouse.move(
+      handle.x + ((bx - handle.x) * step) / 12,
+      handle.y + ((by - handle.y) * step) / 12,
+    );
+    await page.waitForTimeout(30);
+  }
+  await page.mouse.up();
+  await page.waitForTimeout(700);
+}
+
 module.exports = {
   BASE,
+  createArrow,
   createNote,
   expectNotes,
   logIn,

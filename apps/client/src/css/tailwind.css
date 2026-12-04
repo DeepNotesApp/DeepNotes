@@ -58,6 +58,12 @@
 }
 
 @layer base {
+  /* Links are the accent color unless something says otherwise: any rule of
+     the components (or a utility class) wins over this layer */
+  a {
+    color: var(--link);
+  }
+
   /* What shadcn-vue components assume from a reset */
   [data-slot] {
     border-color: var(--border);

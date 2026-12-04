@@ -1,7 +1,14 @@
 <template>
   <q-page>
-    <ResponsiveContainer style="padding: 150px 32px">
-      <div style="margin: 0px auto; max-width: 270px">
+    <ResponsiveContainer style="padding: 96px 32px">
+      <div style="margin: 0px auto; max-width: 320px">
+        <h1
+          class="display-title"
+          style="margin-bottom: 28px; font-size: 1.75rem"
+        >
+          Log in
+        </h1>
+
         <q-form>
           <Standard v-if="authType === 'standard'" />
           <Authenticator v-else-if="authType === 'authenticator'" />

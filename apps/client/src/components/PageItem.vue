@@ -8,7 +8,7 @@
       :data-page-id="pageId"
       clickable
       active-class="bg-secondary"
-      v-ripple
+      class="page-item"
       @click="
         internals.pages.goToPage(pageId, {
           openInNewTab: isCtrlDown($event as MouseEvent),
@@ -41,3 +41,20 @@ defineProps<{
   prefer: 'relative' | 'absolute';
 }>();
 </script>
+
+<style>
+/* The row's options button shows on hover (or focus), unless the device has no hover */
+.page-item .page-options {
+  opacity: 0;
+}
+.page-item:hover .page-options,
+.page-item:focus-within .page-options,
+.page-item .page-options[aria-expanded='true'] {
+  opacity: 1;
+}
+@media (hover: none) {
+  .page-item .page-options {
+    opacity: 1;
+  }
+}
+</style>

@@ -2,38 +2,60 @@
   <q-drawer
     :model-value="uiStore().leftSidebarExpanded"
     side="left"
-    bordered
     no-swipe-open
     no-swipe-close
     no-swipe-backdrop
     behavior="desktop"
     :width="uiStore().leftSidebarWidth"
-    style="
-      display: flex;
-      flex-direction: column;
-      background-color: var(--sidebar);
-    "
   >
-    <div
-      class="resize-handle"
-      @pointerdown="resizeLeftSidebar"
-      @dblclick="() => uiStore().resetLeftSidebarWidth()"
-    ></div>
+    <div class="column">
+      <div
+        class="resize-handle"
+        @pointerdown="resizeLeftSidebar"
+        @dblclick="() => uiStore().resetLeftSidebarWidth()"
+      ></div>
 
-    <CurrentPath />
+      <header class="brand">
+        <a
+          class="home-link"
+          :href="multiModePath('/')"
+        >
+          <BrandLogo :size="22" />
 
-    <RecentPages />
+          DeepNotes
+        </a>
+      </header>
 
-    <FavoritePages />
+      <div class="sections">
+        <FavoritePages />
 
-    <SelectedPages />
+        <RecentPages />
+
+        <SelectedPages />
+      </div>
+
+      <footer class="footer">
+        <q-item
+          clickable
+          :disable="!uiStore().loggedIn"
+          @click="$q.dialog({ component: PagesSettingsDialog })"
+        >
+          <q-item-section avatar>
+            <q-icon name="mdi-cog" />
+          </q-item-section>
+
+          <q-item-section>Groups and invitations</q-item-section>
+        </q-item>
+      </footer>
+    </div>
   </q-drawer>
 </template>
 
 <script setup lang="ts">
 import { listenPointerEvents } from '@stdlib/misc';
+import { multiModePath } from 'src/code/utils/misc';
 
-import CurrentPath from './CurrentPath.vue';
+import PagesSettingsDialog from '../MainToolbar/PagesSettingsDialog/PagesSettingsDialog.vue';
 import FavoritePages from './FavoritePages.vue';
 import RecentPages from './RecentPages.vue';
 import SelectedPages from './SelectedPages.vue';
@@ -47,29 +69,54 @@ function resizeLeftSidebar(event: PointerEvent) {
 }
 </script>
 
-<style scoped lang="scss">
-.q-drawer-container :deep() {
-  .q-drawer {
-    border-right: 1px solid
-      color-mix(in srgb, var(--foreground) 12%, transparent) !important;
-  }
+<style scoped>
+.column {
+  border-right: 1px solid var(--sidebar-border);
+  background-color: var(--sidebar);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 8px 0 12px;
+}
+
+.home-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.sections {
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-top: 4px;
+}
+
+.footer {
+  padding: 8px;
+  border-top: 1px solid var(--sidebar-border);
 }
 
 .resize-handle {
   position: absolute;
   top: 0;
   bottom: 0;
-  right: -10px;
-  left: calc(100% + 1px);
+  right: -3px;
+  width: 6px;
   cursor: ew-resize;
-  z-index: 2147483647;
-
-  opacity: 0;
-  background-color: white;
-
-  transition: opacity 0.2s;
+  z-index: 1;
 }
 .resize-handle:hover {
-  opacity: 0.4;
+  background: var(--hover-strong);
 }
 </style>

@@ -1,0 +1,45 @@
+<template>
+  <q-list
+    dense
+    class="page-list"
+  >
+    <div
+      v-if="pageIds.length === 0"
+      class="empty"
+    >
+      {{ empty }}
+    </div>
+
+    <PageItem
+      v-for="pageId in pageIds"
+      :key="pageId"
+      icon
+      :page-id="pageId"
+      :active="pageId === internals.pages.react.pageId"
+      prefer="absolute"
+    >
+      <q-item-section side>
+        <PagePopupOptions :page-id="pageId" />
+      </q-item-section>
+    </PageItem>
+  </q-list>
+</template>
+
+<script setup lang="ts">
+import PageItem from 'src/components/PageItem.vue';
+import PagePopupOptions from 'src/components/PagePopupOptions.vue';
+
+defineProps<{
+  pageIds: string[];
+  // What to say when there is nothing to list
+  empty: string;
+}>();
+</script>
+
+<style scoped>
+.empty {
+  padding: 4px 8px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+</style>

@@ -1,5 +1,5 @@
 <template>
-  <div style="padding: 20px; display: flex; flex-direction: column">
+  <PanelSection title="Selection">
     <DeepBtn
       v-if="pageSelectionStore().selectedPages.has(page.id)"
       label="Deselect this page"
@@ -15,21 +15,21 @@
       @click="selectPage"
     />
 
-    <Gap style="height: 16px" />
-
     <DeepBtn
       label="Select linked pages"
       icon="mdi-selection-multiple"
       color="primary"
       @click="selectLinkedPages"
     />
-  </div>
+  </PanelSection>
 </template>
 
 <script setup lang="ts">
 import type { Page } from 'src/code/pages/page/page';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import type { Ref } from 'vue';
+
+import PanelSection from '../PanelSection.vue';
 
 const page = inject<Ref<Page>>('page')!;
 

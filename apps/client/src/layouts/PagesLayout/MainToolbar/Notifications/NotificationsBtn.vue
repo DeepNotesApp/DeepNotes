@@ -2,8 +2,6 @@
   <ToolbarBtn
     tooltip="Notifications"
     icon="mdi-bell"
-    icon-size="24px"
-    round
     :disable="!uiStore().loggedIn"
   >
     <NotificationsPopup />

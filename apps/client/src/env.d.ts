@@ -52,7 +52,6 @@ declare namespace NodeJS {
     POSTGRES_CA_CERTIFICATE: string;
     POSTGRES_SSL: string;
 
-
     SES_REGION: string;
     SES_ACCESS_KEY_ID: string;
     SES_SECRET_ACCESS_KEY: string;

@@ -1,14 +1,10 @@
 <template>
-  <div style="padding: 20px; display: flex; flex-direction: column">
-    Version history:
-
-    <Gap style="height: 8px" />
-
+  <PanelSection title="Version history">
     <Checklist
       style="
-        border-radius: 6px;
-        height: 220px;
-        background-color: var(--secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        height: 180px;
         overflow: auto;
       "
       :item-ids="snapshotInfos.map((snapshotInfo) => snapshotInfo.id)"
@@ -58,8 +54,6 @@
       </template>
     </Checklist>
 
-    <Gap style="height: 16px" />
-
     <DeepBtn
       label="Restore selected version"
       icon="mdi-restore"
@@ -68,8 +62,6 @@
       title="Backup the current version of the page manually"
       @click="() => restoreSnapshot(finalSelectedSnapshotIds[0])"
     />
-
-    <Gap style="height: 12px" />
 
     <DeepBtn
       :label="`Delete selected version${pluralS(
@@ -82,8 +74,6 @@
       @click="deleteSelectedSnapshots"
     />
 
-    <Gap style="height: 12px" />
-
     <DeepBtn
       label="Save current version"
       icon="mdi-content-save"
@@ -92,7 +82,7 @@
       title="Backup the current version of the page manually"
       @click="saveCurrentSnapshot"
     />
-  </div>
+  </PanelSection>
 </template>
 
 <script setup lang="ts">
@@ -106,6 +96,8 @@ import { groupMemberNames } from 'src/code/pages/computed/group-member-names';
 import type { Page } from 'src/code/pages/page/page';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
+
+import PanelSection from '../PanelSection.vue';
 
 const page = inject<Ref<Page>>('page')!;
 

@@ -1,13 +1,11 @@
 <template>
   <q-page>
     <ResponsiveContainer>
-      <Gap style="height: 130px" />
+      <Gap style="height: 96px" />
 
-      <div style="font-size: 45px; font-weight: bold; text-align: center">
-        Help
-      </div>
+      <h1 class="display-title">Help</h1>
 
-      <Gap style="height: 56px" />
+      <Gap style="height: 40px" />
 
       <ul class="question-list">
         <li>
@@ -73,7 +71,7 @@
 
       <Gap style="height: 80px" />
 
-      <div style="font-size: 16px">
+      <div class="prose centered">
         Have other questions? Feel free to reach out on our socials.<br />
         We are most active on
         <a href="https://discord.gg/UaF2gPTUPh"><b>Discord</b></a
@@ -93,13 +91,24 @@ useMeta(() => ({
 
 <style scoped lang="scss">
 .question-list {
-  padding-left: 48px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
 
-  font-size: 17px;
-  font-weight: bold;
+  > li {
+    border-bottom: 1px solid var(--border);
+  }
 
-  > li::marker {
-    font-size: 24px;
+  a {
+    display: block;
+    padding: 14px 4px;
+    color: var(--foreground);
+    font-weight: 500;
+  }
+  a:hover {
+    color: var(--link);
   }
 }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <div style="padding: 20px; display: flex; flex-direction: column">
+  <PanelSection title="Container">
     <div style="display: flex">
       <Checkbox
         label="Container"
@@ -32,7 +32,7 @@
         </TutorialTooltip>
       </Checkbox>
 
-      <Gap style="width: 16px" />
+      <Gap style="width: 8px" />
 
       <Checkbox
         label="Spatial"
@@ -45,8 +45,6 @@
         :disable="page.react.readOnly || !note.react.collab.container.enabled"
       />
     </div>
-
-    <Gap style="height: 16px" />
 
     <div style="display: flex">
       <Checkbox
@@ -64,7 +62,7 @@
         "
       />
 
-      <Gap style="width: 16px" />
+      <Gap style="width: 8px" />
 
       <Checkbox
         label="Stretch children"
@@ -83,8 +81,6 @@
       />
     </div>
 
-    <Gap style="height: 16px" />
-
     <Checkbox
       label="Wrap children"
       :model-value="note.react.collab.container.wrapChildren"
@@ -99,8 +95,6 @@
         note.react.collab.container.spatial
       "
     />
-
-    <Gap style="height: 16px" />
 
     <Checkbox
       label="Force color inheritance"
@@ -131,8 +125,6 @@
       "
     />
 
-    <Gap style="height: 16px" />
-
     <input
       ref="fileInput"
       style="display: none"
@@ -152,7 +144,7 @@
       color="primary"
       @click="importChildrenFromFiles"
     />
-  </div>
+  </PanelSection>
 </template>
 
 <script setup lang="ts">
@@ -162,6 +154,8 @@ import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
 import TutorialTooltip from 'src/components/TutorialTooltip.vue';
 import type { Ref } from 'vue';
+
+import PanelSection from '../PanelSection.vue';
 
 const page = inject<Ref<Page>>('page')!;
 

@@ -1,14 +1,12 @@
 <template>
-  <div class="display-btns">
-    <DisplayHorizontalPath />
+  <!-- Floating over the canvas; the page-wide chrome is in the top bar -->
+  <div class="display-ui">
+    <ToolbarContent />
 
-    <DisplayLeftBtns />
-    <DisplayRightBtns />
+    <CanvasControls />
 
     <DisplayFindAndReplace />
   </div>
-
-  <DisplayTopBtns />
 
   <DisplayMobileAltBtn />
   <DisplayUserAvatars />
@@ -16,28 +14,22 @@
 </template>
 
 <script setup lang="ts">
+import ToolbarContent from '../../MainToolbar/ToolbarContent.vue';
+import CanvasControls from './CanvasControls.vue';
 import DisplayBottomRight from './DisplayBottomRight.vue';
 import DisplayFindAndReplace from './DisplayFindAndReplace.vue';
-import DisplayHorizontalPath from './DisplayHorizontalPath.vue';
-import DisplayLeftBtns from './DisplayLeftBtns.vue';
 import DisplayMobileAltBtn from './DisplayMobileAltBtn.vue';
-import DisplayRightBtns from './DisplayRightBtns.vue';
-import DisplayTopBtns from './DisplayTopBtns.vue';
 import DisplayUserAvatars from './DisplayUserAvatars.vue';
 </script>
 
 <style lang="scss" scoped>
-.display-btns {
+.display-ui {
   position: absolute;
-
-  top: 50px;
+  top: 0;
   left: 0;
   right: 0;
+  bottom: 0;
 
   pointer-events: none;
-
-  @media (min-width: 840px) {
-    top: 0px;
-  }
 }
 </style>

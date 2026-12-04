@@ -169,10 +169,6 @@ h3 {
   color: var(--primary-foreground) !important;
 }
 
-.q-tooltip {
-  font-size: 12px;
-}
-
 .q-notifications__list {
   z-index: 2147483647;
 }
@@ -186,14 +182,6 @@ h3 {
 [disabled] *,
 .q-field--disabled * {
   cursor: auto !important;
-}
-
-.q-separator {
-  background-color: color-mix(
-    in srgb,
-    var(--foreground) 20%,
-    transparent
-  ) !important;
 }
 
 .q-field__label {
@@ -217,21 +205,5 @@ h3 {
 
 .q-item__section--side {
   min-width: 0px;
-}
-
-/* Scrollbars */
-
-::-webkit-scrollbar {
-  width: 15px;
-}
-::-webkit-scrollbar-track {
-  background: var(--card);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--secondary);
-  border: solid 1px var(--border);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--border);
 }
 </style>

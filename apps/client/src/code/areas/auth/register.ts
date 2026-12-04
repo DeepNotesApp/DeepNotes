@@ -73,7 +73,7 @@ export async function getRegistrationValues(input: {
     ),
     userEncryptedDefaultArrow: randomUserKeys.symmetricKeyring.encrypt(
       pack({
-        color: 'sky',
+        color: 'blue',
       } as ISerialArrowInput),
       {
         padding: true,

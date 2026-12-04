@@ -1,94 +1,28 @@
 <template>
-  <button
-    style="
-      background-color: transparent;
-
-      border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
-      border-radius: 8px;
-
-      padding: 2px;
-
-      display: flex;
-
-      cursor: pointer;
-
-      color: inherit;
-
-      position: relative;
-    "
-    @click="
-      $emit(
-        'update:modelValue',
-        modelValue === 'monthly' ? 'yearly' : 'monthly',
-      )
-    "
+  <div
+    class="toggle"
+    role="radiogroup"
+    aria-label="Billing frequency"
   >
-    <div
-      style="
-        position: absolute;
-
-        border-radius: 6px;
-
-        background-color: color-mix(
-          in srgb,
-          var(--foreground) 20%,
-          transparent
-        );
-
-        left: 2px;
-        top: 2px;
-        right: 50%;
-        bottom: 2px;
-
-        transition:
-          left 0.2s,
-          right 0.2s;
-      "
-      :style="{
-        left: modelValue === 'monthly' ? '2px' : '50%',
-        right: modelValue === 'monthly' ? '50%' : '2px',
-      }"
-    ></div>
-
-    <div class="button">Monthly</div>
-    <div
-      class="button"
-      style="position: relative"
+    <button
+      v-for="option in OPTIONS"
+      :key="option.value"
+      type="button"
+      role="radio"
+      :aria-checked="modelValue === option.value"
+      class="option"
+      :class="{ active: modelValue === option.value }"
+      @click="$emit('update:modelValue', option.value)"
     >
-      Yearly
+      {{ option.label }}
 
-      <div
-        style="
-          position: absolute;
-
-          left: 50%;
-          top: -8px;
-
-          transform: translate(-50%, -100%);
-
-          padding: 0 8px;
-
-          border-radius: 4px;
-          background-color: var(--primary);
-          color: var(--primary-foreground);
-
-          font-size: 12px;
-          font-weight: bold;
-
-          white-space: nowrap;
-
-          white-space: nowrap;
-        "
+      <span
+        v-if="option.value === 'yearly'"
+        class="save"
+        >Save 20%</span
       >
-        Save 20%
-
-        <Indicator
-          pos="bottom"
-          color="primary"
-        />
-      </div>
-    </div>
-  </button>
+    </button>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -97,13 +31,47 @@ defineProps<{
 }>();
 
 defineEmits(['update:modelValue']);
+
+const OPTIONS = [
+  { value: 'monthly', label: 'Monthly' },
+  { value: 'yearly', label: 'Yearly' },
+] as const;
 </script>
 
 <style scoped>
-.button {
-  padding: 4px;
-  width: 100px;
-  border-radius: 6px;
-  text-align: center;
+.toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: calc(var(--radius) + 2px);
+  background: var(--secondary);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.option.active {
+  background: var(--background);
+  color: var(--foreground);
+  outline: 1px solid var(--border);
+}
+
+.save {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-size: 11px;
+  font-weight: 600;
 }
 </style>

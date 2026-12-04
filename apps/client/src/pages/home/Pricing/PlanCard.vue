@@ -1,125 +1,140 @@
 <template>
-  <div
-    style="
-      margin: 0 20px;
-      margin-bottom: 40px;
-      width: 300px;
+  <Card class="plan-card">
+    <h3 class="title">{{ plan.title }}</h3>
 
-      border: 1px solid color-mix(in srgb, var(--foreground) 13%, transparent);
-      border-radius: 12px;
-      padding: 28px;
-
-      background-color: var(--card);
-
-      display: flex;
-      flex-direction: column;
-    "
-  >
-    <div style="font-size: 30px; font-weight: bold">
-      {{ title }}
+    <div class="price">
+      <span class="amount">${{ price }}</span>
+      <span class="period">/ month</span>
     </div>
 
-    <Gap style="height: 40px" />
+    <p class="billing">
+      <template v-if="plan.monthlyPrice === 0">Free forever</template>
+      <template v-else-if="billingFrequency === 'yearly'">
+        Billed ${{ yearlyTotal }} per year
+      </template>
+      <template v-else>Billed monthly</template>
+    </p>
 
-    <div style="text-align: center; position: relative">
-      <span style="font-size: 46px">${{ monthlyPrice }}</span>
-      <span style="font-size: 12px; color: var(--muted-foreground)"
-        >/ month</span
-      >
+    <slot></slot>
 
-      <div
-        v-if="billingFrequency === 'yearly' && parseFloat(monthlyPrice) > 0"
-        style="
-          position: absolute;
-          width: 100%;
-          margin-top: -6px;
-          text-align: center;
-          font-size: 13px;
-          color: var(--muted-foreground);
-        "
-      >
-        (${{ parseFloat(monthlyPrice) * 12 }} / year)
-      </div>
-    </div>
+    <p class="includes">
+      <template v-if="plan.previous == null">Includes</template>
+      <template v-else>Everything in {{ plan.previous }}, plus</template>
+    </p>
 
-    <Gap style="height: 47px" />
-
-    <div style="font-weight: bold; color: var(--link); font-size: 14px">
-      <template v-if="previous == null">Features:</template>
-      <template v-else>Everything in {{ previous }}, plus:</template>
-    </div>
-
-    <Gap style="height: 18px" />
-
-    <ul style="margin: 0; padding-inline-start: 48px; font-size: 14px">
+    <ul class="features">
       <li
-        v-for="feature in features"
+        v-for="feature in plan.features"
         :key="feature.text"
       >
-        <q-icon
-          :name="feature.icon"
-          size="28px"
-          class="feature-icon"
-        />
+        <q-icon :name="feature.icon" />
 
         {{ feature.text }}
 
         <q-icon
           v-if="feature.tooltip != null"
           name="mdi-help-circle"
-          size="16px"
-          style="margin-left: 4px; margin-top: -1px; pointer-events: auto"
+          class="help icon-sm"
         >
           <q-tooltip
             anchor="top middle"
             self="bottom middle"
-            transition-show="jump-up"
-            transition-hide="jump-down"
-            :max-width="feature.tooltipMaxWidth"
+            :max-width="'220px'"
           >
             {{ feature.tooltip }}
           </q-tooltip>
         </q-icon>
       </li>
     </ul>
-
-    <Gap style="height: 46px" />
-
-    <q-space />
-
-    <slot></slot>
-  </div>
+  </Card>
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  title: string;
-  monthlyPrice: string;
-  billingFrequency?: 'monthly' | 'yearly';
-  previous?: string;
-  features: {
-    icon: string;
-    text: string;
-    tooltip?: string;
-    tooltipMaxWidth?: string;
-  }[];
+import Card from 'src/ui/card/Card.vue';
+
+import type { Plan } from './plans';
+
+const props = defineProps<{
+  plan: Plan;
+  billingFrequency: 'monthly' | 'yearly';
 }>();
+
+const price = computed(() => {
+  const value =
+    props.billingFrequency === 'yearly'
+      ? props.plan.yearlyPrice
+      : props.plan.monthlyPrice;
+
+  return Number.isInteger(value) ? String(value) : value.toFixed(2);
+});
+
+const yearlyTotal = computed(() => (props.plan.yearlyPrice * 12).toFixed(2));
 </script>
 
-<style scoped lang="scss">
-ul :deep() {
-  list-style: none;
-
-  > li {
-    position: relative;
-
-    margin-bottom: 20px;
-  }
+<style scoped>
+.plan-card {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  text-align: left;
 }
 
-.feature-icon {
-  position: absolute;
-  left: -44px;
-  top: -3px;
+.title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.price {
+  margin-top: 16px;
+}
+.amount {
+  font-size: 2.5rem;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.period {
+  margin-left: 4px;
+  color: var(--muted-foreground);
+}
+
+/* The call to action fills the card */
+:slotted(a),
+:slotted(button) {
+  width: 100%;
+}
+
+.billing {
+  margin: 4px 0 24px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.includes {
+  margin: 28px 0 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.features li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.features .q-icon {
+  color: var(--muted-foreground);
+}
+.features .help {
+  margin-left: -4px;
 }
 </style>

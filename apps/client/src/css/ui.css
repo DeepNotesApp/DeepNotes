@@ -1,0 +1,272 @@
+/*
+ * One look for every Quasar component, driven only by the tokens. Quasar
+ * itself switches between its light and dark variants (Dark.set in
+ * src/code/theme), so this file only restyles what is shared by both: shape,
+ * density, and the neutral colors. Per-screen CSS should not repeat any of it.
+ *
+ * Unlayered on purpose: it must win over Quasar's own unlayered rules.
+ */
+
+/* Type scale: 14px body, 12px for captions and labels */
+body {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Icons: one size everywhere. Individual icons used to be tuned by hand
+   (11px to 30px) because the old glyphs had uneven padding; the current
+   set is drawn on one grid, so the same size looks the same. */
+.q-icon {
+  font-size: 18px;
+}
+.q-btn--dense .q-icon,
+.q-btn .q-icon,
+.q-item__section--avatar .q-icon,
+.q-field__control .q-icon,
+.q-field__marginal .q-icon,
+.q-checkbox__icon {
+  font-size: 18px;
+}
+.q-icon.icon-sm {
+  font-size: 16px;
+}
+.q-icon.icon-lg {
+  font-size: 24px;
+}
+
+/* Buttons */
+
+.q-btn {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.q-btn:not(.q-btn--round) {
+  border-radius: var(--radius);
+}
+.q-btn.q-btn--flat:hover {
+  background-color: var(--hover);
+}
+.q-btn--rectangle:not(.q-btn--dense) .q-btn__content {
+  padding-block: 1px;
+}
+
+/* Lists and menus */
+
+.q-menu,
+.q-dialog .q-card,
+.q-dialog__inner > .q-card,
+.q-notification {
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 2px);
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-popover) !important;
+}
+.q-menu {
+  padding: 4px;
+}
+.q-dialog__backdrop {
+  background: rgb(15 15 15 / 0.4);
+}
+.q-menu .q-list {
+  background: transparent;
+}
+
+.q-item {
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: calc(var(--radius) - 1px);
+  color: var(--foreground);
+  font-size: 14px;
+}
+.q-item:hover:not(.q-item--active):not(.disabled) {
+  background-color: var(--hover);
+}
+.q-item.bg-secondary,
+.q-item--active {
+  background-color: var(--hover-strong) !important;
+  color: var(--foreground);
+}
+.q-item__section--avatar {
+  min-width: 0;
+  padding-right: 8px;
+  color: var(--muted-foreground);
+}
+.q-item__section--side {
+  padding-left: 8px;
+}
+.q-item__label--caption {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.q-item .q-focus-helper {
+  display: none;
+}
+
+.q-separator {
+  background-color: var(--border) !important;
+}
+
+.q-tooltip {
+  padding: 4px 8px;
+  border-radius: var(--radius);
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+/* Fields: a quiet filled box, the accent only on focus */
+
+.q-field--filled .q-field__control {
+  border-radius: var(--radius);
+  background: var(--background);
+}
+.q-field--filled .q-field__control:before {
+  opacity: 1;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: transparent;
+}
+.q-field--filled .q-field__control:after {
+  display: none;
+}
+/* Quasar tints its dark fields with its own white wash */
+.q-field--filled.q-field--dark .q-field__control:before,
+.q-field--filled.q-field--dark:not(.q-field--readonly):hover
+  .q-field__control:before,
+.q-field--filled.q-field--dark.q-field--focused .q-field__control:before {
+  background: transparent;
+}
+.q-field--filled:not(.q-field--readonly):hover .q-field__control:before {
+  border-color: var(--muted-foreground);
+  background: transparent;
+}
+.q-field--filled.q-field--focused .q-field__control:before {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 1px var(--ring) inset;
+  background: transparent;
+}
+.q-field--filled.q-field--readonly .q-field__control:before {
+  border-style: dashed;
+  border-color: var(--border);
+}
+.q-field--outlined .q-field__control {
+  border-radius: var(--radius);
+}
+.q-field--outlined .q-field__control:before {
+  border-color: var(--input);
+}
+.q-field--outlined.q-field--focused .q-field__control:after {
+  border-color: var(--ring);
+}
+.q-field--float .q-field__label,
+.q-field__label {
+  color: var(--muted-foreground);
+}
+.q-field--focused .q-field__label {
+  color: var(--foreground);
+}
+
+/* Focus: visible for the keyboard, never for the mouse */
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Scrollbars: thin, no track */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--input) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--input);
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+  background-clip: content-box;
+}
+
+/* Page titles and long-form text of the public pages */
+
+.display-title {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+.display-title.left {
+  text-align: left;
+}
+
+.prose {
+  max-width: 680px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.prose.centered {
+  margin: 0 auto;
+}
+.prose h1,
+.prose h2,
+.prose h3 {
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.prose h2 {
+  margin: 2em 0 0.5em;
+  font-size: 1.5rem;
+  font-weight: 650;
+}
+.prose h3 {
+  margin: 1.6em 0 0.4em;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.prose p,
+.prose ul,
+.prose ol {
+  margin: 0 0 1em;
+}
+.prose li {
+  margin-bottom: 0.4em;
+}
+.prose img {
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 2px);
+}
+.prose code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--secondary);
+  font-size: 0.9em;
+}
+
+/* In dialogs the confirming action is the submit button; the others are
+   quiet, so each dialog has one accent button */
+.q-dialog .q-btn.bg-primary:not([type='submit']) {
+  border: 1px solid var(--input);
+  background-color: transparent !important;
+  color: var(--foreground) !important;
+}
+.q-dialog .q-btn.bg-primary:not([type='submit']):hover {
+  background-color: var(--hover) !important;
+}

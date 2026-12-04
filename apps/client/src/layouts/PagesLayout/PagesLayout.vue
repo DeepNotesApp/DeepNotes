@@ -4,7 +4,7 @@
     view="lHr lpR fFf"
   >
     <template v-if="!pagesStore().loading">
-      <MainToolbar />
+      <TopBar />
 
       <LeftSidebar />
       <RightSidebar />
@@ -35,7 +35,7 @@ import { useTouchscreenPointerCaptureRelease } from 'src/code/pages/composables/
 import { useWindowResizeListener } from 'src/code/pages/composables/use-window-resize-listener';
 import LeftSidebar from 'src/layouts/PagesLayout/LeftSidebar/LeftSidebar.vue';
 import MainContent from 'src/layouts/PagesLayout/MainContent/MainContent.vue';
-import MainToolbar from 'src/layouts/PagesLayout/MainToolbar/MainToolbar.vue';
+import TopBar from 'src/layouts/PagesLayout/MainToolbar/TopBar.vue';
 import RightSidebar from 'src/layouts/PagesLayout/RightSidebar/RightSidebar.vue';
 
 import TableContextMenu from './TableContextMenu.vue';

@@ -35,28 +35,8 @@ body {
 <style scoped lang="scss">
 .home-layout {
   :deep() {
-    a:not(.q-hoverable) {
-      text-decoration: none;
-
-      color: var(--link);
-
-      cursor: pointer;
-
-      &:hover {
-        color: var(--link);
-      }
-    }
-
     img {
       max-width: 100%;
-    }
-
-    .toolbar-btn {
-      height: 46px;
-
-      font-size: 15px;
-      font-weight: normal;
-      text-transform: none;
     }
   }
 }

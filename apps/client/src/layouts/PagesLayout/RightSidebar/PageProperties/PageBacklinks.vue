@@ -1,14 +1,10 @@
 <template>
-  <div style="padding: 20px; display: flex; flex-direction: column">
-    Backlinks:
-
-    <Gap style="height: 8px" />
-
+  <PanelSection title="Backlinks">
     <q-list
       style="
-        border-radius: 6px;
-        height: 220px;
-        background-color: var(--secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        height: 180px;
         overflow: auto;
       "
     >
@@ -57,13 +53,15 @@
         </PageItem>
       </div>
     </q-list>
-  </div>
+  </PanelSection>
 </template>
 
 <script setup lang="ts">
 import type { Page } from 'src/code/pages/page/page';
 import { handleError } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
+
+import PanelSection from '../PanelSection.vue';
 
 const page = inject<Ref<Page>>('page')!;
 

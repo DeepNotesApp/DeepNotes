@@ -1,9 +1,10 @@
 <template>
   <DeepBtn
-    icon="mdi-dots-vertical"
-    round
+    icon="mdi-dots-horizontal"
+    dense
     flat
-    style="min-width: 0; min-height: 0; width: 32px; height: 32px"
+    class="page-options"
+    style="min-width: 0; min-height: 0; width: 24px; height: 24px; padding: 0"
     @click.stop
   >
     <q-menu

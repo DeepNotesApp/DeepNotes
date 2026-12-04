@@ -1,63 +1,31 @@
 <template>
   <q-drawer
-    :mini="!uiStore().rightSidebarExpanded"
-    :model-value="true"
+    :model-value="uiStore().rightSidebarExpanded"
     side="right"
-    bordered
     no-swipe-open
     no-swipe-close
     no-swipe-backdrop
     behavior="desktop"
-    style="
-      display: flex;
-      flex-direction: column;
-      background-color: var(--sidebar);
-      min-width: 299px;
-      max-width: 299px;
-    "
+    :width="300"
   >
-    <q-toolbar
-      style="
-        padding: 0;
-        flex: none;
-        background-color: var(--canvas);
-        height: 32px;
-        min-height: 0;
-        overflow: hidden;
-      "
-    >
-      <q-avatar style="margin-left: 9px">
-        <q-icon
-          name="mdi-chart-box"
-          size="20px"
-        />
-      </q-avatar>
-
-      <q-toolbar-title
-        v-if="uiStore().rightSidebarExpanded"
-        style="
-          margin-left: -2px;
-          text-align: left;
-          color: var(--foreground);
-          font-size: 13.5px;
-        "
-      >
+    <div class="right-sidebar">
+      <header class="title">
         <template v-if="page.activeElem.react.value?.type === 'note'">
-          Note properties
+          Note
         </template>
         <template v-else-if="page.activeElem.react.value?.type === 'arrow'">
-          Arrow properties
+          Arrow
         </template>
-        <template v-else> Page properties </template>
-      </q-toolbar-title>
-    </q-toolbar>
+        <template v-else>Page</template>
+      </header>
 
-    <div style="overflow-y: auto; height: 0; flex: 1">
-      <NoteProperties v-if="page.activeElem.react.value?.type === 'note'" />
-      <ArrowProperties
-        v-else-if="page.activeElem.react.value?.type === 'arrow'"
-      />
-      <PageProperties v-else />
+      <div class="content">
+        <NoteProperties v-if="page.activeElem.react.value?.type === 'note'" />
+        <ArrowProperties
+          v-else-if="page.activeElem.react.value?.type === 'arrow'"
+        />
+        <PageProperties v-else />
+      </div>
     </div>
   </q-drawer>
 </template>
@@ -73,21 +41,62 @@ provide('page', page);
 </script>
 
 <style scoped lang="scss">
-.q-drawer-container :deep() {
-  .q-drawer {
-    border-left: 1px solid
-      color-mix(in srgb, var(--foreground) 12%, transparent) !important;
-  }
+.right-sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-left: 1px solid var(--sidebar-border);
+  background-color: var(--sidebar);
+}
 
-  // One accent action per view ("Create new page"): the other buttons of the
-  // sidebar are quiet, like the secondary ones, so the accent means something
-  .q-btn.bg-primary:not(.new-page-button) {
+.title {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 16px;
+  font-weight: 600;
+}
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+}
+</style>
+
+<style lang="scss">
+// Actions of the panel read as a quiet list: icon and label, a hover tint.
+// One accent button per view ("Create new page") keeps the primary color.
+.right-sidebar {
+  .q-btn.bg-primary:not(.new-page-button),
+  .q-btn.bg-secondary,
+  .q-btn.bg-negative {
+    width: 100%;
+    min-height: 32px;
+    padding: 0 8px;
+    border: 0 !important;
     background-color: transparent !important;
-    border: 1px solid var(--input);
     color: var(--foreground) !important;
 
+    .q-btn__content {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+    }
+    .q-icon {
+      margin-right: 8px;
+      color: var(--muted-foreground);
+    }
+
     &:hover {
-      background-color: var(--secondary) !important;
+      background-color: var(--hover) !important;
+    }
+  }
+
+  .q-btn.bg-negative {
+    color: var(--destructive) !important;
+
+    .q-icon {
+      color: inherit;
     }
   }
 
@@ -95,8 +104,15 @@ provide('page', page);
   .new-page-button .q-btn.bg-primary,
   .q-btn.bg-primary.new-page-button {
     background-color: var(--primary) !important;
-    border-color: transparent;
     color: var(--primary-foreground) !important;
+    border-radius: var(--radius);
+
+    .q-btn__content {
+      justify-content: center;
+    }
+    .q-icon {
+      color: inherit;
+    }
   }
 }
 </style>

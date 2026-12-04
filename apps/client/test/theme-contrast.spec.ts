@@ -48,6 +48,8 @@ const PAIRS: [string, string, number][] = [
   ['secondary-foreground', 'secondary', 7],
   ['muted-foreground', 'muted', 4.5],
   ['muted-foreground', 'background', 4.5],
+  ['muted-foreground', 'sidebar', 4.5],
+  ['muted-foreground', 'canvas', 4.5],
   ['accent-foreground', 'accent', 4.5],
   ['destructive-foreground', 'destructive', 4.5],
   ['sidebar-foreground', 'sidebar', 7],

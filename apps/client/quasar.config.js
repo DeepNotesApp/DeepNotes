@@ -114,7 +114,7 @@ export default defineConfig((ctx) => {
     ],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#css
-    css: ['tailwind.css', 'icons.css', 'app.scss'],
+    css: ['tailwind.css', 'icons.css', 'app.scss', 'ui.css'],
 
     // https://github.com/quasarframework/quasar/tree/dev/extras
     extras: [
@@ -256,6 +256,8 @@ export default defineConfig((ctx) => {
     framework: {
       config: {
         dark: true,
+        // No ripple: the interface is flat, hover and focus already say enough
+        ripple: false,
       },
 
       // Quasar's own icons (select arrows, checkboxes...) are inline SVG paths: no icon font
