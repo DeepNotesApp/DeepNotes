@@ -81,6 +81,7 @@ const isEmpty = computed(
 // Title first, the group it belongs to as a quiet suffix: titles repeat
 // across groups, but a second line per row made the lists twice as tall
 .page-line {
+  container-type: inline-size;
   display: flex;
   align-items: baseline;
   gap: 8px;
@@ -110,5 +111,12 @@ const isEmpty = computed(
   white-space: nowrap;
   color: var(--muted-foreground);
   font-size: 12px;
+}
+
+/* Not enough room for both: the title wins */
+@container (max-width: 200px) {
+  .group-name {
+    display: none;
+  }
 }
 </style>
