@@ -180,10 +180,9 @@ Environment variable **names** and local defaults are documented in **`template.
 
 Typical flow (from `README.md`):
 
-1. Clone repo, `cp template.env .env`, `pnpm install`, `pnpm run repo:build`, `docker-compose up -d` (Postgres + KeyDB).
-2. `pnpm run dev` — all backend `dev` scripts (often **`tsx --inspect-brk`** on servers).
-3. Start the client with `pnpm run spa:dev` or `pnpm run ssr:dev` (from root; these filter `@deepnotes/client`).
-4. The default app URL is **`http://localhost:60379`** unless overridden in `.env`.
+1. Clone repo, `pnpm install`, `pnpm run dev`. The script (`scripts/dev.mjs`) creates `.env` and the Workers' `.dev.vars`, starts Postgres with Docker, builds the workspace packages and runs the four Workers plus the SPA client.
+2. To run only a part: `pnpm run workers:dev` or `pnpm run spa:dev` (from root; the latter filters `@deepnotes/client`).
+3. The app URL is **`http://localhost:60379`** (`CLIENT_URL` in `.env`); the Workers allow only that origin.
 
 **Windows note:** README recommends **WSL or Git Bash** for shell compatibility.
 

@@ -1,5 +1,5 @@
 import path from 'path';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
   resolve: {
@@ -28,6 +28,9 @@ export default defineConfig({
   ],
   test: {
     globals: true,
+
+    // Docker owns postgres_data (see docker-compose.yml): it cannot be scanned
+    exclude: [...configDefaults.exclude, '**/postgres_data/**'],
 
     // The integration tests share one database and wipe tables they use, so
     // their files must not run at the same time
