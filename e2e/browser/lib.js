@@ -20,9 +20,10 @@ async function run(name, test) {
   const trace = [];
   const note = (text) => trace.push(`${new Date().toISOString()} ${text}`);
 
-  async function openPage(prepare) {
+  async function openPage(prepare, contextOptions) {
     const context = await browser.newContext({
       viewport: { width: 1400, height: 900 },
+      ...contextOptions,
     });
     await prepare?.(context);
     const page = await context.newPage();
