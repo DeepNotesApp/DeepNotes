@@ -20,7 +20,7 @@
   --popover: #ffffff;
   --popover-foreground: #111216;
 
-  --primary: #4f46e5;
+  --primary: #1d4ed8;
   --primary-foreground: #ffffff;
 
   --secondary: #f1f1f4;
@@ -29,8 +29,8 @@
   --muted: #f1f1f4;
   --muted-foreground: #565a66;
 
-  --accent: #eceeff;
-  --accent-foreground: #312e81;
+  --accent: #e7eefe;
+  --accent-foreground: #1e3a8a;
 
   --destructive: #c4262e;
   --destructive-foreground: #ffffff;
@@ -41,10 +41,10 @@
 
   --border: #dedfe5;
   --input: #c4c6cf;
-  --ring: #6366f1;
+  --ring: #2563eb;
 
   /* Text links and other accent-colored text (not backgrounds) */
-  --link: #4338ca;
+  --link: #1d4ed8;
 
   /* App surfaces */
   --canvas: #f5f5f8;
@@ -68,7 +68,7 @@
   --note-purple: #eddaf9;
   --note-pink: #f9d9ee;
   --note-fg: #16171c;
-  --note-link: #4338ca;
+  --note-link: #1d4ed8;
   --note-mark: #fbe38a;
 
   /* Stacking order shared by everything that floats */
@@ -89,7 +89,7 @@
   --popover: #202025;
   --popover-foreground: #ededf0;
 
-  --primary: #5b5bd6;
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
 
   --secondary: #26262c;
@@ -98,8 +98,8 @@
   --muted: #202025;
   --muted-foreground: #a1a1ad;
 
-  --accent: #26274f;
-  --accent-foreground: #dfe2ff;
+  --accent: #14264a;
+  --accent-foreground: #d3e2ff;
 
   --destructive: #d23b3b;
   --destructive-foreground: #ffffff;
@@ -110,9 +110,9 @@
 
   --border: #2f2f36;
   --input: #44444d;
-  --ring: #8b8cf8;
+  --ring: #3b82f6;
 
-  --link: #a5a8ff;
+  --link: #6b9bff;
 
   --canvas: #101013;
   --canvas-grid: #222227;
@@ -135,7 +135,7 @@
   --note-purple: #4B1972;
   --note-pink: #61116B;
   --note-fg: #f2f2f5;
-  --note-link: #aab0ff;
+  --note-link: #7aa7ff;
   --note-mark: #6b5d00;
 
   color-scheme: dark;

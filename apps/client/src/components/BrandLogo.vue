@@ -1,5 +1,5 @@
 <template>
-  <!-- A mask, so the logo takes the text color of either theme -->
+  <!-- A mask, so the logo is black or white with the theme -->
   <span
     class="brand-logo"
     role="img"
@@ -20,7 +20,8 @@ withDefaults(defineProps<{ size?: number }>(), { size: 36 });
   flex: none;
   width: var(--size);
   height: var(--size);
-  background-color: currentColor;
+  /* Black on light, white on dark: never the accent of the surrounding link */
+  background-color: var(--foreground);
   mask: var(--logo) center / contain no-repeat;
   -webkit-mask: var(--logo) center / contain no-repeat;
 }

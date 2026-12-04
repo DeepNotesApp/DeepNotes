@@ -33,7 +33,9 @@ defineProps<{
 }>();
 </script>
 
-<style scoped>
+<!-- Not scoped: the `.dark` ancestor lives outside this component, and Vue's
+     scoped `:global(.dark) .x` compiles to a bare `.dark` rule that hid <html> -->
+<style>
 .themed-image {
   display: block;
 }
@@ -42,13 +44,11 @@ defineProps<{
   width: 100%;
   height: auto;
 }
-.themed-image-dark {
-  display: none !important;
+.themed-image .themed-image-dark,
+.dark .themed-image .themed-image-light {
+  display: none;
 }
-:global(.dark) .themed-image-dark {
-  display: block !important;
-}
-:global(.dark) .themed-image-light {
-  display: none !important;
+.dark .themed-image .themed-image-dark {
+  display: block;
 }
 </style>
