@@ -4,6 +4,7 @@
       :as="RouterLink"
       variant="ghost"
       size="sm"
+      class="rounded-lg"
       :to="{ name: 'login' }"
     >
       Login
@@ -12,7 +13,7 @@
     <Button
       :as="RouterLink"
       size="sm"
-      class="ml-2"
+      class="ml-2 rounded-lg"
       :to="{ name: 'register' }"
     >
       Start for free
@@ -23,6 +24,7 @@
     v-if="uiStore().loggedIn"
     as="a"
     size="sm"
+    class="rounded-lg"
     :href="multiModePath('/pages')"
   >
     <span class="long">Go to pages</span>
