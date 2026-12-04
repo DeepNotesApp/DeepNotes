@@ -19,7 +19,7 @@
             :style="{ top: `${uiStore().headerHeight + 56}px` }"
           >
             <q-item
-              style="height: 60px"
+              style="height: 40px"
               clickable
               :to="{ name: 'account/general' }"
             >
@@ -30,7 +30,7 @@
             </q-item>
 
             <q-item
-              style="height: 60px"
+              style="height: 40px"
               clickable
               :to="{ name: 'account/billing' }"
             >
@@ -41,7 +41,7 @@
             </q-item>
 
             <q-item
-              style="height: 60px"
+              style="height: 40px"
               clickable
               :to="{ name: 'account/security' }"
             >
@@ -64,6 +64,25 @@
 <script setup lang="ts"></script>
 
 <style lang="scss" scoped>
+// One accent button per section: the form's submit. The others are quiet.
+.page-content :deep() {
+  h5 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .q-btn.bg-primary:not([type='submit']) {
+    border: 1px solid var(--input);
+    background-color: transparent !important;
+    color: var(--foreground) !important;
+
+    &:hover {
+      background-color: var(--hover) !important;
+    }
+  }
+}
+
 .page-content {
   position: relative;
 
