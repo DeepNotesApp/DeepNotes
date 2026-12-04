@@ -75,8 +75,10 @@ async function toWebp(page, png) {
   return Buffer.from(base64, 'base64');
 }
 
+// The app removes the global localStorage once it has booted, so the choice is
+// stored by a script that runs before the page's own scripts on every load.
 async function setTheme(page, theme) {
-  await page.evaluate(
+  await page.context().addInitScript(
     ([key, value]) => localStorage.setItem(key, value),
     [THEME_KEY, theme],
   );
@@ -92,6 +94,17 @@ async function setTheme(page, theme) {
   }
 
   await page.addStyleTag({ content: STILL_CSS });
+  await dismissTutorial(page);
+}
+
+// The first visit shows a chain of tooltips, each with a "Next" link
+async function dismissTutorial(page) {
+  const next = page.getByText('Next', { exact: true });
+
+  for (let step = 0; step < 15 && (await next.count()) > 0; step++) {
+    await next.first().click();
+    await page.waitForTimeout(200);
+  }
 }
 
 async function capture(page, scene, theme, manifest) {
