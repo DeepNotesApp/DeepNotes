@@ -1,7 +1,10 @@
 // Used by workers-deploy.sh: makes wrangler.generated.jsonc and the secrets file
 import fs from 'node:fs';
 
-import { secretNamesByPiece } from './workers-secret-names.mjs';
+import {
+  optionalSecretNamesByPiece,
+  secretNamesByPiece,
+} from './workers-secret-names.mjs';
 
 const e = process.env;
 
@@ -68,8 +71,12 @@ if (missing.length > 0) {
   throw new Error(`Missing from ${e.ENV_FILE}: ${missing.join(', ')}`);
 }
 
+const optionalNames = (optionalSecretNamesByPiece[e.PIECE] ?? []).filter(
+  (name) => fromFile[name],
+);
+
 const secrets = Object.fromEntries(
-  secretNames.map((name) => [name, fromFile[name]]),
+  [...secretNames, ...optionalNames].map((name) => [name, fromFile[name]]),
 );
 
 fs.writeFileSync(e.SECRETS_OUT, JSON.stringify(secrets), { mode: 0o600 });
