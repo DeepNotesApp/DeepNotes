@@ -78,5 +78,17 @@ provide('page', page);
     border-left: 1px solid
       color-mix(in srgb, var(--foreground) 12%, transparent) !important;
   }
+
+  // One accent action per view ("Create new page"): the other buttons of the
+  // sidebar are quiet, like the secondary ones, so the accent means something
+  .q-btn.bg-primary:not(.new-page-button) {
+    background-color: transparent !important;
+    border: 1px solid var(--input);
+    color: var(--foreground) !important;
+
+    &:hover {
+      background-color: var(--secondary) !important;
+    }
+  }
 }
 </style>
