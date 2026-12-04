@@ -1,9 +1,25 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
 
-  "extends": "./.quasar/tsconfig.json",
-
   "compilerOptions": {
+    // The options of the former Quasar preset. They live here, and not in the
+    // `.quasar/tsconfig.json` that Quasar 2 generates, because that file does
+    // not exist on a fresh checkout and every tool that reads this one fails.
+    "allowJs": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "node",
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "sourceMap": true,
+    "strict": true,
+    "target": "esnext",
+    "isolatedModules": true,
+    "useDefineForClassFields": true,
+    "jsx": "preserve",
+    "lib": ["esnext", "dom"],
+
     "baseUrl": ".",
 
     "paths": {
@@ -29,7 +45,9 @@
     { "path": "../../packages/@stdlib/vue/tsconfig.json" }
   ],
 
-  "include": [".quasar/*.d.ts", "*.ts", "*.js", "src*/**/*.ts", "src/**/*.vue"],
+  "include": ["*.ts", "*.js", "src*/**/*.ts", "src/**/*.vue"],
+
+  "exclude": ["dist", ".quasar", "node_modules"],
 
   "tsc-alias": {
     "replacers": {
