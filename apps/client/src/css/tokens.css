@@ -1,0 +1,129 @@
+/*
+ * Design tokens. Names follow shadcn-vue, so its components work unchanged.
+ * Every color the UI uses should come from here, never be written inline:
+ * `.dark` on <html> switches the whole set (see src/code/theme).
+ *
+ * Contrast of every text/background pair below is checked by
+ * test/theme-contrast.spec.ts. Run it after changing a color.
+ */
+
+:root {
+  --radius: 0.5rem;
+
+  /* Light */
+  --background: #ffffff;
+  --foreground: #14181f;
+
+  --card: #ffffff;
+  --card-foreground: #14181f;
+
+  --popover: #ffffff;
+  --popover-foreground: #14181f;
+
+  --primary: #0063c4;
+  --primary-foreground: #ffffff;
+
+  --secondary: #eef1f5;
+  --secondary-foreground: #14181f;
+
+  --muted: #eef1f5;
+  --muted-foreground: #505a68;
+
+  --accent: #e3edf9;
+  --accent-foreground: #0b3d75;
+
+  --destructive: #c4262e;
+  --destructive-foreground: #ffffff;
+
+  --success: #1b7f37;
+  --warning: #a15c00;
+  --info: #0b6e99;
+
+  --border: #d8dde4;
+  --input: #c3cad4;
+  --ring: #1a78d6;
+
+  /* Text links and other accent-colored text (not backgrounds) */
+  --link: #0b5cb3;
+
+  /* App surfaces */
+  --canvas: #f4f6f9;
+  --canvas-grid: #dde2e9;
+  --sidebar: #f8f9fb;
+  --sidebar-foreground: #14181f;
+  --sidebar-border: #d8dde4;
+  --toolbar: #ffffff;
+
+  /* Stacking order shared by everything that floats */
+  --z-sidebar: 10;
+  --z-toolbar: 20;
+  --z-popover: 3000;
+  --z-dialog: 4000;
+  --z-toast: 5000;
+}
+
+.dark {
+  --background: #1d1d1d;
+  --foreground: #ececec;
+
+  --card: #232323;
+  --card-foreground: #ececec;
+
+  --popover: #292929;
+  --popover-foreground: #ececec;
+
+  --primary: #0a72dc;
+  --primary-foreground: #ffffff;
+
+  --secondary: #2e2e2e;
+  --secondary-foreground: #ececec;
+
+  --muted: #2a2a2a;
+  --muted-foreground: #a3a3a3;
+
+  --accent: #1e3550;
+  --accent-foreground: #cfe3fb;
+
+  --destructive: #d23b3b;
+  --destructive-foreground: #ffffff;
+
+  --success: #3fc060;
+  --warning: #f2c037;
+  --info: #4cc9ec;
+
+  --border: #3a3a3a;
+  --input: #4a4a4a;
+  --ring: #4da3ff;
+
+  --link: #5aa9ff;
+
+  --canvas: #181818;
+  --canvas-grid: #262626;
+  --sidebar: #1d1d1d;
+  --sidebar-foreground: #ececec;
+  --sidebar-border: #333333;
+  --toolbar: #242424;
+
+  color-scheme: dark;
+}
+
+:root:not(.dark) {
+  color-scheme: light;
+}
+
+/*
+ * Quasar draws its own brand colors from --q-*, and its `.bg-primary`,
+ * `.text-primary`... classes carry !important, so they would override
+ * Tailwind classes of the same name. Pointing them at our tokens keeps both
+ * in agreement in either theme.
+ */
+:root,
+.dark {
+  --q-primary: var(--primary);
+  --q-secondary: var(--secondary);
+  --q-accent: var(--accent);
+  --q-positive: var(--success);
+  --q-negative: var(--destructive);
+  --q-info: var(--info);
+  --q-warning: var(--warning);
+}

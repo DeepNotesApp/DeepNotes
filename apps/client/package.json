@@ -9,6 +9,7 @@
     "@_ueberdosis/prosemirror-tables": "~1.1.3",
     "@deeplib/data": "workspace:*",
     "@deeplib/misc": "workspace:*",
+    "@lucide/vue": "^1.87.0",
     "@quasar/extras": "^1.17.0",
     "@stdlib/base64": "workspace:*",
     "@stdlib/color": "workspace:*",
@@ -95,7 +96,9 @@
   },
   "devDependencies": {
     "@deepnotes/app-server": "workspace:*",
+    "@intlify/unplugin-vue-i18n": "^6.0.8",
     "@quasar/app-vite": "~2.3.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/argon2-browser": "^1.18.3",
     "@types/color": "^3.0.5",
     "@types/cookie": "^0.5.3",
@@ -111,10 +114,10 @@
     "@types/zxcvbn": "^4.4.3",
     "@vue/devtools": "^6.5.1",
     "autoprefixer": "^10.4.16",
+    "tailwindcss": "^4.3.5",
     "tsup": "^7.2.0",
     "unplugin-auto-import": "^0.11.5",
-    "unplugin-vue-components": "^0.22.12",
-    "@intlify/unplugin-vue-i18n": "^6.0.8"
+    "unplugin-vue-components": "^0.22.12"
   },
   "engines": {
     "node": "^24 || ^22 || ^20 || ^18 || ^16 || ^14.19",
