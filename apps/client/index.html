@@ -86,6 +86,34 @@
     />
 
     <script src="/argon2-bundled.min.js"></script>
+
+    <!--
+      Sets the theme before the page paints, so there is no flash. Same logic
+      as src/code/theme/theme.ts (test/theme-init.spec.ts checks they agree).
+    -->
+    <script>
+      (function () {
+        var theme = 'dark';
+
+        try {
+          var stored = localStorage.getItem('deepnotes-theme');
+
+          if (stored === 'light' || stored === 'dark' || stored === 'system') {
+            theme = stored;
+          }
+        } catch (error) {}
+
+        if (theme === 'system') {
+          theme =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        }
+
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+      })();
+    </script>
   </head>
   <body spellcheck="false">
     <!-- quasar:entry-point -->

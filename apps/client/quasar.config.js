@@ -6,6 +6,7 @@
 // Configuration for your app
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js
 
+import tailwindcss from '@tailwindcss/vite';
 import dotenv from 'dotenv';
 import dotenvExpand from 'dotenv-expand';
 import path from 'path';
@@ -104,6 +105,7 @@ export default defineConfig((ctx) => {
       { path: 'logger.client', server: false },
       { path: 'cross-tab-session-storage.client', server: false },
       { path: 'auth.client', server: false },
+      { path: 'theme.client', server: false },
       { path: 'ui.client', server: false },
       { path: 'prosemirror.client', server: false },
       { path: 'syncedstore.client', server: false },
@@ -112,7 +114,7 @@ export default defineConfig((ctx) => {
     ],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#css
-    css: ['app.scss'],
+    css: ['tailwind.css', 'app.scss'],
 
     // https://github.com/quasarframework/quasar/tree/dev/extras
     extras: [
@@ -168,6 +170,8 @@ export default defineConfig((ctx) => {
       // viteVuePluginOptions: {},
 
       vitePlugins: [
+        ...tailwindcss(),
+
         [
           '@intlify/unplugin-vue-i18n/vite',
           {
