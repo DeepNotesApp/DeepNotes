@@ -3,7 +3,7 @@
     <ResponsiveContainer>
       <!-- Hero -->
       <section class="hero">
-        <span class="badge">Open source · End-to-end encrypted</span>
+        <Badge>Open source · End-to-end encrypted</Badge>
 
         <h1 class="hero-title">Dive into your<br />note universe</h1>
 
@@ -16,19 +16,22 @@
           v-if="!authStore().loggedIn"
           class="hero-actions"
         >
-          <DeepBtn
-            label="Get started for free"
-            color="primary"
-            class="hero-cta"
+          <Button
+            :as="RouterLink"
+            size="lg"
             :to="{ name: 'register' }"
-          />
+          >
+            Get started for free
+          </Button>
 
-          <DeepBtn
-            label="Read the whitepaper"
-            flat
-            class="hero-cta"
+          <Button
+            :as="RouterLink"
+            variant="ghost"
+            size="lg"
             :to="{ name: 'whitepaper' }"
-          />
+          >
+            Read the whitepaper
+          </Button>
         </div>
 
         <div class="window hero-window">
@@ -98,7 +101,9 @@
             v-for="useCase in USE_CASES"
             :key="useCase"
           >
-            {{ useCase }}
+            <Badge class="text-[0.9375rem] text-foreground">{{
+              useCase
+            }}</Badge>
           </li>
         </ul>
       </section>
@@ -109,18 +114,23 @@
       >
         <h2 class="section-title">Ready to dive in?</h2>
 
-        <DeepBtn
-          label="Get started - It's free!"
-          color="primary"
-          class="hero-cta"
+        <Button
+          :as="RouterLink"
+          size="lg"
           :to="{ name: 'register' }"
-        />
+        >
+          Get started - It's free!
+        </Button>
       </section>
     </ResponsiveContainer>
   </q-page>
 </template>
 
 <script setup lang="ts">
+import Badge from 'src/ui/badge/Badge.vue';
+import Button from 'src/ui/button/Button.vue';
+import { RouterLink } from 'vue-router';
+
 import FeatureGrid from './FeatureGrid.vue';
 import PricingSection from './PricingSection.vue';
 
@@ -148,15 +158,6 @@ const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
   text-align: center;
 }
 
-.badge {
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 4px 12px;
-  background: var(--card);
-  color: var(--muted-foreground);
-  font-size: 0.8125rem;
-}
-
 .hero-title {
   margin: 24px 0 0;
   font-size: clamp(2.5rem, 6vw, 4rem);
@@ -179,12 +180,6 @@ const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
   flex-wrap: wrap;
   gap: 12px;
   justify-content: center;
-}
-
-.hero-cta {
-  padding: 12px 22px;
-  font-size: 0.9375rem;
-  font-weight: 600;
 }
 
 /* App screenshots sit in a window frame. box-shadow is disabled app-wide
@@ -258,14 +253,6 @@ const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
   flex-wrap: wrap;
   gap: 10px;
   justify-content: center;
-
-  li {
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 8px 16px;
-    background: var(--card);
-    font-size: 0.9375rem;
-  }
 }
 
 .closing {
