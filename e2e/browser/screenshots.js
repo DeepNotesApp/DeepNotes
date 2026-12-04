@@ -115,17 +115,42 @@ const PAGES = {
     title: 'Sprint board',
     from: { page: 'a', note: 'Build' },
     // Columns are containers, each holding a note written inside it
-    // (A note written inside a container takes plain text only: no lists)
+    // Cards are written on the free canvas, then dragged into their column
+    // (a note written inside a container takes plain text only, no lists)
     columns: [
-      { x: 420, y: 220, title: 'To do', steps: ['Write onboarding copy'] },
+      {
+        x: 420,
+        y: 200,
+        title: 'To do',
+        cards: [
+          { find: 'Write onboarding copy', steps: ['Write onboarding copy'] },
+          { find: 'Set up analytics', steps: ['Set up analytics'] },
+          { find: 'Plan the beta', steps: ['Plan the ', BOLD, 'beta', BOLD] },
+        ],
+      },
       {
         x: 690,
-        y: 220,
+        y: 200,
         title: 'Doing',
         color: 8, // blue
-        steps: ['Design pricing page'],
+        cards: [
+          { find: 'Design pricing page', steps: ['Design pricing page'] },
+          {
+            find: 'Fix signup',
+            steps: ['Fix ', ITALIC, 'signup', ITALIC, ' bug'],
+          },
+        ],
       },
-      { x: 960, y: 220, title: 'Done', steps: ['Ship the landing page'] },
+      {
+        x: 960,
+        y: 200,
+        title: 'Done',
+        cards: [
+          { find: 'Landing page', steps: ['Landing page'] },
+          { find: 'Dark mode', steps: ['Dark mode'] },
+          { find: 'Stripe checkout', steps: ['Stripe checkout'] },
+        ],
+      },
     ],
     select: 'Doing',
   },
@@ -324,7 +349,7 @@ run('screenshots', async ({ openPage, check }) => {
 
   const urls = {};
   const world = page.locator('.display-world');
-  const emptySpot = () => page.mouse.click(VIEWPORT.width - 40, 780);
+  const emptySpot = () => page.mouse.click(1000, 780);
 
   async function writeNote(x, y, steps) {
     // The first double click creates the note, the second one starts editing
@@ -403,11 +428,36 @@ run('screenshots', async ({ openPage, check }) => {
   await check('build the sprint board', async () => {
     await openNewPageFrom(PAGES.b);
 
+    // Drags a note by its text and drops it on a point of the canvas
+    async function dragTo(text, toX, toY) {
+      const box = await world.getByText(text).first().boundingBox();
+      const fromX = box.x + box.width / 2;
+      const fromY = box.y + box.height / 2;
+
+      await page.mouse.move(fromX, fromY);
+      await page.mouse.down();
+      await page.waitForTimeout(200);
+
+      for (let step = 1; step <= 20; step++) {
+        await page.mouse.move(
+          fromX + ((toX - fromX) * step) / 20,
+          fromY + ((toY - fromY) * step) / 20,
+        );
+        await page.waitForTimeout(40);
+      }
+
+      await page.waitForTimeout(300);
+      await page.mouse.up();
+      await page.waitForTimeout(1000);
+      await emptySpot();
+      await page.waitForTimeout(400);
+    }
+
     for (const column of PAGES.b.columns) {
       await createNote(page, column.x, column.y, column.title);
       await emptySpot();
 
-      // Make the note a container, then write a note inside it
+      // Make the note a container
       const title = world.getByText(column.title, { exact: true }).first();
       await title.click();
       await page.waitForTimeout(500);
@@ -422,8 +472,25 @@ run('screenshots', async ({ openPage, check }) => {
 
       await emptySpot();
 
-      const box = await title.boundingBox();
-      await writeNote(column.x, box.y + 85, column.steps);
+      let previous;
+
+      for (const card of column.cards) {
+        await writeNote(column.x, 680, card.steps);
+
+        // The first card goes into the empty column's body, the next ones just
+        // below the card before them
+        const header = await title.boundingBox();
+        const before =
+          previous && (await world.getByText(previous).first().boundingBox());
+
+        await dragTo(
+          card.find,
+          column.x,
+          before ? before.y + before.height - 4 : header.y + 70,
+        );
+
+        previous = card.find;
+      }
     }
 
     await expectNotes(
