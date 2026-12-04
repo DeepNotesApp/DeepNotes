@@ -19,18 +19,14 @@
         "
       />
 
-      <DeepBtnDropdown
+      <SplitButton
         label="Create new page"
         icon="mdi-note-plus"
         class="new-page-button"
-        color="primary"
-        dropdown-icon="mdi-chevron-down"
-        split
-        :menu-offset="[0, 2]"
         :disable="page.react.readOnly"
-        @click="createNewPageQuick()"
+        :action="createNewPageQuick"
       >
-        <q-list class="bg-primary">
+        <q-list>
           <q-item
             clickable
             v-close-popup
@@ -58,7 +54,7 @@
             <div v-html="newPageTooltipHTML"></div>
           </TutorialTooltip>
         </template>
-      </DeepBtnDropdown>
+      </SplitButton>
     </PanelSection>
 
     <!-- Head and body -->
@@ -552,6 +548,7 @@ import { createPageBacklink } from 'src/code/areas/api-interface/pages/backlinks
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
 import ColorPicker from 'src/components/ColorPicker.vue';
+import SplitButton from 'src/components/SplitButton.vue';
 import TutorialTooltip from 'src/components/TutorialTooltip.vue';
 import type { Ref } from 'vue';
 
