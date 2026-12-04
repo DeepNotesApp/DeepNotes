@@ -87,16 +87,19 @@
 
         <q-space />
 
-        <!-- The saved choice is only known in the browser -->
-        <q-no-ssr>
-          <ThemeToggle />
+        <!-- The saved choice is only known in the browser. On narrow screens
+             it moves into the menu: the bar has no room for it. -->
+        <template v-if="uiStore().width >= BREAKPOINT_MD_MIN">
+          <q-no-ssr>
+            <ThemeToggle />
 
-          <template #placeholder>
-            <div style="width: 32px; height: 32px"></div>
-          </template>
-        </q-no-ssr>
+            <template #placeholder>
+              <div style="width: 32px; height: 32px"></div>
+            </template>
+          </q-no-ssr>
 
-        <Gap style="width: 8px" />
+          <Gap style="width: 8px" />
+        </template>
 
         <RightButtons></RightButtons>
         <RightMenu></RightMenu>
@@ -106,7 +109,7 @@
 </template>
 
 <script setup lang="ts">
-import { BREAKPOINT_LG_MIN } from '@stdlib/misc';
+import { BREAKPOINT_LG_MIN, BREAKPOINT_MD_MIN } from '@stdlib/misc';
 import { useResizeObserver } from 'src/code/utils/misc';
 import ThemeToggle from 'src/components/ThemeToggle.vue';
 import AccountItems from 'src/pages/home/Account/AccountItems.vue';
