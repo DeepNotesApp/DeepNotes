@@ -11,7 +11,7 @@
 <script setup lang="ts">
 import type { QCheckboxProps } from 'quasar';
 
-interface Props extends QCheckboxProps {
+interface Props extends /* @vue-ignore */ QCheckboxProps {
   modelValue: any;
 }
 

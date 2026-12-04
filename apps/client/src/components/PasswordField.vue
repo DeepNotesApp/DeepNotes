@@ -22,7 +22,7 @@
 <script lang="ts">
 import type { QInputProps } from 'quasar';
 
-export interface PasswordFieldProps extends QInputProps {
+export interface PasswordFieldProps extends /* @vue-ignore */ QInputProps {
   modelValue: string;
   autocomplete: 'current-password' | 'new-password';
 }

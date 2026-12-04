@@ -38,7 +38,7 @@
 <script setup lang="ts">
 import type { QBtnProps } from 'quasar';
 
-interface Props extends QBtnProps {
+interface Props extends /* @vue-ignore */ QBtnProps {
   icon: string;
   tooltip?: string;
   iconSize?: string;

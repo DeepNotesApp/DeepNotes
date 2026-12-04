@@ -21,7 +21,7 @@ import { useRealtimeContext } from 'src/code/areas/realtime/context';
 
 import type { ComboboxProps } from './Combobox.vue';
 
-interface Props extends ComboboxProps {
+interface Props extends /* @vue-ignore */ ComboboxProps {
   modelValue: any;
 }
 

@@ -35,7 +35,7 @@
 <script lang="ts">
 import type { QSelectProps } from 'quasar';
 
-export interface ComboboxProps extends QSelectProps {
+export interface ComboboxProps extends /* @vue-ignore */ QSelectProps {
   modelValue: any;
 }
 </script>

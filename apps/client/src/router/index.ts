@@ -1,5 +1,4 @@
 import { bytesToBase64 } from '@stdlib/base64';
-import { route } from 'quasar/wrappers';
 import { clearCookie } from 'src/code/cookies';
 import { getRedirectDest } from 'src/code/routing';
 import type { RouteLocationRaw } from 'vue-router';
@@ -9,6 +8,8 @@ import {
   createWebHashHistory,
   createWebHistory,
 } from 'vue-router';
+
+import { defineRouter } from '#q-app/wrappers';
 
 import routes from './routes';
 
@@ -25,7 +26,7 @@ moduleLogger.info('Running module');
  * with the Router instance.
  */
 
-export default route(async function ({ store, ssrContext }) {
+export default defineRouter(async function ({ store, ssrContext }) {
   const createHistory = process.env.SERVER
     ? createMemoryHistory
     : process.env.VUE_ROUTER_MODE === 'history'

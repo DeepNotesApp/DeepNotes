@@ -66,7 +66,7 @@ import type { ComponentPublicInstance } from 'vue';
 
 import type { PasswordFieldProps } from './PasswordField.vue';
 
-interface Props extends PasswordFieldProps {
+interface Props extends /* @vue-ignore */ PasswordFieldProps {
   modelValue: string;
   autocomplete: 'current-password' | 'new-password';
 }

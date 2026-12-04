@@ -1,7 +1,11 @@
 // Needs the shared packages to be built (pnpm run repo:build)
-import { createRequire } from 'module';
-import path from 'path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+// The config is an ES module that imports Quasar's wrapper, which only exists
+// inside Quasar's own build: here it just returns the function it is given.
+vi.mock('#q-app/wrappers', () => ({
+  defineConfig: (configure: unknown) => configure,
+}));
 
 const SECRETS = [
   'ACCESS_SECRET',
@@ -32,9 +36,10 @@ describe('settings built into the web client', () => {
     vi.unstubAllEnvs();
   });
 
-  it('include public addresses but no secrets', () => {
-    const require = createRequire(path.resolve(__dirname, '../package.json'));
-    const configure = require('./quasar.config.js');
+  it('include public addresses but no secrets', async () => {
+    // Imported here, after the variables above are set, because the config
+    // reads them when it loads
+    const { default: configure } = await import('../quasar.config.js');
     const { env } = configure({ mode: { ssr: true } }).build;
 
     expect(env.APP_SERVER_URL).toBe('https://app.example.com/trpc');

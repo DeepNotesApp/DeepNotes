@@ -1,5 +1,3 @@
-/* eslint-env node */
-
 /*
  * This file runs in a Node context (it's NOT transpiled by Babel), so use only
  * the ES6 features that are supported by your Node version. https://node.green/
@@ -8,16 +6,37 @@
 // Configuration for your app
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js
 
-const AutoImport = require('unplugin-auto-import/vite');
-const VueComponents = require('unplugin-vue-components/vite');
+import dotenv from 'dotenv';
+import dotenvExpand from 'dotenv-expand';
+import path from 'path';
+import AutoImport from 'unplugin-auto-import/vite';
+import VueComponents from 'unplugin-vue-components/vite';
+import { fileURLToPath } from 'url';
 
-const { hashFNV1a, objFromEntries } = require('@stdlib/misc');
+import { defineConfig } from '#q-app/wrappers';
 
-const dotenv = require('dotenv');
+// Same as hashFNV1a in @stdlib/misc (the dev port depends on it). It is copied
+// because this file runs as a plain ES module, where that package's CommonJS
+// dependencies cannot be imported by name.
+function hashFNV1a(str, seed = 0x811c9dc5) {
+  let hval = seed;
+
+  for (let i = 0, l = str.length; i < l; i++) {
+    hval ^= str.charCodeAt(i);
+    hval +=
+      (hval << 1) + (hval << 4) + (hval << 7) + (hval << 8) + (hval << 24);
+  }
+
+  return hval >>> 0;
+}
+
+const objFromEntries = Object.fromEntries;
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const env = Object.assign(
   {},
-  require('dotenv-expand').expand({
+  dotenvExpand.expand({
     ...dotenv.config({ path: '../../.env' }),
 
     ...(dotenv.config({ path: '../../.env' }).parsed?.DEV
@@ -30,9 +49,6 @@ const env = Object.assign(
     Object.entries(process.env ?? {}).filter(([key]) => /^\w+$/.test(key)),
   ),
 );
-
-const { configure } = require('quasar/wrappers');
-const path = require('path');
 
 // Whatever is listed here is written into the files that browsers download, so
 // never add a secret. Server settings must stay out.
@@ -51,7 +67,7 @@ const publicEnv = objFromEntries(
   Object.entries(env).filter(([key]) => PUBLIC_ENV.includes(key)),
 );
 
-module.exports = configure(function (ctx) {
+export default defineConfig((ctx) => {
   const port =
     1024 + (Math.abs(hashFNV1a(JSON.stringify(ctx.mode))) % (65536 - 1024));
 
@@ -135,12 +151,25 @@ module.exports = configure(function (ctx) {
       // polyfillModulePreload: true,
       // distDir
 
-      // extendViteConf (viteConf) {},
+      extendViteConf(viteConf, { isServer }) {
+        if (isServer) {
+          // The server bundle is an ES module, and Node cannot import named
+          // exports from CommonJS packages (`import { once } from 'lodash'`).
+          // Bundling them avoids that.
+          viteConf.ssr ??= {};
+          viteConf.ssr.noExternal = [
+            ...(Array.isArray(viteConf.ssr.noExternal)
+              ? viteConf.ssr.noExternal
+              : []),
+            'lodash',
+          ];
+        }
+      },
       // viteVuePluginOptions: {},
 
       vitePlugins: [
         [
-          '@intlify/vite-plugin-vue-i18n',
+          '@intlify/unplugin-vue-i18n/vite',
           {
             // if you want to use Vue I18n Legacy API, you need to set `compositionOnly: false`
             // compositionOnly: false,

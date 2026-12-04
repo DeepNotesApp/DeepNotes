@@ -1,10 +1,11 @@
 import { sleep } from '@stdlib/misc';
-import { boot } from 'quasar/wrappers';
 import { tryRefreshTokens } from 'src/code/areas/auth/refresh';
+
+import { defineBoot } from '#q-app/wrappers';
 
 const _moduleLogger = mainLogger.sub('boot/auth.client.ts');
 
-export default boot(async ({ store }) => {
+export default defineBoot(async ({ store }) => {
   _moduleLogger.info('Booting');
 
   _moduleLogger.info('Initializing authStore().loggedIn');

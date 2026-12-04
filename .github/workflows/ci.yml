@@ -64,6 +64,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run repo:build
       - run: pnpm run lint
+      # The client's own lint skips the rules that need type information (it is
+      # the slow part); this one adds them (floating promises...)
+      - run: pnpm --filter @deepnotes/client run lint:types
       # Includes the tests that need Postgres and Redis (the Redis backends are
       # still in the code, though production no longer uses Redis)
       - run: node scripts/check-workflow-secrets.mjs
