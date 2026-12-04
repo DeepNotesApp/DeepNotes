@@ -262,6 +262,12 @@ for (const file of await readdir(join(outDir, 'assets'))) {
   if (/@tailwind\b|@theme\b/.test(css)) {
     fail(`${file} still contains Tailwind directives: its plugin did not run`);
   }
+
+  // A scoped `:global(.dark) .x` once compiled to a bare `.dark{display:none}`,
+  // which hid the whole page in the dark theme
+  if (/(^|[}\s,])\.(dark|light)\{display:/.test(css)) {
+    fail(`${file} has a bare .dark/.light rule that sets display`);
+  }
 }
 
 console.log(`prerender: ${publicPaths.length} pages, sitemap, shell, 404`);
