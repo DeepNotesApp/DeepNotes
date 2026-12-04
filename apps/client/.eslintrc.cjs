@@ -1,3 +1,9 @@
+// Two modes, because type information is what makes linting slow (it builds a
+// TypeScript program for the whole project: minutes and gigabytes of memory):
+//   pnpm run lint        fast: formatting, import order, unused code, Vue rules
+//   pnpm run lint:types  adds the rules that need types (floating promises...)
+const typeAware = process.env.ESLINT_TYPES === '1';
+
 module.exports = {
   // https://eslint.org/docs/user-guide/configuring#configuration-cascading-and-hierarchy
   // This option interrupts the configuration hierarchy at this file
@@ -11,7 +17,7 @@ module.exports = {
     parser: require.resolve('@typescript-eslint/parser'),
     extraFileExtensions: ['.vue'],
     tsconfigRootDir: __dirname,
-    project: './tsconfig.json',
+    project: typeAware ? './tsconfig.json' : null,
   },
 
   env: {
@@ -99,5 +105,12 @@ module.exports = {
     'no-debugger': 'off',
 
     'vue/multi-word-component-names': 'off',
+
+    ...(typeAware
+      ? {}
+      : {
+          '@typescript-eslint/no-floating-promises': 'off',
+          '@typescript-eslint/await-thenable': 'off',
+        }),
   },
 };

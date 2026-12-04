@@ -124,14 +124,15 @@
   "private": true,
   "productName": "DeepNotes",
   "scripts": {
-    "build:static": "pnpm run build:ssr && node scripts/prerender.mjs",
     "build:ssr": "cross-env NODE_OPTIONS=--max_old_space_size=4096 quasar build -m ssr",
+    "build:static": "pnpm run build:ssr && node scripts/prerender.mjs",
     "clean": "rimraf --glob ./dist *.tsbuildinfo",
     "dev:spa": "quasar dev -m spa",
     "dev:ssr": "quasar dev -m ssr",
     "fix": "eslint --fix --ext .js,.ts,.vue ./",
     "format": "prettier --write \"**/*.{js,ts,vue,scss,html,md,json}\" --ignore-path .gitignore",
-    "lint": "eslint --ext .js,.ts,.vue ./",
+    "lint": "eslint --cache --cache-location node_modules/.cache/eslint --ext .js,.ts,.vue ./",
+    "lint:types": "cross-env ESLINT_TYPES=1 NODE_OPTIONS=--max_old_space_size=8192 eslint --ext .js,.ts,.vue ./",
     "npkill": "rimraf --glob ./node_modules",
     "preinstall": "npx only-allow pnpm"
   }

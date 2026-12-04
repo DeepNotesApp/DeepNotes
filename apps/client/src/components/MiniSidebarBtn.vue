@@ -45,7 +45,7 @@ export default {
   inheritAttrs: false,
 };
 
-export interface MiniSidebarBtnProps extends QItemProps {
+export interface MiniSidebarBtnProps extends /* @vue-ignore */ QItemProps {
   delay?: boolean;
   active?: boolean;
   icon: string;

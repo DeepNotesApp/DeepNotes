@@ -27,7 +27,7 @@ defineEmits([...useDialogPluginComponent.emits]);
 const { dialogRef, onDialogHide, onDialogOK, onDialogCancel } =
   useDialogPluginComponent();
 
-interface Props extends QDialogProps {
+interface Props extends /* @vue-ignore */ QDialogProps {
   cardStyle?: any;
 }
 

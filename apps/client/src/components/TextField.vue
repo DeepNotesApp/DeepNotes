@@ -18,7 +18,7 @@
 <script setup lang="ts">
 import type { QInputProps } from 'quasar';
 
-interface Props extends QInputProps {
+interface Props extends /* @vue-ignore */ QInputProps {
   modelValue: any;
   copyBtn?: boolean;
   readonly?: boolean;

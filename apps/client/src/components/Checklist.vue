@@ -48,7 +48,7 @@ import type { Component } from 'vue';
 const emit = defineEmits(['select', 'unselect']);
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
-interface Props extends QListProps {
+interface Props extends /* @vue-ignore */ QListProps {
   itemIds: string[];
   selectedItemIds: Set<string>;
 
