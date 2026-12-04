@@ -35,8 +35,9 @@ interface Permissions {
 
 /**
  * One browser connected to a page. This is the protocol of the Node collab
- * server (apps/collab-server/src/sockets.ts), on a Cloudflare WebSocket. The
- * message formats must stay exactly the same: installed clients speak them.
+ * server (`sockets.ts`, since removed: see git history), on a Cloudflare
+ * WebSocket. The message formats must stay exactly the same: installed clients
+ * speak them.
  */
 export class CollabConnection {
   readonly sessionId?: string;

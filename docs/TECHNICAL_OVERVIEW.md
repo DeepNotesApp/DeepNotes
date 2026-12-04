@@ -1,5 +1,7 @@
 # DeepNotes — Technical overview
 
+> **Out of date in one respect:** production runs on Cloudflare Workers (`apps/app-worker`, `realtime-worker`, `collab-worker`, `scheduler-worker`) and Postgres alone. The Node servers (`apps/realtime-server`, `collab-server`, `scheduler`, and the Fastify entry point of `app-server`), their Dockerfiles and KeyDB are described below as they were; they were removed from the repository. `apps/app-server` remains as the library the Worker and the client import. See [SELF_HOSTING.md](./SELF_HOSTING.md).
+
 This document describes the **DeepNotes** codebase: architecture, services, shared libraries, data stores, tooling, and operational concerns. It is aimed at engineers onboarding to the repository or planning changes across the stack.
 
 For product-level context (what DeepNotes is for and how it feels to use), see [NON_TECHNICAL_OVERVIEW.md](./NON_TECHNICAL_OVERVIEW.md).

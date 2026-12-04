@@ -9,33 +9,22 @@ x-logging: &logging
     max-size: 10m
     max-file: '3'
 
-x-server: &server
+# Every service shares the network container's namespace and the test settings
+x-service: &service
   network_mode: service:network
   env_file: test.env
   environment:
-    # LOCK_BACKEND=postgres runs the whole test with locks kept in Postgres
-    LOCK_BACKEND: ${LOCK_BACKEND:-redis}
-    # PAGE_UPDATES_BACKEND=postgres saves collab updates in Postgres at once
-    PAGE_UPDATES_BACKEND: ${PAGE_UPDATES_BACKEND:-redis}
-    # DATA_CACHE_BACKEND=none reads the data straight from Postgres
-    DATA_CACHE_BACKEND: ${DATA_CACHE_BACKEND:-redis}
-    # E2E_NO_REDIS=1 (see run.sh) sets all of these to postgres and starts no Redis
-    PUBSUB_BACKEND: ${PUBSUB_BACKEND:-redis}
-    AWARENESS_BACKEND: ${AWARENESS_BACKEND:-redis}
-    RATE_LIMIT_BACKEND: ${RATE_LIMIT_BACKEND:-redis}
-    # Set these to run the whole test through connection URLs instead
-    REDIS_URL: ${REDIS_URL:-}
-    POSTGRES_URL: ${POSTGRES_URL:-}
+    POSTGRES_POOL_MAX: '3'
   logging: *logging
   mem_limit: 1g
-  # Two instances per service exercise cross-instance messaging without
-  # starting one process per host CPU
-  command: sh -c "pm2 start index.js -i 2 && pm2 logs"
   depends_on:
     postgres:
       condition: service_healthy
-    keydb:
-      condition: service_healthy
+
+# The same check for every service: is its port open
+x-listening: &listening
+  interval: 2s
+  retries: 60
 
 services:
   network:
@@ -61,132 +50,49 @@ services:
       interval: 2s
       retries: 60
 
-  keydb:
-    logging: *logging
-    # run.sh sets these to test with Valkey instead
-    image: ${E2E_REDIS_IMAGE:-eqalpha/keydb:alpine_x86_64_v6.3.3}
-    network_mode: service:network
-    command: ${E2E_REDIS_SERVER:-keydb}-server --requirepass e2e-password
-    mem_limit: 512m
-    depends_on: [network]
-    healthcheck:
-      test: ${E2E_REDIS_SERVER:-keydb}-cli -a e2e-password ping | grep PONG
-      interval: 2s
-      retries: 60
-
-  app-server:
-    <<: *server
-    build:
-      context: ..
-      dockerfile: apps/app-server/Dockerfile
-    healthcheck: &listening
-      test: ['CMD', 'node', '-e', "require('net').connect(process.env.APP_SERVER_PORT, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
-      interval: 2s
-      retries: 60
-
-  realtime-server:
-    <<: *server
-    build:
-      context: ..
-      dockerfile: apps/realtime-server/Dockerfile
-    healthcheck:
-      <<: *listening
-      test: ['CMD', 'node', '-e', "require('net').connect(3001, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
-
-  collab-server:
-    <<: *server
-    build:
-      context: ..
-      dockerfile: apps/collab-server/Dockerfile
-    healthcheck:
-      <<: *listening
-      test: ['CMD', 'node', '-e', "require('net').connect(3002, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
-
-  # E2E_COLLAB=worker bash e2e/run.sh: collab as a Cloudflare Worker, in workerd
-  collab-worker:
-    logging: *logging
-    network_mode: service:network
-    env_file: test.env
-    environment:
-      POSTGRES_POOL_MAX: '3'
-    build:
-      context: ..
-      dockerfile: apps/collab-worker/Dockerfile
-    mem_limit: 1g
-    profiles: [worker]
-    depends_on:
-      postgres:
-        condition: service_healthy
-    healthcheck:
-      <<: *listening
-      test: ['CMD', 'node', '-e', "require('net').connect(3002, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
-
-  # E2E_REALTIME=worker bash e2e/run.sh: realtime as a Cloudflare Worker, in workerd
-  realtime-worker:
-    logging: *logging
-    network_mode: service:network
-    env_file: test.env
-    environment:
-      POSTGRES_POOL_MAX: '3'
-    build:
-      context: ..
-      dockerfile: apps/realtime-worker/Dockerfile
-    mem_limit: 1g
-    profiles: [worker]
-    depends_on:
-      postgres:
-        condition: service_healthy
-    healthcheck:
-      <<: *listening
-      test: ['CMD', 'node', '-e', "require('net').connect(3001, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
-
-  # E2E_APP=worker bash e2e/run.sh: the app server as a Cloudflare Worker, in
-  # workerd, instead of app-server
+  # The app server (tRPC, multi-step WebSockets, Stripe webhook) as a Cloudflare Worker, in workerd
   app-worker:
-    logging: *logging
-    network_mode: service:network
-    env_file: test.env
-    environment:
-      POSTGRES_POOL_MAX: '3'
+    <<: *service
     build:
       context: ..
       dockerfile: apps/app-worker/Dockerfile
-    mem_limit: 1g
-    profiles: [worker]
-    depends_on:
-      postgres:
-        condition: service_healthy
     healthcheck:
       <<: *listening
       test: ['CMD', 'node', '-e', "require('net').connect(3000, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
 
-  scheduler:
-    <<: *server
+  # The realtime hub (a Durable Object), in workerd
+  realtime-worker:
+    <<: *service
     build:
       context: ..
-      dockerfile: apps/scheduler/Dockerfile
-    command: node index.js
-
-  client:
-    <<: *server
-    build:
-      context: ..
-      dockerfile: apps/client/Dockerfile
-      args:
-        HOST: localhost
-        CLIENT_PORT: '3003'
-        APP_SERVER_URL: http://localhost:3000/trpc
-        REALTIME_SERVER_URL: ws://localhost:3001
-        COLLAB_SERVER_URL: ws://localhost:3002
-    command: sh -c "pm2 start ./index.cjs -i 2 && pm2 logs"
+      dockerfile: apps/realtime-worker/Dockerfile
     healthcheck:
       <<: *listening
-      test: ['CMD', 'node', '-e', "require('net').connect(3003, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
+      test: ['CMD', 'node', '-e', "require('net').connect(3001, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
 
-  # E2E_CLIENT=static bash e2e/run.sh: the client as static files, as on Cloudflare
+  # Collaboration (one Durable Object per page), in workerd
+  collab-worker:
+    <<: *service
+    build:
+      context: ..
+      dockerfile: apps/collab-worker/Dockerfile
+    healthcheck:
+      <<: *listening
+      test: ['CMD', 'node', '-e', "require('net').connect(3002, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
+
+  # The cron jobs. The test runs them through GET /run, which only exists here
+  scheduler-worker:
+    <<: *service
+    build:
+      context: ..
+      dockerfile: apps/scheduler-worker/Dockerfile
+    healthcheck:
+      <<: *listening
+      test: ['CMD', 'node', '-e', "require('net').connect(3004, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]
+
+  # The client as static files, as Cloudflare serves it
   client-static:
-    <<: *server
-    profiles: [static]
+    <<: *service
     build:
       context: ..
       dockerfile: e2e/client-static.Dockerfile

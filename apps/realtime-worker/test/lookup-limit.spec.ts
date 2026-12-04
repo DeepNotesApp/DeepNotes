@@ -9,9 +9,11 @@ describe.skipIf(!enabled)('email look-up limit', () => {
   let store: import('@deeplib/data').RateLimitStore;
 
   beforeAll(async () => {
-    redis = (await import('../src/data/redis')).getRedis();
+    redis = (await import('./support/data')).getRedis();
     limit = await import('../src/lookup-limit');
-    store = new (await import('@deeplib/data')).RedisRateLimitStore(() => redis);
+    store = new (await import('@deeplib/data')).RedisRateLimitStore(
+      () => redis,
+    );
   });
 
   afterAll(async () => {

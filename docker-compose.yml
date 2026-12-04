@@ -13,13 +13,3 @@ services:
     volumes:
       - ./postgres_data:/var/lib/postgresql/data
       - ./postgres-init.sql:/docker-entrypoint-initdb.d/init.sql
-
-  keydb:
-    image: eqalpha/keydb:alpine_x86_64_v6.3.3
-    container_name: keydb
-    restart: always
-    ports:
-      - '6379:6379'
-    volumes:
-      - ./keydb.conf:/etc/keydb/redis.conf
-      - ./keydb_data:/data

@@ -45,21 +45,17 @@
     "@types/jws": "^3.2.8",
     "@types/libsodium-wrappers-sumo": "^0.7.7",
     "@types/lodash": "^4.14.200",
-    "@types/ws": "8.5.3",
-    "tsup": "^7.2.0"
+    "@types/ws": "8.5.3"
   },
   "license": "MIT",
   "scripts": {
     "build": "tsc --build ./tsconfig.json && tsc-alias -p tsconfig.json",
     "build:watch": "concurrently \"tsc --build ./tsconfig.json --watch\" \"tsc-alias -p tsconfig.json --watch\"",
-    "bundle": "tsup",
     "clean": "rimraf --glob ./dist *.tsbuildinfo",
-    "dev": "tsx --inspect-brk ./src/index.ts",
     "fix": "eslint --fix --ext .js,.ts,.vue ./",
     "npkill": "rimraf --glob ./node_modules",
     "preinstall": "npx only-allow pnpm",
     "repo:build": "tsc-alias -p tsconfig.json",
-    "repo:build:watch": "tsc-alias -p tsconfig.json --watch",
-    "start": "tsx ./src/index.ts"
+    "repo:build:watch": "tsc-alias -p tsconfig.json --watch"
   }
 }

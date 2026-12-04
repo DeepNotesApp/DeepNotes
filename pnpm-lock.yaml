@@ -232,9 +232,6 @@ importers:
       '@types/ws':
         specifier: 8.5.3
         version: 8.5.3
-      tsup:
-        specifier: ^7.2.0
-        version: 7.2.0(postcss@8.4.31)(ts-node@10.9.1(@types/node@20.9.1)(typescript@5.2.2))(typescript@5.2.2)
 
   apps/app-worker:
     dependencies:
@@ -595,97 +592,6 @@ importers:
         specifier: ^2.9.16
         version: 2.9.16(sass@1.32.12)
 
-  apps/collab-server:
-    dependencies:
-      '@deeplib/data':
-        specifier: workspace:*
-        version: link:../../packages/@deeplib/data
-      '@deeplib/db':
-        specifier: workspace:*
-        version: link:../../packages/@deeplib/db
-      '@deeplib/misc':
-        specifier: workspace:*
-        version: link:../../packages/@deeplib/misc
-      '@stdlib/base64':
-        specifier: workspace:*
-        version: link:../../packages/@stdlib/base64
-      '@stdlib/data':
-        specifier: workspace:*
-        version: link:../../packages/@stdlib/data
-      '@stdlib/db':
-        specifier: workspace:*
-        version: link:../../packages/@stdlib/db
-      '@stdlib/misc':
-        specifier: workspace:*
-        version: link:../../packages/@stdlib/misc
-      '@stdlib/redlock':
-        specifier: workspace:*
-        version: link:../../packages/@stdlib/redlock
-      cookie:
-        specifier: 0.7.2
-        version: 0.7.2
-      dotenv:
-        specifier: ^16.3.1
-        version: 16.3.1
-      dotenv-expand:
-        specifier: 9.0.0
-        version: 9.0.0(patch_hash=adqtadvolhkco6cfvcsvmd42ua)
-      ioredis:
-        specifier: ^5.3.1
-        version: 5.11.1
-      jsonwebtoken:
-        specifier: ^9.0.2
-        version: 9.0.2
-      knex:
-        specifier: 2.5.1
-        version: 2.5.1(pg@8.11.3)
-      lib0:
-        specifier: ^0.2.87
-        version: 0.2.87
-      lodash:
-        specifier: ^4.18.1
-        version: 4.18.1
-      msgpackr:
-        specifier: ^1.12.1
-        version: 1.12.1
-      objection:
-        specifier: 3.0.1
-        version: 3.0.1(knex@2.5.1(pg@8.11.3))
-      prom-client:
-        specifier: ^15.0.0
-        version: 15.0.0
-      redlock:
-        specifier: 5.0.0-beta.2
-        version: 5.0.0-beta.2
-      unilogr:
-        specifier: ^0.0.27
-        version: 0.0.27
-      ws:
-        specifier: 8.23.1
-        version: 8.23.1(utf-8-validate@5.0.10)
-      y-protocols:
-        specifier: ^1.0.6
-        version: 1.0.6(yjs@13.6.8)
-      yjs:
-        specifier: ^13.6.8
-        version: 13.6.8
-    devDependencies:
-      '@types/cookie':
-        specifier: ^0.5.3
-        version: 0.5.3
-      '@types/jsonwebtoken':
-        specifier: ^9.0.4
-        version: 9.0.4
-      '@types/lodash':
-        specifier: ^4.14.200
-        version: 4.14.200
-      '@types/ws':
-        specifier: 8.5.3
-        version: 8.5.3
-      tsup:
-        specifier: ^7.2.0
-        version: 7.2.0(postcss@8.4.31)(ts-node@10.9.1(@types/node@20.9.1)(typescript@5.2.2))(typescript@5.2.2)
-
   apps/collab-worker:
     dependencies:
       '@deeplib/data':
@@ -790,79 +696,6 @@ importers:
         specifier: ^7.2.0
         version: 7.2.0(postcss@8.4.31)(ts-node@10.9.1(@types/node@20.9.1)(typescript@5.2.2))(typescript@5.2.2)
 
-  apps/realtime-server:
-    dependencies:
-      '@deeplib/data':
-        specifier: workspace:*
-        version: link:../../packages/@deeplib/data
-      '@deeplib/misc':
-        specifier: workspace:*
-        version: link:../../packages/@deeplib/misc
-      '@stdlib/base64':
-        specifier: workspace:*
-        version: link:../../packages/@stdlib/base64
-      '@stdlib/data':
-        specifier: workspace:*
-        version: link:../../packages/@stdlib/data
-      '@stdlib/misc':
-        specifier: workspace:*
-        version: link:../../packages/@stdlib/misc
-      cookie:
-        specifier: 0.7.2
-        version: 0.7.2
-      dotenv:
-        specifier: ^16.3.1
-        version: 16.3.1
-      dotenv-expand:
-        specifier: 9.0.0
-        version: 9.0.0(patch_hash=adqtadvolhkco6cfvcsvmd42ua)
-      ioredis:
-        specifier: ^5.3.1
-        version: 5.11.1
-      jsonwebtoken:
-        specifier: ^9.0.2
-        version: 9.0.2
-      knex:
-        specifier: 2.5.1
-        version: 2.5.1(pg@8.11.3)
-      lib0:
-        specifier: ^0.2.87
-        version: 0.2.87
-      lodash:
-        specifier: ^4.18.1
-        version: 4.18.1
-      msgpackr:
-        specifier: ^1.12.1
-        version: 1.12.1
-      objection:
-        specifier: 3.0.1
-        version: 3.0.1(knex@2.5.1(pg@8.11.3))
-      prom-client:
-        specifier: ^15.0.0
-        version: 15.0.0
-      unilogr:
-        specifier: ^0.0.27
-        version: 0.0.27
-      ws:
-        specifier: 8.23.1
-        version: 8.23.1(utf-8-validate@5.0.10)
-    devDependencies:
-      '@types/cookie':
-        specifier: ^0.5.3
-        version: 0.5.3
-      '@types/jsonwebtoken':
-        specifier: ^9.0.4
-        version: 9.0.4
-      '@types/lodash':
-        specifier: ^4.14.200
-        version: 4.14.200
-      '@types/ws':
-        specifier: 8.5.3
-        version: 8.5.3
-      tsup:
-        specifier: ^7.2.0
-        version: 7.2.0(postcss@8.4.31)(ts-node@10.9.1(@types/node@20.9.1)(typescript@5.2.2))(typescript@5.2.2)
-
   apps/realtime-worker:
     dependencies:
       '@deeplib/data':
@@ -903,46 +736,6 @@ importers:
         specifier: 4.170.0
         version: 4.170.0(@types/node@20.8.10)(encoding@0.1.13)(utf-8-validate@5.0.10)(vitest@0.34.6(sass@1.32.12))
 
-  apps/scheduler:
-    dependencies:
-      '@deeplib/data':
-        specifier: workspace:*
-        version: link:../../packages/@deeplib/data
-      '@stdlib/base64':
-        specifier: workspace:*
-        version: link:../../packages/@stdlib/base64
-      '@stdlib/data':
-        specifier: workspace:*
-        version: link:../../packages/@stdlib/data
-      '@stdlib/misc':
-        specifier: workspace:*
-        version: link:../../packages/@stdlib/misc
-      dotenv:
-        specifier: ^16.3.1
-        version: 16.3.1
-      dotenv-expand:
-        specifier: 9.0.0
-        version: 9.0.0(patch_hash=adqtadvolhkco6cfvcsvmd42ua)
-      ioredis:
-        specifier: ^5.3.1
-        version: 5.11.1
-      knex:
-        specifier: 2.5.1
-        version: 2.5.1(pg@8.11.3)
-      lodash:
-        specifier: ^4.18.1
-        version: 4.18.1
-      objection:
-        specifier: 3.0.1
-        version: 3.0.1(knex@2.5.1(pg@8.11.3))
-    devDependencies:
-      '@types/lodash':
-        specifier: ^4.14.200
-        version: 4.14.200
-      tsup:
-        specifier: ^7.2.0
-        version: 7.2.0(postcss@8.4.31)(ts-node@10.9.1(@types/node@20.9.1)(typescript@5.2.2))(typescript@5.2.2)
-
   apps/scheduler-worker:
     dependencies:
       '@deeplib/data':
@@ -961,6 +754,15 @@ importers:
         specifier: ^0.7.13
         version: 0.7.13
     devDependencies:
+      knex:
+        specifier: 2.5.1
+        version: 2.5.1(pg@8.11.3)
+      lodash:
+        specifier: ^4.18.1
+        version: 4.18.1
+      objection:
+        specifier: 3.0.1
+        version: 3.0.1(knex@2.5.1(pg@8.11.3))
       wrangler:
         specifier: 4.170.0
         version: 4.170.0(@types/node@20.8.10)(encoding@0.1.13)(utf-8-validate@5.0.10)(vitest@0.34.6(sass@1.32.12))
@@ -2844,9 +2646,6 @@ packages:
   '@types/json-schema@7.0.14':
     resolution: {integrity: sha512-U3PUjAudAdJBeC2pgN8uTIKgxrb4nlDF3SF0++EldXQvQBGkpFZMSnwQiIoDU77tv45VgNkl/L4ouD+rEomujw==}
 
-  '@types/jsonwebtoken@9.0.4':
-    resolution: {integrity: sha512-8UYapdmR0QlxgvJmyE8lP7guxD0UGVMfknsdtCFZh4ovShdBl3iOI4zdvqBHrB/IS+xUj3PSx73Qkey1fhWz+g==}
-
   '@types/jsonwebtoken@9.0.5':
     resolution: {integrity: sha512-VRLSGzik+Unrup6BsouBeHsf4d1hOEgYWTm/7Nmw1sXoN1+tRly/Gy/po3yeahnP4jfnQWWAhQAqcNfH7ngOkA==}
 
@@ -4004,10 +3803,6 @@ packages:
     resolution: {integrity: sha512-reYkTUJAZb9gUuZ2RvVCNhVHdg62RHnJ7WJl8ftMi4diZ6NWlciOzQN88pUhSELEwflJht4oQDv0F0BMlwaYtA==}
     engines: {node: '>=8'}
 
-  detect-libc@2.0.2:
-    resolution: {integrity: sha512-UX6sGumvvqSaXgdKGUsgZWqcUyIXZ/vZTrlRT/iobiKhGL0zL4d3osHj3uqllWJK+i+sixDS/3COVEOFbupFyw==}
-    engines: {node: '>=8'}
-
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
@@ -5050,10 +4845,6 @@ packages:
 
   has-unicode@2.0.1:
     resolution: {integrity: sha512-8Rf9Y83NBReMnx0gFzA8JImQACstCYWUplepDa9xprwwtmgEZUF0h/i5xSA625zB/I37EtrswSST6OXxwaaIJQ==}
-
-  hasown@2.0.0:
-    resolution: {integrity: sha512-vUptKVTpIJhcczKBbgnS+RtcuYMB8+oNzPK2/Hp3hanz8JmpATdmmgLgSaadVREkDm+e2giHwY3ZRkyjSIDDFA==}
-    engines: {node: '>= 0.4'}
 
   hasown@2.0.4:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
@@ -8249,7 +8040,7 @@ snapshots:
       '@malept/cross-spawn-promise': 2.0.0
       chalk: 4.1.2
       debug: 4.4.3
-      detect-libc: 2.0.2
+      detect-libc: 2.1.2
       fs-extra: 10.1.0
       got: 11.8.6
       node-abi: 3.51.0
@@ -9372,10 +9163,6 @@ snapshots:
   '@types/http-errors@2.0.3': {}
 
   '@types/json-schema@7.0.14': {}
-
-  '@types/jsonwebtoken@9.0.4':
-    dependencies:
-      '@types/node': 20.8.10
 
   '@types/jsonwebtoken@9.0.5':
     dependencies:
@@ -10759,9 +10546,6 @@ snapshots:
 
   detect-indent@6.1.0: {}
 
-  detect-libc@2.0.2:
-    optional: true
-
   detect-libc@2.1.2: {}
 
   detect-newline@3.1.0: {}
@@ -11807,7 +11591,7 @@ snapshots:
       function-bind: 1.1.2
       has-proto: 1.0.1
       has-symbols: 1.0.3
-      hasown: 2.0.0
+      hasown: 2.0.4
     optional: true
 
   get-intrinsic@1.3.0:
@@ -12046,10 +11830,6 @@ snapshots:
   has-unicode@2.0.1:
     optional: true
 
-  hasown@2.0.0:
-    dependencies:
-      function-bind: 1.1.2
-
   hasown@2.0.4:
     dependencies:
       function-bind: 1.1.2
@@ -12226,7 +12006,7 @@ snapshots:
 
   is-core-module@2.13.1:
     dependencies:
-      hasown: 2.0.0
+      hasown: 2.0.4
 
   is-docker@2.2.1: {}
 
@@ -12427,7 +12207,7 @@ snapshots:
       colorette: 2.0.19
       commander: 10.0.1
       debug: 4.3.4
-      escalade: 3.1.1
+      escalade: 3.2.0
       esm: 3.2.25
       get-package-type: 0.1.0
       getopts: 2.3.0
@@ -12722,7 +12502,8 @@ snapshots:
 
   mime@1.6.0: {}
 
-  mime@2.6.0: {}
+  mime@2.6.0:
+    optional: true
 
   mimic-fn@2.1.0: {}
 
@@ -14936,7 +14717,7 @@ snapshots:
   yargs@16.2.0:
     dependencies:
       cliui: 7.0.4
-      escalade: 3.1.1
+      escalade: 3.2.0
       get-caller-file: 2.0.5
       require-directory: 2.1.1
       string-width: 4.2.3

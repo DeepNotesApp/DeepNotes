@@ -23,7 +23,7 @@ git clone https://github.com/DeepNotesApp/DeepNotes && cd DeepNotes && cp templa
 
 (On Windows, use WSL or Git Bash to run the commands above)
 
-1. Run `pnpm run dev` to start the backend servers.
+1. Run `pnpm run dev` to start the four Workers (`wrangler dev`, ports 3000, 3001, 3002 and 3004). Each reads its settings from a `.dev.vars` file in its folder; `apps/*-worker/Dockerfile` shows which variables each one needs.
 2. Run one of these commands to start the frontend server:
    - `pnpm run spa:dev` to start the Single Page Application app.
    - `pnpm run ssr:dev` to start the Server Side Rendered app.
@@ -37,8 +37,8 @@ See [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) for running DeepNotes on any pr
 ## Tests
 
 - `pnpm test` runs the unit tests (after `pnpm run repo:build`).
-- `bash scripts/test-integration.sh` also runs those that need KeyDB and Postgres, in throwaway containers. Add `REDIS_SERVER=valkey` to use Valkey instead of KeyDB.
-- `bash e2e/run.sh` builds the production images and drives the app with a real browser. It needs only Docker.
+- `bash scripts/test-integration.sh` also runs those that need Postgres and KeyDB, in throwaway containers (the KeyDB code paths are still in the data layer, but production uses Postgres only). Add `REDIS_SERVER=valkey` to use Valkey instead of KeyDB.
+- `bash e2e/run.sh` runs what production runs (the static client and the app, realtime, collab and scheduler Workers in workerd, on Postgres alone) and drives it with a real browser. It needs only Docker.
 
 ## Special thanks to these libraries for making DeepNotes possible:
 

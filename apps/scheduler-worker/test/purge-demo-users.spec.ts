@@ -17,7 +17,9 @@ describe.skipIf(!enabled)('demo account purge', () => {
   let knex: any;
   let redis: any;
   let emails: typeof import('@deeplib/data');
-  let purge: typeof import('../src/purge-demo-users');
+  let purge: {
+    purgeDemoUsers(options?: { now?: Date; limit?: number }): Promise<any>;
+  };
 
   const newId = () => randomBytes(16).toString('base64url').slice(0, 21);
   const ago = (days: number) => new Date(Date.now() - days * DAY);
@@ -107,11 +109,15 @@ describe.skipIf(!enabled)('demo account purge', () => {
     vi.stubEnv('USER_EMAIL_SECRET', 'test-secret');
     Object.assign(process.env, { POSTGRES_SSL: 'false' });
 
-    (await import('../src/data/knex')).initKnex();
+    const support = await import('./support/data');
+    support.getKnex();
     knex = (await import('@deeplib/db')).UserModel.knex();
-    redis = (await import('../src/data/redis')).getRedis();
+    redis = support.getRedis();
     emails = await import('@deeplib/data');
-    purge = await import('../src/purge-demo-users');
+    purge = {
+      purgeDemoUsers: (options) =>
+        support.purge(support.dataAbstraction(), options),
+    };
   });
 
   beforeEach(async () => {

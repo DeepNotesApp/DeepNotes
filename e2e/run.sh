@@ -9,12 +9,6 @@ cd "$(dirname "$0")"
 
 export E2E_USER="$(id -u):$(id -g)"
 export E2E_OUTPUT="${E2E_OUTPUT:-$PWD/output}"
-# REDIS_SERVER=valkey tests with Valkey instead of KeyDB
-export E2E_REDIS_SERVER="${REDIS_SERVER:-keydb}"
-if [ "$E2E_REDIS_SERVER" = valkey ]; then
-  export E2E_REDIS_IMAGE=valkey/valkey:9.0-alpine
-fi
-
 # Every run rebuilds images of several GB. Docker Desktop's disk file on Windows
 # only ever grows, and a full C: hangs WSL, so refuse to start when space is
 # short, and keep Docker's own cache bounded.
@@ -32,44 +26,15 @@ docker builder prune -f --keep-storage "${E2E_CACHE_GB:-15}GB" >/dev/null 2>&1 |
 mkdir -p "$E2E_OUTPUT"
 rm -f "$E2E_OUTPUT"/*.png "$E2E_OUTPUT"/*.log "$E2E_OUTPUT"/state.json
 
-# E2E_WORKERS=all runs what production runs: the static client and the app,
-# realtime and collab Workers together, with no Redis and no Node server
-if [ "${E2E_WORKERS:-}" = all ]; then
-  export E2E_CLIENT=static E2E_APP=worker E2E_REALTIME=worker E2E_COLLAB=worker
-fi
-
-# E2E_CLIENT=static tests the client built as static files (what Cloudflare serves)
-CLIENT=client
+# What production runs: the static client and the app, realtime, collab and
+# scheduler Workers in workerd, with Postgres only (each Worker sets its backends in
+# wrangler.jsonc). No Redis exists: anything that still needs it fails loudly.
+APP=app-worker
+REALTIME=realtime-worker
+COLLAB=collab-worker
+SCHEDULER=scheduler-worker
+CLIENT=client-static
 PROFILES=(--profile test)
-if [ "${E2E_CLIENT:-}" = static ]; then
-  CLIENT=client-static
-  PROFILES+=(--profile static)
-fi
-
-# E2E_COLLAB=worker runs the collab server as a Cloudflare Worker (in workerd).
-# It keeps everything in Postgres, so it only works without Redis.
-COLLAB=collab-server
-if [ "${E2E_COLLAB:-}" = worker ]; then
-  COLLAB=collab-worker
-  E2E_NO_REDIS=1
-  PROFILES+=(--profile worker)
-fi
-
-# E2E_REALTIME=worker does the same for the realtime server
-REALTIME=realtime-server
-if [ "${E2E_REALTIME:-}" = worker ]; then
-  REALTIME=realtime-worker
-  E2E_NO_REDIS=1
-  PROFILES+=(--profile worker)
-fi
-
-# E2E_APP=worker serves the app server from a Cloudflare Worker, in workerd
-APP=app-server
-if [ "${E2E_APP:-}" = worker ]; then
-  APP=app-worker
-  E2E_NO_REDIS=1
-  PROFILES+=(--profile worker)
-fi
 
 compose() { docker compose -p deepnotes-e2e -f compose.yml "${PROFILES[@]}" "$@"; }
 
@@ -89,31 +54,17 @@ finish() {
 compose down -v --remove-orphans >/dev/null 2>&1 || true
 if [ -z "${E2E_NO_BUILD:-}" ]; then
   # Only what this run starts: the other images are of no use to it
-  compose build $APP $REALTIME $COLLAB scheduler "$CLIENT" browser
+  compose build $APP $REALTIME $COLLAB $SCHEDULER "$CLIENT" browser
 fi
 trap finish EXIT
 
-if [ -n "${E2E_NO_REDIS:-}" ]; then
-  # Every backend in Postgres and no Redis at all: anything that still needs
-  # it fails loudly, because nothing listens on its address
-  export LOCK_BACKEND=postgres PAGE_UPDATES_BACKEND=postgres \
-    DATA_CACHE_BACKEND=none PUBSUB_BACKEND=postgres \
-    AWARENESS_BACKEND=postgres RATE_LIMIT_BACKEND=postgres
-  compose up -d --wait postgres
-  compose up -d --wait --no-deps $APP $REALTIME $COLLAB scheduler "$CLIENT"
-else
-  compose up -d --wait postgres keydb $APP $REALTIME $COLLAB scheduler "$CLIENT"
-fi
+compose up -d --wait postgres
+compose up -d --wait --no-deps $APP $REALTIME $COLLAB $SCHEDULER "$CLIENT"
 
 browser() { compose run --rm -T -e E2E_WAIT_FILE browser node "$@"; }
 
 sql() {
   compose exec -T postgres psql -U postgres -d deepnotes -v ON_ERROR_STOP=1 -tAc "$1"
-}
-
-keydb() {
-  [ -n "${E2E_NO_REDIS:-}" ] && return 0
-  compose exec -T keydb "$E2E_REDIS_SERVER-cli" -a e2e-password "$@" 2>/dev/null
 }
 
 check() {
@@ -138,12 +89,6 @@ eventually() {
 
 # Makes the servers read what was changed directly in the database
 reload_servers() {
-  for _ in $(seq 30); do
-    [ -z "$(keydb --scan --pattern 'page-update-buffer:*')" ] && break
-    sleep 1
-  done
-  check "all page updates are saved" test -z "$(keydb --scan --pattern 'page-update-buffer:*')"
-  keydb flushall >/dev/null
   compose restart -t 1 $APP $REALTIME $COLLAB >/dev/null 2>&1
   compose up -d --wait --no-deps $APP $REALTIME $COLLAB >/dev/null 2>&1
 }
@@ -260,9 +205,14 @@ check "the subscription upgrades the plan" eventually test "$(plan)" = pro
 check "the cancelation is accepted" test "$(webhook_status cancel)" = 200
 check "the cancelation downgrades the plan" eventually test "$(plan)" = basic
 
+# The scheduler Worker, in workerd: GET /run (only on in this stack) runs the
+# cron jobs once and answers 500 when one of them fails
+run_jobs() { compose exec -T network wget -qO- -T 60 http://127.0.0.1:3004/run; }
+check "the scheduler Worker runs its jobs" test "$(run_jobs)" = ok
+
 # Server errors fail the run even when the browser did not notice them
 errors() {
-  compose logs --no-color $APP $REALTIME $COLLAB scheduler client 2>&1 |
+  compose logs --no-color $APP $REALTIME $COLLAB $SCHEDULER "$CLIENT" 2>&1 |
     sed 's/\x1b\[[0-9;]*m//g' |
     grep -E '\[ERROR\]|"level":(50|60)|TypeError|RangeError|ReferenceError|[Uu]nhandled|Failed to clean' || true
 }
