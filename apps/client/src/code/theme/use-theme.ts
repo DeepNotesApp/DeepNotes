@@ -13,6 +13,7 @@ const preference = ref<ThemePreference>('dark');
 const systemPrefersDark = ref(true);
 
 let started = false;
+let currentStorage: Storage | undefined;
 
 function apply() {
   applyTheme(resolveTheme(preference.value, systemPrefersDark.value), {
@@ -22,7 +23,11 @@ function apply() {
 }
 
 // Client only. Call once, before the app mounts (see boot/theme.client.ts).
-export function startTheme() {
+//
+// `storage` must be internals.localStorage: the app removes the global
+// `localStorage` after it boots (boot/internals.universal.ts), so reading
+// window.localStorage here finds nothing and the saved choice is lost.
+export function startTheme(storage: Storage) {
   if (started) {
     return;
   }
@@ -32,7 +37,8 @@ export function startTheme() {
   const media = window.matchMedia('(prefers-color-scheme: dark)');
 
   systemPrefersDark.value = media.matches;
-  preference.value = readStoredPreference(window.localStorage);
+  currentStorage = storage;
+  preference.value = readStoredPreference(storage);
 
   media.addEventListener('change', (event) => {
     systemPrefersDark.value = event.matches;
@@ -42,7 +48,7 @@ export function startTheme() {
 
   // Another tab changed the theme
   window.addEventListener('storage', () => {
-    preference.value = readStoredPreference(window.localStorage);
+    preference.value = readStoredPreference(storage);
 
     apply();
   });
@@ -59,7 +65,7 @@ export function useTheme() {
     setPreference(value: ThemePreference) {
       preference.value = value;
 
-      storePreference(window.localStorage, value);
+      storePreference(currentStorage, value);
 
       apply();
     },
