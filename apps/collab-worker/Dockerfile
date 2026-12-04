@@ -15,4 +15,4 @@ WORKDIR /build/apps/collab-worker
 ENV WRANGLER_SEND_METRICS=false CI=1
 # The test stack passes its settings as environment variables, which wrangler
 # reads from .dev.vars
-CMD ["sh", "-c", "env | grep -E '^(ACCESS_SECRET|POSTGRES_[A-Z_]+)=' > .dev.vars && exec pnpm exec wrangler dev --ip 0.0.0.0 --port ${COLLAB_SERVER_PORT:-3002}"]
+CMD ["sh", "-c", "env | grep -E '^(ACCESS_SECRET|POSTGRES_[A-Z_]+)=' > .dev.vars && exec pnpm exec wrangler dev --ip 0.0.0.0 --port ${COLLAB_SERVER_PORT:-3002} --inspector-port 9232"]

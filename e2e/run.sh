@@ -32,6 +32,12 @@ docker builder prune -f --keep-storage "${E2E_CACHE_GB:-15}GB" >/dev/null 2>&1 |
 mkdir -p "$E2E_OUTPUT"
 rm -f "$E2E_OUTPUT"/*.png "$E2E_OUTPUT"/*.log "$E2E_OUTPUT"/state.json
 
+# E2E_WORKERS=all runs what production runs: the static client and the app,
+# realtime and collab Workers together, with no Redis and no Node server
+if [ "${E2E_WORKERS:-}" = all ]; then
+  export E2E_CLIENT=static E2E_APP=worker E2E_REALTIME=worker E2E_COLLAB=worker
+fi
+
 # E2E_CLIENT=static tests the client built as static files (what Cloudflare serves)
 CLIENT=client
 PROFILES=(--profile test)

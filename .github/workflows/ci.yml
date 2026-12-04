@@ -61,12 +61,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # One at a time: combining Worker modes collides on a workerd port
-        mode: [E2E_APP, E2E_COLLAB, E2E_REALTIME, E2E_CLIENT]
+        # E2E_ALL is the production shape, all together; the others isolate one piece
+        mode: [E2E_ALL, E2E_APP, E2E_COLLAB, E2E_REALTIME, E2E_CLIENT]
     steps:
       - uses: actions/checkout@v7
       - run: bash e2e/run.sh
         env:
+          E2E_WORKERS: ${{ matrix.mode == 'E2E_ALL' && 'all' || '' }}
           E2E_APP: ${{ matrix.mode == 'E2E_APP' && 'worker' || '' }}
           E2E_COLLAB: ${{ matrix.mode == 'E2E_COLLAB' && 'worker' || '' }}
           E2E_REALTIME: ${{ matrix.mode == 'E2E_REALTIME' && 'worker' || '' }}
