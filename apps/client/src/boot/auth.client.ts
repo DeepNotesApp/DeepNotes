@@ -29,7 +29,5 @@ export default defineBoot(async ({ store }) => {
     setTimeout(refreshLoop, 60000);
   })();
 
-  // Start realtime client
-
-  internals.realtime.connect();
+  // The realtime client connects when the first app page opens (app-modules.ts)
 });
