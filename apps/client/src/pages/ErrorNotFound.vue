@@ -1,5 +1,8 @@
 <template>
-  <div class="not-found">
+  <div
+    class="not-found"
+    data-page="not-found"
+  >
     <p class="code">404</p>
 
     <h1 class="message">This page does not exist</h1>
