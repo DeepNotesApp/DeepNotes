@@ -3,7 +3,9 @@
     ref="root"
     class="lightbox"
     tabindex="-1"
-    role="document"
+    role="dialog"
+    aria-modal="true"
+    :aria-label="alt"
     @keydown="onKeyDown"
   >
     <!-- Everything that moves the image listens on the surface; the buttons are
@@ -227,7 +229,7 @@ onMounted(() => {
     node.removeEventListener('gesturechange', stop);
   };
 
-  root.value?.focus();
+  root.value?.focus({ preventScroll: true });
 });
 
 onBeforeUnmount(() => cleanup?.());
@@ -358,7 +360,54 @@ function panBy(dx: number, dy: number) {
   );
 }
 
+// Tab stays among the buttons of the viewer, like in any modal dialog
+function trapFocus(event: KeyboardEvent) {
+  const buttons = [
+    ...(root.value?.querySelectorAll<HTMLElement>('button:not(:disabled)') ??
+      []),
+  ];
+
+  if (buttons.length === 0) {
+    return;
+  }
+
+  const first = buttons[0];
+  const last = buttons[buttons.length - 1];
+  const active = document.activeElement;
+
+  if (event.shiftKey && (active === first || active === root.value)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 function onKeyDown(event: KeyboardEvent) {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    emit('close');
+
+    return;
+  }
+
+  // The page behind must not scroll
+  if (
+    [' ', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key) &&
+    !(event.target instanceof HTMLButtonElement && event.key === ' ')
+  ) {
+    event.preventDefault();
+
+    return;
+  }
+
+  if (event.key === 'Tab') {
+    trapFocus(event);
+
+    return;
+  }
+
   if (event.ctrlKey || event.metaKey || event.altKey) {
     return;
   }
@@ -389,8 +438,10 @@ function onKeyDown(event: KeyboardEvent) {
 .lightbox {
   position: fixed;
   inset: 0;
+  z-index: var(--z-dialog);
   overflow: hidden;
   background: rgb(0 0 0 / 0.9);
+  touch-action: none;
   outline: none;
   user-select: none;
 }

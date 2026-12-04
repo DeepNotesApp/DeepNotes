@@ -12,7 +12,7 @@
       class="open"
       aria-haspopup="dialog"
       :aria-label="`Enlarge image: ${alt}`"
-      @click="show()"
+      @click="show($event)"
     >
       <img
         v-for="theme in THEMES"
@@ -35,21 +35,19 @@
       </span>
     </button>
 
-    <q-dialog
-      v-model="open"
-      maximized
-      transition-show="fade"
-      transition-hide="fade"
-      class="image-lightbox"
-    >
-      <ImageLightboxContent
-        :src="`${base}-${openTheme}.webp`"
-        :alt="alt"
-        :width="width"
-        :height="height"
-        @close="open = false"
-      />
-    </q-dialog>
+    <!-- Not a Quasar dialog: its scroll lock jumps the page to the top -->
+    <Teleport to="body">
+      <Transition name="lightbox-fade">
+        <ImageLightboxContent
+          v-if="open"
+          :src="`${base}-${openTheme}.webp`"
+          :alt="alt"
+          :width="width"
+          :height="height"
+          @close="close()"
+        />
+      </Transition>
+    </Teleport>
   </span>
 </template>
 
@@ -72,11 +70,20 @@ const open = ref(false);
 // The theme is read when the viewer opens, so it shows the picture on screen
 const openTheme = ref<(typeof THEMES)[number]>('light');
 
-function show() {
+const opener = ref<HTMLElement>();
+
+function show(event: MouseEvent) {
+  opener.value = event.currentTarget as HTMLElement;
   openTheme.value = document.documentElement.classList.contains('dark')
     ? 'dark'
     : 'light';
   open.value = true;
+}
+
+function close() {
+  open.value = false;
+  // Back to the picture that was pressed, as a dialog should
+  opener.value?.focus({ preventScroll: true });
 }
 </script>
 
@@ -140,9 +147,12 @@ function show() {
   }
 }
 
-/* The viewer is its own black layer: no card around it */
-.image-lightbox .q-dialog__inner--maximized > div {
-  background: transparent;
-  box-shadow: none;
+.lightbox-fade-enter-active,
+.lightbox-fade-leave-active {
+  transition: opacity 0.15s;
+}
+.lightbox-fade-enter-from,
+.lightbox-fade-leave-to {
+  opacity: 0;
 }
 </style>
