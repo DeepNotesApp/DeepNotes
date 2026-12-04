@@ -163,6 +163,12 @@ h3 {
   color: inherit !important;
 }
 
+/* Text on a filled brand color, readable in both themes (tokens.css) */
+.bg-primary,
+.q-btn.bg-primary {
+  color: var(--primary-foreground) !important;
+}
+
 .q-tooltip {
   font-size: 12px;
 }

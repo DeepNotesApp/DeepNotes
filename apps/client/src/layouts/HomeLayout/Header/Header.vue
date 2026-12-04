@@ -123,7 +123,14 @@
 
         <q-space />
 
-        <ThemeToggle />
+        <!-- The saved choice is only known in the browser -->
+        <q-no-ssr>
+          <ThemeToggle />
+
+          <template #placeholder>
+            <div style="width: 40px; height: 40px"></div>
+          </template>
+        </q-no-ssr>
 
         <Gap style="width: 8px" />
 
