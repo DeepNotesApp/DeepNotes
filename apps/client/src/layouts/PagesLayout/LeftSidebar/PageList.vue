@@ -17,6 +17,7 @@
       :page-id="pageId"
       :active="pageId === internals.pages.react.pageId"
       prefer="absolute"
+      group-first
     >
       <q-item-section side>
         <PagePopupOptions :page-id="pageId" />
@@ -37,6 +38,11 @@ defineProps<{
 </script>
 
 <style scoped>
+/* A little taller than the default dense row */
+.page-list :deep(.page-item) {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
 .empty {
   padding: 4px 8px;
   color: var(--muted-foreground);
