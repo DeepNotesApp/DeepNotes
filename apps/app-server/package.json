@@ -32,7 +32,8 @@
   "devDependencies": {
     "@types/libsodium-wrappers-sumo": "^0.7.7",
     "@types/lodash": "^4.14.200",
-    "@types/ws": "8.5.3"
+    "@types/ws": "8.5.3",
+    "jsonwebtoken": "^9.0.2"
   },
   "license": "MIT",
   "scripts": {

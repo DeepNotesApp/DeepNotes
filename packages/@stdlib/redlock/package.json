@@ -20,5 +20,8 @@
     "preinstall": "npx only-allow pnpm",
     "repo:build": "tsc-alias -p tsconfig.json",
     "repo:build:watch": "tsc-alias -p tsconfig.json --watch"
+  },
+  "devDependencies": {
+    "knex": "2.5.1"
   }
 }
