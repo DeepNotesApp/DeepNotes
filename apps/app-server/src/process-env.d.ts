@@ -44,7 +44,6 @@ declare namespace NodeJS {
     POSTGRES_CA_CERTIFICATE: string;
     POSTGRES_SSL: string;
 
-
     SES_REGION: string;
     SES_ACCESS_KEY_ID: string;
     SES_SECRET_ACCESS_KEY: string;
@@ -57,6 +56,5 @@ declare namespace NodeJS {
 
     // Empty or missing: visitors are not checked
     TURNSTILE_SECRET_KEY?: string;
-
   }
 }

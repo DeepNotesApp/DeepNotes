@@ -26,6 +26,7 @@
     "clean": "rimraf --glob ./dist *.tsbuildinfo",
     "dev": "tsx ./src/index.ts",
     "fix": "eslint --fix --ext .js,.ts,.vue ./",
+    "lint": "eslint --ext .js,.ts,.vue ./",
     "npkill": "rimraf --glob ./node_modules",
     "preinstall": "npx only-allow pnpm",
     "repo:build": "tsc-alias -p tsconfig.json",

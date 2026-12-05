@@ -18,6 +18,7 @@
     "build": "node scripts/build-sodium.mjs",
     "typecheck": "tsc --noEmit -p .",
     "fix": "eslint --fix --ext .js,.ts ./",
+    "lint": "eslint --ext .js,.ts ./",
     "preinstall": "npx only-allow pnpm"
   },
   "exports": {

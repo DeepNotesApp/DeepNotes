@@ -5,8 +5,6 @@ import {
 import type { CookieSerializeOptions } from '@fastify/cookie';
 import type { ResponseLike } from 'src/trpc/build-context';
 
-
-
 export function setCookie(
   reply: ResponseLike,
   name: string,
