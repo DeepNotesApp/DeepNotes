@@ -107,6 +107,7 @@
     "@types/turndown": "^5.0.3",
     "@types/zxcvbn": "^4.4.3",
     "lucide-static": "^1.87.0",
+    "serialize-javascript": "^7.1.4",
     "tailwindcss": "^4.3.5",
     "tsup": "^7.2.0",
     "unplugin-auto-import": "^0.11.5",
