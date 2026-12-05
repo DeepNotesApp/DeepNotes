@@ -22,20 +22,33 @@ export function addDays(date: Date, days: number): Date {
   return result;
 }
 
+/**
+ * The same day of the month, some months later: or the last day of that
+ * month, when it has no such day (31 January plus a month is 28 February, not
+ * 3 March).
+ */
 export function addMonths(date: Date, months: number): Date {
   const result = new Date(date);
 
+  const day = result.getDate();
+
+  // Move to a day every month has, so that the month changes by exactly `months`
+  result.setDate(1);
   result.setMonth(result.getMonth() + months);
+
+  const lastDay = new Date(
+    result.getFullYear(),
+    result.getMonth() + 1,
+    0,
+  ).getDate();
+
+  result.setDate(Math.min(day, lastDay));
 
   return result;
 }
 
 export function addYears(date: Date, years: number): Date {
-  const result = new Date(date);
-
-  result.setFullYear(result.getFullYear() + years);
-
-  return result;
+  return addMonths(date, years * 12);
 }
 
 export function relativeTimeStr(

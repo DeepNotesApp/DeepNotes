@@ -13,14 +13,19 @@ export function sleep(ms = 0): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * Runs `func` on the first call and returns its result from then on. A call
+ * that throws counts as not having run: the next one tries again, instead of
+ * answering `initialResult` as if it had worked.
+ */
 export function once<T extends Function>(func: T, initialResult?: any): T {
   let called = false;
   let result = initialResult;
 
   return function (this: any, ...args: any[]) {
     if (!called) {
-      called = true;
       result = func.apply(this, args);
+      called = true;
     }
 
     return result;
