@@ -41,14 +41,26 @@ services:
     environment:
       POSTGRES_PASSWORD: e2e-password
       POSTGRES_DB: deepnotes
-    volumes:
-      - ../postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     mem_limit: 512m
     depends_on: [network]
     healthcheck:
       test: pg_isready -h 127.0.0.1 -U postgres -d deepnotes
       interval: 2s
       retries: 60
+
+  # Builds the schema with the migration runner (as production's deploy does),
+  # then exits: run.sh runs it once, before the Workers start
+  migrate:
+    network_mode: service:network
+    env_file: test.env
+    logging: *logging
+    build:
+      context: ..
+      dockerfile: e2e/migrate.Dockerfile
+    mem_limit: 1g
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   # The app server (tRPC, multi-step WebSockets, Stripe webhook) as a Cloudflare Worker, in workerd
   app-worker:

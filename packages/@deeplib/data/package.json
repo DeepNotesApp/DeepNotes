@@ -11,6 +11,7 @@
     "@stdlib/data": "workspace:*",
     "@stdlib/misc": "workspace:*",
     "crypto-js": "^4.2.0",
+    "knex": "2.5.1",
     "lodash": "^4.18.1",
     "msgpackr": "^1.12.1",
     "pg": "^8.11.3",
@@ -31,6 +32,7 @@
   "scripts": {
     "build": "tsc --build ./tsconfig.json && tsc-alias -p tsconfig.json",
     "build:watch": "concurrently \"tsc --build ./tsconfig.json --watch\" \"tsc-alias -p tsconfig.json --watch\"",
+    "migrate": "node dist/migrate-cli.js",
     "clean": "rimraf --glob ./dist *.tsbuildinfo",
     "fix": "eslint --fix --ext .js,.ts,.vue ./",
     "npkill": "rimraf --glob ./node_modules",

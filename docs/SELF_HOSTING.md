@@ -32,9 +32,15 @@ Copy `template.env` to `.env` (or set the same names in your host). Every servic
 
 ## 2. Database
 
-Run `postgres-init.sql` once on an empty database (`psql "$POSTGRES_URL" -f postgres-init.sql`). It is a schema-only script and has no migration tool behind it yet.
+Build the schema with the migrations, from a checkout of this repository (Node 22 and pnpm; run `pnpm install` and `pnpm run repo:build` first), with `POSTGRES_*` (or `POSTGRES_URL`) set as for the services and a direct connection (not a transaction pooler):
 
-Caveat: it was last checked against the code by comparing column names and by running the browser test on it. Indexes and constraints that exist only in the original production database are not covered. If you are migrating an existing production database, never run this script on it.
+```console
+pnpm db:migrate
+```
+
+Run it again after every update, before you deploy the new Workers: it applies only what is new. The baseline matches the production database (checked in full on 2026-12-04, indexes and constraints included). See [MIGRATIONS.md](./MIGRATIONS.md).
+
+If your database was made earlier with `postgres-init.sql` (the former schema file), the command refuses to run and tells you why: compare it as MIGRATIONS.md describes, then `pnpm db:migrate --adopt 20231201000000_baseline.sql`. Never run the baseline on a database that has data.
 
 ## 3. Web client on Cloudflare
 

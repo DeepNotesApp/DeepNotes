@@ -63,6 +63,7 @@
     "build:watch": "turbo run build:watch",
     "clean": "turbo run clean",
     "dev": "node scripts/dev.mjs",
+    "db:migrate": "pnpm --filter @deeplib/data run migrate",
     "workers:dev": "turbo run dev --parallel --filter=@deepnotes/*-worker",
     "spa:dev": "pnpm --filter @deepnotes/client run dev:spa",
     "fix": "turbo run fix --parallel",

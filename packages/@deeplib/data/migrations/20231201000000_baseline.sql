@@ -1,20 +1,19 @@
 --
--- PostgreSQL database dump
+-- Baseline: the schema as production had it on 2026-12-04 (checked column by
+-- column, constraint by constraint and index by index against the production
+-- database, apart from the tables the code creates by itself: locks,
+-- rate_limits and pubsub_messages).
+--
+-- No ALTER ... OWNER: objects belong to the user that runs the migration.
+--
+-- Production and any database that already has this schema must not run this
+-- file: mark it as applied instead (see docs/MIGRATIONS.md, "Adopting").
+--
+-- The pg_dump session settings (search_path, timeouts...) were removed on
+-- purpose: they would stay on the connection that runs the next migrations.
+-- Originally dumped by pg_dump 15.3 from PostgreSQL 15.5.
 --
 
--- Dumped from database version 15.5
--- Dumped by pg_dump version 15.3
-
-SET statement_timeout = 0;
-SET lock_timeout = 0;
-SET idle_in_transaction_session_timeout = 0;
-SET client_encoding = 'UTF8';
-SET standard_conforming_strings = on;
-SELECT pg_catalog.set_config('search_path', '', false);
-SET check_function_bodies = false;
-SET xmloption = content;
-SET client_min_messages = warning;
-SET row_security = off;
 
 --
 -- Name: pgcrypto; Type: EXTENSION; Schema: -; Owner: -
@@ -69,11 +68,7 @@ END
 $$;
 
 
-ALTER FUNCTION public.nanoid(size integer, alphabet text) OWNER TO postgres;
 
-SET default_tablespace = '';
-
-SET default_table_access_method = heap;
 
 --
 -- Name: devices; Type: TABLE; Schema: public; Owner: postgres
@@ -86,8 +81,6 @@ CREATE TABLE public.devices (
     hash bytea NOT NULL
 );
 
-
-ALTER TABLE public.devices OWNER TO postgres;
 
 --
 -- Name: group_join_invitations; Type: TABLE; Schema: public; Owner: postgres
@@ -106,8 +99,6 @@ CREATE TABLE public.group_join_invitations (
 );
 
 
-ALTER TABLE public.group_join_invitations OWNER TO postgres;
-
 --
 -- Name: group_join_requests; Type: TABLE; Schema: public; Owner: postgres
 --
@@ -121,8 +112,6 @@ CREATE TABLE public.group_join_requests (
     encrypted_name_for_user bytea NOT NULL
 );
 
-
-ALTER TABLE public.group_join_requests OWNER TO postgres;
 
 --
 -- Name: group_members; Type: TABLE; Schema: public; Owner: postgres
@@ -139,8 +128,6 @@ CREATE TABLE public.group_members (
     encrypted_name_for_user bytea
 );
 
-
-ALTER TABLE public.group_members OWNER TO postgres;
 
 --
 -- Name: groups; Type: TABLE; Schema: public; Owner: postgres
@@ -162,8 +149,6 @@ CREATE TABLE public.groups (
 );
 
 
-ALTER TABLE public.groups OWNER TO postgres;
-
 --
 -- Name: notifications; Type: TABLE; Schema: public; Owner: postgres
 --
@@ -175,8 +160,6 @@ CREATE TABLE public.notifications (
     id bigint NOT NULL
 );
 
-
-ALTER TABLE public.notifications OWNER TO postgres;
 
 --
 -- Name: notifications_id_seq; Type: SEQUENCE; Schema: public; Owner: postgres
@@ -203,8 +186,6 @@ CREATE TABLE public.page_links (
 );
 
 
-ALTER TABLE public.page_links OWNER TO postgres;
-
 --
 -- Name: page_snapshots; Type: TABLE; Schema: public; Owner: postgres
 --
@@ -220,8 +201,6 @@ CREATE TABLE public.page_snapshots (
 );
 
 
-ALTER TABLE public.page_snapshots OWNER TO postgres;
-
 --
 -- Name: page_updates; Type: TABLE; Schema: public; Owner: postgres
 --
@@ -232,8 +211,6 @@ CREATE TABLE public.page_updates (
     encrypted_data bytea NOT NULL
 );
 
-
-ALTER TABLE public.page_updates OWNER TO postgres;
 
 --
 -- Name: pages; Type: TABLE; Schema: public; Owner: postgres
@@ -255,8 +232,6 @@ CREATE TABLE public.pages (
 );
 
 
-ALTER TABLE public.pages OWNER TO postgres;
-
 --
 -- Name: sessions; Type: TABLE; Schema: public; Owner: postgres
 --
@@ -273,8 +248,6 @@ CREATE TABLE public.sessions (
     refresh_code character(21) NOT NULL
 );
 
-
-ALTER TABLE public.sessions OWNER TO postgres;
 
 --
 -- Name: users; Type: TABLE; Schema: public; Owner: postgres
@@ -314,8 +287,6 @@ CREATE TABLE public.users (
 );
 
 
-ALTER TABLE public.users OWNER TO postgres;
-
 --
 -- Name: users_notifications; Type: TABLE; Schema: public; Owner: postgres
 --
@@ -327,8 +298,6 @@ CREATE TABLE public.users_notifications (
 );
 
 
-ALTER TABLE public.users_notifications OWNER TO postgres;
-
 --
 -- Name: users_pages; Type: TABLE; Schema: public; Owner: postgres
 --
@@ -339,8 +308,6 @@ CREATE TABLE public.users_pages (
     last_parent_id character(21)
 );
 
-
-ALTER TABLE public.users_pages OWNER TO postgres;
 
 --
 -- Name: devices devices_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
