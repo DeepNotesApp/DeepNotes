@@ -41,6 +41,23 @@
           :error="replyEmail.trim() !== '' && !isEmailValid"
           error-message="Enter a valid email address"
         />
+
+        <q-checkbox
+          v-if="uiStore().loggedIn"
+          v-model="anonymous"
+          label="Send anonymously (not linked to your account)"
+          :disable="sending"
+        />
+
+        <div
+          style="
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--muted-foreground);
+          "
+        >
+          {{ hint }}
+        </div>
       </q-card-section>
     </template>
 
@@ -83,7 +100,23 @@ const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 
 const message = ref('');
 const replyEmail = ref('');
+const anonymous = ref(false);
 const sending = ref(false);
+
+// What the sender is told about being told back, so that it is never a surprise
+const hint = computed(() => {
+  if (replyEmail.value.trim() !== '') {
+    return 'We will email this address once we have read your feedback.';
+  }
+
+  if (!uiStore().loggedIn) {
+    return 'Add your email if you want to know when we have read it.';
+  }
+
+  return anonymous.value
+    ? 'Without an email address, we cannot tell you when we have read it.'
+    : 'We will email your account address once we have read your feedback.';
+});
 
 const isEmailValid = computed(() =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyEmail.value.trim()),
@@ -105,6 +138,7 @@ async function send() {
       message: message.value,
       replyEmail: replyEmail.value.trim() || undefined,
       pagePath: window.location.pathname,
+      anonymous: anonymous.value || undefined,
     });
 
     $quasar().notify({

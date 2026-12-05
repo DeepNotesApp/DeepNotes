@@ -111,3 +111,35 @@ export function feedbackMail(input: {
     }),
   };
 }
+
+/** `excerpt` and `response` are untrusted text */
+export function feedbackReviewedMail(input: {
+  excerpt: string;
+  response?: string;
+}): Content {
+  const title = 'We read your feedback';
+
+  return {
+    from: MAIL_FROM,
+    subject: title,
+    ...renderMail({
+      title,
+      preheader: 'Thank you for helping to improve DeepNotes.',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: 'Thank you for your feedback. We have read it, and it helps us decide what to improve in DeepNotes.',
+        },
+        { type: 'message', text: input.excerpt },
+        ...(input.response != null
+          ? [
+              { type: 'paragraph' as const, text: 'Our answer:' },
+              { type: 'message' as const, text: input.response },
+            ]
+          : []),
+      ],
+      reason:
+        'You are receiving this because you sent feedback from DeepNotes and gave this address, or sent it while signed in to this account. This is the only mail we send about it.',
+    }),
+  };
+}

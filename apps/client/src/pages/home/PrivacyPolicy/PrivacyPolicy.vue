@@ -81,9 +81,11 @@ const html = marked(`
   ## Feedback
 
   When you send feedback, we store your message, the page you were on and your browser type, along with your account if you were signed in.
-  If you give an email address to be answered at, we store it too.
+  If you give an email address, we store it too.
+  Signed-in users can choose to send feedback anonymously, in which case it is not linked to their account and their browser type is not stored.
   Feedback is not end-to-end encrypted: it is sent to us as plain text, and we read it by email.
-  When you delete your account, the feedback you sent while signed in is deleted with it.
+  Once we have read your feedback, we may email you once to say so, at the address you gave or, if you sent it while signed in and not anonymously, at your account address.
+  When you delete your account, the feedback linked to it is deleted too.
 
   ## Cookies
 

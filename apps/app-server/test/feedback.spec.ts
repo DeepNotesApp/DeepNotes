@@ -175,4 +175,30 @@ describe('sending feedback', () => {
     await expect(result).rejects.toBeDefined();
     expect(insert).not.toHaveBeenCalled();
   });
+
+  it('leaves the account and the browser out when sent anonymously', async () => {
+    const { result } = await run('anon', {
+      userId: 'u1',
+      extra: { anonymous: true, pagePath: '/p' },
+    });
+
+    await result;
+
+    const [, params] = insert.mock.calls[0];
+
+    expect(params).toEqual([null, 'anon', null, '/p', null]);
+    expect(sendMail.mock.calls[0][0].text).toContain('An anonymous user');
+    expect(sendMail.mock.calls[0][0].text).not.toContain('u1');
+  });
+
+  it('still limits an anonymous sender by their account', async () => {
+    const { hit, result } = await run('anon', {
+      userId: 'u1',
+      extra: { anonymous: true },
+    });
+
+    await result;
+
+    expect(hit).toHaveBeenCalledWith('feedback:user:u1', 3600);
+  });
 });

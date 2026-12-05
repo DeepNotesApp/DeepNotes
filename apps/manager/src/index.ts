@@ -1,9 +1,18 @@
 import './env';
 import './stripe';
 
-import { deleteUser as deleteUserAndData, hashUserEmail } from '@deeplib/data';
+import {
+  deleteUser as deleteUserAndData,
+  hashUserEmail,
+  reviewFeedback,
+} from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
-import { sendMail, sendSesMail, testMail } from '@deeplib/mail';
+import {
+  feedbackReviewedMail,
+  sendMail,
+  sendSesMail,
+  testMail,
+} from '@deeplib/mail';
 import { mainLogger } from '@stdlib/misc';
 import { writeFileSync } from 'fs';
 import { resolve } from 'path';
@@ -35,6 +44,8 @@ function showHelp() {
   console.log('- delete-user <userId>');
   console.log('- hash-email <email>');
   console.log('- check-stripe');
+  console.log('- feedback-list [all]');
+  console.log('- feedback-review <id> [answer]');
   console.log('- send-ses-test-mail <from> <to>');
   console.log('- rotate-email-key [apply]');
   console.log('- web-only-notice [test <to> | send [limit]]');
@@ -70,6 +81,14 @@ async function handleCommand(command: string) {
 
       case 'check-stripe':
         await checkStripe();
+        break;
+
+      case 'feedback-list':
+        await listFeedback(args[0] === 'all');
+        break;
+
+      case 'feedback-review':
+        await reviewFeedbackCommand(args[0], args.slice(1).join(' '));
         break;
 
       case 'hash-email':
@@ -189,6 +208,62 @@ async function webOnlyNoticeCommand(mode?: string, argument?: string) {
   } else {
     throw new Error('Unknown option.');
   }
+}
+
+/** Prints the feedback not read yet, or all of it. Changes nothing. */
+async function listFeedback(all: boolean) {
+  const knex = UserModel.knex() as any;
+
+  const rows = await knex('feedback')
+    .modify((query: any) => (all ? query : query.whereNull('reviewed_at')))
+    .orderBy('id')
+    .limit(100);
+
+  for (const row of rows) {
+    const status =
+      row.thanked_at != null
+        ? 'sender told'
+        : row.reviewed_at != null
+        ? 'read'
+        : 'new';
+
+    console.log(
+      `#${row.id} ${new Date(row.created_at).toISOString()} [${status}] ` +
+        `${row.user_id ?? 'not linked to an account'}` +
+        `${row.reply_email != null ? `, reply to ${row.reply_email}` : ''}` +
+        `${row.page_path != null ? `, on ${row.page_path}` : ''}`,
+    );
+    console.log(`${row.message}\n`);
+  }
+
+  console.log(`${rows.length} shown.`);
+}
+
+/** Marks a feedback as read and tells the sender, if there is a way to */
+async function reviewFeedbackCommand(id?: string, response?: string) {
+  if (id == null || !/^\d+$/.test(id)) {
+    throw new Error('Use `feedback-review <id> [answer]`.');
+  }
+
+  const result = await reviewFeedback({
+    knex: UserModel.knex() as any,
+    id,
+    response,
+    send: (mail) =>
+      sendMail({
+        ...feedbackReviewedMail({
+          excerpt: mail.message.slice(0, 300),
+          response: mail.response ?? undefined,
+        }),
+        to: [mail.to],
+      }),
+  });
+
+  mainLogger.info(
+    result.status === 'thanked'
+      ? `Marked as read, and the sender was told at ${result.to}.`
+      : 'Marked as read. There is no address to tell the sender at.',
+  );
 }
 
 /** Compares Stripe's subscriptions with users' plans. Changes nothing. */
