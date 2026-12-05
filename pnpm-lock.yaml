@@ -534,6 +534,9 @@ importers:
       unplugin-vue-components:
         specifier: ^0.22.12
         version: 0.22.12(@babel/parser@7.29.17)(rollup@4.70.0)(vue@3.5.47(typescript@5.9.3))
+      wrangler:
+        specifier: 4.170.0
+        version: 4.170.0(@types/node@20.9.1)(encoding@0.1.13)(utf-8-validate@5.0.10)(vitest@0.34.6(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4))
 
   apps/collab-worker:
     dependencies:
