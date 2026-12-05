@@ -15,6 +15,8 @@ declare namespace NodeJS {
     STAGING?: string;
 
     SEND_EMAILS: string;
+    // Public, and empty when the check is off
+    TURNSTILE_SITE_KEY?: string;
 
     HOST: string;
 

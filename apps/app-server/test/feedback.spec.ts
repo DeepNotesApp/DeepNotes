@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const sendMail = vi.fn(async (_opts: any) => {});
 
@@ -200,5 +200,127 @@ describe('sending feedback', () => {
     await result;
 
     expect(hit).toHaveBeenCalledWith('feedback:user:u1', 3600);
+  });
+
+  describe('the Turnstile check', () => {
+    const verdict = (body: object, ok = true) =>
+      vi.fn(async (_url: string, _init: any) => ({
+        ok,
+        json: async () => body,
+      }));
+
+    beforeEach(() => {
+      vi.stubEnv('TURNSTILE_SECRET_KEY', 'test-secret');
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.stubEnv('TURNSTILE_SECRET_KEY', '');
+    });
+
+    it('lets a visitor with a genuine token through, and says who they are', async () => {
+      const fetch = verdict({ success: true });
+
+      vi.stubGlobal('fetch', fetch);
+
+      const { result } = await run('hello', {
+        extra: { turnstileToken: 'good-token' },
+      });
+
+      await result;
+
+      const [url, init] = fetch.mock.calls[0];
+      const body = init.body as URLSearchParams;
+
+      expect(url).toBe(
+        'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+      );
+      expect(body.get('secret')).toBe('test-secret');
+      expect(body.get('response')).toBe('good-token');
+      expect(body.get('remoteip')).toBe(IP);
+      expect(insert.mock.calls[0][0]).toContain('INSERT INTO public.feedback');
+    });
+
+    it('refuses a visitor without a token, or with one that is refused', async () => {
+      const fetch = verdict({
+        success: false,
+        'error-codes': ['timeout-or-duplicate'],
+      });
+
+      vi.stubGlobal('fetch', fetch);
+
+      await expect(run('no token').then((r) => r.result)).rejects.toMatchObject(
+        { code: 'BAD_REQUEST' },
+      );
+      expect(fetch).not.toHaveBeenCalled();
+
+      await expect(
+        run('old token', { extra: { turnstileToken: 'used' } }).then(
+          (r) => r.result,
+        ),
+      ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+
+      expect(insert).not.toHaveBeenCalled();
+      expect(sendMail).not.toHaveBeenCalled();
+    });
+
+    it('does not blame the visitor when the secret is wrong, or Cloudflare is down', async () => {
+      for (const fetch of [
+        verdict({ success: false, 'error-codes': ['invalid-input-secret'] }),
+        verdict({}, false),
+        vi.fn(async () => {
+          throw new Error('network');
+        }),
+      ]) {
+        vi.stubGlobal('fetch', fetch);
+
+        await expect(
+          run('x', { extra: { turnstileToken: 't' } }).then((r) => r.result),
+        ).rejects.toMatchObject({ code: 'INTERNAL_SERVER_ERROR' });
+      }
+
+      expect(insert).not.toHaveBeenCalled();
+    });
+
+    it('does not check signed-in senders', async () => {
+      const fetch = verdict({ success: false });
+
+      vi.stubGlobal('fetch', fetch);
+
+      const { result } = await run('hello', { userId: 'u1' });
+
+      await result;
+
+      expect(fetch).not.toHaveBeenCalled();
+      expect(insert.mock.calls[0][0]).toContain('INSERT INTO public.feedback');
+    });
+
+    it('does not ask Cloudflare for someone over the limit', async () => {
+      const fetch = verdict({ success: true });
+
+      vi.stubGlobal('fetch', fetch);
+
+      await expect(
+        run('spam', { count: 6, extra: { turnstileToken: 't' } }).then(
+          (r) => r.result,
+        ),
+      ).rejects.toMatchObject({ code: 'TOO_MANY_REQUESTS' });
+      expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it('is off without a secret key', async () => {
+      vi.stubEnv('TURNSTILE_SECRET_KEY', '');
+
+      const fetch = verdict({ success: false });
+
+      vi.stubGlobal('fetch', fetch);
+
+      const { result } = await run('hello');
+
+      await result;
+
+      expect(fetch).not.toHaveBeenCalled();
+      expect(insert.mock.calls[0][0]).toContain('INSERT INTO public.feedback');
+    });
   });
 });
