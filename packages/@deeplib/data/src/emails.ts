@@ -1,10 +1,6 @@
 import { base64ToBytes } from '@stdlib/base64';
-import {
-  cryptoJsWordArrayToUint8Array,
-  wrapSymmetricKey,
-} from '@stdlib/crypto';
+import { hmacSha256, wrapSymmetricKey } from '@stdlib/crypto';
 import { bytesToText, textToBytes } from '@stdlib/misc';
-import CryptoJS from 'crypto-js';
 import { once } from 'lodash';
 
 const _userEmailEncryptionKey = once(() =>
@@ -76,14 +72,12 @@ export function reencryptUserEmail(encryptedEmail: Uint8Array) {
 }
 
 export function hashUserEmail(email: string) {
-  return cryptoJsWordArrayToUint8Array(
-    CryptoJS.HmacSHA256(
-      (process.env.EMAIL_CASE_SENSITIVITY_EXCEPTIONS ?? '')
-        .split(';')
-        .includes(email)
-        ? email
-        : email.toLowerCase(),
-      process.env.USER_EMAIL_SECRET!,
-    ),
+  return hmacSha256(
+    (process.env.EMAIL_CASE_SENSITIVITY_EXCEPTIONS ?? '')
+      .split(';')
+      .includes(email)
+      ? email
+      : email.toLowerCase(),
+    process.env.USER_EMAIL_SECRET!,
   );
 }

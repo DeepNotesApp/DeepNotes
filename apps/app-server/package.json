@@ -14,7 +14,6 @@
     "@stdlib/misc": "workspace:*",
     "@stdlib/redlock": "workspace:*",
     "@trpc/server": "^10.45.4",
-    "crypto-js": "^4.2.0",
     "dotenv": "^16.3.1",
     "dotenv-expand": "9.0.0",
     "fast-jwt": "^6.3.7",

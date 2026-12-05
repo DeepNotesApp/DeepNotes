@@ -132,9 +132,6 @@ importers:
       '@trpc/server':
         specifier: ^10.45.4
         version: 10.45.4
-      crypto-js:
-        specifier: ^4.2.0
-        version: 4.2.0
       dotenv:
         specifier: ^16.3.1
         version: 16.3.1
@@ -359,9 +356,6 @@ importers:
       compression:
         specifier: ^1.8.2
         version: 1.8.2
-      crypto-js:
-        specifier: ^4.2.0
-        version: 4.2.0
       dotenv:
         specifier: ^16.3.1
         version: 16.3.1
@@ -715,9 +709,6 @@ importers:
       '@stdlib/misc':
         specifier: workspace:*
         version: link:../../@stdlib/misc
-      crypto-js:
-        specifier: ^4.2.0
-        version: 4.2.0
       ioredis:
         specifier: ^5.3.1
         version: 5.11.1
@@ -737,9 +728,6 @@ importers:
         specifier: ^8.11.3
         version: 8.11.3
     devDependencies:
-      '@types/crypto-js':
-        specifier: ^4.2.0
-        version: 4.2.0
       '@types/lodash':
         specifier: ^4.14.200
         version: 4.14.200
@@ -854,9 +842,6 @@ importers:
       '@stdlib/misc':
         specifier: workspace:*
         version: link:../misc
-      crypto-js:
-        specifier: ^4.2.0
-        version: 4.2.0
       libsodium-wrappers-sumo:
         specifier: ^0.7.13
         version: 0.7.13
@@ -864,9 +849,6 @@ importers:
         specifier: ^1.12.1
         version: 1.12.1
     devDependencies:
-      '@types/crypto-js':
-        specifier: ^4.2.0
-        version: 4.2.0
       '@types/libsodium-wrappers-sumo':
         specifier: ^0.7.7
         version: 0.7.7
@@ -2936,9 +2918,6 @@ packages:
   '@types/cordova@11.0.3':
     resolution: {integrity: sha512-kyuRQ40/NWQVhqGIHq78Ehu2Bf9Mlg0LhmSmis6ZFJK7z933FRfYi8tHe/k/0fB+PGfCf95rJC6TO7dopaFvAg==}
 
-  '@types/crypto-js@4.2.0':
-    resolution: {integrity: sha512-LW9TlhpMeoQKOu6I6HvOp7eInNNnvd7B+ndAfZb826HUl7eHJJApofbHnlAxrIVS/uiCjkkHGNEaKHoGxB5IHw==}
-
   '@types/debug@4.1.10':
     resolution: {integrity: sha512-tOSCru6s732pofZ+sMv9o4o3Zc+Sa8l3bxd/tweTQudFn06vAzb13ZX46Zi6m6EJ+RUbRTHvgQJ1gBtSgkaUYA==}
 
@@ -4023,10 +4002,6 @@ packages:
   cross-spawn@7.1.2:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
-
-  crypto-js@4.2.0:
-    resolution: {integrity: sha512-KALDyEYgpY+Rlob/iriUtjV6d5Eq+Y191A5g4UqLAi8CyGP9N1+FdVbkc1SxKc2r4YAYqG8JzO2KGL+AizD70Q==}
-    deprecated: Active development of CryptoJS has been discontinued. This library is no longer maintained.
 
   css-line-break@2.1.0:
     resolution: {integrity: sha512-FHcKFCZcAha3LwfVBhCQbW2nCNbkZXn7KVUJcsT5/P8YmfsVja0FMPJr0B903j/E69HUphKiV9iQArX8SDYA4w==}
@@ -9224,8 +9199,6 @@ snapshots:
 
   '@types/cordova@11.0.3': {}
 
-  '@types/crypto-js@4.2.0': {}
-
   '@types/debug@4.1.10':
     dependencies:
       '@types/ms': 0.7.33
@@ -10583,8 +10556,6 @@ snapshots:
       path-key: 3.1.1
       shebang-command: 2.0.0
       which: 2.0.2
-
-  crypto-js@4.2.0: {}
 
   css-line-break@2.1.0:
     dependencies:

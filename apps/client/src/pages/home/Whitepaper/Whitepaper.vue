@@ -106,8 +106,8 @@ const html = marked(`
   ### Encryption libraries
 
   DeepNotes uses the [Sodium](https://libsodium.gitbook.io/) library for most cryptographic operations.
-  We also use the library [argon2-browser](https://www.npmjs.com/package/argon2-browser) on the client side for key derivations,
-  and [CryptoJS](https://www.npmjs.com/package/crypto-js) on the server-side for creating blind indexes.
+  We also use the library [argon2-browser](https://www.npmjs.com/package/argon2-browser) on the client side for key derivations.
+  The blind indexes that the server creates (HMAC-SHA-256) are made with Sodium too.
 
   ### Encryption algorithms
 

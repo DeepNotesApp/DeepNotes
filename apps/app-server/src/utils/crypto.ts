@@ -1,8 +1,5 @@
 import { base64ToBytes } from '@stdlib/base64';
-import {
-  cryptoJsWordArrayToUint8Array,
-  wrapSymmetricKey,
-} from '@stdlib/crypto';
+import { sha256, wrapSymmetricKey } from '@stdlib/crypto';
 import {
   bytesToText,
   concatUint8Arrays,
@@ -10,7 +7,6 @@ import {
   textToBytes,
 } from '@stdlib/misc';
 import { mainLogger } from '@stdlib/misc';
-import CryptoJS from 'crypto-js';
 import sodium from 'libsodium-wrappers-sumo';
 import { pack, unpack } from 'msgpackr';
 
@@ -164,9 +160,7 @@ export function hashRecoveryCode(
 
   return concatUint8Arrays(
     salt,
-    cryptoJsWordArrayToUint8Array(
-      CryptoJS.SHA256(sodium.to_hex(salt) + recoveryCode),
-    ),
+    sha256(sodium.to_hex(salt) + recoveryCode),
   );
 }
 export function verifyRecoveryCode(
