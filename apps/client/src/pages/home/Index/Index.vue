@@ -100,42 +100,6 @@
         </div>
       </section>
 
-      <!-- Pricing -->
-      <section class="section">
-        <h2 class="section-title">Plans</h2>
-
-        <p class="section-text">Start for free. Upgrade when you need more.</p>
-
-        <div class="toggle">
-          <BillingFrequencyToggle v-model="billingFrequency" />
-        </div>
-
-        <PricingPlans :billing-frequency="billingFrequency">
-          <template #default="{ plan }">
-            <Button
-              :as="RouterLink"
-              :variant="plan.id === 'pro' ? 'default' : 'outline'"
-              :to="
-                authStore().loggedIn
-                  ? { name: 'pricing' }
-                  : {
-                      name: 'register',
-                      query: plan.id === 'pro' ? { plan: 'pro' } : {},
-                    }
-              "
-            >
-              {{
-                authStore().loggedIn
-                  ? 'See details'
-                  : plan.id === 'pro'
-                  ? 'Get Pro'
-                  : 'Get started'
-              }}
-            </Button>
-          </template>
-        </PricingPlans>
-      </section>
-
       <!-- Use cases -->
       <section class="section">
         <h2 class="section-title">Made for how you think</h2>
@@ -178,7 +142,6 @@ import Button from 'src/ui/button/Button.vue';
 import Card from 'src/ui/card/Card.vue';
 import { RouterLink } from 'vue-router';
 
-import PricingPlans from '../Pricing/PricingPlans.vue';
 import FeatureGrid from './FeatureGrid.vue';
 
 const USE_CASES = [
@@ -194,8 +157,6 @@ const USE_CASES = [
   { title: 'Cheat sheets', text: 'Keep everything on one canvas.' },
   { title: 'Study notes', text: 'Link topics, then zoom into the details.' },
 ];
-
-const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
 </script>
 
 <style lang="scss" scoped>
@@ -309,12 +270,6 @@ const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
       }
     }
   }
-}
-
-.toggle {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 40px;
 }
 
 .use-cases {
