@@ -7,14 +7,12 @@ import type { Knex } from 'knex';
 
 import { AwarenessStore } from './awareness';
 import { CollabConnection } from './connection';
+import { PendingRequests } from './pending-requests';
 
 const moduleLogger = mainLogger.sub('room.ts');
 
 // An empty room keeps its database connections this long, for someone coming back
 const IDLE_DATABASE_MS = 30 * 1000;
-
-// A client has this long to answer a request for merged updates
-const PENDING_REQUEST_TTL_MS = 30 * 1000;
 
 /**
  * One page: every browser editing it is connected here, so an update reaches
@@ -27,7 +25,7 @@ export class CollabRoom extends DurableObject {
   readonly awareness = new AwarenessStore();
 
   private readonly _connections = new Set<CollabConnection>();
-  private readonly _pendingRequests = new Map<string, number>();
+  private readonly _pendingRequests = new PendingRequests();
 
   private _knex?: Knex;
   private _locker?: Locker;
@@ -107,23 +105,11 @@ export class CollabRoom extends DurableObject {
   }
 
   addPendingRequest(requestId: string) {
-    const now = Date.now();
-
-    for (const [id, expiresAt] of this._pendingRequests) {
-      if (expiresAt <= now) {
-        this._pendingRequests.delete(id);
-      }
-    }
-
-    this._pendingRequests.set(requestId, now + PENDING_REQUEST_TTL_MS);
+    this._pendingRequests.add(requestId);
   }
 
   /** True once per request, and only before it expires */
   takePendingRequest(requestId: string) {
-    const expiresAt = this._pendingRequests.get(requestId);
-
-    this._pendingRequests.delete(requestId);
-
-    return expiresAt != null && expiresAt > Date.now();
+    return this._pendingRequests.take(requestId);
   }
 }
