@@ -10,6 +10,9 @@ function trackProp<State>(state: State, prop: Extract<keyof State, string>) {
   );
 }
 
+// Same as the right sidebar's width, so the page looks symmetric
+export const DEFAULT_LEFT_SIDEBAR_WIDTH = 300;
+
 export const useUIStore = defineStore('ui', () => {
   const state = reactive({
     loggedIn: false,
@@ -17,7 +20,7 @@ export const useUIStore = defineStore('ui', () => {
     leftSidebarExpanded: false,
     rightSidebarExpanded: false,
 
-    leftSidebarWidth: 240,
+    leftSidebarWidth: DEFAULT_LEFT_SIDEBAR_WIDTH,
 
     favoritePagesExpanded: true,
     recentPagesExpanded: true,
@@ -57,7 +60,7 @@ export const useUIStore = defineStore('ui', () => {
     },
 
     resetLeftSidebarWidth() {
-      state.leftSidebarWidth = 240;
+      state.leftSidebarWidth = DEFAULT_LEFT_SIDEBAR_WIDTH;
     },
   };
 });

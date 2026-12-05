@@ -11,6 +11,9 @@ on:
     paths:
       - e2e/screenshots.sh
       - e2e/browser/screenshots.js
+      - e2e/browser/scene.js
+      - e2e/browser/scenes.js
+      - e2e/browser/Dockerfile
       - .github/workflows/screenshots.yml
 
 permissions:

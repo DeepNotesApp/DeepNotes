@@ -1,0 +1,97 @@
+// Checks the screenshot scenes without a browser or Docker (needs `pnpm
+// install`, unlike the rest of this folder): `node e2e/browser/selftest-scene.js`
+//
+//  1. what scene.js encrypts is read back by the app's own crypto package, with
+//     the app's own key and context, so the format cannot drift unnoticed;
+//  2. every document is valid for the editor's real schema (a typo in a node or
+//     mark name would only show up in CI otherwise);
+//  3. every index in a scene points at something.
+const assert = require('assert');
+const path = require('path');
+
+const root = path.join(__dirname, '../..');
+const req = (name) => require(require.resolve(name, { paths: [root] }));
+
+const { getSchema } = req('@tiptap/core');
+const StarterKit = req('@tiptap/starter-kit').default;
+const Highlight = req('@tiptap/extension-highlight').default;
+const Underline = req('@tiptap/extension-underline').default;
+const TaskList = req('@tiptap/extension-task-list').default;
+const TaskItem = req('@tiptap/extension-task-item').default;
+const { Node } = req('prosemirror-model');
+const { unpack } = req('msgpackr');
+const { wrapSymmetricKey } = req('@stdlib/crypto');
+const { base64ToBytes } = req('@stdlib/base64');
+
+const { encodeClipboard } = require('./scene');
+const scenes = require('./scenes');
+
+// The extensions that the scenes use, with the options of
+// apps/client/src/boot/tiptap.client/extensions.ts that change the schema
+const schema = getSchema([
+  StarterKit.configure({ history: false, heading: { levels: [1, 2, 3] } }),
+  Underline,
+  Highlight,
+  TaskList,
+  TaskItem.configure({ nested: true }),
+]);
+
+// Same key as PageClipboard.encryptionKey, read from the source so that a
+// change there fails here
+const source = require('fs').readFileSync(
+  path.join(root, 'apps/client/src/code/pages/page/elems/clipboard.ts'),
+  'utf8',
+);
+const keyBytes = JSON.parse(
+  '[' +
+    source
+      .match(/encryptionKey = new Uint8Array\(\[([^\]]*)\]/)[1]
+      .replace(/,\s*$/, '') +
+    ']',
+);
+
+(async () => {
+  for (const [name, scene] of Object.entries(scenes)) {
+    const encoded = await encodeClipboard(scene);
+    const decoded = unpack(
+      wrapSymmetricKey(new Uint8Array(keyBytes)).decrypt(
+        base64ToBytes(encoded),
+        { padding: true, associatedData: { context: 'Clipboard' } },
+      ),
+    );
+
+    assert.deepStrictEqual(decoded, JSON.parse(JSON.stringify(scene)));
+
+    const reachable = new Set(scene.root.noteIdxs);
+    const stack = [...scene.root.noteIdxs];
+
+    while (stack.length > 0) {
+      for (const child of scene.notes[stack.pop()].noteIdxs ?? []) {
+        assert(!reachable.has(child), `${name}: note ${child} is listed twice`);
+        reachable.add(child);
+        stack.push(child);
+      }
+    }
+
+    assert.strictEqual(
+      reachable.size,
+      scene.notes.length,
+      `${name}: some notes belong to no region`,
+    );
+
+    for (const note of scene.notes) {
+      Node.fromJSON(schema, note.head.value).check();
+    }
+
+    for (const arrow of scene.arrows) {
+      assert(scene.notes[arrow.source] && scene.notes[arrow.target]);
+    }
+
+    console.log(
+      `ok   ${name}: ${scene.notes.length} notes, ${scene.arrows.length} arrows, ${encoded.length} chars`,
+    );
+  }
+})().catch((error) => {
+  console.error('FAIL', error.message);
+  process.exit(1);
+});
