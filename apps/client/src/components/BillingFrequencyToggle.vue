@@ -41,6 +41,8 @@ const OPTIONS = [
 <style scoped>
 /* Both options are as wide as the wider one */
 .toggle {
+  /* Room for the balloon above Yearly */
+  margin-top: 26px;
   display: inline-grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
@@ -53,7 +55,7 @@ const OPTIONS = [
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  position: relative;
   height: 32px;
   padding: 0 14px;
   border: 0;
@@ -71,11 +73,27 @@ const OPTIONS = [
 }
 
 .save {
-  padding: 1px 6px;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 9px);
+  transform: translateX(-50%);
+  padding: 1px 8px;
   border-radius: 4px;
-  background: var(--accent);
-  color: var(--accent-foreground);
-  font-size: 11px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Arrow pointing down at Yearly */
+.save::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--primary);
 }
 </style>
