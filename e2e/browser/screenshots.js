@@ -524,10 +524,16 @@ run('screenshots', async ({ openPage, check }) => {
       }
     }
 
-    await expectNotes(page, [
-      'Sprint board',
-      ...PAGES.b.columns.map((column) => column.title),
-    ]);
+    await expectNotes(
+      page,
+      PAGES.b.columns.map((column) => column.title),
+    );
+
+    // Inside the canvas: the page's own title (top bar, tab) also says this
+    await world
+      .getByText('Sprint board', { exact: true })
+      .first()
+      .waitFor({ timeout: 60000 });
 
     urls.b = page.url();
   });
