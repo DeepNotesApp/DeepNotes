@@ -37,11 +37,7 @@ SCHEDULER=scheduler-worker
 CLIENT=client-static
 PROFILES=(--profile test)
 
-# E2E_CACHE=gha (CI) keeps the image layers between runs, see compose.cache.yml
-FILES=(-f compose.yml)
-[ "${E2E_CACHE:-}" = gha ] && FILES+=(-f compose.cache.yml)
-
-compose() { docker compose -p deepnotes-e2e "${FILES[@]}" "${PROFILES[@]}" "$@"; }
+compose() { docker compose -p deepnotes-e2e -f compose.yml "${PROFILES[@]}" "$@"; }
 
 finish() {
   status=$?
