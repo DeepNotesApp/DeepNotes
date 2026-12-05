@@ -5,23 +5,19 @@ import { CookieJar, parseCookies } from '@deeplib/workers/cookies';
 import { startSodium } from '@deeplib/workers/sodium';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import sodium from 'libsodium-wrappers-sumo';
-import {
-  isSignatureError,
-  webhook as stripeWebhook,
-} from 'src/stripe-webhook';
+import { isSignatureError, webhook as stripeWebhook } from 'src/stripe-webhook';
 import { buildContext } from 'src/trpc/build-context';
 import { appRouter } from 'src/trpc/router';
 import { getClientIp } from 'src/utils/client-ip';
 
-import { handleMultiStep, isMultiStepEndpoint } from './multi-step';
 import { isCorsOriginAllowed } from './cors';
+import { handleMultiStep, isMultiStepEndpoint } from './multi-step';
 import { createRequestServices } from './services';
 
 interface Env {
   // Postgres through Cloudflare Hyperdrive, which keeps the connections open
   // near the database. Optional: without it, every request connects itself.
   HYPERDRIVE?: { connectionString: string };
-
 }
 
 const MAX_REQUESTS = 5 * 60 * 5;

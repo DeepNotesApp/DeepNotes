@@ -8,5 +8,5 @@ module.exports = {
     project: './tsconfig.json',
   },
 
-  ignorePatterns: ['dist', 'node_modules', '.eslintrc.js'],
+  ignorePatterns: ['dist', 'node_modules', '.eslintrc.js', 'test'],
 };

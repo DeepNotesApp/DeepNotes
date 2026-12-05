@@ -25,6 +25,7 @@
     "deploy": "pnpm --filter @deeplib/workers build && wrangler deploy",
     "typecheck": "tsc --noEmit -p .",
     "fix": "eslint --fix --ext .js,.ts ./",
+    "lint": "eslint --ext .js,.ts ./",
     "preinstall": "npx only-allow pnpm"
   }
 }

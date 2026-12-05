@@ -2,9 +2,9 @@ import { mainLogger } from '@stdlib/misc';
 import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
-import Stripe from 'stripe';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
+import Stripe from 'stripe';
 
 const baseProcedure = authProcedure;
 
