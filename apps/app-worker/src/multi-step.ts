@@ -35,9 +35,9 @@ interface SocketLike {
 type EndpointHandler = (socket: SocketLike, req: unknown) => Promise<void>;
 
 /**
- * The endpoints are written for Fastify: they register themselves with
- * `fastify.get(url, options, handler)`. This collects the handlers instead, so
- * that the Node and the Worker versions run the very same code.
+ * The endpoints register themselves with `routes.get(url, options, handler)`
+ * (`WebsocketRoutes`). This collects the handlers, to answer the upgrade
+ * requests with them.
  */
 const endpoints = new Map<string, EndpointHandler>();
 

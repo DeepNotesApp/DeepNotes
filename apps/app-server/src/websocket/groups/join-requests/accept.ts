@@ -1,13 +1,13 @@
 import { canManageRole } from '@deeplib/misc';
 import { isNanoID, objFromEntries } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import type Fastify from 'fastify';
 import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
 import { getGroupMembers, GroupRoleEnum } from 'src/utils/groups';
 import type { NotificationsResponse } from 'src/utils/notifications';
 import { notifyUsers } from 'src/utils/notifications';
 import { notificationsRequestSchema } from 'src/utils/notifications';
+import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
 import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
 import { z } from 'zod';
 
@@ -27,11 +27,9 @@ export const acceptProcedureStep1 = baseProcedureStep1.mutation(acceptStep1);
 const baseProcedureStep2 = authProcedure.input(notificationsRequestSchema);
 export const acceptProcedureStep2 = baseProcedureStep2.mutation(acceptStep2);
 
-export function registerGroupsJoinRequestsAccept(
-  fastify: ReturnType<typeof Fastify>,
-) {
+export function registerGroupsJoinRequestsAccept(routes: WebsocketRoutes) {
   createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
-    fastify,
+    routes,
     url: '/trpc/groups.joinRequests.accept',
 
     async lockCommunication({ ctx, input, performCommunication }) {

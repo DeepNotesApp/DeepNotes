@@ -8,7 +8,6 @@ import {
   objFromEntries,
 } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import type Fastify from 'fastify';
 import { getRedis } from 'src/data/redis';
 import type {
   InferProcedureContext,
@@ -19,6 +18,7 @@ import { authProcedure } from 'src/trpc/helpers';
 import { bumpRecentItem } from 'src/utils';
 import { createGroup, groupCreationSchema } from 'src/utils/groups';
 import { pageKeyRotationSchema } from 'src/utils/pages';
+import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
 import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
 import { z } from 'zod';
 
@@ -45,9 +45,9 @@ interface Context extends InferProcedureContext<typeof baseProcedureStep1> {
   setAsMainPage: boolean;
 }
 
-export function registerPagesMove(fastify: ReturnType<typeof Fastify>) {
+export function registerPagesMove(routes: WebsocketRoutes) {
   createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
-    fastify,
+    routes,
     url: '/trpc/pages.move',
 
     async lockCommunication({ ctx, input, performCommunication }) {

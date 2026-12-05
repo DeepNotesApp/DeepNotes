@@ -12,7 +12,6 @@ import {
 } from '@stdlib/crypto';
 import { objFromEntries } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import type Fastify from 'fastify';
 import type {
   InferProcedureContext,
   InferProcedureInput,
@@ -24,6 +23,7 @@ import {
   derivePasswordValues,
 } from 'src/utils/crypto';
 import { invalidateAllSessions } from 'src/utils/sessions';
+import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
 import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
 import { z } from 'zod';
 
@@ -71,9 +71,9 @@ interface Context extends InferProcedureContext<typeof baseProcedureStep1> {
   loginHash: Uint8Array;
 }
 
-export function registerUsersRotateKeys(fastify: ReturnType<typeof Fastify>) {
+export function registerUsersRotateKeys(routes: WebsocketRoutes) {
   createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
-    fastify,
+    routes,
     url: '/trpc/users.account.rotateKeys',
 
     async lockCommunication({ ctx, performCommunication }) {

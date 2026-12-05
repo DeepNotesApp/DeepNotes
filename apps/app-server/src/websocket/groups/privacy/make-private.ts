@@ -1,6 +1,5 @@
 import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import type Fastify from 'fastify';
 import type {
   InferProcedureContext,
   InferProcedureInput,
@@ -12,6 +11,7 @@ import {
   groupKeyRotationSchema,
   rotateGroupKeys,
 } from 'src/utils/group-key-rotation';
+import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
 import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
 import { z } from 'zod';
 
@@ -31,9 +31,9 @@ interface Context extends InferProcedureContext<typeof baseProcedureStep1> {
   groupId: string;
 }
 
-export function registerGroupsMakePrivate(fastify: ReturnType<typeof Fastify>) {
+export function registerGroupsMakePrivate(routes: WebsocketRoutes) {
   createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
-    fastify,
+    routes,
     url: '/trpc/groups.privacy.makePrivate',
 
     async lockCommunication({ ctx, input, performCommunication }) {
