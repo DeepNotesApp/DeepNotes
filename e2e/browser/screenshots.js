@@ -114,23 +114,28 @@ const PAGES = {
   b: {
     title: 'Sprint board',
     from: { page: 'a', note: 'Build' },
+    // A heading note, like the other pages have, above the columns
+    heading: { x: 660, y: 190, steps: ['# ', 'Sprint board'] },
     // Columns are containers, each holding a note written inside it
     // Cards are written on the free canvas, then dragged into their column
-    // (a note written inside a container takes plain text only, no lists)
+    // (a note written inside a container takes plain text only, no lists).
+    // Four columns of four or five cards fill the canvas evenly.
     columns: [
       {
-        x: 420,
-        y: 200,
+        x: 330,
+        y: 310,
         title: 'To do',
         cards: [
           { find: 'Write onboarding copy', steps: ['Write onboarding copy'] },
           { find: 'Set up analytics', steps: ['Set up analytics'] },
           { find: 'Plan the beta', steps: ['Plan the ', BOLD, 'beta', BOLD] },
+          { find: 'Audit permissions', steps: ['Audit permissions'] },
+          { find: 'Update docs', steps: ['Update docs'] },
         ],
       },
       {
-        x: 690,
-        y: 200,
+        x: 550,
+        y: 310,
         title: 'Doing',
         color: 8, // blue
         cards: [
@@ -139,16 +144,31 @@ const PAGES = {
             find: 'Fix signup',
             steps: ['Fix ', ITALIC, 'signup', ITALIC, ' bug'],
           },
+          { find: 'Mobile layout', steps: ['Mobile layout'] },
+          { find: 'Email templates', steps: ['Email templates'] },
         ],
       },
       {
-        x: 960,
-        y: 200,
+        x: 770,
+        y: 310,
+        title: 'Review',
+        color: 4, // yellow
+        cards: [
+          { find: 'Search bar', steps: ['Search bar'] },
+          { find: 'Import from Notion', steps: ['Import from Notion'] },
+          { find: 'Keyboard shortcuts', steps: ['Keyboard shortcuts'] },
+        ],
+      },
+      {
+        x: 990,
+        y: 310,
         title: 'Done',
+        color: 5, // green
         cards: [
           { find: 'Landing page', steps: ['Landing page'] },
           { find: 'Dark mode', steps: ['Dark mode'] },
           { find: 'Stripe checkout', steps: ['Stripe checkout'] },
+          { find: 'Onboarding tour', steps: ['Onboarding tour'] },
         ],
       },
     ],
@@ -453,6 +473,12 @@ run('screenshots', async ({ openPage, check }) => {
       await page.waitForTimeout(400);
     }
 
+    await writeNote(
+      PAGES.b.heading.x,
+      PAGES.b.heading.y,
+      PAGES.b.heading.steps,
+    );
+
     for (const column of PAGES.b.columns) {
       await createNote(page, column.x, column.y, column.title);
       await emptySpot();
@@ -493,10 +519,10 @@ run('screenshots', async ({ openPage, check }) => {
       }
     }
 
-    await expectNotes(
-      page,
-      PAGES.b.columns.map((column) => column.title),
-    );
+    await expectNotes(page, [
+      'Sprint board',
+      ...PAGES.b.columns.map((column) => column.title),
+    ]);
 
     urls.b = page.url();
   });
