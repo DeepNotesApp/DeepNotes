@@ -56,9 +56,14 @@ useEventListener(
 // Canvases and the image lightbox zoom themselves from pointer events.
 
 for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
-  useEventListener(globalThis.document, type, (event) => event.preventDefault(), {
-    passive: false,
-  });
+  useEventListener(
+    globalThis.document,
+    type,
+    (event) => event.preventDefault(),
+    {
+      passive: false,
+    },
+  );
 }
 
 // Sync auth and UI stores
