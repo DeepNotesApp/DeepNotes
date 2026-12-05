@@ -12,3 +12,4 @@
 - Docker disk: a full C: once hung WSL. `e2e/run.sh` checks free space and prunes after itself; never bypass it, never loop rebuilds, and check `docker system df` after heavy Docker work.
 - Future goal: faster tests (browser test in CI under 4 minutes).
 - Env files: `template.env` and the git-ignored `.env.prod` list the same variables, in the same order, with the same comments. After adding, removing or moving a variable, update all and run `node scripts/check-env-sync.mjs` (prints names only). Never print, commit or delete their values; put comments on their own line in `.env.prod`; leave `DEV` empty there (any value turns dev mode on).
+- `docs/ground-truth/open-questions.md` is only for open questions, issues and problems; each one is a single line (a bullet that may be long), never wrapped or split over several lines.
