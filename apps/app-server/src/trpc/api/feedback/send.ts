@@ -19,6 +19,8 @@ const baseProcedure = optionalAuthProcedure.input(
     replyEmail: z.string().trim().email().max(320).optional(),
     // The route the sender was on, to tell what they were looking at
     pagePath: z.string().trim().max(300).optional(),
+    // Signed-in senders may leave their account out of it
+    anonymous: z.boolean().optional(),
   }),
 );
 
@@ -51,7 +53,12 @@ export async function sendFeedback({
 
   // Stored first, so that the feedback is not lost if the mail fails
 
-  const userAgent = String(ctx.req.headers['user-agent'] ?? '').slice(0, 300);
+  const anonymous = input.anonymous === true;
+  const userId = anonymous ? null : ctx.userId ?? null;
+
+  const userAgent = anonymous
+    ? ''
+    : String(ctx.req.headers['user-agent'] ?? '').slice(0, 300);
 
   const rows = await modelSqlRunner(
     `INSERT INTO public.feedback
@@ -59,7 +66,7 @@ export async function sendFeedback({
      VALUES ($1, $2, $3, $4, $5)
      RETURNING id`,
     [
-      ctx.userId ?? null,
+      userId,
       input.message,
       input.replyEmail ?? null,
       input.pagePath ?? null,
@@ -86,7 +93,12 @@ export async function sendFeedback({
     await sendMail({
       ...feedbackMail({
         id,
-        from: ctx.userId != null ? `User ${ctx.userId}` : 'A visitor',
+        from:
+          userId != null
+            ? `User ${userId}`
+            : anonymous
+            ? 'An anonymous user'
+            : 'A visitor',
         message: input.message,
         replyEmail: input.replyEmail,
         pagePath: input.pagePath,

@@ -85,3 +85,27 @@ describe('feedback mail', () => {
     expect(mail.html).toContain('/pages/&lt;x&gt;');
   });
 });
+
+describe('feedback reviewed mail', () => {
+  it('quotes the feedback and the answer as text, never as markup', async () => {
+    const { feedbackReviewedMail } = await import('../src/mails');
+    const mail = feedbackReviewedMail({
+      excerpt: '<i>my idea</i>',
+      response: 'Done & shipped',
+    });
+
+    expect(mail.subject).toBe('We read your feedback');
+    expect(mail.html).toContain('&lt;i&gt;my idea&lt;/i&gt;');
+    expect(mail.html).not.toContain('<i>my idea');
+    expect(mail.html).toContain('Done &amp; shipped');
+    expect(mail.text).toContain('Our answer:');
+  });
+
+  it('has no answer section when there is no answer', async () => {
+    const { feedbackReviewedMail } = await import('../src/mails');
+
+    expect(feedbackReviewedMail({ excerpt: 'x' }).text).not.toContain(
+      'Our answer:',
+    );
+  });
+});
