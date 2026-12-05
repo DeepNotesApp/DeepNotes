@@ -14,6 +14,7 @@ import { appRouter } from 'src/trpc/router';
 import { getClientIp } from 'src/utils/client-ip';
 
 import { handleMultiStep, isMultiStepEndpoint } from './multi-step';
+import { isCorsOriginAllowed } from './cors';
 import { createRequestServices } from './services';
 
 interface Env {
@@ -25,17 +26,6 @@ interface Env {
 
 const MAX_REQUESTS = 5 * 60 * 5;
 const WINDOW_SECONDS = 5 * 60;
-
-// The same origins the Node server accepts
-function isCorsOriginAllowed(origin: string | null) {
-  return (
-    origin == null ||
-    !!process.env.DEV ||
-    origin === process.env.CLIENT_URL ||
-    origin === 'capacitor://deepnotes.app' ||
-    origin === 'http://localhost'
-  );
-}
 
 function withHeaders(
   response: Response,
@@ -191,7 +181,7 @@ export default {
     const url = new URL(request.url);
     const origin = request.headers.get('origin');
 
-    if (!isCorsOriginAllowed(origin)) {
+    if (!isCorsOriginAllowed(origin, process.env)) {
       return new Response('Not allowed.', { status: 403 });
     }
 
