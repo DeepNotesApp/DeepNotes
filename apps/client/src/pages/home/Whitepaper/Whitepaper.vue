@@ -1,6 +1,6 @@
 <template>
   <q-page>
-    <ResponsiveContainer style="padding: 0">
+    <ResponsiveContainer>
       <div class="row">
         <div class="d-none d-lg-block col-3">
           <div
@@ -16,10 +16,7 @@
           </div>
         </div>
 
-        <div
-          class="col-12 col-lg-9"
-          style="padding: 0 32px"
-        >
+        <div class="col-12 col-lg-9 doc-main">
           <Gap style="height: 130px" />
 
           <h1 class="display-title">Whitepaper</h1>
@@ -28,7 +25,7 @@
 
           <div
             v-html="html"
-            class="prose"
+            class="prose full"
             @click="onProseClick"
             @keydown.enter="onProseClick"
           ></div>

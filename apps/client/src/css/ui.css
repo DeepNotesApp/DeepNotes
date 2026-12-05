@@ -224,6 +224,9 @@ body {
   font-size: 16px;
   line-height: 1.7;
 }
+.prose.full {
+  max-width: none;
+}
 .prose.centered {
   margin: 0 auto;
 }
@@ -278,4 +281,12 @@ body {
    components): the button blue is too dark to read on a dark surface */
 .dark .text-primary {
   color: var(--link) !important;
+}
+
+/* Main column of the docs pages: the container pads the outer edges, so
+   only the side facing the sidebar (shown from the lg breakpoint) needs a gutter. */
+@media (min-width: 992px) {
+  .doc-main {
+    padding-left: 32px;
+  }
 }
