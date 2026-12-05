@@ -29,7 +29,7 @@ async function mailFeedbackDigest(knex: Knex) {
       send: (items, remaining) =>
         sendMail({
           ...feedbackDigestMail(items, remaining),
-          to: [MAIL_FROM.email],
+          to: [process.env.FEEDBACK_DIGEST_TO || MAIL_FROM.email],
         }),
     });
 
