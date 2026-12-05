@@ -127,7 +127,7 @@ server.stderr.on('data', (data) => (serverLog += data));
 async function waitForServer() {
   for (let i = 0; i < 100; i++) {
     try {
-      await fetch(`http://localhost:${port}/metrics`);
+      await fetch(`http://localhost:${port}/robots.txt`);
       return;
     } catch {
       await new Promise((resolve) => setTimeout(resolve, 200));

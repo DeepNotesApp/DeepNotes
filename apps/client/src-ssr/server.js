@@ -11,7 +11,6 @@
  */
 import express from 'express'
 import compression from 'compression'
-import { Registry, collectDefaultMetrics } from 'prom-client'
 import {
   defineSsrCreate,
   defineSsrInjectDevMiddleware,
@@ -20,9 +19,6 @@ import {
   defineSsrServeStaticContent,
   defineSsrRenderPreloadTag
 } from '#q-app/wrappers'
-
-const prometheusRegistry = new Registry()
-collectDefaultMetrics({ register: prometheusRegistry })
 
 /**
  * Create your webserver and return its instance.
@@ -43,12 +39,6 @@ export const create = defineSsrCreate((/* { ... } */) => {
   if (process.env.PROD) {
     app.use(compression())
   }
-
-  // Prometheus metrics
-  app.get('/metrics', async (req, res) => {
-    res.set('Content-Type', prometheusRegistry.contentType)
-    res.end(await prometheusRegistry.metrics())
-  })
 
   return app
 })
