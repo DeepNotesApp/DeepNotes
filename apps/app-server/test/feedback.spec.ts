@@ -10,6 +10,15 @@ vi.mock('@deeplib/mail', async (importOriginal) => ({
 
 const IP = '203.0.113.9';
 
+const insert = vi.fn(async (_sql: string, _params?: unknown[]) => [
+  { id: '42' },
+]);
+
+vi.mock('@deeplib/data', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@deeplib/data')>()),
+  modelSqlRunner: (sql: string, params?: unknown[]) => insert(sql, params),
+}));
+
 // Importing the procedure loads modules that read their secrets right away
 const secret = (fill: number) => Buffer.alloc(32, fill).toString('base64');
 for (const [index, name] of [
@@ -27,7 +36,11 @@ for (const [index, name] of [
 
 async function run(
   message: string,
-  { count = 1, userId }: { count?: number; userId?: string } = {},
+  {
+    count = 1,
+    userId,
+    extra = {},
+  }: { count?: number; userId?: string; extra?: object } = {},
 ) {
   const hit = vi.fn(async () => count);
   const ctx = {
@@ -38,12 +51,17 @@ async function run(
 
   const { sendFeedback } = await import('../src/trpc/api/feedback/send');
 
-  return { hit, result: sendFeedback({ ctx, input: { message } } as any) };
+  return {
+    hit,
+    result: sendFeedback({ ctx, input: { message, ...extra } } as any),
+  };
 }
 
 describe('sending feedback', () => {
   beforeEach(() => {
     sendMail.mockClear();
+    sendMail.mockResolvedValue(undefined);
+    insert.mockClear();
     vi.stubEnv('SEND_EMAILS', 'true');
   });
 
@@ -96,5 +114,65 @@ describe('sending feedback', () => {
     await result;
 
     expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it('stores the feedback before mailing it, with its context', async () => {
+    const { result } = await run('Great app', {
+      userId: 'u1',
+      extra: { replyEmail: 'a@example.test', pagePath: '/pages/x' },
+    });
+
+    await result;
+
+    const [sql, params] = insert.mock.calls[0];
+
+    expect(sql).toContain('INSERT INTO public.feedback');
+    expect(params).toEqual([
+      'u1',
+      'Great app',
+      'a@example.test',
+      '/pages/x',
+      null,
+    ]);
+    expect(sendMail.mock.calls[0][0].text).toContain(
+      'Reply to: a@example.test',
+    );
+  });
+
+  it('is kept, and the sender thanked, when the mail fails', async () => {
+    sendMail.mockRejectedValue(new Error('SES is down'));
+
+    const { result } = await run('still safe');
+
+    await expect(result).resolves.toBeUndefined();
+    // Only the insert ran: `notified_at` stays null for a later retry
+    expect(insert).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks the feedback as mailed once it is', async () => {
+    const { result } = await run('mailed');
+
+    await result;
+
+    expect(insert).toHaveBeenCalledTimes(2);
+    expect(insert.mock.calls[1][0]).toContain('SET notified_at');
+    expect(insert.mock.calls[1][1]).toEqual(['42']);
+  });
+
+  it('is stored even when emails are turned off', async () => {
+    vi.stubEnv('SEND_EMAILS', 'false');
+
+    const { result } = await run('dev message');
+
+    await result;
+
+    expect(insert).toHaveBeenCalledOnce();
+  });
+
+  it('stores nothing over the limit', async () => {
+    const { result } = await run('spam', { count: 6 });
+
+    await expect(result).rejects.toBeDefined();
+    expect(insert).not.toHaveBeenCalled();
   });
 });

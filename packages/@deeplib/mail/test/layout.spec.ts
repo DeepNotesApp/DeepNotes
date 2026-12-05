@@ -69,10 +69,19 @@ describe('mail layout', () => {
 describe('feedback mail', () => {
   it('shows the message as text with its line breaks', async () => {
     const { feedbackMail } = await import('../src/mails');
-    const mail = feedbackMail('A visitor', '<b>hi</b>\nsecond line');
+    const mail = feedbackMail({
+      id: '7',
+      from: 'A visitor',
+      message: '<b>hi</b>\nsecond line',
+      replyEmail: 'a@example.test',
+      pagePath: '/pages/<x>',
+    });
 
     expect(mail.html).toContain('white-space: pre-wrap');
     expect(mail.html).toContain('&lt;b&gt;hi&lt;/b&gt;\nsecond line');
     expect(mail.text).toContain('<b>hi</b>\nsecond line');
+    expect(mail.text).toContain('Reply to: a@example.test');
+    expect(mail.text).toContain('feedback #7');
+    expect(mail.html).toContain('/pages/&lt;x&gt;');
   });
 });

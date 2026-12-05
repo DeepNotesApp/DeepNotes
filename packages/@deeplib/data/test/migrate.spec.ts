@@ -1,7 +1,7 @@
 // The ordering and naming rules run everywhere. The rest needs Postgres: run it
 // with scripts/test-integration.sh
 import { randomBytes } from 'crypto';
-import { mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import type { Knex } from 'knex';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -166,8 +166,14 @@ describe.skipIf(!enabled)('migrations on Postgres', () => {
 
   it('refuses to run the baseline over an existing schema, and adopts it', async () => {
     const knex = await newDatabase();
+    const [baseline, ...later] = listMigrationFiles();
 
-    await runMigrations(knex);
+    // A database made by the baseline alone, as the ones before the runner
+    const directory = directoryOf({
+      [baseline]: readFileSync(join(MIGRATIONS_DIRECTORY, baseline), 'utf8'),
+    });
+
+    await runMigrations(knex, directory);
     await knex.raw('drop table knex_migrations, knex_migrations_lock');
 
     await expect(runMigrations(knex)).rejects.toThrow(/--adopt/);
@@ -175,10 +181,11 @@ describe.skipIf(!enabled)('migrations on Postgres', () => {
       /oldest pending/,
     );
 
-    await adoptMigration(knex, listMigrationFiles()[0]);
+    await adoptMigration(knex, baseline);
 
-    expect(await getAppliedMigrations(knex)).toEqual([listMigrationFiles()[0]]);
-    expect(await runMigrations(knex)).toEqual([]);
+    expect(await getAppliedMigrations(knex)).toEqual([baseline]);
+    // Whatever came after the baseline still runs on top of it
+    expect(await runMigrations(knex)).toEqual(later);
   });
 
   it('runs a new migration after an adopted baseline, and only that one', async () => {

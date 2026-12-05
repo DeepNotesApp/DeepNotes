@@ -1,4 +1,4 @@
-import { consumeRateLimit } from '@deeplib/data';
+import { consumeRateLimit, modelSqlRunner } from '@deeplib/data';
 import { feedbackMail, MAIL_FROM, sendMail } from '@deeplib/mail';
 import { mainLogger } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
@@ -15,6 +15,10 @@ export const FEEDBACK_WINDOW_SECONDS = 60 * 60;
 const baseProcedure = optionalAuthProcedure.input(
   z.object({
     message: z.string().trim().min(1).max(FEEDBACK_MAX_LENGTH),
+    // Where to answer; optional, and only as trustworthy as the sender
+    replyEmail: z.string().trim().email().max(320).optional(),
+    // The route the sender was on, to tell what they were looking at
+    pagePath: z.string().trim().max(300).optional(),
   }),
 );
 
@@ -45,18 +49,57 @@ export async function sendFeedback({
     });
   }
 
+  // Stored first, so that the feedback is not lost if the mail fails
+
+  const userAgent = String(ctx.req.headers['user-agent'] ?? '').slice(0, 300);
+
+  const rows = await modelSqlRunner(
+    `INSERT INTO public.feedback
+       (user_id, message, reply_email, page_path, user_agent)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING id`,
+    [
+      ctx.userId ?? null,
+      input.message,
+      input.replyEmail ?? null,
+      input.pagePath ?? null,
+      userAgent === '' ? null : userAgent,
+    ],
+  );
+
+  const id = String(rows[0].id);
+  const logger = mainLogger.sub('sendFeedback');
+
   // Development and tests run without a mail provider
 
   if (process.env.SEND_EMAILS === 'false') {
-    mainLogger.sub('sendFeedback').info('Feedback received (not mailed).');
+    logger.info(`Feedback ${id} received (not mailed).`);
 
     return;
   }
 
-  const from = ctx.userId != null ? `User ${ctx.userId}` : 'A visitor';
+  // The notification is best effort: the feedback is already safe, so a mail
+  // failure is logged and the sender still gets their thanks. Rows with a null
+  // `notified_at` are the ones that were never mailed.
 
-  await sendMail({
-    ...feedbackMail(from, input.message),
-    to: [MAIL_FROM.email],
-  });
+  try {
+    await sendMail({
+      ...feedbackMail({
+        id,
+        from: ctx.userId != null ? `User ${ctx.userId}` : 'A visitor',
+        message: input.message,
+        replyEmail: input.replyEmail,
+        pagePath: input.pagePath,
+        userAgent: userAgent === '' ? undefined : userAgent,
+      }),
+      to: [MAIL_FROM.email],
+    });
+
+    await modelSqlRunner(
+      'UPDATE public.feedback SET notified_at = now() WHERE id = $1',
+      [id],
+    );
+  } catch (error) {
+    logger.error(`Feedback ${id} was stored but not mailed: ${error}`);
+  }
 }
