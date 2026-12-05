@@ -62,9 +62,9 @@ const roadmap = buildScene({
     },
   ],
   arrows: [
-    ['Product roadmap', 'Research'],
+    ['Product roadmap', 'Research', { from: 'left', to: 'top' }],
     ['Product roadmap', 'Design'],
-    ['Product roadmap', 'Build'],
+    ['Product roadmap', 'Build', { from: 'right', to: 'top' }],
     ['Design', 'Launch'],
   ],
 });
@@ -109,8 +109,8 @@ const research = buildScene({
     },
   ],
   arrows: [
-    ['Interview takeaways', 'Pain points'],
-    ['Interview takeaways', 'Quote'],
+    ['Interview takeaways', 'Pain points', { from: 'left', to: 'top' }],
+    ['Interview takeaways', 'Quote', { from: 'right', to: 'top' }],
     ['Pain points', 'Next steps'],
   ],
 });
@@ -121,7 +121,7 @@ const research = buildScene({
 const column = (name, x, color, cards) => ({
   key: name,
   x,
-  y: -120,
+  y: -190,
   top: true,
   color,
   head: doc(paragraph(name)),
@@ -132,29 +132,39 @@ const PITCH = 205;
 
 const board = buildScene({
   notes: [
-    title('Sprint board', 0, -220),
+    title('Sprint board', 0, -310),
     column('To do', -1.5 * PITCH, undefined, [
       'Write onboarding copy',
       'Set up analytics',
       ['Plan the ', bold('beta')],
       'Audit permissions',
+      'Update the docs',
+      'Review the roadmap',
+      'Invite the team',
     ]),
     column('Doing', -0.5 * PITCH, 'blue', [
       'Redesign pricing page',
       ['Fix ', italic('signup'), ' bug'],
       'Mobile layout',
       'Email templates',
+      'Speed up search',
+      'Accessibility pass',
     ]),
     column('Review', 0.5 * PITCH, 'yellow', [
       'Search bar and filters',
       'Import from Notion',
       'Keyboard shortcuts',
+      'Share dialog copy',
+      'Export to Markdown',
     ]),
     column('Done', 1.5 * PITCH, 'green', [
       'Stripe checkout flow',
       'Landing page',
       'Dark mode',
       'Onboarding tour',
+      'Password reset',
+      'Offline mode',
+      'Team invitations',
     ]),
   ],
 });

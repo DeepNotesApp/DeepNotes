@@ -96,7 +96,7 @@ function noteData({ head, x = 0, y = 0, top, color, children = [] }) {
   };
 }
 
-// Turns notes (with children) and arrows (pairs of note keys) into the
+// Turns notes (with children) and arrows ([from, to, { from: side, to: side }]) into the
 // serialized object of the app: notes in one flat list, regions pointing at
 // their elements by position in it.
 function buildScene({ notes, arrows = [] }) {
@@ -136,7 +136,15 @@ function buildScene({ notes, arrows = [] }) {
     add(spec, root);
   }
 
-  for (const [from, to] of arrows) {
+  // Where an arrow touches a note, when it should not be left to the app
+  const SIDES = {
+    top: { x: 0, y: -1 },
+    bottom: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 },
+  };
+
+  for (const [from, to, sides = {}] of arrows) {
     const source = indexByKey.get(from);
     const target = indexByKey.get(to);
 
@@ -147,7 +155,12 @@ function buildScene({ notes, arrows = [] }) {
     }
 
     root.arrowIdxs.push(serialArrows.length);
-    serialArrows.push({ source, target });
+    serialArrows.push({
+      source,
+      target,
+      ...(sides.from ? { sourceAnchor: SIDES[sides.from] } : {}),
+      ...(sides.to ? { targetAnchor: SIDES[sides.to] } : {}),
+    });
   }
 
   return { root, notes: list, arrows: serialArrows };
