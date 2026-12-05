@@ -36,6 +36,7 @@ Layout: `apps/client` (Vue 3 + Quasar), `apps/{app,realtime,collab,scheduler}-wo
 ## Test
 
 - `pnpm test`: unit tests (after `pnpm run repo:build`).
+- `pnpm check`: build, lint, type-check and unit tests, about 17 s (everything the fast loop needs). `pnpm check:full` adds the client's type-aware lint, which takes about a minute and which CI runs.
 - `bash scripts/test-integration.sh`: also the tests that need Postgres and KeyDB, in throwaway containers (the KeyDB paths exist only for these tests; production uses Postgres alone). Add `REDIS_SERVER=valkey` to use Valkey. Each test file runs in its own clone of the migrated database, so files run in parallel.
 - `bash e2e/run.sh`: the production stack (static client plus the four Workers in workerd, Postgres only) driven by a real browser. Needs only Docker. CI runs it on every push.
 
