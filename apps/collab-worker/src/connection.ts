@@ -1,19 +1,25 @@
-import { getAllPageUpdates, insertPageSnapshot } from '@deeplib/data';
+import { getStoredPageUpdates, insertPageSnapshot } from '@deeplib/data';
 import { PageSnapshotModel, PageUpdateModel } from '@deeplib/db';
-import {
-  CollabClientDocMessageType,
-  CollabMessageType,
-  CollabServerDocMessageType,
-  rolesMap,
-} from '@deeplib/misc';
+import { rolesMap } from '@deeplib/misc';
 import { bytesToBase64 } from '@stdlib/base64';
 import { patchMultiple } from '@stdlib/db';
 import { addDays, addMinutes, mainLogger } from '@stdlib/misc';
 import { checkRedlockSignalAborted, usingLocks } from '@stdlib/redlock';
 import { randomBytes } from 'crypto';
-import { decoding, encoding } from 'lib0';
 
 import { dataAbstraction, insertPageUpdate } from './data';
+import {
+  type AllUpdatesUnmergedResponse,
+  type ClientDocMessage,
+  CollabClientDocMessageType,
+  CollabMessageType,
+  decodeClientMessage,
+  encodeAllUpdatesUnmergedMessage,
+  encodeAwarenessMessage,
+  encodeKeyRotationValues,
+  encodeSingleUpdateAckMessage,
+  encodeSingleUpdateMessage,
+} from './protocol';
 import type { CollabRoom } from './room';
 
 const moduleLogger = mainLogger.sub('connection.ts');
@@ -171,7 +177,7 @@ export class CollabConnection {
       [nextSnapshotDate, nextSnapshotUpdateIndex, nextKeyRotationDate],
     ] = await Promise.all([
       // Every update is stored at once, so there is no Redis to read from
-      getAllPageUpdates(pageId, undefined as any),
+      getStoredPageUpdates(pageId),
 
       dataAbstraction().hget('user', this.userId!, 'plan'),
 
@@ -182,16 +188,6 @@ export class CollabConnection {
         'next-key-rotation-date',
       ]),
     ]);
-
-    const encoder = encoding.createEncoder();
-
-    // Write headers
-
-    encoding.writeVarUint(encoder, CollabMessageType.DOC);
-    encoding.writeVarUint(
-      encoder,
-      CollabServerDocMessageType.ALL_UPDATES_UNMERGED,
-    );
 
     // Write page updates
 
@@ -209,14 +205,6 @@ export class CollabConnection {
       });
     }
 
-    encoding.writeVarUint(encoder, pageUpdateIndex);
-
-    encoding.writeVarUint(encoder, pageUpdates.length);
-
-    for (const pageUpdate of pageUpdates) {
-      encoding.writeVarUint8Array(encoder, pageUpdate[1]);
-    }
-
     // Write values for key rotation
 
     // Built apart, so that a failure can't leave half of it in the message
@@ -232,27 +220,27 @@ export class CollabConnection {
 
     const rotatePageKey = rotationValues != null;
 
-    encoding.writeUint8(encoder, rotatePageKey ? 1 : 0);
-
-    if (rotationValues != null) {
-      encoding.writeUint8Array(encoder, rotationValues);
-    }
-
-    encoding.writeUint8(encoder, createSnapshot ? 1 : 0);
-
     // Write request ID
 
-    if (rotatePageKey || createSnapshot) {
-      const requestIdBytes = randomBytes(16);
+    let requestIdBytes: Uint8Array | undefined;
 
-      encoding.writeVarUint8Array(encoder, requestIdBytes);
+    if (rotatePageKey || createSnapshot) {
+      requestIdBytes = randomBytes(16);
 
       this._room.addPendingRequest(bytesToBase64(requestIdBytes));
     }
 
     // Send message
 
-    this.send(encoding.toUint8Array(encoder));
+    this.send(
+      encodeAllUpdatesUnmergedMessage({
+        updateIndex: pageUpdateIndex,
+        updates: pageUpdates.map((pageUpdate) => pageUpdate[1]),
+        rotationValues,
+        createSnapshot,
+        requestId: requestIdBytes,
+      }),
+    );
 
     moduleLogger.info(
       `[page:${pageId}] Doc all updates unmerged message sent (${pageUpdateIndex})`,
@@ -319,22 +307,14 @@ export class CollabConnection {
                 .select('id', 'encrypted_symmetric_key'),
             ]);
 
-            const encoder = encoding.createEncoder();
-
-            encoding.writeVarUint8Array(encoder, pageEncryptedRelativeTitle);
-            encoding.writeVarUint8Array(encoder, pageEncryptedAbsoluteTitle);
-
-            encoding.writeVarUint(encoder, pageSnapshots.length);
-
-            for (const pageSnapshot of pageSnapshots) {
-              encoding.writeVarString(encoder, pageSnapshot.id);
-              encoding.writeVarUint8Array(
-                encoder,
-                pageSnapshot.encrypted_symmetric_key,
-              );
-            }
-
-            values = encoding.toUint8Array(encoder);
+            values = encodeKeyRotationValues({
+              encryptedRelativeTitle: pageEncryptedRelativeTitle,
+              encryptedAbsoluteTitle: pageEncryptedAbsoluteTitle,
+              snapshotKeys: pageSnapshots.map((pageSnapshot) => ({
+                id: pageSnapshot.id,
+                encryptedSymmetricKey: pageSnapshot.encrypted_symmetric_key,
+              })),
+            });
           },
 
           signals,
@@ -345,45 +325,8 @@ export class CollabConnection {
     return values;
   }
 
-  private _createDocSingleUpdateMessage(encryptedData: Uint8Array) {
-    const encoder = encoding.createEncoder();
-
-    encoding.writeVarUint(encoder, CollabMessageType.DOC);
-    encoding.writeVarUint(encoder, CollabServerDocMessageType.SINGLE_UPDATE);
-
-    encoding.writeVarUint8Array(encoder, encryptedData);
-
-    return encoding.toUint8Array(encoder);
-  }
-
-  private _sendDocSingleUpdateAckMessage(updateId: number) {
-    const encoder = encoding.createEncoder();
-
-    encoding.writeVarUint(encoder, CollabMessageType.DOC);
-    encoding.writeVarUint(
-      encoder,
-      CollabServerDocMessageType.SINGLE_UPDATE_ACK,
-    );
-
-    encoding.writeVarUint(encoder, updateId);
-
-    this.send(encoding.toUint8Array(encoder));
-  }
-
   private _sendAwarenessSyncMessage() {
-    const encoder = encoding.createEncoder();
-
-    encoding.writeVarUint(encoder, CollabMessageType.AWARENESS);
-
-    const awarenessUpdates = this._room.awareness.list();
-
-    encoding.writeVarUint(encoder, awarenessUpdates.length);
-
-    for (const awarenessUpdate of awarenessUpdates) {
-      encoding.writeVarUint8Array(encoder, awarenessUpdate);
-    }
-
-    this.send(encoding.toUint8Array(encoder));
+    this.send(encodeAwarenessMessage(this._room.awareness.list()));
 
     moduleLogger.info(
       `[page:${this._room.pageId}] Awareness synchronization message sent`,
@@ -450,72 +393,50 @@ export class CollabConnection {
       return;
     }
 
-    const message = new Uint8Array(messageBuffer);
+    const bytes = new Uint8Array(messageBuffer);
 
-    const decoder = decoding.createDecoder(message);
-
-    const messageType = decoding.readVarUint(decoder);
+    const message = decodeClientMessage(bytes);
 
     moduleLogger.info(
-      `[page:${this._room.pageId}] Message of type ${messageType} (${message.length} bytes)`,
+      `[page:${this._room.pageId}] Message of type ${message.type} (${bytes.length} bytes)`,
     );
 
-    switch (messageType) {
+    switch (message.type) {
       case CollabMessageType.AWARENESS:
-        this._handleAwarenessMessage(decoder, message);
+        this._room.awareness.add(message.updates);
+
+        // Peers get the bytes as received
+        this._room.broadcastExcept(bytes, this);
+
+        moduleLogger.info(
+          `[page:${this._room.pageId}] Awareness message received`,
+        );
         break;
       case CollabMessageType.DOC:
-        await this._handleDocMessage(decoder);
+        await this._handleDocMessage(message.doc);
         break;
-      default:
-        throw new Error('Unknown message type');
     }
   }
 
-  private _handleAwarenessMessage(
-    decoder: decoding.Decoder,
-    message: Uint8Array,
-  ) {
-    const numUpdates = decoding.readVarUint(decoder);
-
-    const updates: Uint8Array[] = [];
-
-    for (let i = 0; i < numUpdates; i++) {
-      updates.push(decoding.readVarUint8Array(decoder));
-    }
-
-    this._room.awareness.add(updates);
-
-    this._room.broadcastExcept(message, this);
-
-    moduleLogger.info(`[page:${this._room.pageId}] Awareness message received`);
-  }
-
-  private async _handleDocMessage(decoder: decoding.Decoder) {
-    const messageType = decoding.readVarUint(decoder);
-
-    switch (messageType) {
+  private async _handleDocMessage(message: ClientDocMessage) {
+    switch (message.type) {
       case CollabClientDocMessageType.ALL_UPDATES_UNMERGED_RESPONSE:
-        await this._handleDocAllUpdatesUnmergedResponseMessage(decoder);
+        await this._handleDocAllUpdatesUnmergedResponseMessage(message);
         break;
       case CollabClientDocMessageType.SINGLE_UPDATE:
-        await this._handleDocSingleUpdateMessage(decoder);
+        await this._handleDocSingleUpdateMessage(message);
         break;
-      default:
-        throw new Error('Unknown sync message type');
     }
   }
 
   private async _handleDocAllUpdatesUnmergedResponseMessage(
-    decoder: decoding.Decoder,
+    response: AllUpdatesUnmergedResponse,
   ) {
     const pageId = this._room.pageId;
 
     // Check if there's a pending request
 
-    const requestIdBytes = decoding.readVarUint8Array(decoder);
-
-    if (!this._room.takePendingRequest(bytesToBase64(requestIdBytes))) {
+    if (!this._room.takePendingRequest(bytesToBase64(response.requestId))) {
       moduleLogger.info(`[page:${pageId}] Response to an unknown request`);
 
       return;
@@ -540,44 +461,18 @@ export class CollabConnection {
             await dataAbstraction().transaction(async (dtrx) => {
               // Rotate page key
 
-              const rotatePageKey = decoding.readUint8(decoder) === 1;
-
-              if (rotatePageKey) {
-                const encryptedPageKeyring =
-                  decoding.readVarUint8Array(decoder);
-
-                const encryptedPageRelativeTitle =
-                  decoding.readVarUint8Array(decoder);
-                const encryptedPageAbsoluteTitle =
-                  decoding.readVarUint8Array(decoder);
-
-                const encryptedSnapshotSymmetricKeys = new Map<
-                  string,
-                  Uint8Array
-                >();
-
-                // The count must be read only once
-                const numSnapshotKeys = decoding.readVarUint(decoder);
-
-                for (let i = 0; i < numSnapshotKeys; ++i) {
-                  const snapshotId = decoding.readVarString(decoder);
-                  const encryptedSymmetricKey =
-                    decoding.readVarUint8Array(decoder);
-
-                  encryptedSnapshotSymmetricKeys.set(
-                    snapshotId,
-                    encryptedSymmetricKey,
-                  );
-                }
-
+              if (response.rotation != null) {
                 await dataAbstraction().patch(
                   'page',
                   pageId,
                   {
-                    encrypted_symmetric_keyring: encryptedPageKeyring,
+                    encrypted_symmetric_keyring:
+                      response.rotation.encryptedKeyring,
 
-                    encrypted_relative_title: encryptedPageRelativeTitle,
-                    encrypted_absolute_title: encryptedPageAbsoluteTitle,
+                    encrypted_relative_title:
+                      response.rotation.encryptedRelativeTitle,
+                    encrypted_absolute_title:
+                      response.rotation.encryptedAbsoluteTitle,
                   },
                   { dtrx },
                 );
@@ -587,7 +482,9 @@ export class CollabConnection {
 
                   ['id', 'encrypted_symmetric_key'],
                   ['char(21)', 'bytea'],
-                  Array.from(encryptedSnapshotSymmetricKeys.entries()),
+                  Array.from(
+                    response.rotation.encryptedSnapshotSymmetricKeys.entries(),
+                  ),
 
                   'page_snapshots.id = values.id',
                   'encrypted_symmetric_key = values.encrypted_symmetric_key',
@@ -596,27 +493,16 @@ export class CollabConnection {
                 );
               }
 
-              // Read encrypted update
-
-              const updateIndex = decoding.readVarUint(decoder);
-              const encryptedUpdate = decoding.readVarUint8Array(decoder);
-
               // Create snapshot
 
-              const createSnapshot = decoding.readUint8(decoder) === 1;
-
-              if (createSnapshot) {
-                const snapshotEncryptedSymmetricKey =
-                  decoding.readVarUint8Array(decoder);
-                const snapshotEncryptedData =
-                  decoding.readVarUint8Array(decoder);
-
+              if (response.snapshot != null) {
                 await insertPageSnapshot({
                   dataAbstraction: dataAbstraction(),
                   pageId,
                   authorId: this.userId!,
-                  encryptedSymmetricKey: snapshotEncryptedSymmetricKey,
-                  encryptedData: snapshotEncryptedData,
+                  encryptedSymmetricKey:
+                    response.snapshot.encryptedSymmetricKey,
+                  encryptedData: response.snapshot.encryptedData,
                   type: 'periodic',
                   dtrx,
                 });
@@ -627,15 +513,15 @@ export class CollabConnection {
               await PageUpdateModel.query(dtrx.trx)
                 .delete()
                 .where('page_id', pageId)
-                .andWhere('index', '<=', updateIndex);
+                .andWhere('index', '<=', response.updateIndex);
 
               // Insert encrypted update in the database
 
               await PageUpdateModel.query(dtrx.trx)
                 .insert({
                   page_id: pageId,
-                  index: updateIndex,
-                  encrypted_data: encryptedUpdate,
+                  index: response.updateIndex,
+                  encrypted_data: response.encryptedUpdate,
                 })
                 .onConflict(['page_id', 'index'])
                 .ignore();
@@ -653,13 +539,15 @@ export class CollabConnection {
     );
   }
 
-  private async _handleDocSingleUpdateMessage(decoder: decoding.Decoder) {
+  private async _handleDocSingleUpdateMessage(
+    message: Extract<
+      ClientDocMessage,
+      { type: CollabClientDocMessageType.SINGLE_UPDATE }
+    >,
+  ) {
     const pageId = this._room.pageId;
 
-    // Read values
-
-    const updateId = decoding.readVarUint(decoder);
-    const encryptedData = decoding.readVarUint8Array(decoder);
+    const { updateId, encryptedData } = message;
 
     // Store the update under the next index
 
@@ -667,14 +555,11 @@ export class CollabConnection {
 
     // Publish update
 
-    this._room.broadcastExcept(
-      this._createDocSingleUpdateMessage(encryptedData),
-      this,
-    );
+    this._room.broadcastExcept(encodeSingleUpdateMessage(encryptedData), this);
 
     // Respond with ACK message
 
-    this._sendDocSingleUpdateAckMessage(updateId);
+    this.send(encodeSingleUpdateAckMessage(updateId));
 
     moduleLogger.info(
       `[page:${pageId}] Doc single update message handled (index: ${updateIndex}, size: ${encryptedData.length})`,

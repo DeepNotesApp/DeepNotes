@@ -62,7 +62,8 @@ export async function getAllPageUpdates(
     .sort(([updateIndexA], [updateIndexB]) => updateIndexA - updateIndexB);
 }
 
-async function getStoredPageUpdates(
+/** Every update, from Postgres alone. Needs no Redis. */
+export async function getStoredPageUpdates(
   pageId: string,
 ): Promise<[number, Uint8Array][]> {
   return (
