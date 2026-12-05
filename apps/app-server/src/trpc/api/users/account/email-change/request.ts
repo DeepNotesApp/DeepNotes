@@ -1,6 +1,6 @@
 import { encryptUserEmail, hashUserEmail } from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
-import { MAIL_FROM, sendMail } from '@deeplib/mail';
+import { emailChangeMail, sendMail } from '@deeplib/mail';
 import { padZeroes } from '@stdlib/misc';
 import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { TRPCError } from '@trpc/server';
@@ -76,13 +76,8 @@ export async function request({
 
         if (process.env.SEND_EMAILS !== 'false') {
           await sendMail({
-            from: MAIL_FROM,
+            ...emailChangeMail(emailVerificationCode),
             to: [input.newEmail],
-            subject: 'Verify your email address',
-            html: `
-              Use the following code to verify your email address: <b>${emailVerificationCode}</b>.<br/>
-              If you did not request this action, you can safely ignore this email.
-            `,
           });
         } else {
           return {

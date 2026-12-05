@@ -1,6 +1,6 @@
 import { hashUserEmail } from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
-import { MAIL_FROM, sendMail } from '@deeplib/mail';
+import { registrationMail, sendMail } from '@deeplib/mail';
 import { w3cEmailRegex } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
@@ -114,13 +114,7 @@ export async function sendRegistrationEmail(input: {
   const link = `${process.env.CLIENT_URL}/verify-email/${input.emailVerificationCode}`;
 
   await sendMail({
-    from: MAIL_FROM,
+    ...registrationMail(link),
     to: [input.email],
-    subject: 'Complete your registration',
-    html: `
-      Visit the following link to verify your email address:<br/>
-      <a href="${link}">${link}</a><br/>
-      The link above expires in 1 hour.
-    `,
   });
 }

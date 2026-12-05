@@ -3,7 +3,7 @@ import './stripe';
 
 import { deleteUser as deleteUserAndData, hashUserEmail } from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
-import { sendMail, sendSesMail } from '@deeplib/mail';
+import { sendMail, sendSesMail, testMail } from '@deeplib/mail';
 import { mainLogger } from '@stdlib/misc';
 import { writeFileSync } from 'fs';
 import { resolve } from 'path';
@@ -80,11 +80,9 @@ async function handleCommand(command: string) {
 
       case 'send-ses-test-mail':
         await sendSesMail({
+          ...testMail(),
           from: { name: 'DeepNotes', email: args[0] },
           to: [args[1]],
-
-          subject: 'Amazon SES test mail',
-          html: 'Amazon SES test mail',
         });
         break;
       case 'rotate-email-key':
