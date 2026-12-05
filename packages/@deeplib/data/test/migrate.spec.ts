@@ -312,4 +312,34 @@ describe.skipIf(!enabled)('migrations on Postgres', () => {
 
     expect(rows).toHaveLength(1);
   });
+
+  it('feedback is deleted with the account that sent it, and only that', async () => {
+    const knex = await newDatabase();
+
+    await runMigrations(knex, MIGRATIONS_DIRECTORY);
+
+    const ref = 'x'.repeat(21);
+    const bytes = Buffer.from([0]);
+
+    await knex.raw(
+      `insert into public.users (id, starting_page_id, personal_group_id,
+         public_keyring, encrypted_private_keyring, encrypted_symmetric_keyring,
+         encrypted_default_arrow, encrypted_default_note, encrypted_email,
+         email_hash, encrypted_rehashed_login_hash)
+       values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [ref, ref, ref, ...Array(8).fill(bytes)],
+    );
+    await knex.raw(
+      `insert into public.feedback (user_id, message)
+       values (?, 'mine'), (null, 'visitor')`,
+      [ref],
+    );
+
+    // The statement account deletion runs (see deleteUser)
+    await knex.raw('DELETE FROM public.feedback WHERE user_id = ?', [ref]);
+
+    const { rows } = await knex.raw('select message from public.feedback');
+
+    expect(rows).toEqual([{ message: 'visitor' }]);
+  });
 });

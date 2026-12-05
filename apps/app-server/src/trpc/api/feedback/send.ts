@@ -1,5 +1,6 @@
 import { consumeRateLimit, modelSqlRunner } from '@deeplib/data';
 import { feedbackMail, MAIL_FROM, sendMail } from '@deeplib/mail';
+import { maxFeedbackLength } from '@deeplib/misc';
 import { mainLogger } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
@@ -8,13 +9,12 @@ import { optionalAuthProcedure } from 'src/trpc/helpers';
 import { getClientIp } from 'src/utils/client-ip';
 import { z } from 'zod';
 
-export const FEEDBACK_MAX_LENGTH = 5000;
 export const FEEDBACKS_PER_HOUR = 5;
 export const FEEDBACK_WINDOW_SECONDS = 60 * 60;
 
 const baseProcedure = optionalAuthProcedure.input(
   z.object({
-    message: z.string().trim().min(1).max(FEEDBACK_MAX_LENGTH),
+    message: z.string().trim().min(1).max(maxFeedbackLength),
     // Where to answer; optional, and only as trustworthy as the sender
     replyEmail: z.string().trim().email().max(320).optional(),
     // The route the sender was on, to tell what they were looking at

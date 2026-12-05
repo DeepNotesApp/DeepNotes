@@ -22,7 +22,7 @@
           filled
           autofocus
           placeholder="Your feedback"
-          :maxlength="FEEDBACK_MAX_LENGTH"
+          :maxlength="maxFeedbackLength"
           counter
           :disable="sending"
           :input-style="{ minHeight: '240px', maxHeight: '50vh' }"
@@ -74,12 +74,10 @@
 </template>
 
 <script setup lang="ts">
+import { maxFeedbackLength } from '@deeplib/misc';
 import { sendFeedback } from 'src/code/areas/api-interface/feedback/send';
 import { handleError } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
-
-// Keep in sync with the limit of the app server
-const FEEDBACK_MAX_LENGTH = 5000;
 
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 
