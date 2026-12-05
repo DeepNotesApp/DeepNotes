@@ -25,6 +25,17 @@ export async function deleteUser(
   options?: { deleteCustomer?: (customerId: string) => Promise<unknown> },
 ) {
   await dataAbstraction.transaction(async (dtrx) => {
+    // The feedback they sent may hold personal text and a reply email, and
+    // account deletion promises that all their data goes
+
+    if (dtrx.trx == null) {
+      throw new Error('Deleting a user needs a database transaction.');
+    }
+
+    await dtrx.trx.raw('DELETE FROM public.feedback WHERE user_id = ?', [
+      userId,
+    ]);
+
     // Check if any group has more than one member
 
     const memberships = await GroupMemberModel.query(dtrx.trx)

@@ -78,6 +78,13 @@ const html = marked(`
   We also process usage data in order to helps us understand how people use DeepNotes and how to make the app better.
   Usage data is anonymous and can't be linked back to you.
   
+  ## Feedback
+
+  When you send feedback, we store your message, the page you were on and your browser type, along with your account if you were signed in.
+  If you give an email address to be answered at, we store it too.
+  Feedback is not end-to-end encrypted: it is sent to us as plain text, and we read it by email.
+  When you delete your account, the feedback you sent while signed in is deleted with it.
+
   ## Cookies
 
   We use [Stripe](https://stripe.com/) for payment processing.

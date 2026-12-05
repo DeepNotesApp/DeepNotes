@@ -10,7 +10,7 @@ The browser derives the login hash; the server re-hashes it (Argon2id) and compa
 Access token 30 min; refresh token 1 hour, or 7 days with "remember me". Refresh codes are single-use: reuse invalidates the session. The user's keys are kept in local storage encrypted under a per-session key. An invalidated session is refused by the collab rooms within a few seconds.
 
 ## Account actions
-Change email (verified by code), change password (re-encrypts keys), rotate keys, manage 2FA and trusted devices, open billing portal, delete account (permanently deletes data and the Stripe customer). Feedback form (rate limited) stores the message (optional reply email, route, browser) in `feedback`, then emails the maintainer; a failed mail leaves `notified_at` null. The author link is cleared when the account is deleted.
+Change email (verified by code), change password (re-encrypts keys), rotate keys, manage 2FA and trusted devices, open billing portal, delete account (permanently deletes data and the Stripe customer). Feedback form (rate limited) stores the message (optional reply email, route, browser) in `feedback`, then emails the maintainer; a failed mail leaves `notified_at` null. Deleting the account deletes its feedback.
 
 ## Demo
 "Try the demo" (or email `demo`) creates a throwaway account without sign-up: random credentials, no email, limited to 20 per IP per hour, deleted after a week unused. It is not private from the server, and cannot change email/password, enable 2FA or subscribe.
