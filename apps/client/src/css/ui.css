@@ -9,6 +9,9 @@
 
 /* Type scale: 14px body, 12px for captions and labels */
 body {
+  /* Scrolling only: no pinch or double-tap zoom of the page. Descendants that
+     need more (canvas, lightbox) set their own `touch-action: none`. */
+  touch-action: pan-x pan-y;
   font-size: 14px;
   line-height: 1.5;
 }
