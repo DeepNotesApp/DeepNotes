@@ -28,13 +28,16 @@ const THEMES = (process.env.E2E_THEMES ?? 'dark,light').split(',');
 // A common desktop size. Changing it changes every picture on the homepage.
 const VIEWPORT = { width: 1440, height: 900 };
 const SCALE = 2;
+const CANVAS_SHIFT_X = 30;
 const WEBP_QUALITY = 0.88;
 
 // Three pages are built through the real interface, the way someone would use
 // the app: a product roadmap, a sprint board (notes nested in containers) and
 // research notes (formatted text). Each is photographed with the right panel
 // open and one note selected. Positions are in page pixels of the VIEWPORT;
-// the canvas is the area between the sidebars (x from 240 to 1140).
+// the canvas is the area between the sidebars (x from 300 to 1140), and the
+// positions below were laid out around x = 690, so CANVAS_SHIFT_X moves them to
+// the real center (720).
 //
 // A step is text to type, or { key } to press (Control+b is bold, "## " at the
 // start of a line makes a heading, "- " a list, "[ ] " a task, ``code`` and
@@ -115,14 +118,14 @@ const PAGES = {
     title: 'Sprint board',
     from: { page: 'a', note: 'Build' },
     // A heading note, like the other pages have, above the columns
-    heading: { x: 660, y: 190, steps: ['# ', 'Sprint board'] },
+    heading: { x: 690, y: 190, steps: ['# ', 'Sprint board'] },
     // Columns are containers, each holding a note written inside it
     // Cards are written on the free canvas, then dragged into their column
     // (a note written inside a container takes plain text only, no lists).
     // Four columns of four or five cards fill the canvas evenly.
     columns: [
       {
-        x: 330,
+        x: 360,
         y: 310,
         title: 'To do',
         cards: [
@@ -134,7 +137,7 @@ const PAGES = {
         ],
       },
       {
-        x: 550,
+        x: 580,
         y: 310,
         title: 'Doing',
         color: 8, // blue
@@ -149,7 +152,7 @@ const PAGES = {
         ],
       },
       {
-        x: 770,
+        x: 800,
         y: 310,
         title: 'Review',
         color: 4, // yellow
@@ -160,7 +163,7 @@ const PAGES = {
         ],
       },
       {
-        x: 990,
+        x: 1020,
         y: 310,
         title: 'Done',
         color: 5, // green
@@ -371,7 +374,9 @@ run('screenshots', async ({ openPage, check }) => {
   const world = page.locator('.display-world');
   const emptySpot = () => page.mouse.click(1000, 780);
 
-  async function writeNote(x, y, steps) {
+  async function writeNote(layoutX, y, steps) {
+    const x = layoutX + CANVAS_SHIFT_X;
+
     // The first double click creates the note, the second one starts editing
     await page.mouse.dblclick(x, y);
     await page.waitForTimeout(1500);
@@ -480,7 +485,7 @@ run('screenshots', async ({ openPage, check }) => {
     );
 
     for (const column of PAGES.b.columns) {
-      await createNote(page, column.x, column.y, column.title);
+      await createNote(page, column.x + CANVAS_SHIFT_X, column.y, column.title);
       await emptySpot();
 
       // Make the note a container
@@ -511,7 +516,7 @@ run('screenshots', async ({ openPage, check }) => {
 
         await dragTo(
           card.find,
-          column.x,
+          column.x + CANVAS_SHIFT_X,
           before ? before.y + before.height - 4 : header.y + 70,
         );
 
