@@ -158,10 +158,7 @@ export function hashRecoveryCode(
 ): Uint8Array {
   salt ??= sodium.randombytes_buf(16);
 
-  return concatUint8Arrays(
-    salt,
-    sha256(sodium.to_hex(salt) + recoveryCode),
-  );
+  return concatUint8Arrays(salt, sha256(sodium.to_hex(salt) + recoveryCode));
 }
 export function verifyRecoveryCode(
   recoveryCode: string,
