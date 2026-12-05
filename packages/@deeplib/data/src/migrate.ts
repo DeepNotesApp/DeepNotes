@@ -1,5 +1,5 @@
 // The database migrations: plain SQL files in packages/@deeplib/data/migrations,
-// run in name order by Knex's migrator. See docs/MIGRATIONS.md.
+// run in name order by Knex's migrator. See the README, "Database" and "Contribute".
 //
 // Not exported from the package index: it reads files, and the Workers that
 // import the index must not bundle it.
