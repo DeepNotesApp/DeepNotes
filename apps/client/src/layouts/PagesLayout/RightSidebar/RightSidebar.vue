@@ -5,7 +5,8 @@
     no-swipe-open
     no-swipe-close
     no-swipe-backdrop
-    behavior="desktop"
+    :behavior="$q.screen.lt.md ? 'mobile' : 'desktop'"
+    @update:model-value="uiStore().rightSidebarExpanded = $event"
     :width="300"
   >
     <div class="right-sidebar">
@@ -95,43 +96,6 @@ provide('page', page);
   .q-btn.bg-negative {
     color: var(--destructive) !important;
 
-    .q-icon {
-      color: inherit;
-    }
-  }
-
-  // The two halves of the split button are one control
-  .q-btn-dropdown--split {
-    .q-btn-dropdown--left {
-      border-top-right-radius: 0;
-      border-bottom-right-radius: 0;
-    }
-
-    .q-btn-dropdown__arrow-container {
-      flex: none;
-      width: 36px !important;
-      min-width: 36px;
-      padding: 0;
-      border-left: 1px solid rgb(255 255 255 / 0.3);
-
-      .q-btn {
-        width: 100%;
-        border-top-left-radius: 0;
-        border-bottom-left-radius: 0;
-      }
-    }
-  }
-
-  // The split dropdown is made of several buttons inside .new-page-button
-  .new-page-button .q-btn.bg-primary,
-  .q-btn.bg-primary.new-page-button {
-    background-color: var(--primary) !important;
-    color: var(--primary-foreground) !important;
-    border-radius: var(--radius);
-
-    .q-btn__content {
-      justify-content: center;
-    }
     .q-icon {
       color: inherit;
     }

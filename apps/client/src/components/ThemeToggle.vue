@@ -2,11 +2,11 @@
   <button
     type="button"
     class="theme-toggle"
-    aria-label="Change theme"
-    :style="{ '--size': `${size}px` }"
+    :aria-label="`Theme: ${current.label}. Click to change.`"
+    @click="theme.setPreference(next.value)"
   >
     <component
-      :is="icon"
+      :is="current.icon"
       :size="18"
       :stroke-width="1.75"
     />
@@ -16,33 +16,34 @@
       self="top middle"
       :offset="[0, 6]"
     >
-      Theme
+      Theme: {{ current.label }}
     </q-tooltip>
-
-    <q-menu
-      anchor="bottom right"
-      self="top right"
-      :offset="[0, 6]"
-    >
-      <q-list style="min-width: 160px">
-        <ThemeOptions />
-      </q-list>
-    </q-menu>
   </button>
 </template>
 
 <script setup lang="ts">
-import { Moon, Sun } from '@lucide/vue';
+import { Monitor, Moon, Sun } from '@lucide/vue';
+import type { ThemePreference } from 'src/code/theme/theme';
 import { useTheme } from 'src/code/theme/use-theme';
 
-import ThemeOptions from './ThemeOptions.vue';
-
-withDefaults(defineProps<{ size?: number }>(), { size: 36 });
+// One button that goes through the three choices on each click. The icon is
+// the choice itself ("System" shows a monitor, not what it resolved to)
+const ORDER: { value: ThemePreference; label: string; icon: unknown }[] = [
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
+  { value: 'system', label: 'System', icon: Monitor },
+];
 
 const theme = useTheme();
 
-// Shows the theme in use, so it also says what "System" resolved to
-const icon = computed(() => (theme.resolved.value === 'dark' ? Moon : Sun));
+const index = computed(() =>
+  Math.max(
+    0,
+    ORDER.findIndex((option) => option.value === theme.preference.value),
+  ),
+);
+const current = computed(() => ORDER[index.value]);
+const next = computed(() => ORDER[(index.value + 1) % ORDER.length]);
 </script>
 
 <style scoped>
@@ -50,16 +51,15 @@ const icon = computed(() => (theme.resolved.value === 'dark' ? Moon : Sun));
   display: grid;
   place-items: center;
   flex: none;
-  width: var(--size);
-  height: var(--size);
+  width: 32px;
+  height: 32px;
   border: 0;
   border-radius: var(--radius);
   background: transparent;
-  color: var(--muted-foreground);
+  color: var(--foreground);
   cursor: pointer;
 }
 .theme-toggle:hover {
   background: var(--hover);
-  color: var(--foreground);
 }
 </style>

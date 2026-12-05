@@ -1,5 +1,5 @@
 <template>
-  <q-form style="display: flex; flex-direction: column; max-width: 300px">
+  <q-form>
     <!-- Lets password managers pair the new password with this account -->
     <input
       type="text"

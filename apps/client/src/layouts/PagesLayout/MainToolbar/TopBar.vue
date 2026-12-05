@@ -35,10 +35,7 @@
 
       <!-- The saved choice is only known in the browser -->
       <q-no-ssr>
-        <ThemeToggle
-          :size="32"
-          class="theme-btn"
-        />
+        <ThemeToggle class="theme-btn" />
 
         <template #placeholder>
           <div class="theme-btn"></div>
@@ -88,8 +85,13 @@ import PagePath from './PagePath.vue';
   padding: 0 8px;
 }
 
+.theme-btn:empty {
+  width: 32px;
+  height: 32px;
+}
+
 /* Little room: the account menu has the theme, the path gets the space */
-@media (max-width: 520px) {
+@media (max-width: 600px) {
   .theme-btn {
     display: none;
   }

@@ -147,7 +147,9 @@ export class Pages {
           }),
         );
 
-        this.react.isNewUser = !!isNewUser;
+        // The first-run tutorial is switched off for now. Everything that shows
+        // it checks this flag, so setting it back to `!!isNewUser` brings it back.
+        this.react.isNewUser = false;
 
         if (isNewUser) {
           internals.realtime.hset('user', authStore().userId, 'new', false);

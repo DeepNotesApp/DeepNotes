@@ -270,3 +270,9 @@ body {
 .q-dialog .q-btn.bg-primary:not([type='submit']):hover {
   background-color: var(--hover) !important;
 }
+
+/* Blue as text or as a control's color (checks, toggles, links in Quasar
+   components): the button blue is too dark to read on a dark surface */
+.dark .text-primary {
+  color: var(--link) !important;
+}

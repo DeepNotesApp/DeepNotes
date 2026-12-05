@@ -39,8 +39,11 @@ const OPTIONS = [
 </script>
 
 <style scoped>
+/* Both options are as wide as the wider one */
 .toggle {
-  display: inline-flex;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   padding: 3px;
   border-radius: calc(var(--radius) + 2px);
   background: var(--secondary);
@@ -49,6 +52,7 @@ const OPTIONS = [
 .option {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   height: 32px;
   padding: 0 14px;
