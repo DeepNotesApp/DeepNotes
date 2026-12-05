@@ -149,14 +149,14 @@ flowchart LR
 
 ### 6.1 PostgreSQL
 
-- **Initialization:** `postgres-init.sql` is a **full pg_dump-style schema** (not a chain of incremental migration files in-repo). It enables **`pgcrypto`**, defines **`nanoid()`**, and creates all application tables.
+- **Schema:** versioned SQL migrations in `packages/@deeplib/data/migrations/`, run by `pnpm db:migrate` (see [MIGRATIONS.md](./MIGRATIONS.md)). The baseline enables **`pgcrypto`**, defines **`nanoid()`**, and creates all application tables.
 - **ORM:** **Knex 2.3** + **Objection 3** with **`pg`** driver.
-- **Major tables** (from `postgres-init.sql`): `users`, `sessions`, `devices`, `groups`, `group_members`, `group_join_invitations`, `group_join_requests`, `pages`, `users_pages`, `page_updates`, `page_snapshots`, `page_links`, `notifications`, `users_notifications`.
+- **Major tables** (from the baseline migration): `users`, `sessions`, `devices`, `groups`, `group_members`, `group_join_invitations`, `group_join_requests`, `pages`, `users_pages`, `page_updates`, `page_snapshots`, `page_links`, `notifications`, `users_notifications`.
 - **Encryption at rest (server-side):** Many columns are **`bytea`** ciphertext (names, keyrings, page updates/snapshots, etc.); encryption keys are named in `template.env` (per-field keys, distinct from JWT secrets).
 
 ### 6.2 KeyDB / Redis
 
-- **Local stack:** `docker-compose.yml` runs **PostgreSQL 15.3** and **KeyDB 6.3.3** with `keydb.conf` and seeded DB via `postgres-init.sql`.
+- **Local stack:** `docker-compose.yml` runs **PostgreSQL 15.3** and **KeyDB 6.3.3** with `keydb.conf`; the schema is built by `pnpm db:migrate`.
 - **Client:** **ioredis** (scoped **`@deepnotes/ioredis`** in app dependencies).
 
 ### 6.3 Object / blob storage
@@ -227,7 +227,7 @@ The project is licensed under **GNU AGPL v3** (`LICENSE`). Network-deployed fork
 | Fastify + plugins + tRPC mount | `apps/app-server/src/fastify/server.ts` |
 | Client API boundary | `apps/client/src/code/areas/api-interface/**` |
 | DB models | `packages/@deeplib/db/src/models/**` |
-| Schema | `postgres-init.sql` |
+| Schema | `packages/@deeplib/data/migrations/` |
 | Env template | `template.env` |
 | Product narrative | `docs/NON_TECHNICAL_OVERVIEW.md` |
 
@@ -235,7 +235,7 @@ The project is licensed under **GNU AGPL v3** (`LICENSE`). Network-deployed fork
 
 ## 14. Known gaps and caveats
 
-- **Schema evolution:** In-repo artifact is primarily **`postgres-init.sql`**; there is no obvious Knex migrations directory—production schema upgrades may be maintained out-of-band or via dump refresh; confirm team process before altering production.
+- **Schema evolution:** forward-only SQL migrations (see [MIGRATIONS.md](./MIGRATIONS.md)); production runs them in the deploy job, before the Workers. The tables `locks`, `rate_limits` and `pubsub_messages` create themselves and are not migrations.
 - **Test gap:** Most business logic in `apps/client` and `apps/app-server` lacks Vitest coverage; rely on typecheck, lint, manual QA, or add tests as you touch areas.
 - **Runtime versions:** Harmonize Node across Docker, CI, and local dev to avoid subtle native or lockfile mismatches.
 
