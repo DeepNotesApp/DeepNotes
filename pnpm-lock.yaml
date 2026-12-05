@@ -248,6 +248,9 @@ importers:
       '@lucide/vue':
         specifier: ^1.87.0
         version: 1.87.0(vue@3.5.47(typescript@5.9.3))
+      '@quasar/extras':
+        specifier: ^1.17.0
+        version: 1.18.0
       '@stdlib/base64':
         specifier: workspace:*
         version: link:../../packages/@stdlib/base64
@@ -2298,6 +2301,9 @@ packages:
         optional: true
       workbox-build:
         optional: true
+
+  '@quasar/extras@1.18.0':
+    resolution: {integrity: sha512-hIqqw56sKGujWA3sTIT1ItlVglD+eA3hAWDVxY4qjA4/BSgYJDHk6ymJCbsDPIJFT7DJsG/F3A67vELXbBAIvA==}
 
   '@quasar/render-ssr-error@1.0.4':
     resolution: {integrity: sha512-pkP0uvhLHu2LWk9NbMwBjs37j1pdImXDz5hS9SX14QSqKZKepsfbre7Z28/GTwL6CrHcr+k9UTYorbpQGTI7EA==}
@@ -8851,6 +8857,8 @@ snapshots:
       - terser
       - tsx
       - yaml
+
+  '@quasar/extras@1.18.0': {}
 
   '@quasar/render-ssr-error@1.0.4':
     dependencies:
