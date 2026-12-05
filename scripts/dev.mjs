@@ -227,13 +227,47 @@ if (build.status !== 0) {
 
 info('Migrating the database...');
 
-const migrate = run('pnpm', ['run', 'db:migrate'], {
-  env: { ...process.env, ...env },
-});
+const migrateEnv = { ...process.env, ...env };
+let migrate = run('pnpm', ['run', 'db:migrate'], { env: migrateEnv });
+
+// The Docker database of a checkout from before migrations was built by
+// postgres-init.sql: it has the baseline schema and no history. It is local
+// data, so record the baseline for it, unless a column that file once lacked
+// is missing (then it is too old to adopt: recreate it).
+if (
+  migrate.status !== 0 &&
+  !noDb &&
+  /--adopt (\S+\.sql)/.test(migrate.stderr + migrate.stdout)
+) {
+  const baseline = /--adopt (\S+\.sql)/.exec(
+    migrate.stderr + migrate.stdout,
+  )[1];
+
+  const hasColumn = run('docker', [
+    'exec',
+    'postgres',
+    'psql',
+    '-U',
+    env.POSTGRES_USER ?? 'postgres',
+    '-d',
+    env.POSTGRES_DATABASE ?? 'deepnotes',
+    '-tAc',
+    "select 1 from information_schema.columns where table_name = 'users' and column_name = 'favorite_page_ids'",
+  ]).stdout.trim();
+
+  if (hasColumn !== '1') {
+    fail(
+      'Your local database predates migrations and is out of date. Recreate it: docker compose down -v, delete postgres_data, run again.',
+    );
+  }
+
+  info(`Local database predates migrations: recording ${baseline}...`);
+  run('pnpm', ['run', 'db:migrate', '--adopt', baseline], { env: migrateEnv });
+  migrate = run('pnpm', ['run', 'db:migrate'], { env: migrateEnv });
+}
 
 if (migrate.status !== 0) {
-  // The runner explains itself (for example how to adopt a database made by
-  // the old postgres-init.sql)
+  // The runner explains itself
   process.stdout.write(migrate.stdout);
   process.stderr.write(migrate.stderr);
   fail('pnpm run db:migrate failed');
