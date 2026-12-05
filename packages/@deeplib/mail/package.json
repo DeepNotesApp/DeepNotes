@@ -24,6 +24,7 @@
     "repo:build:watch": "tsc-alias -p tsconfig.json --watch"
   },
   "devDependencies": {
-    "@types/lodash": "^4.14.200"
+    "@types/lodash": "^4.14.200",
+    "@types/node": "^20.8.10"
   }
 }
