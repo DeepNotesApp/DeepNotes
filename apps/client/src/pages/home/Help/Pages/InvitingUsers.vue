@@ -15,7 +15,9 @@
 
         <br />
 
-        <img src="/help/inviting-users/group-settings-button.webp" />
+        <ExpandableImage
+          src="/help/inviting-users/group-settings-button.webp"
+        />
       </li>
 
       <li>
@@ -24,11 +26,13 @@
 
         <br />
 
-        <img src="/help/inviting-users/group-settings-tabs.webp" />
+        <ExpandableImage src="/help/inviting-users/group-settings-tabs.webp" />
 
         <InlineGap style="width: 24px" />
 
-        <img src="/help/inviting-users/invite-new-member-button.webp" />
+        <ExpandableImage
+          src="/help/inviting-users/invite-new-member-button.webp"
+        />
       </li>
 
       <li>
@@ -36,7 +40,7 @@
 
         <br />
 
-        <img src="/help/inviting-users/invite-user-dialog.webp" />
+        <ExpandableImage src="/help/inviting-users/invite-user-dialog.webp" />
       </li>
 
       <li>
@@ -45,7 +49,9 @@
 
         <br />
 
-        <img src="/help/inviting-users/accept-reject-invitation.webp" />
+        <ExpandableImage
+          src="/help/inviting-users/accept-reject-invitation.webp"
+        />
       </li>
     </ol>
   </div>

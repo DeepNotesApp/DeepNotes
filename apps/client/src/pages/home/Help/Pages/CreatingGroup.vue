@@ -19,7 +19,7 @@
         <br />
 
         <div>
-          <img
+          <ExpandableImage
             style="
               vertical-align: top;
               border: 1px solid
@@ -30,7 +30,7 @@
 
           <InlineGap style="width: 24px" />
 
-          <img
+          <ExpandableImage
             style="
               vertical-align: top;
               border: 1px solid
@@ -49,7 +49,7 @@
         <br />
 
         <div>
-          <img
+          <ExpandableImage
             style="
               vertical-align: top;
               border: 1px solid
@@ -60,7 +60,7 @@
 
           <InlineGap style="width: 24px" />
 
-          <img
+          <ExpandableImage
             style="
               vertical-align: top;
               border: 1px solid
@@ -78,7 +78,7 @@
 
         <br />
 
-        <img
+        <ExpandableImage
           style="
             vertical-align: top;
             border: 1px solid

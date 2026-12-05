@@ -29,7 +29,23 @@
           <div
             v-html="html"
             class="prose"
+            @click="onProseClick"
+            @keydown.enter="onProseClick"
           ></div>
+
+          <!-- The figures come from v-html, so they cannot be components -->
+          <Teleport to="body">
+            <Transition name="lightbox-fade">
+              <ImageLightboxContent
+                v-if="viewing"
+                :src="viewing.src"
+                :alt="viewing.alt"
+                :width="viewing.width"
+                :height="viewing.height"
+                @close="closeViewer()"
+              />
+            </Transition>
+          </Teleport>
 
           <Gap style="height: 140px" />
         </div>
@@ -42,7 +58,39 @@
 import { marked } from 'marked';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
 
+import ImageLightboxContent from 'src/components/ImageLightboxContent.vue';
+
 import WhitepaperItems from './WhitepaperItems.vue';
+
+const viewing = ref<{
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}>();
+let opener: HTMLElement | undefined;
+
+function onProseClick(event: Event) {
+  const img = (event.target as HTMLElement).closest?.('img');
+
+  // Not loaded yet: there is nothing to enlarge
+  if (!img || !img.naturalWidth || !img.naturalHeight) {
+    return;
+  }
+
+  opener = img;
+  viewing.value = {
+    src: img.currentSrc || img.src,
+    alt: img.alt,
+    width: img.naturalWidth,
+    height: img.naturalHeight,
+  };
+}
+
+function closeViewer() {
+  viewing.value = undefined;
+  opener?.focus({ preventScroll: true });
+}
 
 useMeta(() => ({
   title: 'Whitepaper - DeepNotes',
@@ -102,9 +150,7 @@ const html = marked(`
   ## Encryption key hierarchy
 
   <figure>
-    <a href="/whitepaper/key-hierarchy.webp" target="_blank">
-        <img src="/whitepaper/key-hierarchy.webp" alt="Encryption key hierarchy in DeepNotes"/>
-    </a>
+    <img src="/whitepaper/key-hierarchy.webp" alt="Encryption key hierarchy in DeepNotes" class="expandable-image" role="button" tabindex="0"/>
     <figcaption>
       Encryption key hierarchy in DeepNotes
     </figcaption>
@@ -166,9 +212,7 @@ const html = marked(`
   ## Registering a user
 
   <figure>
-    <a href="/whitepaper/registration.webp" target="_blank">
-      <img src="/whitepaper/registration.webp" alt="Registration process in DeepNotes"/>
-    </a>
+    <img src="/whitepaper/registration.webp" alt="Registration process in DeepNotes" class="expandable-image" role="button" tabindex="0"/>
     <figcaption>
       Registration process in DeepNotes
     </figcaption>
@@ -187,9 +231,7 @@ const html = marked(`
   ## Authenticating a user
 
   <figure>
-    <a href="/whitepaper/authentication.webp" target="_blank">
-      <img src="/whitepaper/authentication.webp" alt="Authentication process in DeepNotes"/>
-    </a>
+    <img src="/whitepaper/authentication.webp" alt="Authentication process in DeepNotes" class="expandable-image" role="button" tabindex="0"/>
     <figcaption>
       Authentication process in DeepNotes
     </figcaption>
@@ -208,9 +250,7 @@ const html = marked(`
   ## Refreshing a session
 
   <figure>
-    <a href="/whitepaper/session-refresh.webp" target="_blank">
-      <img src="/whitepaper/session-refresh.webp" alt="Session refreshing in DeepNotes"/>
-    </a>
+    <img src="/whitepaper/session-refresh.webp" alt="Session refreshing in DeepNotes" class="expandable-image" role="button" tabindex="0"/>
     <figcaption>
       Session refreshing in DeepNotes
     </figcaption>
@@ -240,6 +280,10 @@ const html = marked(`
 </script>
 
 <style scoped lang="scss">
+.prose :deep(.expandable-image) {
+  cursor: zoom-in;
+}
+
 .q-item {
   height: 40px;
 }

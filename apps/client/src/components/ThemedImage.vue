@@ -146,13 +146,4 @@ function close() {
     opacity: 1;
   }
 }
-
-.lightbox-fade-enter-active,
-.lightbox-fade-leave-active {
-  transition: opacity 0.15s;
-}
-.lightbox-fade-enter-from,
-.lightbox-fade-leave-to {
-  opacity: 0;
-}
 </style>
