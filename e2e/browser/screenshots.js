@@ -524,16 +524,17 @@ run('screenshots', async ({ openPage, check }) => {
       }
     }
 
-    await expectNotes(
-      page,
-      PAGES.b.columns.map((column) => column.title),
-    );
-
-    // Inside the canvas: the page's own title (top bar, tab) also says this
-    await world
-      .getByText('Sprint board', { exact: true })
-      .first()
-      .waitFor({ timeout: 60000 });
+    // Exact texts inside the canvas: common words like "Review" also appear
+    // in hidden parts of the app, and the page's own title says "Sprint board"
+    for (const text of [
+      'Sprint board',
+      ...PAGES.b.columns.map((column) => column.title),
+    ]) {
+      await world
+        .getByText(text, { exact: true })
+        .first()
+        .waitFor({ timeout: 60000 });
+    }
 
     urls.b = page.url();
   });
