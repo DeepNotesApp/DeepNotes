@@ -11,6 +11,11 @@ export class AwarenessStore {
     { data: Uint8Array; expiresAt: number }
   >();
 
+  /** How many are remembered, expired or not */
+  get size() {
+    return this._updates.size;
+  }
+
   add(updates: Uint8Array[]) {
     const now = Date.now();
 
