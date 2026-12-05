@@ -29,7 +29,7 @@ run('basic', async ({ openPage, check }) => {
   await check('pricing page renders', async () => {
     await page.goto(BASE + '/pricing', { waitUntil: 'networkidle' });
     await page.getByText('Pricing Plans').waitFor();
-    await page.getByText('$4.99').waitFor();
+    await page.getByText('$5', { exact: true }).waitFor();
   });
 
   await check('register', async () => {

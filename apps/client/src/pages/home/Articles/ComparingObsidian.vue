@@ -152,7 +152,7 @@
           </td>
           <td>
             ✴️ DeepNotes offers 50 personal pages for free. It has a Pro plan,
-            which costs $3.99/year or $4.99/month, and offers unlimited pages
+            which costs $5/month or $48/year, and offers unlimited pages
             and collaborative groups.
           </td>
         </tr>

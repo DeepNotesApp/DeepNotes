@@ -21,7 +21,7 @@ What marketing, ads, help and the README may say. Every "may say" traces to a gr
 - "Recover your data", "forgot password": impossible.
 - "Offline", "search all your notes", "import", "plugins", "desktop/mobile app".
 - "Unlimited history": it is the last 10 snapshots plus 14 days ([pages.md](pages.md)).
-- "$3.99/year": it is $3.99 per **month** billed yearly (displayed).
+- "$4/year": it is $4 per **month** billed yearly ($48/year).
 - "Collaborate for free": collaborators need Pro.
 - Security audit, compliance, or uptime guarantees: none exist.
 - That the maintainer is a company: it is one person; terms say not a registered entity.
@@ -29,7 +29,7 @@ What marketing, ads, help and the README may say. Every "may say" traces to a gr
 ## Public text known to disagree with the code (fix or re-verify)
 | Where | Says | Reality |
 |---|---|---|
-| `Articles/ComparingObsidian.vue` (Dec 2023) | Pro costs "$3.99/year" | per month, billed yearly; article also predates theme, PWA, current pricing |
+| `Articles/ComparingObsidian.vue` (Dec 2023) | Pro costs "$3.99/year" (now fixed to "$5/month or $48/year") | n/a; article also predates theme, PWA, current pricing |
 | Same article | text search "only within the current page" | correct; but check the rest of the table before reuse |
 | `PrivacyPolicy.vue` | "usage data" is collected and processed | the client contains no analytics code; **Unverified** whether any exists at the edge |
 | `PrivacyPolicy.vue` | data stored in the United States | app Worker is placed in us-east-1, database is Render Virginia; Durable Objects and the static client are global; **Unverified** |
