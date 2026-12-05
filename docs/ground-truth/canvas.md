@@ -1,0 +1,36 @@
+# Canvas
+
+A page is an infinite canvas holding **notes** and **arrows**. Pan and zoom freely. Everything on it is edited live by every connected editor ([groups.md](groups.md)).
+
+## Notes
+
+- A note has a **head** and a **body** (rich text each; the body is off by default). Either can be turned off or swapped.
+- Rich text: bold, italic, underline, strike, sub/superscript, highlight, inline code and code blocks, headings 1–3, ordered/bullet/task lists, tables, links, text alignment, images, YouTube embeds, inline and block math.
+- Position is free; a note has an anchor (which point of the note sits at its position), width and head/body/container heights (Auto or fixed). Notes can be locked: not movable, not resizable, read-only.
+- Twelve colors (grey, red, brown, orange, yellow, green, teal, sky, blue, violet, purple, pink), light and dark themes. A note can inherit its parent's color.
+- A note can **link to a page**; that is how pages connect ([pages.md](pages.md)).
+- A note's size, style and colors can be saved as the default for new notes; arrows likewise.
+
+## Containers (nesting)
+
+Any note can be a **container** holding other notes and arrows, to any depth. Layout options: vertical or horizontal stacking, or free (spatial) placement; wrap; stretch children; force color inheritance. Notes are dragged in and out of containers.
+
+A note can be **collapsible**: collapsed hides the body or container contents (the flashcard and outline pattern). Collapsing can be shared, or local to each viewer.
+
+## Arrows
+
+Connect two notes, or hang loose from one. Curve or line; solid or dashed; open head or none on each end; each end anchored automatically or to the left/top/right/bottom; twelve colors; an optional text label.
+
+## Editing aids
+
+Box and click selection, multi-select, copy/cut/paste, duplicate, align, undo/redo, find and replace **within the current page**, keyboard shortcuts for every formatting action, screenshot of the canvas, export of a note (optionally with its descendants) as Markdown (copy or download).
+
+## Images
+
+Inserted from a local file (max 5 MB) or an external URL. Local and "embedded" images are stored inside the encrypted page. A non-embedded external URL is stored as a link: the image host sees whoever views the page, and is outside DeepNotes' encryption.
+
+## Gaps
+- Marketing says "Spatial note-taking"; the code's unit is the note on a page. Prefer "notes" and "pages" over "documents".
+
+## Source
+`apps/client/src/code/pages/page/**` (`notes/note-collab.ts`, `arrows/arrow.ts`), `serialization.ts`, `code/areas/tiptap/`, `layouts/PagesLayout/MainToolbar/toolbar-groups.ts`, `RightSidebar/*Properties*`, `InsertImageDialog.vue`, `NoteExport.vue`, `code/pages/colors.ts`

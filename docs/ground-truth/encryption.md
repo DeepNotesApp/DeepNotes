@@ -1,0 +1,42 @@
+# Encryption
+
+The core promise: **notes are encrypted in the browser before they leave it; the server stores and relays ciphertext.** The public technical account is the Whitepaper (`Whitepaper.vue`); this file is what the code verifiably does.
+
+## Primitives
+libsodium: XChaCha20-Poly1305 (symmetric), X25519 + XSalsa20-Poly1305 (asymmetric). Argon2id for password derivation (browser, `argon2-browser`): 8 passes, 32 MB, 1 thread, 96 bytes out. Variable-length text (titles, names) is padded to 8-byte blocks. Every ciphertext is bound by associated data to its context (for example the page ID), so a blob cannot be moved to another place and still decrypt.
+
+## Key hierarchy
+1. **Password → master key + login hash** (Argon2id, salted with a hash of the lowercase email). The master key never leaves the browser; it wraps the user's private and symmetric keys.
+2. **Group**: members get the group *access* and *internal* keys sealed to their public key. A **content key**, wrapped by the access key, encrypts everything in the group. Password-protected groups wrap the content key again with a key derived from the group password.
+3. **Page**: each page and each snapshot has its own symmetric key.
+4. **Updates**: every realtime edit is encrypted with the page key and a fresh nonce before it is sent.
+
+Keys live in **keyrings** (current key first, older ones kept at least 24 h) so keys can rotate without breaking readers.
+
+## Key rotation
+- Page keys: rotated on the first open after 7 days (the server asks, the client does it).
+- Group keys: rotated by the remover's **browser** right after a member is removed, and when a public group is made private. The server does not force it: if that client stops half way, the rotation does not happen.
+- Rotation protects future content; it cannot take back what a removed member already saw.
+- Users can also rotate their own and a group's keys manually.
+
+## What the server can see (not encrypted)
+Account email (stored "peppered": encrypted under a key held only in server environment, searched by HMAC blind index), plan and Stripe IDs, who is in which group and with which role, which pages exist in which group, the page link graph (backlinks, last-parent), timestamps, sizes, IP addresses for rate limiting. Everything else is ciphertext in Postgres; server-held secrets additionally protect the email, the login-hash verifier, 2FA secret, recovery codes and group password verifier.
+
+Server-side pepper keys are the one thing whose loss makes data unreadable that the user cannot rescue: back them up ([architecture.md](architecture.md)).
+
+## Where "end-to-end" does not hold
+- **Public groups**: the group access key is stored readable by anyone; the server and anyone with a page link can read the content. Group members' names stay secret.
+- **Demo accounts**: keys are generated with random server-visible values; demo data is not private from the server (and is purged after a week idle).
+- **External, non-embedded images and YouTube embeds** load from third parties.
+- **Feedback** messages are sent as plain email to the maintainer.
+- **Email** is needed by the server to send mail.
+
+## Consequences (by design)
+No password reset: a forgotten password means the data is unrecoverable. No server-side search or indexing across pages. Offline sync is hard for the same reason.
+
+## Gaps
+- Whitepaper says the user master key uses "the email as salt"; the salt is a hash of the lowercase email (a few legacy accounts keep case).
+- The Whitepaper and `README` are the only places key rotation is described to users; the 24 h overlap and the client-driven group rotation are not stated there.
+
+## Source
+`packages/@stdlib/crypto/src/**`, `apps/client/src/code/crypto.ts`, `apps/app-server/src/utils/{crypto,users,group-key-rotation}.ts`, `data-hashes/*/` (`userGettable`), `apps/collab-worker/src/connection.ts`, `MembersTab.vue`

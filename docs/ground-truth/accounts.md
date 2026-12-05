@@ -1,0 +1,25 @@
+# Accounts and security
+
+## Registration
+Email + password (strength-checked with zxcvbn). The browser derives keys and sends only a login hash, the public key and encrypted keys ([encryption.md](encryption.md)). A verification link by email (valid 1 hour) is required before first login;. There is no social login.
+
+## Sign-in
+The browser derives the login hash; the server re-hashes it (Argon2id) and compares. Failures are limited: 4 failed attempts per email or per IP in a 15-minute window blocks further tries. Optional two-factor authentication (TOTP app) with recovery codes and "remember this device".
+
+## Sessions
+Access token 30 min; refresh token 1 hour, or 7 days with "remember me". Refresh codes are single-use: reuse invalidates the session. The user's keys are kept in local storage encrypted under a per-session key. An invalidated session is refused by the collab rooms within a few seconds.
+
+## Account actions
+Change email (verified by code), change password (re-encrypts keys), rotate keys, manage 2FA and trusted devices, open billing portal, delete account (permanently deletes data and the Stripe customer). Feedback form (rate limited) emails the maintainer.
+
+## Demo
+"Try the demo" (or email `demo`) creates a throwaway account without sign-up: random credentials, no email, limited to 20 per IP per hour, deleted after a week unused. It is not private from the server, and cannot change email/password, enable 2FA or subscribe.
+
+## Forgotten password
+No recovery, by design. The only option is a new account; support can delete the old one.
+
+## Email
+Amazon SES is the only provider. Mails: registration, email change, feedback, test.
+
+## Source
+`apps/app-server/src/trpc/api/{sessions,users}/**`, `websocket/users/**`, `packages/@deeplib/misc/src/tokens.ts`, `packages/@deeplib/mail/src/**`, `apps/client/src/pages/home/{Login,Register.vue,Account}`
