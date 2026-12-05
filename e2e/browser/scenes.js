@@ -132,7 +132,7 @@ const PITCH = 205;
 
 const board = buildScene({
   notes: [
-    title('Sprint board', 0, -310),
+    title('Sprint board', 0, -330),
     column('To do', -1.5 * PITCH, undefined, [
       'Write onboarding copy',
       'Set up analytics',
@@ -167,6 +167,12 @@ const board = buildScene({
       'Team invitations',
     ]),
   ],
+  // The title leads to each column, like the roadmap's does to its notes
+  arrows: ['To do', 'Doing', 'Review', 'Done'].map((name) => [
+    'Sprint board',
+    name,
+    { from: 'bottom', to: 'top' },
+  ]),
 });
 
 module.exports = { board, research, roadmap };
