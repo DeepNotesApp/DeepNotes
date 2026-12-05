@@ -66,6 +66,8 @@
     "fix": "turbo run fix --parallel",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "lint": "turbo run lint",
+    "check": "pnpm run repo:build && pnpm run lint && pnpm -r --parallel run typecheck && vitest run",
+    "check:full": "pnpm run check && pnpm --filter @deepnotes/client run lint:types",
     "npkill": "turbo run npkill && rimraf ./node_modules",
     "preinstall": "npx only-allow pnpm",
     "release": "standard-version",
