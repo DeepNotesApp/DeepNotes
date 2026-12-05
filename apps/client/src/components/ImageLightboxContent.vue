@@ -521,3 +521,15 @@ function onKeyDown(event: KeyboardEvent) {
   }
 }
 </style>
+
+<!-- Not scoped: the <Transition> that wraps this component is in the parent -->
+<style>
+.lightbox-fade-enter-active,
+.lightbox-fade-leave-active {
+  transition: opacity 0.15s;
+}
+.lightbox-fade-enter-from,
+.lightbox-fade-leave-to {
+  opacity: 0;
+}
+</style>

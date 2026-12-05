@@ -13,7 +13,7 @@
 
         <br />
 
-        <img src="/help/joining-group/request-access-screen.webp" />
+        <ExpandableImage src="/help/joining-group/request-access-screen.webp" />
       </li>
 
       <li>
@@ -21,7 +21,7 @@
 
         <br />
 
-        <img src="/help/joining-group/request-access-dialog.webp" />
+        <ExpandableImage src="/help/joining-group/request-access-dialog.webp" />
       </li>
 
       <li>
