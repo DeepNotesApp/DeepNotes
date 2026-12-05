@@ -1,0 +1,34 @@
+# Used on top of compose.yml when E2E_CACHE=gha (CI): keeps the image layers
+# between runs in the GitHub Actions cache, so what did not change (above all
+# the dependency installs) is not built again. One scope per image, so one
+# image's cache cannot push another's out. Needs a buildx builder that can
+# export a cache, and the Actions cache variables: see the workflows.
+services:
+  migrate:
+    build:
+      cache_from: ['type=gha,scope=e2e-migrate']
+      cache_to: ['type=gha,scope=e2e-migrate,mode=max']
+  app-worker:
+    build:
+      cache_from: ['type=gha,scope=e2e-app-worker']
+      cache_to: ['type=gha,scope=e2e-app-worker,mode=max']
+  realtime-worker:
+    build:
+      cache_from: ['type=gha,scope=e2e-realtime-worker']
+      cache_to: ['type=gha,scope=e2e-realtime-worker,mode=max']
+  collab-worker:
+    build:
+      cache_from: ['type=gha,scope=e2e-collab-worker']
+      cache_to: ['type=gha,scope=e2e-collab-worker,mode=max']
+  scheduler-worker:
+    build:
+      cache_from: ['type=gha,scope=e2e-scheduler-worker']
+      cache_to: ['type=gha,scope=e2e-scheduler-worker,mode=max']
+  client-static:
+    build:
+      cache_from: ['type=gha,scope=e2e-client-static']
+      cache_to: ['type=gha,scope=e2e-client-static,mode=max']
+  browser:
+    build:
+      cache_from: ['type=gha,scope=e2e-browser']
+      cache_to: ['type=gha,scope=e2e-browser,mode=max']
