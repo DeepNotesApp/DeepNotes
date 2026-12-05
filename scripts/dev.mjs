@@ -9,8 +9,9 @@
 //   3. writes apps/*-worker/.dev.vars from .env (only ones it generated itself)
 //   4. starts Postgres with docker compose and waits for it
 //   5. builds the workspace packages (incremental)
-//   6. refuses to start if a port is already taken
-//   7. runs the Workers (turbo) and the client (Quasar, SPA mode)
+//   6. runs the database migrations (pnpm db:migrate)
+//   7. refuses to start if a port is already taken
+//   8. runs the Workers (turbo) and the client (Quasar, SPA mode)
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -185,7 +186,7 @@ if (!noDb) {
     fail('docker compose up failed');
   }
 
-  // Postgres only listens on TCP once the init script (schema) has finished
+  // Postgres only listens on TCP once its first start has finished
   let ready = false;
 
   for (let i = 0; i < 120 && !ready; i++) {
@@ -222,7 +223,25 @@ if (build.status !== 0) {
   fail('pnpm run repo:build failed');
 }
 
-// 6. Ports -----------------------------------------------------------------
+// 6. Migrations ------------------------------------------------------------
+
+info('Migrating the database...');
+
+const migrate = run('pnpm', ['run', 'db:migrate'], {
+  env: { ...process.env, ...env },
+});
+
+if (migrate.status !== 0) {
+  // The runner explains itself (for example how to adopt a database made by
+  // the old postgres-init.sql)
+  process.stdout.write(migrate.stdout);
+  process.stderr.write(migrate.stderr);
+  fail('pnpm run db:migrate failed');
+}
+
+process.stdout.write(migrate.stdout.replace(/^>.*\n|^\s*\n/gm, ''));
+
+// 7. Ports -----------------------------------------------------------------
 
 function isListening(port) {
   return new Promise((resolve) => {
@@ -249,7 +268,7 @@ if (busy.length > 0) {
   );
 }
 
-// 7. Run -------------------------------------------------------------------
+// 8. Run -------------------------------------------------------------------
 
 info(
   `Open ${env.CLIENT_URL} (other URLs won't work). Ctrl+C stops everything.`,

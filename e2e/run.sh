@@ -55,11 +55,13 @@ finish() {
 compose down -v --remove-orphans >/dev/null 2>&1 || true
 if [ -z "${E2E_NO_BUILD:-}" ]; then
   # Only what this run starts: the other images are of no use to it
-  compose build $APP $REALTIME $COLLAB $SCHEDULER "$CLIENT" browser
+  compose build migrate $APP $REALTIME $COLLAB $SCHEDULER "$CLIENT" browser
 fi
 trap finish EXIT
 
 compose up -d --wait postgres
+# The schema, built the way production's is
+compose run --rm --no-deps -T migrate
 compose up -d --wait --no-deps $APP $REALTIME $COLLAB $SCHEDULER "$CLIENT"
 
 browser() { compose run --rm -T -e E2E_WAIT_FILE browser node "$@"; }
