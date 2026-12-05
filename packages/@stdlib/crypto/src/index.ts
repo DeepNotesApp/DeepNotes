@@ -1,4 +1,3 @@
-export * from './crypto-js';
 export * from './keyrings/keyring';
 export * from './keyrings/private-keyring';
 export * from './keyrings/symmetric-keyring';
@@ -7,4 +6,5 @@ export * from './keys/private-key';
 export * from './keys/public-key';
 export * from './keys/symmetric-key';
 export * from './password-hashing';
+export * from './sha256';
 export * from './wrapped-data';
