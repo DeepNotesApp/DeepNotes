@@ -1,5 +1,4 @@
 import { consumeRateLimit, modelSqlRunner } from '@deeplib/data';
-import { feedbackMail, MAIL_FROM, sendMail } from '@deeplib/mail';
 import { maxFeedbackLength } from '@deeplib/misc';
 import { mainLogger } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
@@ -81,7 +80,7 @@ export async function sendFeedback({
     }
   }
 
-  // Stored first, so that the feedback is not lost if the mail fails
+  // Stored, to be mailed later in the digest
 
   const anonymous = input.anonymous === true;
   const userId = anonymous ? null : ctx.userId ?? null;
@@ -104,44 +103,9 @@ export async function sendFeedback({
     ],
   );
 
-  const id = String(rows[0].id);
-  const logger = mainLogger.sub('sendFeedback');
+  // The maintainer gets it in the daily digest of the scheduler Worker: rows
+  // with a null `notified_at` are the ones not mailed yet. Nothing is mailed
+  // from here, so a burst of feedback can't become a burst of mail.
 
-  // Development and tests run without a mail provider
-
-  if (process.env.SEND_EMAILS === 'false') {
-    logger.info(`Feedback ${id} received (not mailed).`);
-
-    return;
-  }
-
-  // The notification is best effort: the feedback is already safe, so a mail
-  // failure is logged and the sender still gets their thanks. Rows with a null
-  // `notified_at` are the ones that were never mailed.
-
-  try {
-    await sendMail({
-      ...feedbackMail({
-        id,
-        from:
-          userId != null
-            ? `User ${userId}`
-            : anonymous
-            ? 'An anonymous user'
-            : 'A visitor',
-        message: input.message,
-        replyEmail: input.replyEmail,
-        pagePath: input.pagePath,
-        userAgent: userAgent === '' ? undefined : userAgent,
-      }),
-      to: [MAIL_FROM.email],
-    });
-
-    await modelSqlRunner(
-      'UPDATE public.feedback SET notified_at = now() WHERE id = $1',
-      [id],
-    );
-  } catch (error) {
-    logger.error(`Feedback ${id} was stored but not mailed: ${error}`);
-  }
+  mainLogger.sub('sendFeedback').info(`Feedback ${rows[0].id} stored.`);
 }

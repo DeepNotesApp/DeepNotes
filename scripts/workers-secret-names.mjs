@@ -47,6 +47,9 @@ export const secretNamesByPiece = {
     'USER_AUTHENTICATOR_SECRET_ENCRYPTION_KEY',
     'USER_RECOVERY_CODES_ENCRYPTION_KEY',
     'GROUP_REHASHED_PASSWORD_HASH_ENCRYPTION_KEY',
+    'SES_REGION',
+    'SES_ACCESS_KEY_ID',
+    'SES_SECRET_ACCESS_KEY',
     'POSTGRES_HOST',
     'POSTGRES_PORT',
     'POSTGRES_USER',
@@ -55,7 +58,9 @@ export const secretNamesByPiece = {
   ],
 };
 
-export const allSecretNames = [...new Set(Object.values(secretNamesByPiece).flat())];
+export const allSecretNames = [
+  ...new Set(Object.values(secretNamesByPiece).flat()),
+];
 
 // Sent when set (CI: a repository secret of the same name, empty or missing
 // means unset), never required: the email key fallback is only used while the
@@ -67,7 +72,7 @@ export const optionalSecretNamesByPiece = {
     'TURNSTILE_SECRET_KEY',
   ],
   realtime: ['USER_EMAIL_ENCRYPTION_KEY_FALLBACK'],
-  scheduler: ['USER_EMAIL_ENCRYPTION_KEY_FALLBACK'],
+  scheduler: ['USER_EMAIL_ENCRYPTION_KEY_FALLBACK', 'SES_CONFIGURATION_SET'],
   // Built into the client, not sent to a Worker; listed so that .env.prod has it
   client: ['TURNSTILE_SITE_KEY'],
 };

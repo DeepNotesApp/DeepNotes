@@ -5,15 +5,45 @@ import {
   createRedisInstance,
   dataHashes,
   modelSqlRunner,
+  sendFeedbackDigest,
 } from '@deeplib/data';
+import { feedbackDigestMail, MAIL_FROM, sendMail } from '@deeplib/mail';
 import { createWorkerKnex, withKnex } from '@deeplib/workers/knex';
 import { startSodium } from '@deeplib/workers/sodium';
 import { DataAbstraction } from '@stdlib/data';
+import type { Knex } from 'knex';
 import sodium from 'libsodium-wrappers-sumo';
 
-// The same two schedules as the Node scheduler: demo accounts hourly, deleted
-// objects daily
+// Demo accounts hourly; deleted objects and the feedback digest daily
 const DAILY_CRON = '0 3 * * *';
+
+/** Returns false if the job failed. Like the app, mails nothing when SEND_EMAILS is false */
+async function mailFeedbackDigest(knex: Knex) {
+  if (process.env.SEND_EMAILS === 'false') {
+    return true;
+  }
+
+  try {
+    const { sent, remaining } = await sendFeedbackDigest({
+      knex,
+      send: (items, remaining) =>
+        sendMail({
+          ...feedbackDigestMail(items, remaining),
+          to: [MAIL_FROM.email],
+        }),
+    });
+
+    if (sent > 0) {
+      console.log(`Mailed ${sent} feedbacks (${remaining} still waiting).`);
+    }
+
+    return true;
+  } catch (error) {
+    console.error('Failed to mail the feedback digest:', error);
+
+    return false;
+  }
+}
 
 async function run(jobs: 'all' | 'deleted' | 'demo' = 'all') {
   startSodium();
@@ -42,6 +72,9 @@ async function run(jobs: 'all' | 'deleted' | 'demo' = 'all') {
       }
       if (jobs !== 'deleted') {
         results.push(await cleanDemoUsers(dataAbstraction));
+      }
+      if (jobs !== 'demo') {
+        results.push(await mailFeedbackDigest(knex));
       }
 
       return results;

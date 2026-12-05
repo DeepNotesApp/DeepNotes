@@ -6,6 +6,7 @@
   "dependencies": {
     "@deeplib/data": "workspace:*",
     "@deeplib/db": "workspace:*",
+    "@deeplib/mail": "workspace:*",
     "@deeplib/workers": "workspace:*",
     "@stdlib/data": "workspace:*",
     "libsodium-wrappers-sumo": "^0.7.13"

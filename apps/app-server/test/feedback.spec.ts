@@ -65,19 +65,6 @@ describe('sending feedback', () => {
     vi.stubEnv('SEND_EMAILS', 'true');
   });
 
-  it('mails the message to the owner', async () => {
-    const { hit, result } = await run('Great app', { userId: 'u1' });
-
-    await result;
-
-    expect(hit).toHaveBeenCalledWith('feedback:user:u1', 3600);
-    expect(sendMail).toHaveBeenCalledOnce();
-    expect(sendMail.mock.calls[0][0]).toMatchObject({
-      to: ['contact@example.test'],
-      text: expect.stringContaining('Great app'),
-    });
-  });
-
   it('limits visitors by network address', async () => {
     const { hit, result } = await run('hello');
 
@@ -86,17 +73,13 @@ describe('sending feedback', () => {
     expect(hit).toHaveBeenCalledWith(`feedback:ip:${IP}`, 3600);
   });
 
-  it('never lets the message be read as markup', async () => {
-    const { result } = await run('<img src=x onerror=alert(1)> & "q"');
+  it('mails nothing itself: the digest does', async () => {
+    const { result } = await run('hello', { userId: 'u1' });
 
     await result;
 
-    const { html } = sendMail.mock.calls[0][0];
-
-    expect(html).not.toContain('<img src=x');
-    expect(html).toContain(
-      '&lt;img src=x onerror=alert(1)&gt; &amp; &quot;q&quot;',
-    );
+    expect(sendMail).not.toHaveBeenCalled();
+    expect(insert).toHaveBeenCalledTimes(1);
   });
 
   it('is refused, and nothing is mailed, over the limit', async () => {
@@ -106,17 +89,7 @@ describe('sending feedback', () => {
     expect(sendMail).not.toHaveBeenCalled();
   });
 
-  it('is not mailed when emails are turned off', async () => {
-    vi.stubEnv('SEND_EMAILS', 'false');
-
-    const { result } = await run('dev message');
-
-    await result;
-
-    expect(sendMail).not.toHaveBeenCalled();
-  });
-
-  it('stores the feedback before mailing it, with its context', async () => {
+  it('stores the feedback with its context', async () => {
     const { result } = await run('Great app', {
       userId: 'u1',
       extra: { replyEmail: 'a@example.test', pagePath: '/pages/x' },
@@ -134,29 +107,6 @@ describe('sending feedback', () => {
       '/pages/x',
       null,
     ]);
-    expect(sendMail.mock.calls[0][0].text).toContain(
-      'Reply to: a@example.test',
-    );
-  });
-
-  it('is kept, and the sender thanked, when the mail fails', async () => {
-    sendMail.mockRejectedValue(new Error('SES is down'));
-
-    const { result } = await run('still safe');
-
-    await expect(result).resolves.toBeUndefined();
-    // Only the insert ran: `notified_at` stays null for a later retry
-    expect(insert).toHaveBeenCalledTimes(1);
-  });
-
-  it('marks the feedback as mailed once it is', async () => {
-    const { result } = await run('mailed');
-
-    await result;
-
-    expect(insert).toHaveBeenCalledTimes(2);
-    expect(insert.mock.calls[1][0]).toContain('SET notified_at');
-    expect(insert.mock.calls[1][1]).toEqual(['42']);
   });
 
   it('is stored even when emails are turned off', async () => {
@@ -187,8 +137,6 @@ describe('sending feedback', () => {
     const [, params] = insert.mock.calls[0];
 
     expect(params).toEqual([null, 'anon', null, '/p', null]);
-    expect(sendMail.mock.calls[0][0].text).toContain('An anonymous user');
-    expect(sendMail.mock.calls[0][0].text).not.toContain('u1');
   });
 
   it('still limits an anonymous sender by their account', async () => {

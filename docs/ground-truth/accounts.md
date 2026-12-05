@@ -10,7 +10,7 @@ The browser derives the login hash; the server re-hashes it (Argon2id) and compa
 Access token 30 min; refresh token 1 hour, or 7 days with "remember me". Refresh codes are single-use: reuse invalidates the session. The user's keys are kept in local storage encrypted under a per-session key. An invalidated session is refused by the collab rooms within a few seconds.
 
 ## Account actions
-Change email (verified by code), change password (re-encrypts keys), rotate keys, manage 2FA and trusted devices, open billing portal, delete account (permanently deletes data and the Stripe customer). Feedback form (rate limited; signed-in senders may send anonymously; visitors who are not signed in pass Cloudflare Turnstile when `TURNSTILE_SECRET_KEY` is set) stores the message (optional reply email, route, browser) in `feedback`, then emails the maintainer; a failed mail leaves `notified_at` null. The manager commands `feedback-list` and `feedback-review` mark it read and mail the sender once (reply email, else the account email unless anonymous). Deleting the account deletes its feedback.
+Change email (verified by code), change password (re-encrypts keys), rotate keys, manage 2FA and trusted devices, open billing portal, delete account (permanently deletes data and the Stripe customer). Feedback form (rate limited; signed-in senders may send anonymously; visitors who are not signed in pass Cloudflare Turnstile when `TURNSTILE_SECRET_KEY` is set) stores the message (optional reply email, route, browser) in `feedback`. The scheduler Worker's daily run (03:00 UTC) mails the maintainer every feedback with a null `notified_at` in one digest (up to 50, oldest first, the rest the next day; nothing on days without any), and marks only those; a failed mail fails the run and is retried the next day. The manager commands `feedback-list` and `feedback-review` mark it read and mail the sender once (reply email, else the account email unless anonymous). Deleting the account deletes its feedback.
 
 ## Demo
 "Try the demo" (or email `demo`) creates a throwaway account without sign-up: random credentials, no email, limited to 20 per IP per hour, deleted after a week unused. It is not private from the server, and cannot change email/password, enable 2FA or subscribe.
@@ -19,7 +19,7 @@ Change email (verified by code), change password (re-encrypts keys), rotate keys
 No recovery, by design. The only option is a new account; support can delete the old one.
 
 ## Email
-Amazon SES is the only provider. Mails: registration, email change, feedback, test.
+Amazon SES is the only provider. Mails: registration, email change, feedback digest, feedback read, test.
 
 ## Source
 `apps/app-server/src/trpc/api/{sessions,users}/**`, `websocket/users/**`, `packages/@deeplib/misc/src/tokens.ts`, `packages/@deeplib/mail/src/**`, `apps/client/src/pages/home/{Login,Register.vue,Account}`

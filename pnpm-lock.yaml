@@ -765,6 +765,9 @@ importers:
       '@deeplib/db':
         specifier: workspace:*
         version: link:../../packages/@deeplib/db
+      '@deeplib/mail':
+        specifier: workspace:*
+        version: link:../../packages/@deeplib/mail
       '@deeplib/workers':
         specifier: workspace:*
         version: link:../../packages/@deeplib/workers

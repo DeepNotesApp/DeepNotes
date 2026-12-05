@@ -49,7 +49,7 @@ DeepNotes runs on **Cloudflare Workers and one Postgres database**. That is what
 | `apps/app-worker` | HTTP API (tRPC), the multi-step WebSockets, the Stripe webhook. Use Hyperdrive in front of Postgres |
 | `apps/realtime-worker` | Realtime hub (Durable Objects, one per shard). Its LISTEN connection needs `POSTGRES_DIRECT_URL` |
 | `apps/collab-worker` | Collaboration (one Durable Object per page) |
-| `apps/scheduler-worker` | Clean-up jobs (cron triggers) |
+| `apps/scheduler-worker` | Clean-up jobs and the daily feedback digest mail (cron triggers) |
 | Postgres 15+ | All persistent data: Neon, Supabase, Aiven, Render, RDS, your own |
 
 There is no Redis in this setup: every backend (locks, page updates, messaging, awareness, rate limits) is Postgres, pinned in each `wrangler.jsonc`, and the data cache is off. Don't change them: Workers can't reach Redis.
