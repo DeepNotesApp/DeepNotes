@@ -4,6 +4,7 @@
 - For each subject: branch from `dev`, work there, merge into `dev`, delete the branch.
 - Make a Conventional Commit per completed task; a branch may hold several tasks on one subject.
 - Watch out for naivety: verify assumptions and consider what could break.
+- Leave the codebase better than you found it: fix the issues you meet or cause (small ones now, in the same task) instead of leaving them behind.
 - Schema changes are SQL files in `packages/@deeplib/data/migrations/` (README, "Contribute"): never edit a merged one; they must work with the code already live (expand, then contract).
 - Before merging code changes, run `bash scripts/test-integration.sh`.
 - Leave the browser E2E tests (`e2e/run.sh`) to CI: never run them locally, and check their result in CI.
@@ -12,4 +13,4 @@
 - Docker disk: a full C: once hung WSL. `e2e/run.sh` checks free space and prunes after itself; never bypass it, never loop rebuilds, and check `docker system df` after heavy Docker work.
 - Future goal: faster tests (browser test in CI under 4 minutes).
 - Env files: `template.env` and the git-ignored `.env.prod` list the same variables, in the same order, with the same comments. After adding, removing or moving a variable, update all and run `node scripts/check-env-sync.mjs` (prints names only). Never print, commit or delete their values; put comments on their own line in `.env.prod`; leave `DEV` empty there (any value turns dev mode on).
-- `docs/ground-truth/open-questions.md` is only for open questions, issues and problems; each one is a single line (a bullet that may be long), never wrapped or split over several lines.
+- `docs/ground-truth/open-questions.md` is only for open questions, issues and problems; each one is a single line (a bullet that may be long), never wrapped or split over several lines. Add an issue there only if fixing it really needs extensive effort; otherwise fix it.
