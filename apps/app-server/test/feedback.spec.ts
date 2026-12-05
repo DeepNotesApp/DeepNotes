@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const sendMail = vi.fn(async (_opts: any) => {});
 
-vi.mock('@deeplib/mail', () => ({
+vi.mock('@deeplib/mail', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@deeplib/mail')>()),
   MAIL_FROM: { name: 'DeepNotes', email: 'contact@example.test' },
   sendMail: (opts: any) => sendMail(opts),
 }));
@@ -74,7 +75,7 @@ describe('sending feedback', () => {
 
     const { html } = sendMail.mock.calls[0][0];
 
-    expect(html).not.toContain('<img');
+    expect(html).not.toContain('<img src=x');
     expect(html).toContain(
       '&lt;img src=x onerror=alert(1)&gt; &amp; &quot;q&quot;',
     );

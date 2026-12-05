@@ -65,3 +65,14 @@ describe('mail layout', () => {
     expect(testMail().subject).toBe('Amazon SES test mail');
   });
 });
+
+describe('feedback mail', () => {
+  it('shows the message as text with its line breaks', async () => {
+    const { feedbackMail } = await import('../src/mails');
+    const mail = feedbackMail('A visitor', '<b>hi</b>\nsecond line');
+
+    expect(mail.html).toContain('white-space: pre-wrap');
+    expect(mail.html).toContain('&lt;b&gt;hi&lt;/b&gt;\nsecond line');
+    expect(mail.text).toContain('<b>hi</b>\nsecond line');
+  });
+});

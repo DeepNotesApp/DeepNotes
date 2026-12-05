@@ -77,3 +77,22 @@ export function testMail(): Content {
     }),
   };
 }
+
+/** The message is untrusted text: the layout never reads it as markup */
+export function feedbackMail(from: string, message: string): Content {
+  const title = 'DeepNotes feedback';
+
+  return {
+    from: MAIL_FROM,
+    subject: title,
+    ...renderMail({
+      title,
+      preheader: message.slice(0, 100),
+      blocks: [
+        { type: 'paragraph', text: `${from} sent feedback:` },
+        { type: 'message', text: message },
+      ],
+      reason: 'Sent from the feedback form in DeepNotes.',
+    }),
+  };
+}

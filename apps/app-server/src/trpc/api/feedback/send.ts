@@ -1,5 +1,5 @@
 import { consumeRateLimit } from '@deeplib/data';
-import { MAIL_FROM, sendMail } from '@deeplib/mail';
+import { feedbackMail, MAIL_FROM, sendMail } from '@deeplib/mail';
 import { mainLogger } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
@@ -21,15 +21,6 @@ const baseProcedure = optionalAuthProcedure.input(
 export const sendFeedbackProcedure = once(() =>
   baseProcedure.mutation(sendFeedback),
 );
-
-function _escapeHtml(text: string) {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
 
 export async function sendFeedback({
   ctx,
@@ -65,14 +56,7 @@ export async function sendFeedback({
   const from = ctx.userId != null ? `User ${ctx.userId}` : 'A visitor';
 
   await sendMail({
-    from: MAIL_FROM,
+    ...feedbackMail(from, input.message),
     to: [MAIL_FROM.email],
-    subject: 'DeepNotes feedback',
-    // The message is untrusted text, so it must never be read as markup
-    html: `
-      <p>${_escapeHtml(from)} sent feedback:</p>
-      <div style="white-space: pre-wrap">${_escapeHtml(input.message)}</div>
-    `,
-    text: `${from} sent feedback:\n\n${input.message}`,
   });
 }

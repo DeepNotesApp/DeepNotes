@@ -19,6 +19,8 @@ export type MailBlock =
   | { type: 'button'; label: string; href: string }
   /** A short value to type somewhere, such as a verification code */
   | { type: 'code'; code: string }
+  /** Text written by someone else, shown as a quote with its line breaks */
+  | { type: 'message'; text: string }
   | { type: 'callout'; title?: string; text: string }
   | { type: 'steps'; title: string; steps: { title: string; text: string }[] }
   /** A small line below a divider */
@@ -93,6 +95,17 @@ function renderBlock(block: MailBlock) {
                 </tr>
               </table>`;
 
+    case 'message':
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 0 0 26px 0;">
+                <tr>
+                  <td bgcolor="#f6f7f9" style="border-left: 4px solid ${
+                    COLORS.divider
+                  }; border-radius: 6px; padding: 14px 18px; ${FONT} font-size: 15px; line-height: 23px; color: ${
+                    COLORS.heading
+                  }; white-space: pre-wrap;">${escapeHtml(block.text)}</td>
+                </tr>
+              </table>`;
+
     case 'callout':
       return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 0 0 30px 0;">
                 <tr>
@@ -161,6 +174,8 @@ function renderBlockText(block: MailBlock) {
       return `${block.label}: ${block.href}`;
     case 'code':
       return block.code;
+    case 'message':
+      return block.text;
     case 'callout':
       return block.title ? `${block.title} ${block.text}` : block.text;
     case 'steps':
