@@ -35,6 +35,7 @@ async function run(name, test) {
       'framenavigated',
       (f) => f === page.mainFrame() && note(`navigated ${f.url()}`),
     );
+    watchSaves(page);
     page.on('websocket', (ws) => {
       note(`ws open ${ws.url()}`);
       ws.on('close', () => note(`ws close ${ws.url()}`));
@@ -126,15 +127,57 @@ async function expectNotes(page, notes) {
   }
 }
 
+// Page updates go to the server over the page's own WebSocket, and the server
+// writes them to the database before it answers. So a page is done saving when
+// something was sent and the socket then stayed quiet for a moment: no
+// guessing how long a note takes. Every page opened by run() is watched.
+function watchSaves(page) {
+  const saves = { sent: 0, lastFrame: Date.now() };
+
+  page.saves = saves;
+  page.on('websocket', (socket) => {
+    // Not the other sockets (notifications and the like)
+    if (!socket.url().includes('/page:')) {
+      return;
+    }
+
+    socket.on('framesent', () => {
+      saves.sent++;
+      saves.lastFrame = Date.now();
+    });
+    socket.on('framereceived', () => {
+      saves.lastFrame = Date.now();
+    });
+  });
+}
+
+// `sentBefore` is page.saves.sent from before the change was made
+async function waitUntilSaved(page, sentBefore, quietMs = 1000) {
+  const deadline = Date.now() + 30000;
+
+  while (
+    page.saves.sent === sentBefore ||
+    Date.now() - page.saves.lastFrame < quietMs
+  ) {
+    if (Date.now() > deadline) {
+      throw new Error('The page did not finish saving');
+    }
+
+    await page.waitForTimeout(100);
+  }
+}
+
 async function createNote(page, x, y, text) {
+  const sentBefore = page.saves.sent;
+
   // The first double click creates the note, the second one starts editing it
   await page.mouse.dblclick(x, y);
   await page.waitForTimeout(1500);
   await page.mouse.dblclick(x, y);
   await page.waitForTimeout(800);
   await page.keyboard.type(text, { delay: 20 });
-  // Long enough for the update to be sent and flushed to the database
-  await page.waitForTimeout(7000);
+  // Until the update was sent and the server wrote it to the database
+  await waitUntilSaved(page, sentBefore);
 }
 
 // Drags from the arrow handle of the note showing `from` toward the note showing
@@ -190,5 +233,6 @@ module.exports = {
   readState,
   register,
   run,
+  waitUntilSaved,
   writeState,
 };
