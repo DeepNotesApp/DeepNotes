@@ -9,3 +9,9 @@
 # Hashed build files never change
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The worker and the manifest must always be revalidated, so an update is never stuck
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
