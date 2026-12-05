@@ -52,6 +52,15 @@ useEventListener(
   { passive: false },
 );
 
+// Prevent pinch-to-zoom of the page on iOS Safari, which ignores `user-scalable=no`.
+// Canvases and the image lightbox zoom themselves from pointer events.
+
+for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
+  useEventListener(globalThis.document, type, (event) => event.preventDefault(), {
+    passive: false,
+  });
+}
+
 // Sync auth and UI stores
 
 watchPostEffect(() => (uiStore().loggedIn = authStore().loggedIn));

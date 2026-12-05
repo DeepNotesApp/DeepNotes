@@ -10,23 +10,14 @@
       name="msapplication-tap-highlight"
       content="no"
     />
-    <!-- Zoomable by default (accessibility). The canvas handles pinch itself, so
-         the script below locks the zoom on the app routes only. -->
+    <!-- The browser never zooms the page: only a canvas zooms, and it does that
+         itself. iOS Safari ignores user-scalable, so App.vue also cancels its
+         gesture events. -->
     <meta
       id="viewport"
       name="viewport"
-      content="width=device-width, initial-scale=1"
+      content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no"
     />
-    <script>
-      if (/^\/(pages|groups)(\/|$)/.test(location.pathname)) {
-        document
-          .getElementById('viewport')
-          .setAttribute(
-            'content',
-            'user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width',
-          );
-      }
-    </script>
 
     <!-- Primary Meta Tags -->
     <meta
