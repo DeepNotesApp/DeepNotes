@@ -24,4 +24,4 @@ Each page is marked **free** if it was created while Basic. After downgrade, fre
 - Pricing says "Collaborate between devices" for Basic: true (same account), not collaboration with others.
 
 ## Source
-`apps/app-server/src/trpc/api/users/account/stripe/*`, `fastify/stripe-webhook.ts`, `utils/users.ts` (`assertUserSubscribed`), `trpc/api/pages/create.ts`, `apps/collab-worker/src/connection.ts` (free-page write rule), `Pricing/plans.ts`
+`apps/app-server/src/trpc/api/users/account/stripe/*`, `stripe-webhook.ts`, `utils/users.ts` (`assertUserSubscribed`), `trpc/api/pages/create.ts`, `apps/collab-worker/src/connection.ts` (free-page write rule), `Pricing/plans.ts`
