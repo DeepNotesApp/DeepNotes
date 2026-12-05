@@ -39,6 +39,21 @@ function contrast(a: string, b: string) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+const NOTE_COLORS = [
+  'grey',
+  'red',
+  'brown',
+  'orange',
+  'yellow',
+  'green',
+  'teal',
+  'sky',
+  'blue',
+  'violet',
+  'purple',
+  'pink',
+];
+
 // [text token, background token, minimum ratio]
 const PAIRS: [string, string, number][] = [
   ['foreground', 'background', 7],
@@ -62,6 +77,11 @@ const PAIRS: [string, string, number][] = [
   // Focus rings and input borders are non-text UI: WCAG asks 3:1
   ['ring', 'background', 3],
   ['input', 'background', 1.5],
+  // Every note color carries the note's text and its links
+  ...NOTE_COLORS.flatMap((color): [string, string, number][] => [
+    ['note-fg', `note-${color}`, 7],
+    ['note-link', `note-${color}`, 4.5],
+  ]),
 ];
 
 describe('theme contrast', () => {

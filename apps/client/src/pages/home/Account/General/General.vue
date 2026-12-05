@@ -1,25 +1,18 @@
 <template>
-  <h5 style="margin-block-start: 0; margin-block-end: 0">Email</h5>
+  <SettingsSection
+    title="Email"
+    description="The address you log in with. Changing it logs you out of all devices."
+  >
+    <ChangeEmail />
+  </SettingsSection>
 
-  <Gap style="height: 8px" />
-
-  <q-separator />
-
-  <Gap style="height: 24px" />
-
-  <ChangeEmail />
-
-  <Gap style="height: 72px" />
-
-  <h5 style="margin-block-start: 0; margin-block-end: 0">Danger zone</h5>
-
-  <Gap style="height: 8px" />
-
-  <q-separator />
-
-  <Gap style="height: 24px" />
-
-  <DeleteAccount />
+  <SettingsSection
+    title="Delete account"
+    description="Permanently delete your account and everything in it."
+    danger
+  >
+    <DeleteAccount />
+  </SettingsSection>
 
   <LoadingOverlay v-if="loading" />
 </template>
@@ -27,6 +20,7 @@
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
 
+import SettingsSection from '../SettingsSection.vue';
 import ChangeEmail from './ChangeEmail.vue';
 import DeleteAccount from './DeleteAccount.vue';
 

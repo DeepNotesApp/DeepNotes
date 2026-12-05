@@ -57,6 +57,65 @@
           </template>
         </PricingPlans>
       </section>
+
+      <section class="block">
+        <h2 class="block-title">Compare plans</h2>
+
+        <div class="table-wrap">
+          <table class="compare">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Basic</th>
+                <th>Pro</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr
+                v-for="row in COMPARISON"
+                :key="row.label"
+              >
+                <th scope="row">{{ row.label }}</th>
+
+                <td
+                  v-for="column in COLUMNS"
+                  :key="column"
+                >
+                  <q-icon
+                    v-if="row[column] === true"
+                    name="mdi-check"
+                    class="yes"
+                    aria-label="Included"
+                  />
+                  <span
+                    v-else-if="row[column] === false"
+                    class="no"
+                    aria-label="Not included"
+                  >
+                    –
+                  </span>
+                  <template v-else>{{ row[column] }}</template>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="block last">
+        <h2 class="block-title">Questions</h2>
+
+        <dl class="faq">
+          <div
+            v-for="item in FAQ"
+            :key="item.question"
+          >
+            <dt>{{ item.question }}</dt>
+            <dd>{{ item.answer }}</dd>
+          </div>
+        </dl>
+      </section>
     </ResponsiveContainer>
 
     <ViewportLoadingOverlay v-if="loading" />
@@ -69,11 +128,14 @@ import { handleError } from 'src/code/utils/misc';
 import Button from 'src/ui/button/Button.vue';
 import { RouterLink } from 'vue-router';
 
+import { COMPARISON, FAQ } from './plans';
 import PricingPlans from './PricingPlans.vue';
 
 useMeta(() => ({
   title: 'Pricing - DeepNotes',
 }));
+
+const COLUMNS = ['basic', 'pro'] as const;
 
 const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
 
@@ -114,9 +176,9 @@ async function createPortalSession() {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .page-section {
-  padding: 96px 0 128px;
+  padding: 96px 0 0;
   text-align: center;
 }
 
@@ -128,5 +190,71 @@ async function createPortalSession() {
 
 .toggle {
   margin-bottom: 40px;
+}
+.block {
+  margin: 112px auto 0;
+  max-width: 720px;
+  &.last {
+    margin-bottom: 128px;
+  }
+}
+.block-title {
+  margin: 0 0 24px;
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 2px);
+}
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  th,
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    font-weight: 400;
+  }
+  thead th {
+    color: var(--muted-foreground);
+    font-weight: 600;
+  }
+  tbody th {
+    text-align: left;
+  }
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  td:nth-child(3),
+  thead th:nth-child(3) {
+    background: var(--muted);
+  }
+  thead th:nth-child(3) {
+    color: var(--foreground);
+  }
+}
+.yes {
+  color: var(--foreground);
+}
+.no {
+  color: var(--muted-foreground);
+}
+.faq {
+  margin: 0;
+  display: grid;
+  gap: 28px;
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    margin: 6px 0 0;
+    color: var(--muted-foreground);
+    line-height: 1.6;
+  }
 }
 </style>

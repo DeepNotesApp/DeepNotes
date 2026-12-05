@@ -1,5 +1,5 @@
 <template>
-  <div style="display: flex; flex-direction: column; max-width: 300px">
+  <div>
     <DeepBtn
       v-if="
         internals.realtime.globalCtx.hget(

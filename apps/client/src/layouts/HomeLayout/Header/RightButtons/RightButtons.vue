@@ -4,6 +4,7 @@
       :as="RouterLink"
       variant="ghost"
       size="sm"
+      class="rounded-lg"
       :to="{ name: 'login' }"
     >
       Login
@@ -12,7 +13,7 @@
     <Button
       :as="RouterLink"
       size="sm"
-      class="ml-2"
+      class="ml-2 rounded-lg"
       :to="{ name: 'register' }"
     >
       Start for free
@@ -23,9 +24,11 @@
     v-if="uiStore().loggedIn"
     as="a"
     size="sm"
+    class="rounded-lg"
     :href="multiModePath('/pages')"
   >
-    Go to pages
+    <span class="long">Go to pages</span>
+    <span class="short">Pages</span>
     <span aria-hidden="true">→</span>
   </Button>
 </template>
@@ -36,3 +39,20 @@ import { multiModePath } from 'src/code/utils/misc';
 import Button from 'src/ui/button/Button.vue';
 import { RouterLink } from 'vue-router';
 </script>
+
+<style scoped>
+.short {
+  display: none;
+}
+
+/* The bar is crowded on a phone: the short label keeps the button and the
+   menu from pushing each other out */
+@media (max-width: 480px) {
+  .long {
+    display: none;
+  }
+  .short {
+    display: inline;
+  }
+}
+</style>

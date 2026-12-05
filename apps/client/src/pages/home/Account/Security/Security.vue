@@ -1,41 +1,24 @@
 <template>
-  <h5 style="margin-block-start: 0; margin-block-end: 0">Change password</h5>
+  <SettingsSection
+    title="Change password"
+    description="Choose a new password for logging in."
+  >
+    <ChangePassword />
+  </SettingsSection>
 
-  <Gap style="height: 8px" />
+  <SettingsSection
+    title="Two-factor authentication"
+    description="Add a second step to logging in."
+  >
+    <TwoFactorAuth />
+  </SettingsSection>
 
-  <q-separator />
-
-  <Gap style="height: 24px" />
-
-  <ChangePassword />
-
-  <Gap style="height: 72px" />
-
-  <h5 style="margin-block-start: 0; margin-block-end: 0">
-    Two-factor authentication
-  </h5>
-
-  <Gap style="height: 8px" />
-
-  <q-separator />
-
-  <Gap style="height: 24px" />
-
-  <TwoFactorAuth />
-
-  <Gap style="height: 72px" />
-
-  <h5 style="margin-block-start: 0; margin-block-end: 0">
-    Rotate encryption keys
-  </h5>
-
-  <Gap style="height: 8px" />
-
-  <q-separator />
-
-  <Gap style="height: 24px" />
-
-  <RotateKeys />
+  <SettingsSection
+    title="Encryption keys"
+    description="Replace your encryption keys with new ones."
+  >
+    <RotateKeys />
+  </SettingsSection>
 
   <LoadingOverlay v-if="loading" />
 </template>
@@ -43,6 +26,7 @@
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
 
+import SettingsSection from '../SettingsSection.vue';
 import ChangePassword from './ChangePassword.vue';
 import RotateKeys from './RotateKeys.vue';
 import TwoFactorAuth from './TwoFactorAuth/TwoFactorAuth.vue';

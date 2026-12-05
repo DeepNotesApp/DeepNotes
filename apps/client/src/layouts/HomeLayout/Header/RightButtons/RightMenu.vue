@@ -1,6 +1,8 @@
 <template>
   <template v-if="uiStore().loggedIn || uiStore().width < BREAKPOINT_LG_MIN">
-    <Gap style="width: 20px" />
+    <Gap
+      :style="{ width: uiStore().width < BREAKPOINT_MD_MIN ? '4px' : '8px' }"
+    />
 
     <ToolbarBtn :icon="uiStore().loggedIn ? 'mdi-account' : 'mdi-menu'">
       <q-menu
@@ -89,6 +91,18 @@
             </q-item>
           </template>
 
+          <q-item v-if="uiStore().width < BREAKPOINT_MD_MIN">
+            <q-item-section avatar>
+              <q-icon name="mdi-theme-light-dark" />
+            </q-item-section>
+            <q-item-section>Theme</q-item-section>
+            <q-item-section side>
+              <q-no-ssr>
+                <ThemeSegments />
+              </q-no-ssr>
+            </q-item-section>
+          </q-item>
+
           <template v-if="uiStore().loggedIn">
             <q-item
               clickable
@@ -110,4 +124,5 @@
 import { BREAKPOINT_LG_MIN, BREAKPOINT_MD_MIN } from '@stdlib/misc';
 import { logout } from 'src/code/areas/auth/logout';
 import { selfUserName } from 'src/code/self-user-name';
+import ThemeSegments from 'src/components/ThemeSegments.vue';
 </script>

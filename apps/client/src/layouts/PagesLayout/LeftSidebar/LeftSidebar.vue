@@ -5,10 +5,11 @@
     no-swipe-open
     no-swipe-close
     no-swipe-backdrop
-    behavior="desktop"
+    :behavior="$q.screen.lt.md ? 'mobile' : 'desktop'"
+    @update:model-value="uiStore().leftSidebarExpanded = $event"
     :width="uiStore().leftSidebarWidth"
   >
-    <div class="column">
+    <div class="sidebar">
       <div
         class="resize-handle"
         @pointerdown="resizeLeftSidebar"
@@ -70,7 +71,7 @@ function resizeLeftSidebar(event: PointerEvent) {
 </script>
 
 <style scoped>
-.column {
+.sidebar {
   border-right: 1px solid var(--sidebar-border);
   background-color: var(--sidebar);
   display: flex;
