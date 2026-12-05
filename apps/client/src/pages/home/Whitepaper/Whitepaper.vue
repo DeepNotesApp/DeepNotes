@@ -41,7 +41,6 @@
 <script setup lang="ts">
 import { marked } from 'marked';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
-import { multiModePath } from 'src/code/utils/misc';
 
 import WhitepaperItems from './WhitepaperItems.vue';
 
@@ -108,10 +107,7 @@ const html = marked(`
     </a>
     <figcaption>
       Encryption key hierarchy in DeepNotes
-      (<a href="${multiModePath(
-        '/pages/8aaeqyoMe_W1AlC3yRPB_',
-      )}" target="_blank">Go to page</a>)
-    </figcaption=>
+    </figcaption>
   </figure>
 
   Encryption in DeepNotes starts with the user's master key, which is derived from the user's password, using their email as salt.
@@ -175,10 +171,7 @@ const html = marked(`
     </a>
     <figcaption>
       Registration process in DeepNotes
-      (<a href="${multiModePath(
-        '/pages/lZ0M_o6493_D2mqYe9AoY',
-      )}" target="_blank">Go to page</a>)
-    </figcaption=>
+    </figcaption>
   </figure>
 
   In order to register a user, we first derive the master key and login hash from the password, using the email as salt.
@@ -199,10 +192,7 @@ const html = marked(`
     </a>
     <figcaption>
       Authentication process in DeepNotes
-      (<a href="${multiModePath(
-        '/pages/B7v93eQ0eYxHzf5-zpgYO',
-      )}" target="_blank">Go to page</a>)
-    </figcaption=>
+    </figcaption>
   </figure>
 
   For user authentication we repeat the same process as in user registration, but instead of storing
@@ -223,10 +213,7 @@ const html = marked(`
     </a>
     <figcaption>
       Session refreshing in DeepNotes
-      (<a href="${multiModePath(
-        '/pages/a83KuUKUeFfntd-lB-UiZ',
-      )}" target="_blank">Go to page</a>)
-    </figcaption=>
+    </figcaption>
   </figure>
 
   To refresh a session, we extract the refresh code from the refresh token,
