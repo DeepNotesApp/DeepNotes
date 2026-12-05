@@ -36,6 +36,37 @@ function info(message) {
 const nodeMajor = Number(process.versions.node.split('.')[0]);
 
 if (nodeMajor !== 22) {
+  // Re-run under an nvm-installed Node 22, if there is one (child processes
+  // such as pnpm and turbo inherit it through PATH).
+  const nvmDir = process.env.NVM_DIR ?? `${process.env.HOME}/.nvm`;
+  const versionsDir = `${nvmDir}/versions/node`;
+  const v22 = fs.existsSync(versionsDir)
+    ? fs
+        .readdirSync(versionsDir)
+        .filter((name) => name.startsWith('v22.'))
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+        .at(-1)
+    : undefined;
+
+  if (v22 != null && !process.env.DEV_NODE_REEXEC) {
+    const binDir = `${versionsDir}/${v22}/bin`;
+    info(`Node ${process.versions.node} found, switching to ${v22} (nvm)`);
+
+    const result = spawnSync(
+      `${binDir}/node`,
+      [new URL(import.meta.url).pathname, ...process.argv.slice(2)],
+      {
+        stdio: 'inherit',
+        env: {
+          ...process.env,
+          PATH: `${binDir}:${process.env.PATH}`,
+          DEV_NODE_REEXEC: '1',
+        },
+      },
+    );
+    process.exit(result.status ?? 1);
+  }
+
   fail(
     `Node 22 is required (this is ${process.versions.node}). ` +
       'With nvm: nvm install 22 && nvm use 22',
