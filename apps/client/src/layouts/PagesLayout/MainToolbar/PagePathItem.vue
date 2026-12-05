@@ -21,6 +21,13 @@
     "
   >
     <span
+      class="group-name"
+      :class="{ encrypted: groupNameInfo.status === 'encrypted' }"
+    >
+      {{ groupNameInfo.text }}
+    </span>
+
+    <span
       class="page-title"
       :class="{
         encrypted: pageTitleInfo.status === 'encrypted',
@@ -92,9 +99,12 @@ const isEmpty = computed(
 
 <style scoped>
 .path-item {
+  display: flex;
+  flex-direction: column;
   max-width: 180px;
   padding: 2px 6px;
   overflow: hidden;
+  line-height: 1.25;
   border-radius: var(--radius);
   color: var(--muted-foreground);
   text-overflow: ellipsis;
@@ -109,6 +119,19 @@ const isEmpty = computed(
   font-weight: 500;
 }
 
+/* Both lines get an ellipsis on their own: the group name above stays small */
+.group-name,
+.page-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.group-name {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.8;
+}
+.group-name.encrypted,
 .page-title.encrypted {
   color: var(--link);
 }
