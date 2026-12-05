@@ -14,6 +14,7 @@ on:
       - e2e/browser/scene.js
       - e2e/browser/scenes.js
       - e2e/browser/Dockerfile
+      - e2e/*.Dockerfile
       - .github/workflows/screenshots.yml
 
 permissions:

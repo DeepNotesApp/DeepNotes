@@ -15,7 +15,7 @@
 // manifest.json there).
 const fs = require('fs');
 const path = require('path');
-const { logIn, register, run } = require('./lib');
+const { logIn, register, run, waitUntilSaved } = require('./lib');
 const { encodeClipboard } = require('./scene');
 const scenes = require('./scenes');
 
@@ -149,31 +149,6 @@ async function capture(page, view, theme, manifest) {
   console.log(`ok   ${file} (${Math.round(webp.length / 1024)} KB)`);
 }
 
-// Page updates go to the server over a WebSocket and are written to the
-// database before the server answers. The page is done saving once the socket
-// has been quiet for a moment, after it sent something: no guessing how long a
-// note takes, and no sleeping per note.
-function watchSaves(page) {
-  const state = { sent: 0, lastFrame: Date.now() };
-
-  page.on('websocket', (socket) => {
-    // The page's own sync socket, not the one for notifications and the like
-    if (!socket.url().includes('/page:')) {
-      return;
-    }
-
-    socket.on('framesent', () => {
-      state.sent++;
-      state.lastFrame = Date.now();
-    });
-    socket.on('framereceived', () => {
-      state.lastFrame = Date.now();
-    });
-  });
-
-  return state;
-}
-
 run('screenshots', async ({ openPage, check }) => {
   fs.mkdirSync(OUTPUT, { recursive: true });
 
@@ -185,7 +160,6 @@ run('screenshots', async ({ openPage, check }) => {
     timezoneId: 'UTC',
     colorScheme: 'dark',
   });
-  const saves = watchSaves(page);
 
   const manifest = [];
 
@@ -194,26 +168,13 @@ run('screenshots', async ({ openPage, check }) => {
   const emptySpot = () => page.mouse.click(1000, 800);
   const inWorld = (text) => world.getByText(text, { exact: true }).first();
 
-  async function waitUntilSaved(sentBefore) {
-    const deadline = Date.now() + 30000;
-
-    // Something was sent, and then nothing for a moment
-    while (saves.sent === sentBefore || Date.now() - saves.lastFrame < 1000) {
-      if (Date.now() > deadline) {
-        throw new Error('The page did not finish saving');
-      }
-
-      await page.waitForTimeout(100);
-    }
-  }
-
   // Pastes a scene the way the app receives a paste (a paste event with the
   // text of a copy), then waits until every note shows and is saved
   async function pasteScene(scene, noteTexts) {
     await emptySpot();
     await page.waitForTimeout(200);
 
-    const sentBefore = saves.sent;
+    const sentBefore = page.saves.sent;
     const payload = await encodeClipboard(scene);
 
     await page.evaluate((text) => {
@@ -246,7 +207,7 @@ run('screenshots', async ({ openPage, check }) => {
     }
 
     await emptySpot();
-    await waitUntilSaved(sentBefore);
+    await waitUntilSaved(page, sentBefore);
   }
 
   async function openNewPageFrom(from, title) {
