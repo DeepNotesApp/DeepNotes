@@ -72,6 +72,13 @@ jobs:
           restore-keys: pnpm-store-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       - run: pnpm run repo:build
+      # What scripts/workers-deploy.sh runs in each package: it only reaches
+      # wrangler when the package declares it (the deploy job found this out)
+      - name: Every deployable package can run wrangler
+        run: |
+          for dir in apps/client apps/app-worker apps/realtime-worker apps/collab-worker apps/scheduler-worker; do
+            (cd "$dir" && pnpm exec wrangler --version >/dev/null) || { echo "wrangler is not available in $dir"; exit 1; }
+          done
       # A report for the log, not a gate: advisories in packages this app never
       # reaches would otherwise block unrelated work. Read it when it changes.
       - run: pnpm audit --prod --audit-level=high
