@@ -13,6 +13,9 @@ How a change reaches users. The binding rules for agents are in `AGENTS.md`; thi
 - **Env files**: `template.env` and git-ignored `.env.prod` keep the same names in the same order (`node scripts/check-env-sync.mjs`); the deploy secrets list is `scripts/workers-secret-names.mjs`.
 - Local: `pnpm run dev` (creates `.env`, starts Postgres, builds, runs Workers and client at `http://localhost:60379`); `pnpm test`; `bash scripts/test-integration.sh`.
 
+## Content-Security-Policy
+The static client sends a `Content-Security-Policy-Report-Only` header per page (`apps/client/scripts/csp.mjs`, written into `_headers` by `prerender.mjs`): scripts must be the site's own files, a third party it names, or an inline script whose hash is listed for that page. Browsers report violations to `POST /csp-report` on the app Worker, which logs 1 in 5 (Cloudflare Workers Logs, search "CSP report"). It blocks nothing yet. To enforce: read the logs after a few days of real traffic, extend the policy for legitimate hits, then set `REPORT_ONLY = false` in `csp.mjs`.
+
 ## Gaps
 - The deploy script itself is not covered by a test.
 - Automated tests cover the crypto, data layer, Workers and key journeys; most client UI logic has none.

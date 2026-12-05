@@ -13,9 +13,19 @@
 // Nothing user-specific may end up in these files: they are rendered without
 // cookies, and the script refuses to write a page that looks logged in.
 import { spawn } from 'node:child_process';
-import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+  appendFile,
+  cp,
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { buildHeaderRules } from './csp.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ssrDir = join(root, 'dist/ssr');
@@ -70,9 +80,8 @@ const publicPaths = routeNames
 
 // What wrangler.jsonc sends to the worker (the shell) instead of the assets
 const wranglerSource = await readFile(join(root, 'wrangler.jsonc'), 'utf8');
-const workerFirst = JSON.parse(
-  wranglerSource.replace(/^\s*\/\/.*$/gm, ''),
-).assets.run_worker_first;
+const workerFirst = JSON.parse(wranglerSource.replace(/^\s*\/\/.*$/gm, ''))
+  .assets.run_worker_first;
 
 function matchesPattern(pattern, path) {
   return pattern.endsWith('/*')
@@ -99,12 +108,16 @@ for (const name of SHELL_ROUTES) {
   const path = shellExamples[name];
   if (path == null) fail(`add an example path for shell route "${name}"`);
   if (!workerFirst.some((pattern) => matchesPattern(pattern, path))) {
-    fail(`${path} is a shell route but run_worker_first in wrangler.jsonc does not cover it`);
+    fail(
+      `${path} is a shell route but run_worker_first in wrangler.jsonc does not cover it`,
+    );
   }
 }
 for (const path of publicPaths) {
   if (workerFirst.some((pattern) => matchesPattern(pattern, path))) {
-    fail(`${path} is prerendered but run_worker_first in wrangler.jsonc covers it`);
+    fail(
+      `${path} is prerendered but run_worker_first in wrangler.jsonc covers it`,
+    );
   }
 }
 
@@ -215,8 +228,16 @@ try {
     fail('the catch-all route no longer renders the "not found" page');
   }
 
+  // URL path -> HTML, for the Content-Security-Policy of each page
+  const pagesForCsp = new Map();
+
+  const shellHtml = toShell(notFoundHtml);
+
   await writeFile(join(outDir, '404.html'), notFoundHtml);
-  await writeFile(join(outDir, 'shell.html'), toShell(notFoundHtml));
+  await writeFile(join(outDir, 'shell.html'), shellHtml);
+
+  // The Worker answers the session-only routes with this file, asked for as /shell
+  pagesForCsp.set('/shell', shellHtml);
 
   for (const path of publicPaths) {
     const html = await render(path);
@@ -229,8 +250,19 @@ try {
     await mkdir(dirname(join(outDir, file)), { recursive: true });
     await writeFile(join(outDir, file), html);
 
+    pagesForCsp.set(path, html);
+
     console.log(`prerender: ${path} -> ${file}`);
   }
+
+  await appendFile(
+    join(outDir, '_headers'),
+    buildHeaderRules(pagesForCsp, {
+      appServerUrl: process.env.APP_SERVER_URL,
+      realtimeServerUrl: process.env.REALTIME_SERVER_URL,
+      collabServerUrl: process.env.COLLAB_SERVER_URL,
+    }),
+  );
 } finally {
   server.kill();
 }
@@ -245,7 +277,10 @@ await writeFile(
   `<?xml version="1.0" encoding="UTF-8"?>\n` +
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     sitemapPaths
-      .map((path) => `  <url><loc>${SITE}${path === '/' ? '/' : path}</loc></url>\n`)
+      .map(
+        (path) =>
+          `  <url><loc>${SITE}${path === '/' ? '/' : path}</loc></url>\n`,
+      )
       .join('') +
     `</urlset>\n`,
 );
