@@ -64,9 +64,12 @@ export const optionalSecretNamesByPiece = {
   app: [
     'USER_EMAIL_ENCRYPTION_KEY_FALLBACK',
     'SES_CONFIGURATION_SET',
+    'TURNSTILE_SECRET_KEY',
   ],
   realtime: ['USER_EMAIL_ENCRYPTION_KEY_FALLBACK'],
   scheduler: ['USER_EMAIL_ENCRYPTION_KEY_FALLBACK'],
+  // Built into the client, not sent to a Worker; listed so that .env.prod has it
+  client: ['TURNSTILE_SITE_KEY'],
 };
 
 export const allOptionalSecretNames = [

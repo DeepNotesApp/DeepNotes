@@ -49,6 +49,23 @@
           :disable="sending"
         />
 
+        <TurnstileWidget
+          v-if="needsCheck"
+          ref="turnstile"
+          :site-key="turnstileSiteKey"
+          style="margin-top: 12px; min-height: 65px"
+          @token="turnstileToken = $event"
+          @unavailable="checkUnavailable = true"
+        />
+
+        <div
+          v-if="checkUnavailable"
+          style="margin-top: 8px; color: var(--q-negative)"
+        >
+          The check could not load. If you use a blocker, allow
+          challenges.cloudflare.com, or sign in to send feedback.
+        </div>
+
         <div
           style="
             margin-top: 8px;
@@ -80,9 +97,7 @@
           type="submit"
           color="primary"
           :loading="sending"
-          :disable="
-            message.trim() === '' || (replyEmail.trim() !== '' && !isEmailValid)
-          "
+          :disable="!canSend"
           @click.prevent="send()"
         />
       </q-card-actions>
@@ -118,16 +133,28 @@ const hint = computed(() => {
     : 'We will email your account address once we have read your feedback.';
 });
 
+// Visitors who are not signed in must pass a check, when the app has one
+const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY ?? '';
+const needsCheck = computed(
+  () => !uiStore().loggedIn && turnstileSiteKey !== '',
+);
+const turnstile = ref<{ reset: () => void }>();
+const turnstileToken = ref<string | null>(null);
+const checkUnavailable = ref(false);
+
 const isEmailValid = computed(() =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyEmail.value.trim()),
 );
 
+const canSend = computed(
+  () =>
+    message.value.trim() !== '' &&
+    (replyEmail.value.trim() === '' || isEmailValid.value) &&
+    (!needsCheck.value || turnstileToken.value != null),
+);
+
 async function send() {
-  if (
-    sending.value ||
-    message.value.trim() === '' ||
-    (replyEmail.value.trim() !== '' && !isEmailValid.value)
-  ) {
+  if (sending.value || !canSend.value) {
     return;
   }
 
@@ -139,6 +166,7 @@ async function send() {
       replyEmail: replyEmail.value.trim() || undefined,
       pagePath: window.location.pathname,
       anonymous: anonymous.value || undefined,
+      turnstileToken: needsCheck.value ? turnstileToken.value! : undefined,
     });
 
     $quasar().notify({
@@ -148,7 +176,10 @@ async function send() {
 
     dialogRef.value.onDialogOK();
   } catch (error: any) {
-    // The dialog stays open, so what was written is not lost
+    // The dialog stays open, so what was written is not lost. The token is
+    // used up even when the sending failed, so a new one is needed.
+    turnstile.value?.reset();
+
     handleError(error);
   } finally {
     sending.value = false;

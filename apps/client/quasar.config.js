@@ -62,6 +62,7 @@ const PUBLIC_ENV = [
   'REALTIME_SERVER_URL',
   'COLLAB_SERVER_URL',
   'SEND_EMAILS',
+  'TURNSTILE_SITE_KEY',
 ];
 
 const publicEnv = objFromEntries(
