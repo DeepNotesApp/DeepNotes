@@ -3,7 +3,7 @@
 How a change reaches users. The binding rules for agents are in `AGENTS.md`; this file is the reason behind them.
 
 ## Flow
-1. Branch from `dev`, commit with Conventional Commits, merge into `dev`, delete the branch. `dev` is shared: keep local and `origin/dev` identical; never rewrite it.
+1. Branch from `dev`, commit with Conventional Commits, merge into `dev`, delete the branch. `dev` is shared: merge into it locally, push it only when asked, never rewrite it.
 2. CI (`.github/workflows/ci.yml`) on every push to `dev`/`main` and every PR (docs-only changes skip it): type check, lint, unit and integration tests (Postgres + KeyDB/Valkey in throwaway containers), then the browser test of the production stack (`e2e/run.sh`, Playwright against the real Workers in workerd).
 3. **Pushing `main` deploys production**: the `deploy` job migrates the database, then deploys the client and the four Workers to Cloudflare. It runs when the commit passed CI (or already passed on `dev`). Never push `main` unless asked.
 
