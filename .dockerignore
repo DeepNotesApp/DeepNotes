@@ -16,3 +16,6 @@
 # Not needed in images; docs may hold private local notes
 docs
 e2e
+
+# Uncommitted working notes
+.notes
