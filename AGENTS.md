@@ -2,7 +2,6 @@
 
 - Keep this file small: one short bullet per rule.
 - For each subject: branch from `dev`, work there, merge into `dev`, delete the branch.
-- Other agents share this repo's `dev`. `git fetch` before branching; if `origin/dev` has moved, merge it into local `dev` and verify. Merge into `dev` locally, but never push `dev` unless asked. Never `git stash`, never rewrite `dev`.
 - Make a Conventional Commit per completed task; a branch may hold several tasks on one subject.
 - Watch out for naivety: verify assumptions and consider what could break.
 - Schema changes are SQL files in `packages/@deeplib/data/migrations/` (`docs/MIGRATIONS.md`): never edit a merged one; they must work with the code already live (expand, then contract).
