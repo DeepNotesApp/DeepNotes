@@ -66,23 +66,43 @@ describe('mail layout', () => {
   });
 });
 
-describe('feedback mail', () => {
-  it('shows the message as text with its line breaks', async () => {
-    const { feedbackMail } = await import('../src/mails');
-    const mail = feedbackMail({
-      id: '7',
-      from: 'A visitor',
-      message: '<b>hi</b>\nsecond line',
-      replyEmail: 'a@example.test',
-      pagePath: '/pages/<x>',
-    });
+describe('feedback digest mail', () => {
+  const item = {
+    id: '7',
+    createdAt: new Date('2026-12-05T10:00:00Z'),
+    userId: null,
+    message: '<b>hi</b>\nsecond line',
+    replyEmail: 'a@example.test',
+    pagePath: '/pages/<x>',
+    userAgent: null,
+  };
 
+  it('shows each message as text with its line breaks', async () => {
+    const { feedbackDigestMail } = await import('../src/mails');
+    const mail = feedbackDigestMail(
+      [item, { ...item, id: '8', userId: 'u'.repeat(21), message: 'two' }],
+      0,
+    );
+
+    expect(mail.subject).toBe('DeepNotes: 2 new feedbacks');
     expect(mail.html).toContain('white-space: pre-wrap');
     expect(mail.html).toContain('&lt;b&gt;hi&lt;/b&gt;\nsecond line');
-    expect(mail.text).toContain('<b>hi</b>\nsecond line');
+    expect(mail.html).not.toContain('<b>hi</b>');
     expect(mail.text).toContain('Reply to: a@example.test');
-    expect(mail.text).toContain('feedback #7');
+    expect(mail.text).toContain('#7');
+    expect(mail.text).toContain('No account');
+    expect(mail.text).toContain(`User ${'u'.repeat(21)}`);
     expect(mail.html).toContain('/pages/&lt;x&gt;');
+    expect(mail.text).not.toContain('more waiting');
+  });
+
+  it('says so when more is waiting', async () => {
+    const { feedbackDigestMail } = await import('../src/mails');
+
+    expect(feedbackDigestMail([item], 12).text).toContain('12 more waiting');
+    expect(feedbackDigestMail([item], 0).subject).toBe(
+      'DeepNotes: 1 new feedback',
+    );
   });
 });
 

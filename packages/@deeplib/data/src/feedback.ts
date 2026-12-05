@@ -92,3 +92,85 @@ function findRecipient(row: {
     return null;
   }
 }
+
+export interface FeedbackDigestItem {
+  id: string;
+  createdAt: Date;
+  /** The sender's account, if there is one */
+  userId: string | null;
+  message: string;
+  replyEmail: string | null;
+  pagePath: string | null;
+  userAgent: string | null;
+}
+
+/** Feedback per digest: a flood of it must not become one enormous mail */
+export const FEEDBACK_DIGEST_SIZE = 50;
+
+/**
+ * Mails the maintainer the feedback that was never mailed (`notified_at` is
+ * null), oldest first, in one digest. Nothing is mailed when there is none.
+ *
+ * The rows stay locked while the mail is sent, and only those rows are marked
+ * afterwards: a run that overlaps this one skips them (no duplicate), feedback
+ * that arrives meanwhile waits for the next digest (not lost), and a failed
+ * mail leaves everything unmarked (sent again next time). `send` throwing
+ * makes this throw.
+ */
+export async function sendFeedbackDigest(options: {
+  knex: Knex;
+  send: (items: FeedbackDigestItem[], remaining: number) => Promise<unknown>;
+  size?: number;
+}) {
+  const { knex, send } = options;
+
+  return knex.transaction(async (trx) => {
+    const rows = await trx('feedback')
+      .whereNull('notified_at')
+      .orderBy('id')
+      .limit(options.size ?? FEEDBACK_DIGEST_SIZE)
+      .forUpdate()
+      .skipLocked()
+      .select(
+        'id',
+        'created_at',
+        'user_id',
+        'message',
+        'reply_email',
+        'page_path',
+        'user_agent',
+      );
+
+    if (rows.length === 0) {
+      return { sent: 0, remaining: 0 };
+    }
+
+    const ids = rows.map((row) => row.id);
+
+    const [{ count }] = await trx('feedback')
+      .whereNull('notified_at')
+      .whereNotIn('id', ids)
+      .count({ count: '*' });
+
+    const remaining = Number(count);
+
+    await send(
+      rows.map((row) => ({
+        id: String(row.id),
+        createdAt: row.created_at,
+        userId: row.user_id,
+        message: row.message,
+        replyEmail: row.reply_email,
+        pagePath: row.page_path,
+        userAgent: row.user_agent,
+      })),
+      remaining,
+    );
+
+    await trx('feedback').whereIn('id', ids).update({
+      notified_at: trx.fn.now(),
+    });
+
+    return { sent: rows.length, remaining };
+  });
+}

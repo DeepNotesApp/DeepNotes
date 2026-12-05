@@ -1,9 +1,17 @@
 // Needs Postgres: run it with scripts/test-integration.sh
 import { randomBytes } from 'crypto';
 import type { Knex } from 'knex';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
-import { reviewFeedback } from '../src/feedback';
+import { reviewFeedback, sendFeedbackDigest } from '../src/feedback';
 import { runMigrations } from '../src/migrate';
 
 // The account address is encrypted with keys this test doesn't have
@@ -208,5 +216,115 @@ describe.skipIf(!enabled)('reviewing feedback', () => {
     await expect(
       reviewFeedback({ knex, id: '999999', send: async () => {} }),
     ).rejects.toThrow(/no feedback/);
+  });
+
+  describe('the digest', () => {
+    beforeEach(async () => {
+      await knex('feedback').update({ notified_at: knex.fn.now() });
+    });
+
+    it('mails what was never mailed, oldest first, and marks only that', async () => {
+      const a = await addFeedback('first');
+      const b = await addFeedback('second', { replyEmail: 'x@example.test' });
+      const send = vi.fn(async () => {});
+
+      expect(await sendFeedbackDigest({ knex, send })).toEqual({
+        sent: 2,
+        remaining: 0,
+      });
+      expect(send.mock.calls[0][0].map((i: any) => i.id)).toEqual([a, b]);
+      expect(send.mock.calls[0][0][1]).toMatchObject({
+        message: 'second',
+        replyEmail: 'x@example.test',
+        userId: null,
+      });
+      expect((await row(a)).notified_at).not.toBeNull();
+
+      // Nothing new: nothing is mailed
+      expect(await sendFeedbackDigest({ knex, send })).toEqual({
+        sent: 0,
+        remaining: 0,
+      });
+      expect(send).toHaveBeenCalledOnce();
+    });
+
+    it('sends feedback that was read but never mailed, and not the reverse', async () => {
+      const id = await addFeedback('read already');
+
+      await knex('feedback')
+        .where('id', id)
+        .update({ reviewed_at: new Date() });
+
+      const send = vi.fn(async () => {});
+
+      await sendFeedbackDigest({ knex, send });
+
+      expect(send.mock.calls[0][0].map((i: any) => i.id)).toEqual([id]);
+    });
+
+    it('keeps everything for the next time when the mail fails', async () => {
+      const id = await addFeedback('retry me');
+
+      await expect(
+        sendFeedbackDigest({
+          knex,
+          send: async () => {
+            throw new Error('SES is down');
+          },
+        }),
+      ).rejects.toThrow('SES is down');
+      expect((await row(id)).notified_at).toBeNull();
+
+      const send = vi.fn(async () => {});
+
+      await sendFeedbackDigest({ knex, send });
+
+      expect(send.mock.calls[0][0].map((i: any) => i.id)).toEqual([id]);
+    });
+
+    it('caps the size, and leaves the rest for the next digest', async () => {
+      const ids = [
+        await addFeedback('1'),
+        await addFeedback('2'),
+        await addFeedback('3'),
+      ];
+      const send = vi.fn(async () => {});
+
+      expect(await sendFeedbackDigest({ knex, send, size: 2 })).toEqual({
+        sent: 2,
+        remaining: 1,
+      });
+      expect(send.mock.calls[0][1]).toBe(1);
+      expect((await row(ids[2])).notified_at).toBeNull();
+    });
+
+    it('does not mail feedback that arrives while it is sending', async () => {
+      await addFeedback('before');
+
+      let late = '';
+      const send = vi.fn(async () => {
+        late = await addFeedback('during');
+      });
+
+      await sendFeedbackDigest({ knex, send });
+
+      expect((await row(late)).notified_at).toBeNull();
+    });
+
+    it('does not send the same feedback twice when two runs overlap', async () => {
+      await addFeedback('once');
+
+      const send = vi.fn(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      });
+
+      const results = await Promise.all([
+        sendFeedbackDigest({ knex, send }),
+        sendFeedbackDigest({ knex, send }),
+      ]);
+
+      expect(send).toHaveBeenCalledOnce();
+      expect(results.map((r) => r.sent).sort()).toEqual([0, 1]);
+    });
   });
 });

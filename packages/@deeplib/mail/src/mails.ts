@@ -1,5 +1,6 @@
 import { MAIL_FROM } from './from';
 import type { MailOptions } from './index';
+import type { MailBlock } from './layout';
 import { renderMail } from './layout';
 
 // The wording of the mails the app sends. The design is in layout.ts
@@ -79,35 +80,59 @@ export function testMail(): Content {
 }
 
 /** Everything but `from` is untrusted text: the layout never reads it as markup */
-export function feedbackMail(input: {
-  id: string;
-  from: string;
-  message: string;
-  replyEmail?: string;
-  pagePath?: string;
-  userAgent?: string;
-}): Content {
-  const title = 'DeepNotes feedback';
+/** Everything in `items` is untrusted text */
+export function feedbackDigestMail(
+  items: {
+    id: string;
+    createdAt: Date;
+    userId: string | null;
+    message: string;
+    replyEmail: string | null;
+    pagePath: string | null;
+    userAgent: string | null;
+  }[],
+  remaining: number,
+): Content {
+  const title =
+    items.length === 1
+      ? 'DeepNotes: 1 new feedback'
+      : `DeepNotes: ${items.length} new feedbacks`;
 
-  const details = [
-    `Reply to: ${input.replyEmail ?? 'not given'}`,
-    input.pagePath != null ? `Page: ${input.pagePath}` : null,
-    input.userAgent != null ? `Browser: ${input.userAgent}` : null,
-    `Stored as feedback #${input.id}`,
-  ].filter((line): line is string => line != null);
+  const blocks: MailBlock[] = items.flatMap((item) => {
+    // Without an account it is a visitor, an anonymous sender or a deleted one
+    const sender = item.userId != null ? `User ${item.userId}` : 'No account';
+    const details = [
+      `Reply to: ${item.replyEmail ?? 'not given'}`,
+      item.pagePath != null ? `Page: ${item.pagePath}` : null,
+      item.userAgent != null ? `Browser: ${item.userAgent}` : null,
+    ].filter((line): line is string => line != null);
+
+    return [
+      {
+        type: 'paragraph' as const,
+        text: `#${item.id} · ${item.createdAt.toISOString()} · ${sender}`,
+      },
+      { type: 'message' as const, text: item.message },
+      ...details.map((text) => ({ type: 'note' as const, text })),
+    ];
+  });
+
+  if (remaining > 0) {
+    blocks.push({
+      type: 'callout',
+      text: `${remaining} more waiting: they come in the next digest.`,
+    });
+  }
 
   return {
     from: MAIL_FROM,
     subject: title,
     ...renderMail({
       title,
-      preheader: input.message.slice(0, 100),
-      blocks: [
-        { type: 'paragraph', text: `${input.from} sent feedback:` },
-        { type: 'message', text: input.message },
-        ...details.map((text) => ({ type: 'paragraph' as const, text })),
-      ],
-      reason: 'Sent from the feedback form in DeepNotes.',
+      preheader: items[0].message.slice(0, 100),
+      blocks,
+      reason:
+        'The daily digest of feedback sent from the feedback form in DeepNotes. Read it with `feedback-list` in the manager.',
     }),
   };
 }
