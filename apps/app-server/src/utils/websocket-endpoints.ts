@@ -1,7 +1,6 @@
 import { mainLogger, Resolvable } from '@stdlib/misc';
 import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import type { AnyProcedure } from '@trpc/server';
-import type Fastify from 'fastify';
 import { pack, unpack } from 'msgpackr';
 import type { RedlockAbortSignal } from 'redlock';
 import type { Context } from 'src/trpc/build-context';
@@ -21,7 +20,7 @@ export function setWebsocketContextFactory(factory: typeof createContext) {
   createContext = factory;
 }
 
-// @fastify/websocket hands over the bare socket; closing it ends the exchange
+// The bare socket; closing it ends the exchange
 interface SocketStream {
   socket: WebSocket;
   end: () => void;
@@ -154,8 +153,21 @@ function createWebsocketMessageHandler(input: {
   };
 }
 
+/**
+ * Where a multi-step endpoint registers itself: `get(url, options, handler)`,
+ * the shape of a Fastify WebSocket route, from when a Node server ran them. The app Worker collects the
+ * handlers and answers the upgrade requests with them.
+ */
+export interface WebsocketRoutes {
+  get(
+    url: string,
+    options: { websocket: true },
+    handler: (socket: WebSocket, req: any) => void | Promise<void>,
+  ): unknown;
+}
+
 export function createWebsocketEndpoint<Input>(input: {
-  fastify: ReturnType<typeof Fastify>;
+  routes: WebsocketRoutes;
   url: string;
   lockCommunication: (input: {
     ctx: Exclude<Awaited<ReturnType<typeof authHelper>>, false>;
@@ -165,7 +177,7 @@ export function createWebsocketEndpoint<Input>(input: {
   }) => Promise<void>;
   procedures: [AnyProcedure, (...args: any) => any][];
 }) {
-  input.fastify.get(input.url, { websocket: true }, async (socket, req) => {
+  input.routes.get(input.url, { websocket: true }, async (socket, req) => {
     const connection: SocketStream = { socket, end: () => socket.close() };
 
     const ctxReadyPromise = new Resolvable();

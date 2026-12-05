@@ -2,8 +2,10 @@ import {
   ACCESS_TOKEN_DURATION,
   REFRESH_TOKEN_LONG_DURATION,
 } from '@deeplib/misc';
-import type { CookieSerializeOptions } from '@fastify/cookie';
-import type { ResponseLike } from 'src/trpc/build-context';
+import type {
+  CookieSerializeOptions,
+  ResponseLike,
+} from 'src/trpc/build-context';
 
 export function setCookie(
   reply: ResponseLike,

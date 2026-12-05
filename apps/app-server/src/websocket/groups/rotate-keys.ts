@@ -1,10 +1,10 @@
 import { isNanoID } from '@stdlib/misc';
-import type Fastify from 'fastify';
 import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
 import { getGroupKeyRotationValues } from 'src/utils/group-key-rotation';
 import { rotateGroupKeys } from 'src/utils/group-key-rotation';
 import { groupKeyRotationSchema } from 'src/utils/group-key-rotation';
+import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
 import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
 import { z } from 'zod';
 
@@ -20,9 +20,9 @@ const baseProcedureStep2 = authProcedure.input(groupKeyRotationSchema);
 export const rotateKeysProcedureStep2 =
   baseProcedureStep2.mutation(rotateKeysStep2);
 
-export function registerGroupsRotateKeys(fastify: ReturnType<typeof Fastify>) {
+export function registerGroupsRotateKeys(routes: WebsocketRoutes) {
   createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
-    fastify,
+    routes,
     url: '/trpc/groups.rotateKeys',
 
     async lockCommunication({ ctx, input, performCommunication }) {

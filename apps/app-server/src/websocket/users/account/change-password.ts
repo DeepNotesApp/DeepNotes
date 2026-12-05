@@ -6,7 +6,6 @@ import {
   getPasswordHashValues,
 } from '@stdlib/crypto';
 import { TRPCError } from '@trpc/server';
-import type Fastify from 'fastify';
 import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
 import {
@@ -15,6 +14,7 @@ import {
   encryptUserRehashedLoginHash,
 } from 'src/utils/crypto';
 import { invalidateAllSessions } from 'src/utils/sessions';
+import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
 import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
 import { z } from 'zod';
 
@@ -37,11 +37,9 @@ const baseProcedureStep2 = authProcedure.input(
 export const changePasswordProcedureStep2 =
   baseProcedureStep2.mutation(changePasswordStep2);
 
-export function registerUsersChangePassword(
-  fastify: ReturnType<typeof Fastify>,
-) {
+export function registerUsersChangePassword(routes: WebsocketRoutes) {
   createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
-    fastify,
+    routes,
     url: '/trpc/users.account.changePassword',
 
     async lockCommunication({ ctx, performCommunication }) {

@@ -1,6 +1,5 @@
 import type { RateLimitStore } from '@deeplib/data';
 import type { dataHashes } from '@deeplib/data';
-import type { CookieSerializeOptions } from '@fastify/cookie';
 import type { DataAbstraction } from '@stdlib/data';
 import type { IncomingHttpHeaders } from 'http';
 import type { usingLocks } from 'src/data/redlock';
@@ -15,8 +14,7 @@ import {
   assertUserSubscribed,
 } from 'src/utils/users';
 
-// What procedures use of a request and a response. Fastify's satisfy these, and
-// so do the ones the Worker makes: the code doesn't depend on either server.
+// What procedures use of a request and a response. the ones the Worker makes satisfy these: the code doesn't depend on either server.
 
 export interface RequestLike {
   headers: IncomingHttpHeaders;
@@ -27,6 +25,17 @@ export interface RequestLike {
   // Set when the server in front of the code knows the visitor's address and
   // can't be lied to about it (Cloudflare Workers)
   trustedClientIp?: string;
+}
+
+/** The cookie attributes the procedures use */
+export interface CookieSerializeOptions {
+  expires?: Date;
+  maxAge?: number;
+  domain?: string;
+  path?: string;
+  secure?: boolean;
+  httpOnly?: boolean;
+  sameSite?: 'strict' | 'lax' | 'none' | boolean;
 }
 
 export interface ResponseLike {
