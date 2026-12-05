@@ -5,7 +5,7 @@
 --   psql "$URL_B" -At -F ' | ' -f scripts/db-schema-inventory.sql > b.txt
 --   diff a.txt b.txt
 --
--- To adopt a database that predates the migrations (docs/MIGRATIONS.md), compare
+-- To adopt a database that predates the migrations (README, "Database"), compare
 -- it with one built by `pnpm db:migrate`. The tables knex_migrations(_lock), locks,
 -- rate_limits and pubsub_messages are not part of the schema and may be on either side.
 -- Read-only. Works on PostgreSQL 15 to 18.

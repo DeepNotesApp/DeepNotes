@@ -4,7 +4,7 @@
 - For each subject: branch from `dev`, work there, merge into `dev`, delete the branch.
 - Make a Conventional Commit per completed task; a branch may hold several tasks on one subject.
 - Watch out for naivety: verify assumptions and consider what could break.
-- Schema changes are SQL files in `packages/@deeplib/data/migrations/` (`docs/MIGRATIONS.md`): never edit a merged one; they must work with the code already live (expand, then contract).
+- Schema changes are SQL files in `packages/@deeplib/data/migrations/` (README, "Contribute"): never edit a merged one; they must work with the code already live (expand, then contract).
 - Before merging code changes, run `bash scripts/test-integration.sh`.
 - Leave the browser E2E tests (`e2e/run.sh`) to CI: never run them locally, and check their result in CI.
 - Once the required local tests pass, merge into `dev` and delete the branch without asking: that is the standing workflow. Ask only about pushing `dev` or `main`, or what these rules do not cover.

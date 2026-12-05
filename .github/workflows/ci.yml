@@ -152,7 +152,7 @@ jobs:
       # migration stops the deploy with the old code still running on the old
       # schema (the pending migrations run in one transaction, all or nothing).
       # Migrations must work with the code that is live now, because
-      # `wrangler rollback` does not undo them: see docs/MIGRATIONS.md.
+      # `wrangler rollback` does not undo them: see the README ("Contribute").
       - name: Migrate the database
         timeout-minutes: 10
         run: pnpm run db:migrate
