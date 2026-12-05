@@ -8,7 +8,7 @@
         <q-item>
           <q-item-section style="font-weight: bold">
             <q-item-label>
-              {{ selfUserName().get() }}
+              {{ selfUserEmail().get() }}
             </q-item-label>
           </q-item-section>
         </q-item>
@@ -130,7 +130,7 @@
 
 <script setup lang="ts">
 import { logout } from 'src/code/areas/auth/logout';
-import { selfUserName } from 'src/code/self-user-name';
+import { selfUserEmail } from 'src/code/self-user-name';
 import { multiModePath } from 'src/code/utils/misc';
 import ThemeSegments from 'src/components/ThemeSegments.vue';
 </script>

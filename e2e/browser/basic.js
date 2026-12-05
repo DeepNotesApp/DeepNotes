@@ -35,12 +35,7 @@ run('basic', async ({ openPage, check }) => {
   await check('register', async () => {
     await page.goto(BASE + '/register', { waitUntil: 'networkidle' });
     const inputs = page.locator('form input:not([type=checkbox])');
-    const values = [
-      account.email,
-      'Browser Tester',
-      account.password,
-      account.password,
-    ];
+    const values = [account.email, account.password, account.password];
     for (let i = 0; i < values.length; i++) await inputs.nth(i).fill(values[i]);
     await page.locator('form .q-checkbox').first().click();
     await page.getByRole('button', { name: /create account/i }).click();

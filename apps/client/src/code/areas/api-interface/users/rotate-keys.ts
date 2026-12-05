@@ -124,20 +124,24 @@ export async function rotateUserKeys(input: { password: string }) {
           },
         },
       ),
-      userEncryptedName: newSymmetricKeyring.encrypt(
-        oldSymmetricKeyring.decrypt(input.userEncryptedName, {
-          associatedData: {
-            context: 'UserName',
-            userId: authStore().userId,
-          },
-        }),
-        {
-          associatedData: {
-            context: 'UserName',
-            userId: authStore().userId,
-          },
-        },
-      ),
+      // The display name is optional: it may not have been set yet.
+      userEncryptedName:
+        input.userEncryptedName == null
+          ? null
+          : newSymmetricKeyring.encrypt(
+              oldSymmetricKeyring.decrypt(input.userEncryptedName, {
+                associatedData: {
+                  context: 'UserName',
+                  userId: authStore().userId,
+                },
+              }),
+              {
+                associatedData: {
+                  context: 'UserName',
+                  userId: authStore().userId,
+                },
+              },
+            ),
 
       groupJoinRequests: Object.fromEntries(
         Object.entries(input.groupJoinRequests).map(

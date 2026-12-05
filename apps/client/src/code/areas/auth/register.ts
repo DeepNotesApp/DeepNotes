@@ -13,7 +13,6 @@ import type {
 
 export async function getRegistrationValues(input: {
   derivedUserValues: Awaited<ReturnType<typeof deriveUserValues>>;
-  userName: string;
 }): Promise<UserRegistrationSchema> {
   const userId = nanoid();
   const pageId = nanoid();
@@ -41,16 +40,9 @@ export async function getRegistrationValues(input: {
     userEncryptedSymmetricKeyring:
       randomUserKeys.encryptedSymmetricKeyring.wrappedValue,
 
-    userEncryptedName: randomUserKeys.symmetricKeyring.encrypt(
-      textToBytes(input.userName),
-      {
-        padding: true,
-        associatedData: {
-          context: 'UserName',
-          userId,
-        },
-      },
-    ),
+    // The display name is asked for on demand, when the user creates or joins
+    // their first group.
+    userEncryptedName: null,
 
     userEncryptedDefaultNote: randomUserKeys.symmetricKeyring.encrypt(
       pack({

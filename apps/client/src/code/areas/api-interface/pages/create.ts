@@ -8,6 +8,10 @@ import {
   unlockGroupContentKeyring,
 } from 'src/code/crypto';
 import { groupContentKeyrings } from 'src/code/pages/computed/group-content-keyrings';
+import {
+  assertGroupDisplayName,
+  rememberSelfUserName,
+} from 'src/code/self-user-name';
 import { asyncDialog } from 'src/code/utils/misc';
 import { zxcvbn } from 'src/code/utils/zxcvbn';
 
@@ -40,9 +44,7 @@ export async function createPage(input: {
       throw new Error('Please enter a group name.');
     }
 
-    if (input.createGroup.groupMemberName === '') {
-      throw new Error('Please enter an user alias.');
-    }
+    assertGroupDisplayName(input.createGroup.groupMemberName);
 
     if (
       input.createGroup.groupPassword != null &&
@@ -172,7 +174,7 @@ export async function createPage(input: {
     },
   );
 
-  return await trpcClient.pages.create.mutate({
+  const result = await trpcClient.pages.create.mutate({
     parentPageId: input.parentPageId,
     groupId,
     pageId,
@@ -183,4 +185,10 @@ export async function createPage(input: {
 
     groupCreation,
   });
+
+  if (input.createGroup != null) {
+    await rememberSelfUserName(input.createGroup.groupMemberName);
+  }
+
+  return result;
 }

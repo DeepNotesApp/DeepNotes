@@ -15,7 +15,7 @@
             <q-item>
               <q-item-section style="font-weight: bold">
                 <q-item-label>
-                  {{ selfUserName().get() }}
+                  {{ selfUserEmail().get() }}
                 </q-item-label>
               </q-item-section>
             </q-item>
@@ -123,6 +123,6 @@
 <script setup lang="ts">
 import { BREAKPOINT_LG_MIN, BREAKPOINT_MD_MIN } from '@stdlib/misc';
 import { logout } from 'src/code/areas/auth/logout';
-import { selfUserName } from 'src/code/self-user-name';
+import { selfUserEmail } from 'src/code/self-user-name';
 import ThemeSegments from 'src/components/ThemeSegments.vue';
 </script>

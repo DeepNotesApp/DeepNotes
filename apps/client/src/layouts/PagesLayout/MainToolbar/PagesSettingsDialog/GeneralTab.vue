@@ -1,7 +1,7 @@
 <template>
   <div style="display: flex; flex-direction: column">
     <div>
-      Default user alias
+      Default group display name
 
       <q-icon
         name="mdi-information"
@@ -15,8 +15,9 @@
           transition-hide="jump-down"
           max-width="230px"
         >
-          This is your default name in collaborative groups. This value is
-          encrypted, unreadable to the server.
+          Optional. Display names are only used inside groups: this is the name
+          suggested when you create or join one. Elsewhere, your email is shown.
+          This value is encrypted, unreadable to the server.
         </q-tooltip>
       </q-icon>
     </div>

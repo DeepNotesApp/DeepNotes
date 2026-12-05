@@ -3,7 +3,7 @@ import { createKeyring } from '@stdlib/crypto';
 import { bytesToText, splitStr, textToBytes } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
 import { once } from 'lodash';
-import { selfUserName } from 'src/code/self-user-name';
+import { selfUserEmail } from 'src/code/self-user-name';
 
 import { groupPrivateKeyrings } from './group-private-keyrings';
 
@@ -28,9 +28,10 @@ export const groupMemberNames = once(() =>
       const groupId = splitStr(key, ':', 2)[0];
 
       if (groupId === internals.personalGroupId) {
-        const userName = await selfUserName().getAsync();
+        // The personal group has no display names: identify by email.
+        const userEmail = await selfUserEmail().getAsync();
 
-        return { text: userName, status: 'success' };
+        return { text: userEmail, status: 'success' };
       }
 
       const [privateKeyring, encryptedName] = await Promise.all([

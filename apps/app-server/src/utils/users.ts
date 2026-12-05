@@ -36,7 +36,7 @@ export const userRegistrationSchema = once(() =>
     userEncryptedPrivateKeyring: z.instanceof(Uint8Array),
     userEncryptedSymmetricKeyring: z.instanceof(Uint8Array),
 
-    userEncryptedName: z.instanceof(Uint8Array),
+    userEncryptedName: z.instanceof(Uint8Array).nullable(),
     userEncryptedDefaultNote: z.instanceof(Uint8Array),
     userEncryptedDefaultArrow: z.instanceof(Uint8Array),
 

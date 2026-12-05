@@ -15,7 +15,6 @@ export async function enterDemo() {
   const response = await trpcClient.sessions.startDemo.mutate(
     await getRegistrationValues({
       derivedUserValues,
-      userName: 'Demo',
     }),
   );
 

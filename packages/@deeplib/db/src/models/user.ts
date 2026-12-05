@@ -28,7 +28,7 @@ export class UserModel extends Model {
   encrypted_private_keyring!: Uint8Array;
   encrypted_symmetric_keyring!: Uint8Array;
 
-  encrypted_name!: Uint8Array;
+  encrypted_name!: Uint8Array | null;
 
   encrypted_default_note!: Uint8Array;
   encrypted_default_arrow!: Uint8Array;

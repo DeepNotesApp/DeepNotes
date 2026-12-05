@@ -43,7 +43,7 @@ const baseProcedureStep2 = authProcedure.input(
 
     userEncryptedDefaultNote: z.instanceof(Uint8Array),
     userEncryptedDefaultArrow: z.instanceof(Uint8Array),
-    userEncryptedName: z.instanceof(Uint8Array),
+    userEncryptedName: z.instanceof(Uint8Array).nullable(),
 
     groupJoinRequests: z.record(
       z.object({

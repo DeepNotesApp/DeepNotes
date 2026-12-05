@@ -98,7 +98,7 @@
               <Gap style="height: 16px" />
 
               <TextField
-                label="Your in-group name"
+                label="Your display name in this group"
                 v-model="groupMemberName"
                 :maxlength="maxNameLength"
               />
@@ -138,8 +138,8 @@ import {
 import { BREAKPOINT_MD_MIN, sleep } from '@stdlib/misc';
 import { createPage } from 'src/code/areas/api-interface/pages/create';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
-import { groupMemberNames } from 'src/code/pages/computed/group-member-names';
 import { groupNames } from 'src/code/pages/computed/group-names';
+import { selfUserName } from 'src/code/self-user-name';
 import { handleError } from 'src/code/utils/misc';
 import type { ComponentPublicInstance, Ref } from 'vue';
 
@@ -236,11 +236,7 @@ onMounted(async () => {
     })(),
 
     (async () => {
-      groupMemberName.value = (
-        await groupMemberNames()(
-          `${page.value.react.groupId}:${authStore().userId}`,
-        ).getAsync()
-      ).text;
+      groupMemberName.value = await selfUserName().getAsync();
     })(),
   ]);
 });

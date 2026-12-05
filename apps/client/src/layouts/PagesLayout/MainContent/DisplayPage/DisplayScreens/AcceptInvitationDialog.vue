@@ -21,7 +21,7 @@
         "
       >
         <TextField
-          label="Your in-group name"
+          label="Your display name in this group"
           v-model="userName"
           :maxlength="maxNameLength"
         />

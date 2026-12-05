@@ -15,6 +15,10 @@ import {
 import { groupContentKeyrings } from 'src/code/pages/computed/group-content-keyrings';
 import { pageKeyrings } from 'src/code/pages/computed/page-keyrings';
 import { createPageDoc } from 'src/code/pages/utils';
+import {
+  assertGroupDisplayName,
+  rememberSelfUserName,
+} from 'src/code/self-user-name';
 import { asyncDialog } from 'src/code/utils/misc';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
 import { zxcvbn } from 'src/code/utils/zxcvbn';
@@ -62,9 +66,7 @@ export async function movePage(input: {
         throw new Error('Please enter a group name.');
       }
 
-      if (input.groupCreation.groupMemberName === '') {
-        throw new Error('Please enter an user alias.');
-      }
+      assertGroupDisplayName(input.groupCreation.groupMemberName);
 
       if (
         input.groupCreation.groupPassword != null &&
@@ -342,5 +344,11 @@ export async function movePage(input: {
     //
   }
 
-  return promise;
+  const result = await promise;
+
+  if (input.groupCreation != null) {
+    await rememberSelfUserName(input.groupCreation.groupMemberName);
+  }
+
+  return result;
 }

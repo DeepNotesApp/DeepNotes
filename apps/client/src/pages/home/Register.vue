@@ -65,38 +65,6 @@
 
         <Gap style="height: 12px" />
 
-        <q-input
-          label-slot
-          filled
-          stack-label
-          name="display-name"
-          autocomplete="nickname"
-          v-model="userName"
-          :maxlength="maxNameLength"
-        >
-          <template #label>
-            Display name
-
-            <q-icon
-              name="mdi-information"
-              size="18px"
-              style="margin-top: -4px; pointer-events: auto"
-            >
-              <q-tooltip
-                anchor="top middle"
-                self="bottom middle"
-                transition-show="jump-up"
-                transition-hide="jump-down"
-                max-width="165px"
-              >
-                This value is encrypted, unreadable to the server.
-              </q-tooltip>
-            </q-icon>
-          </template>
-        </q-input>
-
-        <Gap style="height: 12px" />
-
         <EvaluatedPasswordField
           label="Password"
           stack-label
@@ -161,7 +129,6 @@
 </template>
 
 <script setup lang="ts">
-import { maxNameLength } from '@deeplib/misc';
 import { maxEmailLength, w3cEmailRegex } from '@stdlib/misc';
 import { enterDemo } from 'src/code/areas/auth/demo';
 import { getRegistrationValues } from 'src/code/areas/auth/register';
@@ -174,7 +141,6 @@ useMeta(() => ({
 }));
 
 const email = ref('');
-const userName = ref('');
 const password = ref('');
 const repeatPassword = ref('');
 
@@ -186,12 +152,6 @@ async function register() {
 
     if (!w3cEmailRegex.test(email.value)) {
       throw new Error('Email is invalid.');
-    }
-
-    // Check if display name is empty
-
-    if (userName.value === '') {
-      throw new Error('Display name cannot be empty.');
     }
 
     // Password validation
@@ -242,7 +202,6 @@ async function register() {
 
     const registrationValues = await getRegistrationValues({
       derivedUserValues,
-      userName: userName.value,
     });
 
     await trpcClient.users.account.register.mutate({

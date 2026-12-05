@@ -5,12 +5,18 @@ import type {
 import { createKeyring } from '@stdlib/crypto';
 import { textToBytes } from '@stdlib/misc';
 import { createNotifications } from 'src/code/pages/utils';
+import {
+  assertGroupDisplayName,
+  rememberSelfUserName,
+} from 'src/code/self-user-name';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
 
 export async function sendJoinRequest(input: {
   groupId: string;
   userName: string;
 }) {
+  assertGroupDisplayName(input.userName);
+
   const { promise } = createWebsocketRequest({
     url: `${process.env.APP_SERVER_URL.replaceAll(
       'http',
@@ -82,5 +88,9 @@ export async function sendJoinRequest(input: {
     //
   }
 
-  return promise;
+  const result = await promise;
+
+  await rememberSelfUserName(input.userName);
+
+  return result;
 }
