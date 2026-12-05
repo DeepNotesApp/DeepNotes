@@ -3,6 +3,9 @@ import { mainLogger } from '@stdlib/misc';
 import { describeMailError } from './describe-error';
 import { sendSesMail } from './ses';
 
+export { MAIL_FROM } from './from';
+export * from './layout';
+export * from './mails';
 export { sendSesMail } from './ses';
 
 export interface MailOptions {
@@ -13,13 +16,6 @@ export interface MailOptions {
   /** Plain text version. Without it, one is derived from simple HTML or none */
   text?: string;
 }
-
-/**
- * The address every mail is sent from. Replies reach the owner through the
- * Cloudflare Email Routing catch-all. The sender must also be allowed by the
- * Amazon SES IAM policies (both IAM users).
- */
-export const MAIL_FROM = { name: 'DeepNotes', email: 'contact@deepnotes.app' };
 
 /** Amazon SES needs all three of these values */
 function _isSesConfigured() {
