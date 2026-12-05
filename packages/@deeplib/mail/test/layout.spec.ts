@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+
+import { escapeHtml, renderMail } from '../src/layout';
+import { emailChangeMail, registrationMail, testMail } from '../src/mails';
+
+describe('mail layout', () => {
+  it('escapes everything it is given', () => {
+    const { html, text } = renderMail({
+      title: '<script>x</script>',
+      preheader: '"quoted"',
+      blocks: [
+        { type: 'paragraph', text: 'a <b>&</b> c' },
+        { type: 'code', code: '<1>' },
+      ],
+      reason: "<i>it's</i>",
+    });
+
+    expect(html).not.toContain('<script>');
+    expect(html).not.toContain('<b>&</b>');
+    expect(html).not.toContain('<i>');
+    expect(html).toContain('&lt;script&gt;x&lt;/script&gt;');
+    expect(text).toContain('a <b>&</b> c'); // plain text is not HTML
+  });
+
+  it('refuses links that are not http(s)', () => {
+    for (const href of ['javascript:alert(1)', 'data:text/html,x', '//x.com']) {
+      expect(() =>
+        renderMail({
+          title: 't',
+          blocks: [{ type: 'button', label: 'x', href }],
+          reason: 'r',
+        }),
+      ).toThrow();
+    }
+  });
+
+  it('keeps links with quotes from breaking out of the attribute', () => {
+    const { html } = renderMail({
+      title: 't',
+      blocks: [
+        { type: 'button', label: 'x', href: 'https://a.com/"onclick="x' },
+      ],
+      reason: 'r',
+    });
+
+    expect(html).not.toContain('"onclick=');
+    expect(escapeHtml(`"'<>&`)).toBe('&quot;&#39;&lt;&gt;&amp;');
+  });
+
+  it('has a plain text version with the same links and code', () => {
+    const registration = registrationMail(
+      'https://deepnotes.app/verify-email/abc',
+    );
+    const change = emailChangeMail('012345');
+
+    expect(registration.text).toContain(
+      'https://deepnotes.app/verify-email/abc',
+    );
+    expect(registration.html).toContain(
+      'href="https://deepnotes.app/verify-email/abc"',
+    );
+    expect(registration.html).toContain('<table');
+    expect(change.text).toContain('012345');
+    expect(change.html).toContain('012345');
+    expect(testMail().subject).toBe('Amazon SES test mail');
+  });
+});
+
+describe('feedback mail', () => {
+  it('shows the message as text with its line breaks', async () => {
+    const { feedbackMail } = await import('../src/mails');
+    const mail = feedbackMail('A visitor', '<b>hi</b>\nsecond line');
+
+    expect(mail.html).toContain('white-space: pre-wrap');
+    expect(mail.html).toContain('&lt;b&gt;hi&lt;/b&gt;\nsecond line');
+    expect(mail.text).toContain('<b>hi</b>\nsecond line');
+  });
+});

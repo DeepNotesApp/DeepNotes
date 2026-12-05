@@ -114,6 +114,17 @@
       </q-item>
 
       <q-item
+        clickable
+        v-close-popup
+        @click="openFeedbackDialog()"
+      >
+        <q-item-section avatar>
+          <q-icon name="mdi-message-text" />
+        </q-item-section>
+        <q-item-section>Give feedback</q-item-section>
+      </q-item>
+
+      <q-item
         v-if="uiStore().loggedIn"
         clickable
         v-close-popup
@@ -132,5 +143,6 @@
 import { logout } from 'src/code/areas/auth/logout';
 import { selfUserEmail } from 'src/code/self-user-name';
 import { multiModePath } from 'src/code/utils/misc';
+import { openFeedbackDialog } from 'src/code/utils/open-feedback-dialog';
 import ThemeSegments from 'src/components/ThemeSegments.vue';
 </script>
