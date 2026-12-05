@@ -11,6 +11,7 @@ import { appRouter } from 'src/trpc/router';
 import { getClientIp } from 'src/utils/client-ip';
 
 import { isCorsOriginAllowed } from './cors';
+import { handleCspReport } from './csp-report';
 import { handleMultiStep, isMultiStepEndpoint } from './multi-step';
 import { createRequestServices } from './services';
 
@@ -233,6 +234,10 @@ export default {
       }
 
       return handleMultiStep(request, url.pathname);
+    }
+
+    if (url.pathname === '/csp-report' && request.method === 'POST') {
+      return handleCspReport(request);
     }
 
     if (url.pathname === '/stripe/webhook' && request.method === 'POST') {
