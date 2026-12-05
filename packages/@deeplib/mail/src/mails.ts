@@ -78,19 +78,34 @@ export function testMail(): Content {
   };
 }
 
-/** The message is untrusted text: the layout never reads it as markup */
-export function feedbackMail(from: string, message: string): Content {
+/** Everything but `from` is untrusted text: the layout never reads it as markup */
+export function feedbackMail(input: {
+  id: string;
+  from: string;
+  message: string;
+  replyEmail?: string;
+  pagePath?: string;
+  userAgent?: string;
+}): Content {
   const title = 'DeepNotes feedback';
+
+  const details = [
+    `Reply to: ${input.replyEmail ?? 'not given'}`,
+    input.pagePath != null ? `Page: ${input.pagePath}` : null,
+    input.userAgent != null ? `Browser: ${input.userAgent}` : null,
+    `Stored as feedback #${input.id}`,
+  ].filter((line): line is string => line != null);
 
   return {
     from: MAIL_FROM,
     subject: title,
     ...renderMail({
       title,
-      preheader: message.slice(0, 100),
+      preheader: input.message.slice(0, 100),
       blocks: [
-        { type: 'paragraph', text: `${from} sent feedback:` },
-        { type: 'message', text: message },
+        { type: 'paragraph', text: `${input.from} sent feedback:` },
+        { type: 'message', text: input.message },
+        ...details.map((text) => ({ type: 'paragraph' as const, text })),
       ],
       reason: 'Sent from the feedback form in DeepNotes.',
     }),

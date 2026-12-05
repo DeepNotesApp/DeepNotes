@@ -29,6 +29,18 @@
           @keydown.ctrl.enter.prevent="send()"
           @keydown.meta.enter.prevent="send()"
         />
+
+        <q-input
+          v-model="replyEmail"
+          type="email"
+          filled
+          dense
+          style="margin-top: 12px"
+          label="Your email (optional, if you want an answer)"
+          :disable="sending"
+          :error="replyEmail.trim() !== '' && !isEmailValid"
+          error-message="Enter a valid email address"
+        />
       </q-card-section>
     </template>
 
@@ -51,7 +63,9 @@
           type="submit"
           color="primary"
           :loading="sending"
-          :disable="message.trim() === ''"
+          :disable="
+            message.trim() === '' || (replyEmail.trim() !== '' && !isEmailValid)
+          "
           @click.prevent="send()"
         />
       </q-card-actions>
@@ -70,17 +84,30 @@ const FEEDBACK_MAX_LENGTH = 5000;
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 
 const message = ref('');
+const replyEmail = ref('');
 const sending = ref(false);
 
+const isEmailValid = computed(() =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyEmail.value.trim()),
+);
+
 async function send() {
-  if (sending.value || message.value.trim() === '') {
+  if (
+    sending.value ||
+    message.value.trim() === '' ||
+    (replyEmail.value.trim() !== '' && !isEmailValid.value)
+  ) {
     return;
   }
 
   sending.value = true;
 
   try {
-    await sendFeedback({ message: message.value });
+    await sendFeedback({
+      message: message.value,
+      replyEmail: replyEmail.value.trim() || undefined,
+      pagePath: window.location.pathname,
+    });
 
     $quasar().notify({
       message: 'Thank you for your feedback!',
