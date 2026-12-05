@@ -20,6 +20,11 @@ config.vars ??= {};
 
 const origins = e.CLIENT_URL;
 
+// Without it the realtime and collab Workers accept connections from any site
+if (!origins && (e.PIECE === 'realtime' || e.PIECE === 'collab')) {
+  throw new Error('Set CLIENT_URL: it is the only origin the Workers accept');
+}
+
 const secretNames = secretNamesByPiece[e.PIECE];
 
 // The queries of every Worker go through Hyperdrive, which caps what the shared
