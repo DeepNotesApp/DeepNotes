@@ -3,6 +3,7 @@ import { Rect } from '@stdlib/misc';
 import { isNumeric } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
 import type { Editor } from '@tiptap/vue-3';
+import { resolveNoteLinkUrl } from 'src/code/utils/link-url';
 import { sizeToCSS } from 'src/code/utils/misc';
 import type {
   ComputedRef,
@@ -490,21 +491,7 @@ export class PageNote extends PageElem() implements IPageRegion {
       ),
 
       link: {
-        url: computed(() => {
-          if (!this.react.collab.link) {
-            return '';
-          }
-
-          if (this.react.collab.link.startsWith('/')) {
-            return `https://deepnotes.app${this.react.collab.link}`;
-          }
-
-          if (!this.react.collab.link.includes('://')) {
-            return `https://deepnotes.app/${this.react.collab.link}`;
-          }
-
-          return this.react.collab.link;
-        }),
+        url: computed(() => resolveNoteLinkUrl(this.react.collab.link)),
         external: computed(
           () => !this.react.link.url.startsWith('https://deepnotes.app/pages/'),
         ),

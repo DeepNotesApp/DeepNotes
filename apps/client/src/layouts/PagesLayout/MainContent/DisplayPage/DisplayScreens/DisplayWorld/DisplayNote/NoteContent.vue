@@ -4,6 +4,7 @@
     :style="{ cursor: note.react.cursor }"
     tabindex="-1"
     target="_blank"
+    rel="noopener noreferrer"
     draggable="false"
   >
     <div
