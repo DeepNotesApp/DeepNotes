@@ -217,7 +217,7 @@ importers:
     devDependencies:
       wrangler:
         specifier: 4.170.0
-        version: 4.170.0(@types/node@20.8.10)(encoding@0.1.13)(utf-8-validate@5.0.10)(vitest@0.34.6(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4))
+        version: 4.170.0(@types/node@20.9.1)(encoding@0.1.13)(utf-8-validate@5.0.10)(vitest@0.34.6(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4))
 
   apps/client:
     dependencies:
@@ -576,7 +576,7 @@ importers:
     devDependencies:
       wrangler:
         specifier: 4.170.0
-        version: 4.170.0(@types/node@20.8.10)(encoding@0.1.13)(utf-8-validate@5.0.10)(vitest@0.34.6(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4))
+        version: 4.170.0(@types/node@20.9.1)(encoding@0.1.13)(utf-8-validate@5.0.10)(vitest@0.34.6(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4))
 
   apps/manager:
     dependencies:
@@ -662,7 +662,7 @@ importers:
     devDependencies:
       wrangler:
         specifier: 4.170.0
-        version: 4.170.0(@types/node@20.8.10)(encoding@0.1.13)(utf-8-validate@5.0.10)(vitest@0.34.6(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4))
+        version: 4.170.0(@types/node@20.9.1)(encoding@0.1.13)(utf-8-validate@5.0.10)(vitest@0.34.6(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4))
 
   apps/scheduler-worker:
     dependencies:
@@ -696,7 +696,7 @@ importers:
         version: 3.0.1(knex@2.5.1(pg@8.11.3))
       wrangler:
         specifier: 4.170.0
-        version: 4.170.0(@types/node@20.8.10)(encoding@0.1.13)(utf-8-validate@5.0.10)(vitest@0.34.6(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4))
+        version: 4.170.0(@types/node@20.9.1)(encoding@0.1.13)(utf-8-validate@5.0.10)(vitest@0.34.6(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4))
 
   packages/@deeplib/data:
     dependencies:
@@ -787,6 +787,9 @@ importers:
       '@types/lodash':
         specifier: ^4.14.200
         version: 4.14.200
+      '@types/node':
+        specifier: ^20.8.10
+        version: 20.9.1
 
   packages/@deeplib/misc:
     dependencies:
@@ -12195,10 +12198,10 @@ snapshots:
 
   min-indent@1.0.1: {}
 
-  miniflare@5.20261129.0-beta(@types/node@20.8.10)(utf-8-validate@5.0.10):
+  miniflare@5.20261129.0-beta(@types/node@20.9.1)(utf-8-validate@5.0.10):
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
-      sharp: 0.35.5(@types/node@20.8.10)
+      sharp: 0.35.5(@types/node@20.9.1)
       undici: 7.30.2
       workerd: 1.20261129.1
       ws: 8.23.1(utf-8-validate@5.0.10)
@@ -13367,7 +13370,7 @@ snapshots:
     dependencies:
       kind-of: 6.0.3
 
-  sharp@0.35.5(@types/node@20.8.10):
+  sharp@0.35.5(@types/node@20.9.1):
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
@@ -13398,7 +13401,7 @@ snapshots:
       '@img/sharp-win32-arm64': 0.35.5
       '@img/sharp-win32-ia32': 0.35.5
       '@img/sharp-win32-x64': 0.35.5
-      '@types/node': 20.8.10
+      '@types/node': 20.9.1
 
   shebang-command@2.0.0:
     dependencies:
@@ -14103,14 +14106,14 @@ snapshots:
       extsprintf: 1.4.1
     optional: true
 
-  vite-node@0.34.6(@types/node@20.8.10)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4):
+  vite-node@0.34.6(@types/node@20.9.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4):
     dependencies:
       cac: 6.7.14
       debug: 4.4.3
       mlly: 1.4.2
       pathe: 1.1.1
       picocolors: 1.0.0
-      vite: 4.5.0(@types/node@20.8.10)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4)
+      vite: 4.5.0(@types/node@20.9.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4)
     transitivePeerDependencies:
       - '@types/node'
       - less
@@ -14121,13 +14124,13 @@ snapshots:
       - supports-color
       - terser
 
-  vite@4.5.0(@types/node@20.8.10)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4):
+  vite@4.5.0(@types/node@20.9.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4):
     dependencies:
       esbuild: 0.18.20
       postcss: 8.4.31
       rollup: 3.29.4
     optionalDependencies:
-      '@types/node': 20.8.10
+      '@types/node': 20.9.1
       fsevents: 2.3.3
       lightningcss: 1.33.0
       sass: 1.108.2
@@ -14155,7 +14158,7 @@ snapshots:
     dependencies:
       '@types/chai': 4.3.9
       '@types/chai-subset': 1.3.4
-      '@types/node': 20.8.10
+      '@types/node': 20.9.1
       '@vitest/expect': 0.34.6
       '@vitest/runner': 0.34.6
       '@vitest/snapshot': 0.34.6
@@ -14174,8 +14177,8 @@ snapshots:
       strip-literal: 1.3.0
       tinybench: 2.5.1
       tinypool: 0.7.0
-      vite: 4.5.0(@types/node@20.8.10)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4)
-      vite-node: 0.34.6(@types/node@20.8.10)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4)
+      vite: 4.5.0(@types/node@20.9.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4)
+      vite-node: 0.34.6(@types/node@20.9.1)(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4)
       why-is-node-running: 2.2.2
     transitivePeerDependencies:
       - less
@@ -14298,7 +14301,7 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20261129.1
       '@cloudflare/workerd-windows-64': 1.20261129.1
 
-  wrangler@4.170.0(@types/node@20.8.10)(encoding@0.1.13)(utf-8-validate@5.0.10)(vitest@0.34.6(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4)):
+  wrangler@4.170.0(@types/node@20.9.1)(encoding@0.1.13)(utf-8-validate@5.0.10)(vitest@0.34.6(lightningcss@1.33.0)(sass@1.108.2)(terser@5.51.4)):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261129.1)
@@ -14308,7 +14311,7 @@ snapshots:
       cloudflare: 5.2.0(encoding@0.1.13)
       devtools-protocol: 0.0.1182435
       esbuild: 0.28.2
-      miniflare: 5.20261129.0-beta(@types/node@20.8.10)(utf-8-validate@5.0.10)
+      miniflare: 5.20261129.0-beta(@types/node@20.9.1)(utf-8-validate@5.0.10)
       path-to-regexp: 6.3.0
       undici: 7.30.2
       unenv: 2.0.0-rc.24
