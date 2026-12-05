@@ -1,0 +1,485 @@
+// Needs a throwaway Postgres: run it with scripts/test-integration.sh
+//
+// The collab Worker as it runs in production: no Redis copy of the data, no
+// in-process cache, every read goes to Postgres. The connection is the real
+// one; only the socket and the room around it are stand-ins.
+import { randomBytes } from 'crypto';
+import { bytesToBase64 } from '@stdlib/base64';
+import { encoding } from 'lib0';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+const enabled = process.env.INTEGRATION_TESTS === 'true';
+
+// As wrangler.jsonc sets them for the Worker; put back when the suite is done
+const WORKER_ENV = {
+  DATA_CACHE_BACKEND: 'none',
+  LOCAL_CACHE_BACKEND: 'none',
+};
+const savedEnv = { ...process.env };
+
+describe.skipIf(!enabled)('collab storage', () => {
+  let knex: any;
+  let CollabConnection: typeof import('../src/connection').CollabConnection;
+  let insertPageUpdate: typeof import('../src/data').insertPageUpdate;
+  let withKnex: <T>(fn: () => T) => T;
+  let locker: any;
+
+  const newId = () => randomBytes(16).toString('base64url').slice(0, 21);
+  const bytes = (...values: number[]) => new Uint8Array(values);
+
+  let userId: string;
+  let sessionId: string;
+  let groupId: string;
+
+  async function createPage() {
+    const pageId = newId();
+
+    await knex('pages').insert({
+      id: pageId,
+      group_id: groupId,
+      encrypted_relative_title: Buffer.from([1]),
+      encrypted_absolute_title: Buffer.from([2]),
+      encrypted_symmetric_keyring: Buffer.from([3]),
+    });
+
+    return pageId;
+  }
+
+  async function updatesOf(pageId: string) {
+    const rows = await knex('page_updates')
+      .where('page_id', pageId)
+      .orderBy('index');
+
+    // bigint columns come back as strings
+    return rows.map((row: any) => [
+      Number(row.index),
+      Array.from(row.encrypted_data),
+    ]);
+  }
+
+  function connect(pageId: string, pending: Set<string>) {
+    const listeners = new Map<string, (event: any) => unknown>();
+
+    const room = {
+      pageId,
+      run: (fn: () => unknown) => withKnex(fn),
+      locker: () => locker,
+      removeConnection: vi.fn(),
+      broadcastExcept: vi.fn(),
+      awareness: { add: vi.fn(), list: () => [] },
+      addPendingRequest: (id: string) => pending.add(id),
+      takePendingRequest: (id: string) => pending.delete(id),
+    };
+
+    const socket = {
+      addEventListener: (type: string, listener: any) =>
+        listeners.set(type, listener),
+      send: vi.fn(),
+      close: vi.fn(),
+    };
+
+    const connection = new CollabConnection(
+      room as any,
+      socket as any,
+      sessionId,
+    );
+
+    connection.userId = userId;
+
+    return {
+      room,
+      socket,
+      receive: (message: Uint8Array) =>
+        listeners.get('message')!({ data: message.slice().buffer }),
+    };
+  }
+
+  /** What the client sends back after the server asked it to merge */
+  function response(input: {
+    requestId: Uint8Array;
+    rotate?: { snapshotKeys: [string, number][] };
+    updateIndex: number;
+    update: number[];
+    snapshot?: boolean;
+    snapshotData?: number[];
+  }) {
+    const encoder = encoding.createEncoder();
+
+    encoding.writeVarUint(encoder, 0); // DOC
+    encoding.writeVarUint(encoder, 0); // ALL_UPDATES_UNMERGED_RESPONSE
+    encoding.writeVarUint8Array(encoder, input.requestId);
+
+    encoding.writeUint8(encoder, input.rotate ? 1 : 0);
+
+    if (input.rotate) {
+      encoding.writeVarUint8Array(encoder, bytes(0x11)); // keyring
+      encoding.writeVarUint8Array(encoder, bytes(0x12)); // relative title
+      encoding.writeVarUint8Array(encoder, bytes(0x13)); // absolute title
+      encoding.writeVarUint(encoder, input.rotate.snapshotKeys.length);
+
+      for (const [id, key] of input.rotate.snapshotKeys) {
+        encoding.writeVarString(encoder, id);
+        encoding.writeVarUint8Array(encoder, bytes(key));
+      }
+    }
+
+    encoding.writeVarUint(encoder, input.updateIndex);
+    encoding.writeVarUint8Array(encoder, new Uint8Array(input.update));
+
+    encoding.writeUint8(encoder, input.snapshot ? 1 : 0);
+
+    if (input.snapshot) {
+      encoding.writeVarUint8Array(encoder, bytes(0x51));
+      encoding.writeVarUint8Array(
+        encoder,
+        new Uint8Array(input.snapshotData ?? [0x52]),
+      );
+    }
+
+    return encoding.toUint8Array(encoder);
+  }
+
+  beforeAll(async () => {
+    Object.assign(process.env, WORKER_ENV);
+
+    const [workersKnex, redlock, mod] = await Promise.all([
+      import('@deeplib/workers/knex'),
+      import('@stdlib/redlock'),
+      import('../src/connection'),
+    ]);
+
+    // As the room does: a Knex of its own, used by everything running inside
+    knex = workersKnex.createWorkerKnex();
+    withKnex = (fn) => workersKnex.withKnex(knex, fn);
+
+    locker = new redlock.PostgresLocker(redlock.knexRunner(knex));
+
+    CollabConnection = mod.CollabConnection;
+    const data = await import('../src/data');
+
+    insertPageUpdate = (pageId, encryptedData) =>
+      withKnex(() => data.insertPageUpdate(pageId, encryptedData));
+
+    userId = newId();
+    groupId = newId();
+
+    await knex('users').insert({
+      id: userId,
+      starting_page_id: newId(),
+      personal_group_id: newId(),
+      public_keyring: Buffer.alloc(1),
+      encrypted_private_keyring: Buffer.alloc(1),
+      encrypted_symmetric_keyring: Buffer.alloc(1),
+      encrypted_default_arrow: Buffer.alloc(1),
+      encrypted_default_note: Buffer.alloc(1),
+      encrypted_rehashed_login_hash: Buffer.alloc(1),
+      email_hash: randomBytes(32),
+      encrypted_email: randomBytes(16),
+    });
+
+    // A session that does not exist counts as invalidated
+    sessionId = newId();
+
+    const deviceId = newId();
+
+    await knex('devices').insert({
+      id: deviceId,
+      user_id: userId,
+      hash: randomBytes(32),
+    });
+
+    await knex('sessions').insert({
+      id: sessionId,
+      user_id: userId,
+      device_id: deviceId,
+      expiration_date: new Date(Date.now() + 86400_000),
+      encryption_key: randomBytes(32),
+      refresh_code: newId(),
+    });
+
+    const mainPageId = newId();
+
+    await knex('groups').insert({
+      id: groupId,
+      main_page_id: mainPageId,
+      encrypted_name: Buffer.alloc(1),
+      public_keyring: Buffer.alloc(1),
+      encrypted_private_keyring: Buffer.alloc(1),
+      encrypted_content_keyring: Buffer.alloc(1),
+    });
+  });
+
+  afterAll(async () => {
+    for (const name of Object.keys(WORKER_ENV)) {
+      if (savedEnv[name] == null) {
+        delete process.env[name];
+      } else {
+        process.env[name] = savedEnv[name];
+      }
+    }
+
+    await knex?.destroy();
+  });
+
+  describe('insertPageUpdate', () => {
+    it('numbers updates from 1, in order', async () => {
+      const pageId = await createPage();
+
+      expect(await insertPageUpdate(pageId, bytes(1))).toBe(1);
+      expect(await insertPageUpdate(pageId, bytes(2))).toBe(2);
+      expect(await updatesOf(pageId)).toEqual([
+        [1, [1]],
+        [2, [2]],
+      ]);
+    });
+
+    it('gives parallel writers distinct, gapless indices, and keeps every update', async () => {
+      const pageId = await createPage();
+
+      const indices = await Promise.all(
+        Array.from({ length: 30 }, (_, i) =>
+          insertPageUpdate(pageId, bytes(i)),
+        ),
+      );
+
+      expect([...indices].sort((a, b) => a - b)).toEqual(
+        Array.from({ length: 30 }, (_, i) => i + 1),
+      );
+
+      // Each writer's bytes are stored under the index it was told
+      const stored = new Map(await updatesOf(pageId));
+
+      indices.forEach((index, i) => {
+        expect(stored.get(index)).toEqual([i]);
+      });
+    });
+
+    it('does not mix up pages', async () => {
+      const [a, b] = [await createPage(), await createPage()];
+
+      await insertPageUpdate(a, bytes(1));
+      await insertPageUpdate(a, bytes(2));
+
+      expect(await insertPageUpdate(b, bytes(3))).toBe(1);
+    });
+  });
+
+  describe('the answer to "here are all updates unmerged"', () => {
+    async function setup() {
+      const pageId = await createPage();
+      const pending = new Set<string>();
+      const requestId = bytes(0xaa, 0xbb);
+
+      pending.add(bytesToBase64(requestId));
+
+      for (const value of [1, 2, 3, 4]) {
+        await insertPageUpdate(pageId, bytes(value));
+      }
+
+      // An older snapshot, whose key the client must re-encrypt on rotation
+      const [{ id: oldSnapshotId }] = await knex('page_snapshots')
+        .insert({
+          page_id: pageId,
+          encrypted_symmetric_key: Buffer.from([0x01]),
+          encrypted_data: Buffer.from([0x02]),
+          author_id: userId,
+          type: 'manual',
+        })
+        .returning('id');
+
+      // The editor must be allowed to write
+      await knex('group_members')
+        .insert({
+          user_id: userId,
+          group_id: groupId,
+          role: 'member',
+          encrypted_internal_keyring: Buffer.alloc(1),
+        })
+        .onConflict(['user_id', 'group_id'])
+        .ignore();
+
+      await knex('users').where('id', userId).update({ plan: 'pro' });
+
+      return { pageId, pending, requestId, oldSnapshotId };
+    }
+
+    it('merges: older updates go, the merged one takes the index of the last', async () => {
+      const { pageId, pending, requestId } = await setup();
+      const { receive } = connect(pageId, pending);
+
+      await receive(response({ requestId, updateIndex: 3, update: [9, 9] }));
+
+      // 1..3 are merged into one stored at 3; 4 came later and stays
+      expect(await updatesOf(pageId)).toEqual([
+        [3, [9, 9]],
+        [4, [4]],
+      ]);
+    });
+
+    it('answers a request only once', async () => {
+      const { pageId, pending, requestId } = await setup();
+      const { receive } = connect(pageId, pending);
+
+      await receive(response({ requestId, updateIndex: 3, update: [9] }));
+      await receive(response({ requestId, updateIndex: 4, update: [8] }));
+
+      expect(await updatesOf(pageId)).toEqual([
+        [3, [9]],
+        [4, [4]],
+      ]);
+    });
+
+    it('ignores an answer to a request the server never made', async () => {
+      const { pageId, pending } = await setup();
+      const { receive } = connect(pageId, pending);
+
+      await receive(
+        response({ requestId: bytes(1, 1), updateIndex: 4, update: [7] }),
+      );
+
+      expect((await updatesOf(pageId)).length).toBe(4);
+    });
+
+    it('rotates the page key, the titles and the keys of the old snapshots, together with the merge', async () => {
+      const { pageId, pending, requestId, oldSnapshotId } = await setup();
+      const { receive } = connect(pageId, pending);
+
+      await receive(
+        response({
+          requestId,
+          rotate: { snapshotKeys: [[oldSnapshotId, 0x77]] },
+          updateIndex: 4,
+          update: [9],
+        }),
+      );
+
+      const [page] = await knex('pages').where('id', pageId);
+
+      expect(Array.from(page.encrypted_symmetric_keyring)).toEqual([0x11]);
+      expect(Array.from(page.encrypted_relative_title)).toEqual([0x12]);
+      expect(Array.from(page.encrypted_absolute_title)).toEqual([0x13]);
+
+      const [snapshot] = await knex('page_snapshots').where(
+        'id',
+        oldSnapshotId,
+      );
+
+      expect(Array.from(snapshot.encrypted_symmetric_key)).toEqual([0x77]);
+
+      expect(await updatesOf(pageId)).toEqual([[4, [9]]]);
+    });
+
+    it('creates the periodic snapshot the server asked for', async () => {
+      const { pageId, pending, requestId } = await setup();
+      const { receive } = connect(pageId, pending);
+
+      await receive(
+        response({ requestId, updateIndex: 4, update: [9], snapshot: true }),
+      );
+
+      const periodic = await knex('page_snapshots')
+        .where({ page_id: pageId, type: 'periodic' })
+        .select('author_id', 'encrypted_symmetric_key', 'encrypted_data');
+
+      expect(periodic).toHaveLength(1);
+      expect(periodic[0].author_id).toBe(userId);
+      expect(Array.from(periodic[0].encrypted_symmetric_key)).toEqual([0x51]);
+      expect(Array.from(periodic[0].encrypted_data)).toEqual([0x52]);
+    });
+
+    it('changes nothing when part of it fails: all or nothing', async () => {
+      const { pageId, pending, requestId, oldSnapshotId } = await setup();
+      const { receive } = connect(pageId, pending);
+
+      // The snapshot is written after the key rotation, in the same
+      // transaction. A trigger refuses this one snapshot, and only it.
+      await knex.raw(`
+        CREATE OR REPLACE FUNCTION test_refuse_snapshot() RETURNS trigger AS $$
+        BEGIN
+          IF NEW.encrypted_data = '\\xdead'::bytea THEN
+            RAISE EXCEPTION 'refused for the test';
+          END IF;
+          RETURN NEW;
+        END $$ LANGUAGE plpgsql`);
+      await knex.raw(`
+        CREATE TRIGGER test_refuse_snapshot BEFORE INSERT ON page_snapshots
+        FOR EACH ROW EXECUTE FUNCTION test_refuse_snapshot()`);
+
+      try {
+        const message = response({
+          requestId,
+          rotate: { snapshotKeys: [[oldSnapshotId, 0x77]] },
+          updateIndex: 4,
+          update: [9],
+          snapshot: true,
+          snapshotData: [0xde, 0xad],
+        });
+
+        await receive(message);
+      } finally {
+        await knex.raw('DROP TRIGGER test_refuse_snapshot ON page_snapshots');
+        await knex.raw('DROP FUNCTION test_refuse_snapshot()');
+      }
+
+      // The trigger must have been what stopped it
+      const refused = await knex('page_snapshots').where({
+        page_id: pageId,
+        type: 'periodic',
+      });
+
+      expect(refused).toHaveLength(0);
+
+      const [page] = await knex('pages').where('id', pageId);
+
+      expect(Array.from(page.encrypted_symmetric_keyring)).toEqual([3]);
+      expect(Array.from(page.encrypted_relative_title)).toEqual([1]);
+
+      const [snapshot] = await knex('page_snapshots').where(
+        'id',
+        oldSnapshotId,
+      );
+
+      expect(Array.from(snapshot.encrypted_symmetric_key)).toEqual([1]);
+      expect(await updatesOf(pageId)).toHaveLength(4);
+    });
+  });
+
+  describe('a single update, end to end', () => {
+    it('is stored, acknowledged, and the 100th asks the client to merge', async () => {
+      const pageId = await createPage();
+
+      await knex('group_members')
+        .insert({
+          user_id: userId,
+          group_id: groupId,
+          role: 'member',
+          encrypted_internal_keyring: Buffer.alloc(1),
+        })
+        .onConflict(['user_id', 'group_id'])
+        .ignore();
+
+      await knex('users').where('id', userId).update({ plan: 'pro' });
+
+      const pending = new Set<string>();
+      const { receive, socket } = connect(pageId, pending);
+
+      for (let i = 1; i <= 100; i++) {
+        await receive(bytes(0, 1, i, 1, i % 256));
+      }
+
+      expect((await updatesOf(pageId)).length).toBe(100);
+
+      // Every update was acknowledged with its own id ...
+      const acks = socket.send.mock.calls
+        .map(([m]: [Uint8Array]) => Array.from(m))
+        .filter((m: number[]) => m[0] === 0 && m[1] === 2);
+
+      expect(acks.length).toBe(100);
+
+      // ... and the 100th was followed by the request to merge (type 0)
+      const last = Array.from(socket.send.mock.calls.at(-1)![0] as Uint8Array);
+
+      expect(last.slice(0, 2)).toEqual([0, 0]);
+    });
+  });
+});

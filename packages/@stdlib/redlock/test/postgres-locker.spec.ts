@@ -97,16 +97,17 @@ describe.skipIf(!process.env.INTEGRATION_TESTS)('PostgresLocker', () => {
       extensionThreshold: 150,
     });
 
-    // Longer than the 2000 ms lease: only extensions keep it ours. Extensions
-    // run at half the lease, so a stall must outlast 1000 ms to lose it (a busy
-    // machine running other tests easily stalls for 600).
-    await locker.using(['long'], 2000, async (signal) => {
-      await sleep(2600);
+    // Longer than the 4000 ms lease: only extensions keep it ours. Extensions
+    // run at half the lease, so a stall must outlast 2000 ms to lose it. The
+    // whole suite runs in parallel on a busy machine, and stalls of a second
+    // happen: a 2000 ms lease failed about one run in three.
+    await locker.using(['long'], 4000, async (signal) => {
+      await sleep(4600);
       expect(signal.aborted).toBe(false);
       await expect(
         new PostgresLocker(run, { retryCount: 0 }).using(
           ['long'],
-          2000,
+          4000,
           async () => 1,
         ),
       ).rejects.toThrow(/Could not acquire/);
