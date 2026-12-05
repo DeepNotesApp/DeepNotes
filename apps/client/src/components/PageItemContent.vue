@@ -10,7 +10,15 @@
     />
   </q-item-section>
 
-  <q-item-section>
+  <q-item-section class="page-item-text">
+    <q-item-label
+      v-if="groupFirst"
+      caption
+      lines="1"
+    >
+      {{ groupNameInfo.text }}
+    </q-item-label>
+
     <q-item-label
       class="page-title"
       :class="{
@@ -23,6 +31,7 @@
     </q-item-label>
 
     <q-item-label
+      v-if="!groupFirst"
       caption
       lines="1"
     >
@@ -42,6 +51,8 @@ const props = defineProps<{
   icon: boolean;
   pageId: string;
   prefer: 'relative' | 'absolute';
+  // Put the group name above the page title instead of below
+  groupFirst?: boolean;
 }>();
 
 const realtimeCtx = useRealtimeContext();
@@ -84,7 +95,7 @@ const isEmpty = computed(
 .page-title {
   line-height: 1.3;
 }
-.page-title + :deep(.q-item__label--caption) {
+.page-item-text :deep(.q-item__label--caption) {
   margin-top: 0;
   line-height: 1.3;
 }

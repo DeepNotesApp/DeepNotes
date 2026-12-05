@@ -19,6 +19,7 @@
         :icon="icon"
         :page-id="pageId"
         :prefer="prefer"
+        :group-first="groupFirst"
       />
 
       <slot></slot>
@@ -39,6 +40,7 @@ defineProps<{
   icon: boolean;
   pageId: string;
   prefer: 'relative' | 'absolute';
+  groupFirst?: boolean;
 }>();
 </script>
 
