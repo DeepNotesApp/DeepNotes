@@ -34,8 +34,8 @@ export const PLANS: Plan[] = [
   {
     id: 'pro',
     title: 'Pro',
-    monthlyPrice: 4.99,
-    yearlyPrice: 3.99,
+    monthlyPrice: 5,
+    yearlyPrice: 4,
     previous: 'Basic',
     features: [
       { icon: 'mdi-note', text: 'Unlimited pages' },
