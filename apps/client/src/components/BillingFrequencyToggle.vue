@@ -57,6 +57,7 @@ const OPTIONS = [
   justify-content: center;
   position: relative;
   height: 32px;
+  min-width: 110px;
   padding: 0 14px;
   border: 0;
   border-radius: var(--radius);
