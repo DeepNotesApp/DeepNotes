@@ -72,7 +72,11 @@ export const optionalSecretNamesByPiece = {
     'TURNSTILE_SECRET_KEY',
   ],
   realtime: ['USER_EMAIL_ENCRYPTION_KEY_FALLBACK'],
-  scheduler: ['USER_EMAIL_ENCRYPTION_KEY_FALLBACK', 'SES_CONFIGURATION_SET'],
+  scheduler: [
+    'USER_EMAIL_ENCRYPTION_KEY_FALLBACK',
+    'SES_CONFIGURATION_SET',
+    'FEEDBACK_DIGEST_TO',
+  ],
   // Built into the client, not sent to a Worker; listed so that .env.prod has it
   client: ['TURNSTILE_SITE_KEY'],
 };
