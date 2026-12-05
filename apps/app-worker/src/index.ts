@@ -8,7 +8,7 @@ import sodium from 'libsodium-wrappers-sumo';
 import {
   isSignatureError,
   webhook as stripeWebhook,
-} from 'src/fastify/stripe-webhook';
+} from 'src/stripe-webhook';
 import { buildContext } from 'src/trpc/build-context';
 import { appRouter } from 'src/trpc/router';
 import { getClientIp } from 'src/utils/client-ip';

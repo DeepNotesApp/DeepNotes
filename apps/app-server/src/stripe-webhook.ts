@@ -1,34 +1,6 @@
-import { TRPCError } from '@trpc/server';
-import type Fastify from 'fastify';
 import type { dataAbstraction } from 'src/data/data-abstraction';
 import type { Context } from 'src/trpc/build-context';
 import Stripe from 'stripe';
-
-export function registerStripeWebhook(fastify: ReturnType<typeof Fastify>) {
-  fastify.post('/stripe/webhook', {
-    config: {
-      rawBody: true,
-    },
-
-    handler: async (req, res) => {
-      // Imported here: it pulls in the Node-only connections, which the Worker
-      // (that uses `webhook` alone) can't have
-      const { createContext } = await import('src/trpc/context');
-
-      const ctx = createContext({ req, res });
-
-      try {
-        return await webhook({ ctx });
-      } catch (error) {
-        if (isSignatureError(error)) {
-          return res.status(400).send('Invalid signature.');
-        }
-
-        throw error;
-      }
-    },
-  });
-}
 
 // Workers have no Node `crypto`, so the signature is checked with SubtleCrypto
 // (which Node has too, so one code path serves both)
@@ -73,14 +45,18 @@ async function getUserIdFromEvent(input: {
     'user-id',
   );
 
+  // Not one of ours (another product on the same Stripe account, or an account
+  // that was deleted). Answering with an error would make Stripe send the same
+  // event again for days, so it is acknowledged and logged instead. A customer
+  // is always saved before its checkout starts, so a real purchase is never
+  // here "too early".
   if (userId == null) {
-    throw new TRPCError({
-      code: 'NOT_FOUND',
-      message: 'User not found.',
-    });
+    console.warn(
+      `Stripe event ${input.event.id} (${input.event.type}) is about an unknown customer; ignored.`,
+    );
   }
 
-  return userId;
+  return userId ?? null;
 }
 
 async function customerSubscriptionUpdated(input: {
@@ -89,22 +65,21 @@ async function customerSubscriptionUpdated(input: {
 }) {
   const subscription = input.event.data.object as Stripe.Subscription;
 
-  // Ignore cancelation-related updates
+  // Scheduling or undoing a cancelation changes `cancel_at` and not `status`,
+  // so it never gets here. `previous_attributes` is missing from some events.
+  const previous = input.event.data.previous_attributes ?? {};
 
-  if ('cancel_at' in (input.event.data.previous_attributes as any)) {
-    return;
-  }
-
-  if (
-    'status' in (input.event.data.previous_attributes as any) &&
-    subscription.status === 'active'
-  ) {
+  if ('status' in previous && subscription.status === 'active') {
     // Handle a new subscription
 
     const userId = await getUserIdFromEvent({
       event: input.event,
       dataAbstraction: input.dataAbstraction,
     });
+
+    if (userId == null) {
+      return;
+    }
 
     await input.dataAbstraction.patch('user', userId, {
       plan: 'pro',
@@ -130,6 +105,10 @@ async function customerSubscriptionDeleted(input: {
     event: input.event,
     dataAbstraction: input.dataAbstraction,
   });
+
+  if (userId == null) {
+    return;
+  }
 
   await input.dataAbstraction.patch('user', userId, {
     plan: 'basic',

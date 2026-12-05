@@ -36,7 +36,7 @@ Schema: SQL files in `packages/@deeplib/data/migrations/` (`pnpm db:migrate`). T
 Session secrets (`ACCESS_SECRET`, `REFRESH_SECRET`), email pepper (`USER_EMAIL_ENCRYPTION_KEY`, `USER_EMAIL_SECRET`), and the other `*_ENCRYPTION_KEY`s. Losing the encryption keys makes the data they protect unreadable; rotating the email key has a documented fallback procedure. Never commit values; `template.env` lists names.
 
 ## Gaps
-- `apps/app-server/src/fastify/stripe-webhook.ts` and other Fastify remnants still sit in the library next to Worker code.
+- Fastify remnants (types only) still sit in the `apps/app-server` WebSocket handlers next to Worker code.
 - Durable Objects with open sockets do not hibernate, so they are billed for their open time.
 
 ## Source
