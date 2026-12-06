@@ -17,6 +17,9 @@ import type { PageNote } from './note';
 export interface IDraggingReact {
   active: boolean;
 
+  /** The notes being dragged. */
+  noteIds: Record<string, boolean>;
+
   dropRegionId?: string;
   dropIndex?: number;
 }
@@ -39,6 +42,7 @@ export class NoteDragging {
 
     this.react = refProp<IDraggingReact>(this, 'react', {
       active: false,
+      noteIds: {},
     });
   }
 
@@ -60,7 +64,7 @@ export class NoteDragging {
       return;
     }
 
-    this.react = { active: false };
+    this.react = { active: false, noteIds: {} };
 
     this.initialPointerPos = this.page.pos.eventToClient(params.event);
 
@@ -89,7 +93,7 @@ export class NoteDragging {
     // Update note dragging states
 
     for (const selectedNote of this.page.selection.notes) {
-      selectedNote.react.dragging = selectedNote.react.collab.movable;
+      this.react.noteIds[selectedNote.id] = selectedNote.react.collab.movable;
 
       if (!selectedNote.react.dragging) {
         this.page.selection.remove(selectedNote);
@@ -252,9 +256,7 @@ export class NoteDragging {
 
     this.react.active = false;
 
-    for (const selectedNote of this.page.selection.notes) {
-      selectedNote.react.dragging = false;
-    }
+    this.react.noteIds = {};
   };
 
   cancel = () => {

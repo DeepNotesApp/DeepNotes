@@ -31,8 +31,7 @@ export function isPageReadOnly(input: PageReadOnlyInput): boolean {
   }
 
   const canEdit =
-    input.role != null &&
-    !!rolesMap()[input.role]?.permissions.editGroupPages;
+    input.role != null && !!rolesMap()[input.role]?.permissions.editGroupPages;
 
   return !canEdit || (input.userPlan !== 'pro' && !input.pageIsFree);
 }

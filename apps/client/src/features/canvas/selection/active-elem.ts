@@ -57,18 +57,12 @@ export class PageActiveElem {
       (elem as PageNote).bringToTop();
     }
 
-    if (this.react.value != null) {
-      this.react.value.react.active = false;
-    }
-
     this.react.id = elem?.id;
     this.react.type = elem?.type;
 
     if (elem == null) {
       return;
     }
-
-    elem.react.active = true;
 
     if (!elem.react.selected) {
       this.page.selection.add(elem);

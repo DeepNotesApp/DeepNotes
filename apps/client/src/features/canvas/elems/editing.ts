@@ -61,8 +61,6 @@ export class PageEditing {
       return;
     }
 
-    elem.react.editing = true;
-
     this.react.elemId = elem.id;
 
     if (elem.type === 'note') {
@@ -97,8 +95,6 @@ export class PageEditing {
 
       editor.setEditable(false);
     }
-
-    this.react.elem.react.editing = false;
 
     this.react.elemId = null;
   }

@@ -29,6 +29,7 @@ import type { NoteDragging } from './notes/dragging';
 import type { NoteDropping } from './notes/dropping';
 import type { PageNotes } from './notes/notes';
 import type { NoteResizing } from './notes/resizing';
+import { isPageReadOnly } from './page-permissions';
 import type { IPageRegion, IRegionReact } from './regions/region';
 import { getIslandRegions } from './regions/region';
 import { getIslandRoot } from './regions/region';
@@ -39,7 +40,6 @@ import type { PageActiveRegion } from './selection/active-region';
 import type { PageBoxSelection } from './selection/box-selection';
 import type { PageClickSelection } from './selection/click-selection';
 import type { PageSelection } from './selection/selection';
-import { isPageReadOnly } from './page-permissions';
 import type { PagePos } from './space/pos';
 import type { PageRects } from './space/rects';
 import type { PageSizes } from './space/sizes';
@@ -210,7 +210,8 @@ export class Page implements IPageRegion {
             this.react.groupId,
             'permanent-deletion-date',
           ),
-          userPlan: userId == null ? undefined : ctx.hget('user', userId, 'plan'),
+          userPlan:
+            userId == null ? undefined : ctx.hget('user', userId, 'plan'),
           pageIsFree: ctx.hget('page', this.id, 'free'),
           role:
             userId == null

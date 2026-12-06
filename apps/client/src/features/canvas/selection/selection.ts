@@ -113,7 +113,6 @@ export class PageSelection {
           this.clear(elem.react.region);
         }
 
-        elem.react.selected = true;
         this.react[`${elem.type}Set`][elem.id] = true;
 
         if (elem.type === 'note') {
@@ -133,7 +132,6 @@ export class PageSelection {
           continue;
         }
 
-        elem.react.selected = false;
         delete this.react[`${elem.type}Set`][elem.id];
 
         if (elem.react.active) {

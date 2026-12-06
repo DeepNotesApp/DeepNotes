@@ -1,8 +1,8 @@
 // The realtime client and the page system pull in most of the app (crypto,
 // serialization...). They are created here, through dynamic imports, so a
 // visitor who only reads the public pages never downloads them.
-import { route } from 'src/core/helpers';
 import { appRuntime } from 'src/core/app-runtime-state';
+import { route } from 'src/core/helpers';
 import { clientServices } from 'src/core/services';
 
 export async function initAppRuntime() {

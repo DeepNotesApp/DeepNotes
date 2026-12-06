@@ -3,6 +3,7 @@ import { Rect } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
 import type { Editor } from '@tiptap/vue-3';
 import { mainLogger } from 'src/boot/logger.client';
+import { wrapSlim } from 'src/features/pages/slim';
 import { resolveNoteLinkUrl } from 'src/shared/utils/link-url';
 import type {
   ComputedRef,
@@ -21,6 +22,7 @@ import type { PageRegion } from '../regions/region';
 import type { IPageRegion, IRegionReact } from '../regions/region';
 import { getIslandRegions, getIslandRoot } from '../regions/region';
 import type { INoteCollabComplete } from './note-collab';
+import { INoteCollabDefault } from './note-collab';
 import type {
   NoteSection,
   NoteSectionsEnabled,
@@ -45,6 +47,7 @@ import {
   widthSelf,
   widthTargetCSS,
 } from './note-layout';
+import type { NoteResizeState } from './resizing';
 
 export type { NoteSection, NoteSide, NoteSizeProp } from './note-layout';
 
@@ -74,18 +77,9 @@ export interface INoteReact extends IRegionReact, IElemReact {
 
   rootNote: ComputedRef<PageNote>;
 
-  dragging: boolean;
-  resizing?: {
-    active?: boolean;
-
-    oldWorldRect: Rect;
-    newWorldRect: Rect;
-
-    section?: NoteSection;
-
-    oldResizeRect: Rect;
-    newResizeRect: Rect;
-  };
+  /** Derived from the drag and resize gestures, which own that state. */
+  dragging: ComputedRef<boolean>;
+  resizing: ComputedRef<NoteResizeState | undefined>;
 
   head: INoteTextSectionReact;
   body: INoteTextSectionReact;
@@ -139,10 +133,16 @@ export interface INoteReact extends IRegionReact, IElemReact {
   loaded: boolean;
 }
 
-export class PageNote extends PageElem() implements IPageRegion {
+export class PageNote extends PageElem implements IPageRegion {
   readonly type = 'note';
 
   declare readonly react: UnwrapNestedRefs<INoteReact>;
+
+  protected _readCollab() {
+    const collab = this.page.notes.react.collab[this.id];
+
+    return collab == null ? undefined : wrapSlim(collab, INoteCollabDefault());
+  }
 
   readonly incomingArrowIds = new Set<string>();
   readonly outgoingArrowIds = new Set<string>();
@@ -277,7 +277,8 @@ export class PageNote extends PageElem() implements IPageRegion {
         }
       }),
 
-      dragging: false,
+      dragging: computed(() => !!this.page.dragging.react.noteIds[this.id]),
+      resizing: computed(() => this.page.resizing.react.states[this.id]),
 
       head: {
         editor: shallowRef(null),

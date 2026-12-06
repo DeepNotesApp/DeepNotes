@@ -94,7 +94,7 @@ export const factories = once(() => ({
 
   PageArrows: makeFactory(PageArrows),
   PageArrowCreation: makeFactory(PageArrowCreation),
-  PageArrow: makeFactory(PageArrow()),
+  PageArrow: makeFactory(PageArrow),
 }));
 
 export type Factories = ReturnType<typeof factories>;
