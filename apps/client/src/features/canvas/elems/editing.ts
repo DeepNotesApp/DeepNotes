@@ -2,6 +2,7 @@ import type { MarkName, NodeName } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import type { ChainedCommands, Editor } from '@tiptap/vue-3';
 import { every } from 'lodash';
+import type { PagesEnv } from 'src/features/pages/pages-env';
 import { unsetNode } from 'src/features/text-editor/utils';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, nextTick, reactive } from 'vue';
@@ -14,8 +15,11 @@ import type { Page } from '../page';
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<
   Page,
-  'app' | 'arrows' | 'collab' | 'notes' | 'readOnly' | 'selection'
+  'arrows' | 'collab' | 'notes' | 'readOnly' | 'selection'
 >;
+
+/** What this needs from the app around the page. */
+type Env = Pick<PagesEnv, 'tiptap'>;
 
 export interface IEditingReact {
   elemId: string | null;
@@ -28,11 +32,13 @@ export interface IEditingReact {
 
 export class PageEditing {
   readonly page: PageDeps;
+  readonly env: Env;
 
   readonly react: UnwrapNestedRefs<IEditingReact>;
 
-  constructor(input: { page: PageDeps }) {
+  constructor(input: { page: PageDeps; env: Env }) {
     this.page = input.page;
+    this.env = input.env;
 
     this.react = reactive({
       elemId: null,
@@ -129,7 +135,7 @@ export class PageEditing {
     if (
       every(this.page.selection.elems, (elem) =>
         every(elem.react.editors, (editor) =>
-          this.page.app.env.tiptap().isMarkActive(editor.state, name),
+          this.env.tiptap().isMarkActive(editor.state, name),
         ),
       )
     ) {
@@ -142,12 +148,12 @@ export class PageEditing {
     if (
       every(this.page.selection.elems, (elem) =>
         every(elem.react.editors, (editor) =>
-          this.page.app.env.tiptap().isNodeActive(editor.state, name, attribs),
+          this.env.tiptap().isNodeActive(editor.state, name, attribs),
         ),
       )
     ) {
       this.format((chain, editor) =>
-        unsetNode(this.page.app.env.tiptap(), editor, chain, name, attribs),
+        unsetNode(this.env.tiptap(), editor, chain, name, attribs),
       );
     } else {
       this.format((chain) => chain.setNode(name, attribs));

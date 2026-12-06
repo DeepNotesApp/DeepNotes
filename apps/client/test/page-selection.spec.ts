@@ -102,7 +102,7 @@ describe('deleting, on a real page', () => {
     page.selection.set(a, c);
     page.deleting.perform();
 
-    expect(page.react.notes.map((n) => n.id)).toEqual([b.id]);
+    expect(page.root.react.notes.map((n) => n.id)).toEqual([b.id]);
     expect(page.collab.store.notes[a.id]).toBeUndefined();
     expect(page.selection.noteIds).toEqual([]);
     expect(page.activeElem.value).toBeNull();
@@ -118,7 +118,7 @@ describe('deleting, on a real page', () => {
 
     expect(page.collab.store.arrows[first.arrow.id]).toBeUndefined();
     expect(page.collab.store.arrows[second.arrow.id]).toBeDefined();
-    expect(page.react.notes.map((n) => n.id).sort()).toEqual(
+    expect(page.root.react.notes.map((n) => n.id).sort()).toEqual(
       [first.target.id, second.source.id, second.target.id].sort(),
     );
   });
@@ -131,7 +131,7 @@ describe('deleting, on a real page', () => {
     page.deleting.perform();
 
     expect(page.collab.store.arrows[arrow.id]).toBeUndefined();
-    expect(page.react.notes.map((n) => n.id)).toEqual([source.id, target.id]);
+    expect(page.root.react.notes.map((n) => n.id)).toEqual([source.id, target.id]);
   });
 
   it('does nothing on a read-only page', () => {

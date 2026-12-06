@@ -1,11 +1,11 @@
 <template>
   <q-menu
     :target="false"
-    v-model="pages.react.tableContextMenu"
+    v-model="ui.tableContextMenu"
     style="visibility: visible"
     :style="{
-      left: `${pages.react.tableContextMenuPos.x}px`,
-      top: `${pages.react.tableContextMenuPos.y}px`,
+      left: `${ui.tableContextMenuPos.x}px`,
+      top: `${ui.tableContextMenuPos.y}px`,
     }"
   >
     <q-list>
@@ -177,11 +177,13 @@
 
 <script setup lang="ts">
 import type { ChainedCommands } from '@tiptap/vue-3';
+import { uiStore } from 'src/core/stores';
 import { usePages } from 'src/features/pages/use-pages';
 import QMenuHover from 'src/shared/components/QMenuHover.vue';
 import { computed } from 'vue';
 
 const pages = usePages();
+const ui = uiStore();
 
 const page = computed(() => pages.page);
 

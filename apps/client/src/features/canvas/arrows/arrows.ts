@@ -7,7 +7,10 @@ import type { Page } from '../page';
 import type { IArrowCollabOutput } from './arrow';
 import type { PageArrow } from './arrow';
 
-type ArrowArgs = Omit<ConstructorParameters<typeof PageArrow>[0], 'page'>;
+type ArrowArgs = Omit<
+  ConstructorParameters<typeof PageArrow>[0],
+  'page' | 'env'
+>;
 
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<Page, 'collab'>;

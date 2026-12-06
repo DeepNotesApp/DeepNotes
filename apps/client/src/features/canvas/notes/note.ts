@@ -16,6 +16,7 @@ import { computed, shallowRef } from 'vue';
 import type { PageArrow } from '../arrows/arrow';
 import { colorNameToColorHex } from '../colors';
 import type { IElemReact } from '../elems/elem';
+import type { ElemEnv } from '../elems/elem';
 import { PageElem } from '../elems/elem';
 import type { Page } from '../page';
 import type { PageRegion } from '../regions/region';
@@ -154,7 +155,7 @@ export class PageNote extends PageElem implements IPageRegion {
   }
 
   getContainerClientRect() {
-    const frameElem = document.querySelector(
+    const frameElem = this.env.dom.query(
       `#note-${this.id} .note-container-frame`,
     );
 
@@ -233,6 +234,7 @@ export class PageNote extends PageElem implements IPageRegion {
 
   constructor(args: {
     page: Page;
+    env: ElemEnv;
     id: string;
     index: number;
     collab?: INoteCollabComplete;
@@ -476,18 +478,29 @@ export class PageNote extends PageElem implements IPageRegion {
     }
   }
 
+  // What the views measure, handed over here rather than written into the state
+
+  /** The size of the note's frame as drawn, in world units. */
+  reportSize(size: Vec2) {
+    this.react.size = size;
+  }
+  /** Where the note sits in the list that holds it, as drawn. */
+  reportOffsetInList(offset: Vec2) {
+    this.react.offsetInList = offset;
+  }
+
   getElem(part: string | null): HTMLElement | null {
     if (part == null) {
-      return document.querySelector(`#note-${this.id}`);
+      return this.env.dom.query(`#note-${this.id}`);
     } else {
-      return document.querySelector(`#note-${this.id} .${part}`);
+      return this.env.dom.query(`#note-${this.id} .${part}`);
     }
   }
   getElems(part: string | null): HTMLElement[] {
     if (part == null) {
-      return Array.from(document.querySelectorAll(`#note-${this.id}`));
+      return this.env.dom.queryAll(`#note-${this.id}`);
     } else {
-      return Array.from(document.querySelectorAll(`#note-${this.id} .${part}`));
+      return this.env.dom.queryAll(`#note-${this.id} .${part}`);
     }
   }
 

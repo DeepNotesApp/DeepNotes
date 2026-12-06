@@ -44,7 +44,7 @@
 
         <template #label>
           <TutorialTooltip
-            v-if="pages.react.isNewUser && pages.react.tutorialStep === 4"
+            v-if="tutorial.isNewUser && tutorial.step === 4"
             ref="newPageTooltip"
             pos="bottom"
           >
@@ -85,14 +85,14 @@
                 selectedNote.react.collab.body.enabled = value;
               });
 
-              if (pages.react.tutorialStep === 1) {
-                pages.react.tutorialStep++;
+              if (tutorial.step === 1) {
+                tutorial.step++;
               }
             }
           "
         >
           <TutorialTooltip
-            v-if="pages.react.isNewUser && pages.react.tutorialStep === 1"
+            v-if="tutorial.isNewUser && tutorial.step === 1"
             ref="bodyTooltip"
             pos="bottom"
           >
@@ -406,14 +406,14 @@
                 selectedNote.react.collab.collapsing.enabled = value;
               });
 
-              if (pages.react.tutorialStep === 2) {
-                pages.react.tutorialStep++;
+              if (tutorial.step === 2) {
+                tutorial.step++;
               }
             }
           "
         >
           <TutorialTooltip
-            v-if="pages.react.isNewUser && pages.react.tutorialStep === 2"
+            v-if="tutorial.isNewUser && tutorial.step === 2"
             ref="collapsibleTooltip"
             pos="bottom"
           >
@@ -532,6 +532,7 @@
 import { setClipboardText } from '@stdlib/misc';
 import { useIntervalFn } from '@vueuse/core';
 import { appRuntime } from 'src/core/app-runtime-state';
+import { tutorialStore } from 'src/core/stores';
 import { toColorName } from 'src/features/canvas/colors';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
@@ -556,6 +557,7 @@ import { setAsDefault } from './set-default-note';
 import { useNewPageFromNote } from './use-new-page-from-note';
 
 const pages = usePages();
+const tutorial = tutorialStore();
 
 const page = inject<Ref<Page>>('page')!;
 
@@ -572,7 +574,7 @@ const bodyTooltip = ref<InstanceType<typeof TutorialTooltip>>();
 const collapsibleTooltip = ref<InstanceType<typeof TutorialTooltip>>();
 
 useIntervalFn(() => {
-  if (pages.react.isNewUser) {
+  if (tutorial.isNewUser) {
     newPageTooltip.value?.updatePosition();
     bodyTooltip.value?.updatePosition();
     collapsibleTooltip.value?.updatePosition();

@@ -7,7 +7,7 @@
     <DisplayScreens />
 
     <DOMDisplay
-      :region="page"
+      :region="page.root"
       class="display-overlay"
       style="text-align: center"
       :data-page-id="page.id"

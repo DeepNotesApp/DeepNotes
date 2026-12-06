@@ -133,6 +133,42 @@ module.exports = {
         ],
       },
     },
+    {
+      // The page editor's model reaches nothing outside itself: the stores,
+      // the router helpers, the tRPC client and the computed graph come in
+      // through `app.env` (src/features/pages/pages-env.ts). The websocket is
+      // the adapter that env creates, so it is the one file that may.
+      files: [
+        'src/features/canvas/*.ts',
+        'src/features/canvas/{notes,arrows,regions,selection,camera,space,elems,collab}/**/*.ts',
+      ],
+      excludedFiles: ['src/features/canvas/collab/websocket.ts'],
+      rules: {
+        '@typescript-eslint/no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              serverPattern,
+              {
+                group: [
+                  'src/core/app-runtime-state',
+                  'src/core/user-session',
+                  'src/core/app-storages',
+                  'src/core/stores',
+                  'src/core/helpers',
+                  'src/core/trpc',
+                  'src/core/computed/*',
+                  'src/stores/*',
+                ],
+                allowTypeImports: true,
+                message:
+                  'Ask `env` (src/features/pages/pages-env.ts): pass it to the class, and bind it in src/core/app-runtime.ts.',
+              },
+            ],
+          },
+        ],
+      },
+    },
   ],
 
   // add your custom rules here

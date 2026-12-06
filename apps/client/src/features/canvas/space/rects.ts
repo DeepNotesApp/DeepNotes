@@ -1,5 +1,6 @@
 import { Rect } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
+import type { PagesEnv } from 'src/features/pages/pages-env';
 
 import type { Page } from '../page';
 import { getDisplayRect } from './display';
@@ -7,11 +8,16 @@ import { getDisplayRect } from './display';
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<Page, 'pos'>;
 
+/** What this needs from the app around the page. */
+type Env = Pick<PagesEnv, 'dom'>;
+
 export class PageRects {
   readonly page: PageDeps;
+  readonly env: Env;
 
-  constructor(input: { page: PageDeps }) {
+  constructor(input: { page: PageDeps; env: Env }) {
     this.page = input.page;
+    this.env = input.env;
   }
 
   get pos() {
@@ -19,7 +25,7 @@ export class PageRects {
   }
 
   fromDisplay() {
-    return getDisplayRect();
+    return getDisplayRect(this.env.dom);
   }
   fromDOM(domRect: DOMRect) {
     return new Rect(

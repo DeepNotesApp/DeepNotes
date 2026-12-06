@@ -9,7 +9,7 @@
     <DisplayGrid />
 
     <div
-      v-if="uiStore().loggedIn && page.react.notes.length === 0"
+      v-if="uiStore().loggedIn && page.root.react.notes.length === 0"
       style="
         position: absolute;
         top: 0;
@@ -44,10 +44,10 @@ function onLeftPointerDown(event: PointerEvent) {
   page.editing.stop();
 
   if (!isCtrlDown(event) && !event.shiftKey && !appRuntime.mobileAltKey) {
-    page.selection.clear(page);
+    page.selection.clear(page.root);
   }
 
-  page.boxSelection.start(event, page);
+  page.boxSelection.start(event, page.root);
 
   page.fixDisplay();
 }
@@ -60,7 +60,7 @@ async function onLeftClick(event: MouseEvent) {
     const worldPos = page.pos.clientToWorld(clientPos);
 
     await page.creation.create({
-      region: page,
+      region: page.root,
       worldPos,
     });
   }

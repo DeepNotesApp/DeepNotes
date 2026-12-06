@@ -27,16 +27,14 @@
 
       <div style="display: flex">
         <a
-          v-if="pages.react.tutorialStep > 1"
+          v-if="tutorial.step > 1"
           href="javascript:undefined"
           style="
             color: var(--primary-foreground);
             text-decoration: underline;
             font-size: 12px;
           "
-          @click="
-            pages.react.tutorialStep = Math.max(1, pages.react.tutorialStep - 1)
-          "
+          @click="tutorial.step = Math.max(1, tutorial.step - 1)"
         >
           Previous
         </a>
@@ -50,7 +48,7 @@
             text-decoration: underline;
             font-size: 12px;
           "
-          @click="pages.react.tutorialStep++"
+          @click="tutorial.step++"
         >
           Next
         </a>
@@ -66,14 +64,14 @@
 
 <script setup lang="ts">
 import { QMenu } from 'quasar';
-import { usePages } from 'src/features/pages/use-pages';
+import { tutorialStore } from 'src/core/stores';
 import Gap from 'src/shared/components/Gap.vue';
 import Indicator from 'src/shared/components/Indicator.vue';
 import type { CSSPosition } from 'src/shared/utils/position';
 import { flipPos, posToBasis } from 'src/shared/utils/position';
 import { computed, ref } from 'vue';
 
-const pages = usePages();
+const tutorial = tutorialStore();
 
 const props = defineProps<{
   pos: CSSPosition;

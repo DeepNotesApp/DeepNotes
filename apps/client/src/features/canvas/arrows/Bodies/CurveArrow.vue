@@ -45,8 +45,10 @@ watchEffect(async () => {
     return;
   }
 
-  arrow.react.centerPos = new Vec2(
-    bodyElem.value.getPointAtLength(bodyElem.value.getTotalLength() / 2),
+  arrow.reportCenterPos(
+    new Vec2(
+      bodyElem.value.getPointAtLength(bodyElem.value.getTotalLength() / 2),
+    ),
   );
 });
 

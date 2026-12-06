@@ -10,7 +10,7 @@ import { handleError } from 'src/shared/utils/misc';
 // Saves the active note as the user's default style for new notes
 export async function setAsDefault(pages: Pages) {
   try {
-    const serialObject = pages.serialization.serialize({
+    const serialObject = pages.page.serialization.serialize({
       notes: [pages.page.activeElem.value as PageNote],
       arrows: [],
     });

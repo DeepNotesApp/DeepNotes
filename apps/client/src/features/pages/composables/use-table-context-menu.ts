@@ -1,9 +1,8 @@
-import { Vec2 } from '@stdlib/misc';
 import { useEventListener } from '@vueuse/core';
 import { mainLogger } from 'src/boot/logger.client';
-import type { Pages } from 'src/features/pages/pages';
+import { uiStore } from 'src/core/stores';
 
-export function useTableContextMenu(pages: Pages) {
+export function useTableContextMenu() {
   useEventListener('contextmenu', (event) => {
     let elem = event.target as HTMLElement | null;
 
@@ -17,11 +16,11 @@ export function useTableContextMenu(pages: Pages) {
 
         event.preventDefault();
 
-        pages.react.tableContextMenu = true;
-        pages.react.tableContextMenuPos = new Vec2(
-          Math.min(event.clientX, document.body.clientWidth - 400),
-          Math.min(event.clientY, document.body.clientHeight - 192),
-        );
+        uiStore().tableContextMenu = true;
+        uiStore().tableContextMenuPos = {
+          x: Math.min(event.clientX, document.body.clientWidth - 400),
+          y: Math.min(event.clientY, document.body.clientHeight - 192),
+        };
 
         return;
       }
@@ -29,6 +28,6 @@ export function useTableContextMenu(pages: Pages) {
       elem = elem.parentElement;
     }
 
-    pages.react.tableContextMenu = false;
+    uiStore().tableContextMenu = false;
   });
 }

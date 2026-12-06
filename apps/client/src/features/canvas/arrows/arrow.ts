@@ -1,10 +1,8 @@
-import { lightenByRatio } from '@stdlib/color';
 import type { Rect } from '@stdlib/misc';
 import { getClosestPathPointPercent, listenPointerEvents } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
 import { Y } from '@syncedstore/core';
 import type { Editor } from '@tiptap/vue-3';
-import Color from 'color';
 import { once } from 'lodash';
 import { mainLogger } from 'src/boot/logger.client';
 import { wrapSlim } from 'src/features/pages/slim';
@@ -12,8 +10,9 @@ import type { ComputedRef, ShallowRef, UnwrapNestedRefs } from 'vue';
 import { computed, shallowRef } from 'vue';
 import { z } from 'zod';
 
-import { colorNameToColorHex } from '../colors';
+import { arrowShade, arrowShades, colorNameToColorHex } from '../colors';
 import type { IElemReact } from '../elems/elem';
+import type { ElemEnv } from '../elems/elem';
 import { IElemCollab, PageElem } from '../elems/elem';
 import type { PageNote } from '../notes/note';
 import type { Page } from '../page';
@@ -187,6 +186,7 @@ export class PageArrow extends PageElem {
 
   constructor(args: {
     page: Page;
+    env: ElemEnv;
     id: string;
     index: number;
     collab?: IArrowCollabOutput;
@@ -297,21 +297,14 @@ export class PageArrow extends PageElem {
         base: computed(() =>
           colorNameToColorHex('arrows', this.react.collab.color),
         ),
-        light: computed(() =>
-          lightenByRatio(new Color(this.react.color.base), 0.3).hex(),
+        light: computed(() => arrowShades(this.react.color.base).light),
+        highlight: computed(() => arrowShades(this.react.color.base).highlight),
+        final: computed(() =>
+          arrowShade(arrowShades(this.react.color.base), {
+            active: this.react.active,
+            selected: this.react.selected,
+          }),
         ),
-        highlight: computed(() =>
-          lightenByRatio(new Color(this.react.color.base), 0.6).hex(),
-        ),
-        final: computed(() => {
-          if (this.react.active) {
-            return this.react.color.highlight;
-          } else if (this.react.selected) {
-            return this.react.color.light;
-          } else {
-            return this.react.color.base;
-          }
-        }),
       },
 
       editor: shallowRef(null),
@@ -368,8 +361,15 @@ export class PageArrow extends PageElem {
     });
   }
 
+  /** The middle of the arrow's body as drawn, where its label goes. */
+  reportCenterPos(pos: Vec2) {
+    this.react.centerPos = pos;
+  }
+
   getHitboxElem(): SVGPathElement | null {
-    return document.querySelector(`#arrow-${this.id} > .arrow-hitbox`);
+    return this.env.dom.query<SVGPathElement>(
+      `#arrow-${this.id} > .arrow-hitbox`,
+    );
   }
 
   getClientRect() {
@@ -414,9 +414,7 @@ export class PageArrow extends PageElem {
       return;
     }
 
-    const path = document.querySelector(
-      `#arrow-${this.id} .arrow`,
-    ) as SVGPathElement;
+    const path = this.env.dom.query<SVGPathElement>(`#arrow-${this.id} .arrow`);
 
     if (path == null) {
       return;

@@ -1,10 +1,10 @@
-import { isNanoID, Vec2 } from '@stdlib/misc';
+import { isNanoID } from '@stdlib/misc';
 import { pull } from 'lodash';
 import { unpack } from 'msgpackr';
 import { mainLogger } from 'src/boot/logger.client';
 import { router } from 'src/core/helpers';
 import { pagesStore } from 'src/core/stores';
-import { authStore } from 'src/core/stores';
+import { authStore, tutorialStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { bumpPage } from 'src/features/pages/api/bump';
 import { multiModePath } from 'src/shared/utils/misc';
@@ -17,7 +17,6 @@ import type {
   ISerialArrowInput,
   ISerialObjectInput,
 } from '../canvas/serialization';
-import { Serialization } from '../canvas/serialization';
 import { PageCache } from './page-cache';
 import type { PagesEnv } from './pages-env';
 
@@ -34,17 +33,10 @@ export interface IAppReact {
   pageId: ComputedRef<string | undefined>;
   pageIndex: ComputedRef<number>;
 
-  tableContextMenu: boolean;
-  tableContextMenuPos: Vec2;
-
-  isNewUser: boolean;
-  tutorialStep: number;
-
   loaded?: boolean;
 }
 
 export class Pages {
-  readonly serialization: Serialization;
   readonly pageCache: PageCache;
 
   readonly react: UnwrapNestedRefs<IAppReact>;
@@ -67,7 +59,6 @@ export class Pages {
   constructor(input: { env: PagesEnv }) {
     this.env = input.env;
 
-    this.serialization = new Serialization({ app: this });
     this.pageCache = new PageCache({ app: this });
 
     this.react = reactive({
@@ -110,12 +101,6 @@ export class Pages {
       pageIndex: computed(() =>
         this.react.pathPageIds.indexOf(this.react.pageId ?? ''),
       ),
-
-      tableContextMenu: false,
-      tableContextMenuPos: new Vec2(),
-
-      isNewUser: false,
-      tutorialStep: 1,
     });
   }
 
@@ -163,7 +148,7 @@ export class Pages {
 
         // The first-run tutorial is switched off for now. Everything that shows
         // it checks this flag, so setting it back to `!!isNewUser` brings it back.
-        this.react.isNewUser = false;
+        tutorialStore().restart(false);
 
         if (isNewUser) {
           this.env.services.realtime.hset(
@@ -187,7 +172,7 @@ export class Pages {
     if (this.pageCache.has(pageId)) {
       page = this.pageCache.get(pageId)!;
     } else {
-      page = new Page({ app: this, id: pageId });
+      page = new Page({ host: this, id: pageId });
 
       this.pageCache.add(page);
     }
@@ -340,7 +325,7 @@ export class Pages {
             : elem.getHitboxElem();
 
         if (elemElem != null) {
-          scrollIntoView(this, elemElem, { centerCamera: true });
+          scrollIntoView(this.page, elemElem, { centerCamera: true });
         }
       }
     }

@@ -185,7 +185,7 @@ const updateChildPositions = debounceTick(async () => {
       page.rects.fromDOM(noteClientRect).topLeft,
     );
 
-    childNote.react.offsetInList = worldTopLeft.sub(originPos);
+    childNote.reportOffsetInList(worldTopLeft.sub(originPos));
   }
 });
 

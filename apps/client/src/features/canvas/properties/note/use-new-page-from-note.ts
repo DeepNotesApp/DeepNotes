@@ -1,8 +1,10 @@
 import { splitStr } from '@stdlib/misc';
 import { $quasar } from 'src/core/helpers';
+import { tutorialStore } from 'src/core/stores';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import { createPage } from 'src/features/pages/api/create';
+import { usePages } from 'src/features/pages/use-pages';
 import type { Ref } from 'vue';
 
 import NewPageDialog from './NewPageDialog.vue';
@@ -14,11 +16,13 @@ export function useNewPageFromNote(
   page: Ref<Page>,
   changeProp: (value: any, func: (note: PageNote, value: any) => void) => void,
 ) {
+  const pages = usePages();
+
   function getInitialPageTitle() {
     let initialPageTitle = splitStr(getSelection()?.toString() ?? '', '\n')[0];
 
     if (initialPageTitle === '') {
-      const activeElem = page.value.app.page.activeElem.value;
+      const activeElem = page.value.activeElem.value;
 
       if (activeElem?.type !== 'note') {
         return '';
@@ -62,7 +66,7 @@ export function useNewPageFromNote(
       selectedNote.react.collab.link = url;
     });
 
-    await page.value.app.goToPage(response.pageId, { fromParent: true });
+    await pages.goToPage(response.pageId, { fromParent: true });
 
     $quasar().notify({
       message:
@@ -73,8 +77,8 @@ export function useNewPageFromNote(
       type: 'positive',
     });
 
-    if (page.value.app.react.tutorialStep === 4) {
-      page.value.app.react.tutorialStep++;
+    if (tutorialStore().step === 4) {
+      tutorialStore().step++;
     }
   }
 
@@ -92,8 +96,8 @@ export function useNewPageFromNote(
           selectedNote.react.collab.link = url;
         });
 
-        if (page.value.app.react.tutorialStep === 4) {
-          page.value.app.react.tutorialStep++;
+        if (tutorialStore().step === 4) {
+          tutorialStore().step++;
         }
       });
   }

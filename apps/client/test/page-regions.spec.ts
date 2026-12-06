@@ -15,19 +15,28 @@ function pageWithContainer(children = 2) {
 }
 
 describe('regions, on a real page', () => {
+  it('has one region at the top, which is not the page itself', () => {
+    const { page } = createRealPage();
+
+    expect(page.root.type).toBe('page');
+    expect(page.root.id).toBe(page.id);
+    expect(page.regions.fromId(page.id)).toBe(page.root);
+    expect(page.activeRegion.value).toBe(page.root);
+  });
+
   it('puts the notes of a container in its region', () => {
     const { parent, kids, page } = pageWithContainer();
 
     expect(parent.react.notes.map((n) => n.id)).toEqual(kids.map((k) => k.id));
     expect(kids[0].react.region).toBe(parent);
-    expect(page.react.notes.map((n) => n.id)).toEqual([parent.id]);
+    expect(page.root.react.notes.map((n) => n.id)).toEqual([parent.id]);
   });
 
   it('selecting in another region replaces the selection and moves the active region', () => {
     const { page, parent, kids } = pageWithContainer();
 
     page.selection.set(parent);
-    expect(page.activeRegion.value).toBe(page);
+    expect(page.activeRegion.value).toBe(page.root);
 
     page.selection.add(kids[0]);
 
@@ -60,7 +69,7 @@ describe('regions, on a real page', () => {
     page.selection.moveToRegion(parent);
 
     expect(source.react.region).toBe(parent);
-    expect(target.react.region).toBe(page);
+    expect(target.react.region).toBe(page.root);
     expect(page.activeRegion.value).toBe(parent);
     expect(page.selection.noteIds).toEqual([source.id]);
     // The arrow crosses two regions now, so it stays where the page has it
@@ -91,7 +100,7 @@ describe('cloning, on a real page', () => {
 
     await page.cloning.perform({ shiftNotes: true });
 
-    expect(page.react.notes).toHaveLength(2);
+    expect(page.root.react.notes).toHaveLength(2);
 
     const copy = page.selection.notes[0];
 
@@ -108,7 +117,7 @@ describe('cloning, on a real page', () => {
     page.selection.selectAll();
     await page.cloning.perform();
 
-    expect(page.react.notes).toHaveLength(4);
+    expect(page.root.react.notes).toHaveLength(4);
     expect(Object.keys(page.collab.store.arrows)).toHaveLength(2);
   });
 
@@ -119,6 +128,6 @@ describe('cloning, on a real page', () => {
     page.selection.set(a);
     await page.cloning.perform();
 
-    expect(page.react.notes).toHaveLength(1);
+    expect(page.root.react.notes).toHaveLength(1);
   });
 });

@@ -25,7 +25,7 @@ import { sleep } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { $quasar } from 'src/core/helpers';
-import { appStore, pagesStore, uiStore } from 'src/core/stores';
+import { appStore, pagesStore, tutorialStore, uiStore } from 'src/core/stores';
 import MainContent from 'src/features/canvas/MainContent.vue';
 import RightSidebar from 'src/features/canvas/properties/RightSidebar.vue';
 import { useEditingOnTyping } from 'src/features/pages/composables/use-editing-on-typing';
@@ -66,36 +66,33 @@ if (process.env.CLIENT) {
   useImagePasting(appRuntime.pages);
   usePageNavigationInterception(appRuntime.pages);
   useMiddleClickPastePrevention();
-  useTableContextMenu(appRuntime.pages);
+  useTableContextMenu();
   useWindowResizeListener();
   useKeyStateTracking();
 }
 
 const stopWatch = watch(
-  [
-    () => appRuntime.pages.react.tutorialStep,
-    () => uiStore().rightSidebarExpanded,
-  ],
+  [() => tutorialStore().step, () => uiStore().rightSidebarExpanded],
   async () => {
     await sleep();
 
-    if (appRuntime.pages.react.isNewUser) {
-      if (appRuntime.pages.react.tutorialStep === 2) {
+    if (tutorialStore().isNewUser) {
+      if (tutorialStore().step === 2) {
         document.querySelector('.collapsible-checkbox')?.scrollIntoView({
           behavior: 'smooth',
           block: 'center',
         });
-      } else if (appRuntime.pages.react.tutorialStep === 3) {
+      } else if (tutorialStore().step === 3) {
         document.querySelector('.container-checkbox')?.scrollIntoView({
           behavior: 'smooth',
           block: 'center',
         });
-      } else if (appRuntime.pages.react.tutorialStep === 4) {
+      } else if (tutorialStore().step === 4) {
         document.querySelector('.new-page-button')?.scrollIntoView({
           behavior: 'smooth',
           block: 'center',
         });
-      } else if (appRuntime.pages.react.tutorialStep === 6) {
+      } else if (tutorialStore().step === 6) {
         $quasar().notify({
           html: true,
           message: "These were the basics of DeepNotes.<br/>You're good to go!",

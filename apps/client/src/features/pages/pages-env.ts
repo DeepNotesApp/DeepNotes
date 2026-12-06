@@ -3,6 +3,7 @@ import type { RealtimeContext } from 'src/core/realtime/context';
 import type { ClientServices } from 'src/core/services';
 import type { PageCollab } from 'src/features/canvas/collab/collab';
 import type { PageWebsocket } from 'src/features/canvas/collab/websocket';
+import type { CanvasDom } from 'src/features/canvas/dom';
 
 /**
  * What the page and note code needs from the app around it. `Pages` receives
@@ -22,6 +23,18 @@ export interface PagesEnv {
 
   /** A realtime context for one page, released when the page is destroyed. */
   createRealtimeContext(): InstanceType<ReturnType<typeof RealtimeContext>>;
+
+  /** The signed-in user's id. */
+  userId(): string;
+
+  /** The name of a group member as shown to others, once known. */
+  groupMemberName(groupId: string, userId: string): string | undefined;
+
+  /** Tells the user that something failed. */
+  notifyError(message: string): void;
+
+  /** Where the page is drawn (the browser's document, or a fake). */
+  dom: CanvasDom;
 
   /** The connection that syncs a page's document with the server. */
   createPageWebsocket(collab: PageCollab): PageWebsocket;

@@ -2,8 +2,6 @@ import { hashFNV1a } from '@stdlib/misc';
 import Color from 'color';
 import { cloneDeep, isArray, mergeWith } from 'lodash';
 import { nanoid } from 'nanoid';
-import { groupMemberNames } from 'src/core/computed/graph';
-import { authStore } from 'src/core/stores';
 import {
   adjectives,
   animals,
@@ -94,7 +92,7 @@ export class PagePresence {
 
   setup() {
     this.unwatchUserName = watchEffect(() => {
-      const groupIsPublic = this.page.app.env.isGroupPublic(
+      const groupIsPublic = this.collab.env.isGroupPublic(
         this.collab.page.react.groupId,
       );
 
@@ -113,20 +111,19 @@ export class PagePresence {
           },
         });
       } else {
-        const groupMemberName = groupMemberNames()(
-          `${this.page.react.groupId}:${authStore().userId}`,
-        ).get();
+        const userId = this.collab.env.userId();
+        const groupMemberName = this.collab.env.groupMemberName(
+          this.page.react.groupId,
+          userId,
+        );
 
         this.mergeLocalState({
           user: {
-            id: authStore().userId,
+            id: userId,
 
-            name:
-              groupMemberName.status === 'success' ? groupMemberName.text : '?',
+            name: groupMemberName ?? '?',
 
-            color: Color(
-              `hsl(${hashFNV1a(authStore().userId) % 360}, 100%, 35%)`,
-            ).hex(),
+            color: Color(`hsl(${hashFNV1a(userId) % 360}, 100%, 35%)`).hex(),
           },
         });
       }

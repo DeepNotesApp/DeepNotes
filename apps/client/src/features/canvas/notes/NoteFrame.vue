@@ -38,9 +38,8 @@ useResizeObserver(
       return;
     }
 
-    note.react.size = new Vec2(
-      entry.contentRect.width,
-      entry.contentRect.height,
+    note.reportSize(
+      new Vec2(entry.contentRect.width, entry.contentRect.height),
     );
 
     emit('resize');

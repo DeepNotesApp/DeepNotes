@@ -15,7 +15,7 @@ import {
 } from './find-navigation';
 
 /** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<Page, 'app' | 'editing' | 'react'>;
+type PageDeps = Pick<Page, 'camera' | 'editing' | 'id' | 'root'>;
 
 interface IPageFindAndReplaceReact {
   active: boolean;
@@ -85,7 +85,11 @@ export class PageFindAndReplace {
       }
     };
 
-    _collectElems(this.page.react.notes, this.page.react.arrows, true);
+    _collectElems(
+      this.page.root.react.notes,
+      this.page.root.react.arrows,
+      true,
+    );
   }
 
   async updateSearch(findTerm: string) {
@@ -191,9 +195,13 @@ export class PageFindAndReplace {
     editor.commands.setTextSelection(result);
     editor.commands.focus(undefined, { scrollIntoView: false });
 
-    scrollIntoView(this.page.app, resultElems[this.resultIndex], {
-      centerCamera: true,
-    });
+    scrollIntoView(
+      { camera: this.page.camera, id: this.page.id },
+      resultElems[this.resultIndex],
+      {
+        centerCamera: true,
+      },
+    );
   }
 
   /** How many results each editor has now, in the shape the cursor needs. */

@@ -1,3 +1,4 @@
+import type { PagesEnv } from 'src/features/pages/pages-env';
 import { isCtrlDown } from 'src/shared/utils/misc';
 
 import type { PageElem } from '../elems/elem';
@@ -6,14 +7,19 @@ import type { Page } from '../page';
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<
   Page,
-  'activeElem' | 'activeRegion' | 'app' | 'collab' | 'fixDisplay' | 'selection'
+  'activeElem' | 'activeRegion' | 'collab' | 'fixDisplay' | 'selection'
 >;
+
+/** What this needs from the app around the page. */
+type Env = Pick<PagesEnv, 'isMobileAltKeyDown'>;
 
 export class PageClickSelection {
   readonly page: PageDeps;
+  readonly env: Env;
 
-  constructor(input: { page: PageDeps }) {
+  constructor(input: { page: PageDeps; env: Env }) {
     this.page = input.page;
+    this.env = input.env;
   }
 
   perform(elem: PageElem, event: PointerEvent) {
@@ -42,7 +48,7 @@ export class PageClickSelection {
       if (
         !isCtrlDown(event) &&
         !event.shiftKey &&
-        !this.page.app.env.isMobileAltKeyDown() &&
+        !this.env.isMobileAltKeyDown() &&
         !elem.react.selected
       ) {
         this.page.selection.clear(elem.react.region);
@@ -52,7 +58,7 @@ export class PageClickSelection {
       // Else, just change the active element
 
       if (
-        (isCtrlDown(event) || this.page.app.env.isMobileAltKeyDown()) &&
+        (isCtrlDown(event) || this.env.isMobileAltKeyDown()) &&
         elem.react.selected
       ) {
         this.page.selection.remove(elem);

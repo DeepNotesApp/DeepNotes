@@ -30,6 +30,9 @@ export const useUIStore = defineStore('ui', () => {
 
     headerHeight: 0,
 
+    tableContextMenu: false,
+    tableContextMenuPos: { x: 0, y: 0 },
+
     width: 0,
     height: 0,
   });

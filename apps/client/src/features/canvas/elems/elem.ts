@@ -1,4 +1,5 @@
 import { once } from 'lodash';
+import type { PagesEnv } from 'src/features/pages/pages-env';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
 import { z } from 'zod';
@@ -7,6 +8,9 @@ import type { Page } from '../page';
 import type { PageRegion } from '../regions/region';
 
 export type ElemType = 'note' | 'arrow';
+
+/** What a note or an arrow asks of the app around the page. */
+export type ElemEnv = Pick<PagesEnv, 'dom'>;
 
 export const IElemCollab = once(() =>
   z.object({
@@ -37,6 +41,9 @@ export interface IElemReact {
 export abstract class PageElem {
   readonly page: Page;
 
+  /** What it needs from the app around the page. */
+  readonly env: ElemEnv;
+
   readonly id: string;
   abstract readonly type: ElemType;
 
@@ -49,11 +56,13 @@ export abstract class PageElem {
 
   constructor(input: {
     page: Page;
+    env: ElemEnv;
     id: string;
     index: number;
     collab?: IElemCollab;
   }) {
     this.page = input.page;
+    this.env = input.env;
 
     this.id = input.id;
 

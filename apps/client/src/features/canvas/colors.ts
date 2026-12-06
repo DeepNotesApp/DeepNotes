@@ -1,3 +1,5 @@
+import { lightenByRatio } from '@stdlib/color';
+import Color from 'color';
 import { once } from 'lodash';
 
 export const colorNames = once(
@@ -105,4 +107,27 @@ export function colorHexToColorName(
   }
 
   return 'grey';
+}
+
+/** The three shades an arrow is drawn in, from the colour it was given. */
+export function arrowShades(base: string) {
+  return {
+    base,
+    light: lightenByRatio(new Color(base), 0.3).hex(),
+    highlight: lightenByRatio(new Color(base), 0.6).hex(),
+  };
+}
+
+/** Which shade shows: lightest for the active arrow, then the selected ones. */
+export function arrowShade(
+  shades: ReturnType<typeof arrowShades>,
+  state: { active: boolean; selected: boolean },
+): string {
+  if (state.active) {
+    return shades.highlight;
+  } else if (state.selected) {
+    return shades.light;
+  } else {
+    return shades.base;
+  }
 }

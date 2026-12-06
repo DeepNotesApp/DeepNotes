@@ -47,12 +47,12 @@ describe('undo, on a real page', () => {
     page.selection.set(source);
     page.deleting.perform();
 
-    expect(page.react.notes.map((n) => n.id)).toEqual([target.id]);
+    expect(page.root.react.notes.map((n) => n.id)).toEqual([target.id]);
     expect(page.collab.store.arrows[arrow.id]).toBeUndefined();
 
     page.undoRedo.undo();
 
-    expect(page.react.notes.map((n) => n.id).sort()).toEqual(
+    expect(page.root.react.notes.map((n) => n.id).sort()).toEqual(
       [source.id, target.id].sort(),
     );
     expect(page.collab.store.arrows[arrow.id]).toBeDefined();

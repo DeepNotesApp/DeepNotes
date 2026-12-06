@@ -1,13 +1,16 @@
 import type { IVec2 } from '@stdlib/misc';
 import { hasScrollbar, Vec2 } from '@stdlib/misc';
-import type { Pages } from 'src/features/pages/pages';
+import type { Page } from 'src/features/canvas/page';
 
-function domRectScreenToWorld(pages: Pages, domRect: DOMRect): DOMRect {
+function domRectScreenToWorld(
+  page: Pick<Page, 'camera' | 'id'>,
+  domRect: DOMRect,
+): DOMRect {
   return new DOMRect(
-    domRect.x / pages.page.camera.zoom,
-    domRect.y / pages.page.camera.zoom,
-    domRect.width / pages.page.camera.zoom,
-    domRect.height / pages.page.camera.zoom,
+    domRect.x / page.camera.zoom,
+    domRect.y / page.camera.zoom,
+    domRect.width / page.camera.zoom,
+    domRect.height / page.camera.zoom,
   );
 }
 
@@ -16,23 +19,20 @@ function easeInOutQuint(x: number): number {
 }
 
 export function scrollIntoView(
-  pages: Pages,
+  page: Pick<Page, 'camera' | 'id'>,
   target: Element,
   params?: { animate?: boolean; centerCamera?: boolean },
 ) {
   let ancestor: Element | null = target.parentElement;
 
-  const targetRect = domRectScreenToWorld(
-    pages,
-    target.getBoundingClientRect(),
-  );
+  const targetRect = domRectScreenToWorld(page, target.getBoundingClientRect());
 
   const scrollElems: { elem: Element; from: IVec2; to: IVec2 }[] = [];
 
   while (ancestor != null) {
     if (hasScrollbar(ancestor as HTMLElement)) {
       const ancestorRect = domRectScreenToWorld(
-        pages,
+        page,
         ancestor.getBoundingClientRect(),
       );
 
@@ -82,7 +82,7 @@ export function scrollIntoView(
   }
 
   const pageElem = document.querySelector(
-    `.display-screens[data-page-id="${pages.react.pageId}"]`,
+    `.display-screens[data-page-id="${page.id}"]`,
   ) as HTMLElement;
   const pageRect = pageElem.getBoundingClientRect();
 
@@ -93,9 +93,9 @@ export function scrollIntoView(
   const pageCenter = new Vec2(
     pageRect.x + pageRect.width / 2,
     pageRect.y + pageRect.height / 2,
-  ).divScalar(pages.page.camera.zoom);
+  ).divScalar(page.camera.zoom);
 
-  const cameraStartPos = pages.page.camera.pos;
+  const cameraStartPos = page.camera.pos;
   const cameraEndPos = cameraStartPos.add(targetCenter.sub(pageCenter));
 
   const duration = params?.animate !== false ? 400 : 0.0001;
@@ -117,7 +117,7 @@ export function scrollIntoView(
       }
 
       if (params?.centerCamera) {
-        pages.page.camera.pos = cameraStartPos.add(
+        page.camera.pos = cameraStartPos.add(
           cameraEndPos.sub(cameraStartPos).mulScalar(progress),
         );
       }

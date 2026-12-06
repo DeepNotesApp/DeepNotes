@@ -2,7 +2,7 @@ import type { Y } from '@syncedstore/core';
 import { getYjsDoc } from '@syncedstore/core';
 import { mainLogger } from 'src/boot/logger.client';
 import type { PageWebsocket } from 'src/features/canvas/collab/websocket';
-import type { Pages } from 'src/features/pages/pages';
+import type { PagesEnv } from 'src/features/pages/pages-env';
 
 import type { IArrowCollabOutput } from '../arrows/arrow';
 import type { INoteCollabComplete } from '../notes/note-collab';
@@ -18,8 +18,14 @@ export interface IAppCollabStore {
   arrows: Record<string, IArrowCollabOutput>;
 }
 
+/** What syncing a page needs from the app around it. */
+type CollabEnv = Pick<
+  PagesEnv,
+  'createPageWebsocket' | 'groupMemberName' | 'isGroupPublic' | 'userId'
+>;
+
 export class PageCollab {
-  readonly app: Pages;
+  readonly env: CollabEnv;
 
   readonly page: Page;
 
@@ -30,15 +36,15 @@ export class PageCollab {
   readonly presence: PagePresence;
   readonly websocket: PageWebsocket;
 
-  constructor(input: { page: Page }) {
-    this.app = input.page.app;
+  constructor(input: { page: Page; env: CollabEnv }) {
+    this.env = input.env;
     this.page = input.page;
 
     this.store = createPageStore();
     this.doc = getYjsDoc(this.store);
 
     this.presence = new PagePresence({ collab: this });
-    this.websocket = this.app.env.createPageWebsocket(this);
+    this.websocket = this.env.createPageWebsocket(this);
   }
 
   async setup() {

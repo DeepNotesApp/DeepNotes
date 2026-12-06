@@ -8,9 +8,9 @@ import { z } from 'zod';
 import type { PageArrow } from '../arrows/arrow';
 import type { PageElem } from '../elems/elem';
 import type { PageNote } from '../notes/note';
-import type { Page } from '../page';
+import type { PageRoot } from './page-root';
 
-export type PageRegion = Page | PageNote;
+export type PageRegion = PageRoot | PageNote;
 
 export const IRegionElemIds = once(() =>
   z.object({
