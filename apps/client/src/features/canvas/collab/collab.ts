@@ -24,10 +24,16 @@ type CollabEnv = Pick<
   'createPageWebsocket' | 'groupMemberName' | 'isGroupPublic' | 'userId'
 >;
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'groupId' | 'id'>;
+
+/** What the page's sync (presence, websocket) needs from the page. */
+export type CollabPage = PageDeps;
+
 export class PageCollab {
   readonly env: CollabEnv;
 
-  readonly page: Page;
+  readonly page: CollabPage;
 
   readonly store: IAppCollabStore;
 
@@ -36,7 +42,7 @@ export class PageCollab {
   readonly presence: PagePresence;
   readonly websocket: PageWebsocket;
 
-  constructor(input: { page: Page; env: CollabEnv }) {
+  constructor(input: { page: CollabPage; env: CollabEnv }) {
     this.env = input.env;
     this.page = input.page;
 

@@ -16,9 +16,8 @@ import { computed, shallowRef } from 'vue';
 import type { PageArrow } from '../arrows/arrow';
 import { colorNameToColorHex } from '../colors';
 import type { IElemReact } from '../elems/elem';
-import type { ElemEnv } from '../elems/elem';
+import type { ElemEnv, ElemPage } from '../elems/elem';
 import { PageElem } from '../elems/elem';
-import type { Page } from '../page';
 import type { PageRegion } from '../regions/region';
 import type { IPageRegion, IRegionReact } from '../regions/region';
 import { getIslandRegions, getIslandRoot } from '../regions/region';
@@ -233,7 +232,7 @@ export class PageNote extends PageElem implements IPageRegion {
   }
 
   constructor(args: {
-    page: Page;
+    page: ElemPage;
     env: ElemEnv;
     id: string;
     index: number;

@@ -12,10 +12,9 @@ import { z } from 'zod';
 
 import { arrowShade, arrowShades, colorNameToColorHex } from '../colors';
 import type { IElemReact } from '../elems/elem';
-import type { ElemEnv } from '../elems/elem';
+import type { ElemEnv, ElemPage } from '../elems/elem';
 import { IElemCollab, PageElem } from '../elems/elem';
 import type { PageNote } from '../notes/note';
-import type { Page } from '../page';
 import type { PageRegion } from '../regions/region';
 import type { ArrowFacts, ArrowNoteFacts } from './arrow-geometry';
 import {
@@ -185,7 +184,7 @@ export class PageArrow extends PageElem {
   }
 
   constructor(args: {
-    page: Page;
+    page: ElemPage;
     env: ElemEnv;
     id: string;
     index: number;

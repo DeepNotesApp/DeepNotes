@@ -16,8 +16,7 @@ import { pageKeyrings } from 'src/core/computed/graph';
 import { isWithinTimeout } from 'src/shared/utils/timeout-tracking';
 import * as awarenessProtocol from 'y-protocols/awareness';
 
-import type { Page } from '../page';
-import type { PageCollab } from './collab';
+import type { CollabPage, PageCollab } from './collab';
 import type { IAwarenessChanges } from './presence';
 
 export const PageWebsocket = once(
@@ -25,7 +24,7 @@ export const PageWebsocket = once(
     class extends ClientSocket() {
       private readonly _logger;
 
-      readonly page: Page;
+      readonly page: CollabPage;
       readonly collab: PageCollab;
 
       readonly doc;

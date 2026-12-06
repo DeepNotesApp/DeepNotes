@@ -11,8 +11,7 @@ import type { WatchStopHandle } from 'vue';
 import { computed, reactive, watchEffect } from 'vue';
 import * as awarenessProtocol from 'y-protocols/awareness';
 
-import type { Page } from '../page';
-import type { PageCollab } from './collab';
+import type { CollabPage, PageCollab } from './collab';
 
 export interface IAwarenessChanges {
   added: number[];
@@ -39,7 +38,7 @@ export interface PresenceState {
 }
 
 export class PagePresence {
-  readonly page: Page;
+  readonly page: CollabPage;
   readonly collab: PageCollab;
 
   readonly awareness;

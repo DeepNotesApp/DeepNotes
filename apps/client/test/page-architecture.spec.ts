@@ -26,6 +26,11 @@ for (const [, prop, cls] of page.matchAll(/this\.(\w+) = new (\w+)\(/g)) {
   }
 }
 
+/** Files that share a part's `PageDeps` besides the one that declares it. */
+const sharing: Record<string, string[]> = {
+  collab: ['collab/presence.ts', 'collab/websocket.ts'],
+};
+
 const declared = new Map<string, Set<string>>();
 const used = new Map<string, Set<string>>();
 
@@ -39,8 +44,10 @@ for (const [prop, file] of parts) {
 
   declared.set(prop, new Set([...decl[1].matchAll(/'(\w+)'/g)].map((m) => m[1])));
 
+  const text = [source, ...(sharing[prop] ?? []).map(read)].join('\n');
+
   const uses = new Set(
-    [...source.matchAll(/\bpage\.([A-Za-z_]\w*)/g)].map((m) => m[1]),
+    [...text.matchAll(/\bpage\.([A-Za-z_]\w*)/g)].map((m) => m[1]),
   );
 
   if (/page\[`\$\{[^}]+\}s`\]/.test(source)) {
