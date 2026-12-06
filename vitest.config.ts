@@ -5,6 +5,12 @@ export default defineConfig({
   resolve: {
     alias: [
       {
+        // One Vue: the shared packages' sources may sit beside another copy of
+        // it, and a computed from one copy does not track the data of the other
+        find: /^vue$/,
+        replacement: path.resolve(__dirname, 'apps/client/node_modules/vue'),
+      },
+      {
         // Test the sources of the shared packages, not their compiled output
         find: /^@(deeplib|stdlib)\/([^/]+)(?:\/src)?(\/.*)?$/,
         replacement: path.resolve(__dirname, 'packages/@$1/$2/src$3'),

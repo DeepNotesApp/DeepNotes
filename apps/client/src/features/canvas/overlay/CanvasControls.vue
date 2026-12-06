@@ -34,7 +34,7 @@
     <ToolbarBtn
       tooltip="Fit to screen"
       icon="mdi-image-filter-center-focus-weak"
-      @click="page.camera.fitToScreen()"
+      @click="page.zooming.fitToScreen()"
     />
 
     <button

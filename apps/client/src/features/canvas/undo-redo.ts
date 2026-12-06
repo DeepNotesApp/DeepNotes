@@ -5,10 +5,13 @@ import { ySyncPluginKey } from 'y-prosemirror';
 
 import type { Page } from './page';
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'arrows' | 'collab' | 'notes' | 'selection'>;
+
 const _moduleLogger = mainLogger.sub('UndoRedo');
 
 export class PageUndoRedo {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   undoManager!: Y.UndoManager;
 
@@ -25,7 +28,7 @@ export class PageUndoRedo {
     }),
   });
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
   }
 

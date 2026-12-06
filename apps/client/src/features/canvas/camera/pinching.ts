@@ -5,6 +5,19 @@ import { computed, reactive, watch } from 'vue';
 
 import type { Page } from '../page';
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<
+  Page,
+  | 'boxSelection'
+  | 'camera'
+  | 'dragging'
+  | 'fixDisplay'
+  | 'panning'
+  | 'pos'
+  | 'selection'
+  | 'sizes'
+>;
+
 export interface IPinchingReact {
   pointers: Record<string, Vec2>;
 
@@ -12,7 +25,7 @@ export interface IPinchingReact {
 }
 
 export class PagePinching {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   readonly react: UnwrapNestedRefs<IPinchingReact>;
 
@@ -21,7 +34,7 @@ export class PagePinching {
 
   unwatchActive?: WatchStopHandle;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
 
     this.react = reactive({

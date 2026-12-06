@@ -1,57 +1,49 @@
-import { rolesMap } from '@deeplib/misc';
 import { isNanoID, sleep, Vec2 } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
-import { once, pull } from 'lodash';
 import { mainLogger } from 'src/boot/logger.client';
-import { pageGroupIds } from 'src/core/computed/graph';
-import type { Factories } from 'src/core/factories';
-import { route } from 'src/core/helpers';
-import { RealtimeContext } from 'src/core/realtime/context';
-import { authStore } from 'src/core/stores';
-import { bumpPage } from 'src/features/pages/api/bump';
+import type { RealtimeContext } from 'src/core/realtime/context';
 import type { Pages } from 'src/features/pages/pages';
 import { scrollIntoView } from 'src/shared/utils/scroll-into-view';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
-import type { z } from 'zod';
 
-import type { PageArrowCreation } from './arrows/arrow-creation';
-import type { PageArrows } from './arrows/arrows';
-import type { PageCamera } from './camera/camera';
-import type { PagePanning } from './camera/panning';
-import type { PagePinching } from './camera/pinching';
-import type { PageZooming } from './camera/zooming';
-import type { PageCollab } from './collab/collab';
-import type { PageClipboard } from './elems/clipboard';
-import type { PageDeleting } from './elems/deleting';
-import type { PageEditing } from './elems/editing';
+import { PageArrow } from './arrows/arrow';
+import { PageArrowCreation } from './arrows/arrow-creation';
+import { PageArrows } from './arrows/arrows';
+import { PageCamera } from './camera/camera';
+import { PagePanning } from './camera/panning';
+import { PagePinching } from './camera/pinching';
+import { PageZooming } from './camera/zooming';
+import { PageCollab } from './collab/collab';
+import { PageClipboard } from './elems/clipboard';
+import { PageDeleting } from './elems/deleting';
+import { PageEditing } from './elems/editing';
 import type { PageElem } from './elems/elem';
-import type { PageElems } from './elems/elems';
-import type { PageFindAndReplace } from './elems/find-and-replace';
-import type { NoteAligning } from './notes/aligning';
-import type { NoteCloning } from './notes/cloning';
-import type { NoteDragging } from './notes/dragging';
-import type { NoteDropping } from './notes/dropping';
-import type { PageNotes } from './notes/notes';
-import type { NoteResizing } from './notes/resizing';
+import { PageElems } from './elems/elems';
+import { PageFindAndReplace } from './elems/find-and-replace';
+import { NoteAligning } from './notes/aligning';
+import { NoteCloning } from './notes/cloning';
+import { NoteCreation } from './notes/creation';
+import { NoteDragging } from './notes/dragging';
+import { NoteDropping } from './notes/dropping';
+import { PageNote } from './notes/note';
+import { PageNotes } from './notes/notes';
+import { NoteResizing } from './notes/resizing';
+import { isPageReadOnly } from './page-permissions';
 import type { IPageRegion, IRegionReact } from './regions/region';
+import type { IPageCollabOutput } from './regions/region';
 import { getIslandRegions } from './regions/region';
 import { getIslandRoot } from './regions/region';
-import { IRegionCollab } from './regions/region';
-import type { PageRegions } from './regions/regions';
-import type { PageActiveElem } from './selection/active-elem';
-import type { PageActiveRegion } from './selection/active-region';
-import type { PageBoxSelection } from './selection/box-selection';
-import type { PageClickSelection } from './selection/click-selection';
-import type { PageSelection } from './selection/selection';
-import type { PagePos } from './space/pos';
-import type { PageRects } from './space/rects';
-import type { PageSizes } from './space/sizes';
-import type { PageUndoRedo } from './undo-redo';
-
-export const IPageCollab = once(() => IRegionCollab());
-export type IPageCollabInput = z.input<ReturnType<typeof IPageCollab>>;
-export type IPageCollabOutput = z.output<ReturnType<typeof IPageCollab>>;
+import { PageRegions } from './regions/regions';
+import { PageActiveElem } from './selection/active-elem';
+import { PageActiveRegion } from './selection/active-region';
+import { PageBoxSelection } from './selection/box-selection';
+import { PageClickSelection } from './selection/click-selection';
+import { PageSelection } from './selection/selection';
+import { PagePos } from './space/pos';
+import { PageRects } from './space/rects';
+import { PageSizes } from './space/sizes';
+import { PageUndoRedo } from './undo-redo';
 
 export type PageStatus =
   | undefined
@@ -87,7 +79,7 @@ export class Page implements IPageRegion {
   readonly app: Pages;
   readonly id: string;
 
-  readonly realtimeCtx: RealtimeContext;
+  readonly realtimeCtx: InstanceType<ReturnType<typeof RealtimeContext>>;
 
   readonly react: UnwrapNestedRefs<IAppPageReact>;
 
@@ -118,6 +110,7 @@ export class Page implements IPageRegion {
   readonly findAndReplace: PageFindAndReplace;
 
   readonly notes: PageNotes;
+  readonly creation: NoteCreation;
   readonly dragging: NoteDragging;
   readonly dropping: NoteDropping;
   readonly cloning: NoteCloning;
@@ -163,11 +156,11 @@ export class Page implements IPageRegion {
     return new Vec2();
   }
 
-  constructor(input: { factories: Factories; app: Pages; id: string }) {
+  constructor(input: { app: Pages; id: string }) {
     this.app = input.app;
     this.id = input.id;
 
-    this.realtimeCtx = new (RealtimeContext())();
+    this.realtimeCtx = input.app.env.createRealtimeContext();
 
     this.react = reactive({
       // Region
@@ -200,81 +193,83 @@ export class Page implements IPageRegion {
 
       active: computed(() => this.app.page === this),
 
-      groupId: computed(() => pageGroupIds()(this.id).get()!),
+      groupId: computed(() => this.app.env.pageGroupId(this.id)!),
 
       readOnly: computed(() => {
-        if (
-          !!this.realtimeCtx.hget('page', this.id, 'permanent-deletion-date') ||
-          !!this.realtimeCtx.hget(
+        const ctx = this.realtimeCtx;
+        const userId = this.app.env.services.userId;
+
+        return isPageReadOnly({
+          userId,
+          pageDeleted: !!ctx.hget('page', this.id, 'permanent-deletion-date'),
+          groupDeleted: !!ctx.hget(
             'group',
             this.react.groupId,
             'permanent-deletion-date',
-          )
-        ) {
-          return true;
-        }
-
-        if (authStore().userId == null) {
-          return true;
-        }
-
-        const userPlan = this.realtimeCtx.hget(
-          'user',
-          authStore().userId,
-          'plan',
-        );
-        const pageIsFree = this.realtimeCtx.hget('page', this.id, 'free');
-
-        const groupMemberRole = this.realtimeCtx.hget(
-          'group-member',
-          `${this.react.groupId}:${authStore().userId}`,
-          'role',
-        );
-
-        return (
-          !rolesMap()[groupMemberRole]?.permissions.editGroupPages ||
-          (userPlan !== 'pro' && !pageIsFree)
-        );
+          ),
+          userPlan:
+            userId == null ? undefined : ctx.hget('user', userId, 'plan'),
+          pageIsFree: ctx.hget('page', this.id, 'free'),
+          role:
+            userId == null
+              ? undefined
+              : ctx.hget(
+                  'group-member',
+                  `${this.react.groupId}:${userId}`,
+                  'role',
+                ),
+        });
       }),
 
       loading: true,
     });
 
-    this.collab = input.factories.PageCollab({ page: this });
-    this.undoRedo = input.factories.PageUndoRedo({ page: this });
+    this.collab = new PageCollab({ page: this });
+    this.undoRedo = new PageUndoRedo({ page: this });
 
-    this.pos = input.factories.PagePos({ page: this });
-    this.rects = input.factories.PageRects({ page: this });
-    this.sizes = input.factories.PageSizes({ page: this });
+    this.pos = new PagePos({ page: this });
+    this.rects = new PageRects({ page: this });
+    this.sizes = new PageSizes({ page: this });
 
-    this.camera = input.factories.PageCamera({ page: this });
-    this.panning = input.factories.PagePanning({ page: this });
-    this.zooming = input.factories.PageZooming({ page: this });
-    this.pinching = input.factories.PagePinching({ page: this });
+    this.camera = new PageCamera({ page: this });
+    this.panning = new PagePanning({ page: this });
+    this.zooming = new PageZooming({ page: this });
+    this.pinching = new PagePinching({ page: this });
 
-    this.selection = input.factories.PageSelection({ page: this });
-    this.activeElem = input.factories.PageActiveElem({ page: this });
-    this.activeRegion = input.factories.PageActiveRegion({ page: this });
-    this.clickSelection = input.factories.PageClickSelection({ page: this });
-    this.boxSelection = input.factories.PageBoxSelection({ page: this });
+    this.selection = new PageSelection({ page: this });
+    this.activeElem = new PageActiveElem({ page: this });
+    this.activeRegion = new PageActiveRegion({ page: this });
+    this.clickSelection = new PageClickSelection({ page: this });
+    this.boxSelection = new PageBoxSelection({ page: this });
 
-    this.regions = input.factories.PageRegions({ page: this });
+    this.regions = new PageRegions({ page: this, root: this });
 
-    this.elems = input.factories.PageElems({ page: this });
-    this.deleting = input.factories.PageDeleting({ page: this });
-    this.clipboard = input.factories.PageClipboard({ page: this });
-    this.editing = input.factories.PageEditing({ page: this });
-    this.findAndReplace = input.factories.PageFindAndReplace({ page: this });
+    this.elems = new PageElems({ page: this });
+    this.deleting = new PageDeleting({ page: this });
+    this.clipboard = new PageClipboard({ page: this });
+    this.editing = new PageEditing({ page: this });
+    this.findAndReplace = new PageFindAndReplace({ page: this });
 
-    this.notes = input.factories.PageNotes({ page: this });
-    this.dragging = input.factories.PageNoteDragging({ page: this });
-    this.dropping = input.factories.PageNoteDropping({ page: this });
-    this.cloning = input.factories.PageNoteCloning({ page: this });
-    this.resizing = input.factories.PageNoteResizing({ page: this });
-    this.aligning = input.factories.PageNoteAligning({ page: this });
+    this.notes = new PageNotes({
+      page: this,
+      createNote: (args) => new PageNote({ page: this, ...args }),
+      onReinserted: (note) => this.selection.remove(note),
+    });
+    this.creation = new NoteCreation({ page: this });
+    this.dragging = new NoteDragging({ page: this });
+    this.dropping = new NoteDropping({ page: this });
+    this.cloning = new NoteCloning({ page: this });
+    this.resizing = new NoteResizing({ page: this });
+    this.aligning = new NoteAligning({ page: this });
 
-    this.arrows = input.factories.PageArrows({ page: this });
-    this.arrowCreation = input.factories.PageArrowCreation({ page: this });
+    this.arrows = new PageArrows({
+      page: this,
+      createArrow: (args) => new PageArrow({ page: this, ...args }),
+    });
+    this.arrowCreation = new PageArrowCreation({
+      page: this,
+      createArrow: (args) => new PageArrow({ page: this, ...args }),
+    });
   }
 
   setStatus(status: PageStatus, loading = false) {
@@ -312,9 +307,7 @@ export class Page implements IPageRegion {
 
       mainLogger.sub('page.finishSetup').info('All notes loaded');
 
-      const elemId =
-        ((route().value.query.note ?? route().value.query.elem) as string) ??
-        '';
+      const elemId = this.app.env.routeElemId();
 
       if (isNanoID(elemId)) {
         const elem = this.notes.fromId(elemId) ?? this.arrows.fromId(elemId);
@@ -336,7 +329,7 @@ export class Page implements IPageRegion {
         }
       }
 
-      this.camera.fitToScreen();
+      this.zooming.fitToScreen();
 
       await sleep();
     } catch (error) {
@@ -351,34 +344,12 @@ export class Page implements IPageRegion {
   }
 
   activate(parentPageId?: string) {
-    void this.bump(parentPageId);
+    void this.app.bump(this.id, parentPageId);
 
     this.collab.websocket.enableLocalAwareness();
   }
   deactivate() {
     this.collab.websocket.disableLocalAwareness();
-  }
-
-  async bump(parentPageId?: string) {
-    // Bump on page cache
-
-    this.app.pageCache.bump(this.id);
-
-    // Bump on recent pages
-
-    this.app.recentPageIdsKeepOverride = true;
-    this.app.react.recentPageIdsOverride = this.app.react.recentPageIds.slice();
-    pull(this.app.react.recentPageIdsOverride!, this.id);
-    this.app.react.recentPageIdsOverride!.unshift(this.id);
-
-    // Bump on server
-
-    if (authStore().loggedIn) {
-      await bumpPage({
-        pageId: this.id,
-        parentPageId,
-      });
-    }
   }
 
   fixDisplay() {

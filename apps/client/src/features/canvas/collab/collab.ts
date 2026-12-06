@@ -1,16 +1,16 @@
 import type { Y } from '@syncedstore/core';
 import { getYjsDoc } from '@syncedstore/core';
 import { mainLogger } from 'src/boot/logger.client';
-import type { Factories } from 'src/core/factories';
 import type { PageWebsocket } from 'src/features/canvas/collab/websocket';
 import type { Pages } from 'src/features/pages/pages';
 
 import type { IArrowCollabOutput } from '../arrows/arrow';
 import type { INoteCollabComplete } from '../notes/note-collab';
-import type { IPageCollabOutput, Page } from '../page';
-import { IPageCollab } from '../page';
+import type { Page } from '../page';
 import { createPageStore } from '../page-doc';
-import type { PagePresence } from './presence';
+import type { IPageCollabOutput } from '../regions/region';
+import { IPageCollab } from '../regions/region';
+import { PagePresence } from './presence';
 
 export interface IAppCollabStore {
   page: IPageCollabOutput;
@@ -30,15 +30,15 @@ export class PageCollab {
   readonly presence: PagePresence;
   readonly websocket: PageWebsocket;
 
-  constructor(input: { factories: Factories; page: Page }) {
+  constructor(input: { page: Page }) {
     this.app = input.page.app;
     this.page = input.page;
 
     this.store = createPageStore();
     this.doc = getYjsDoc(this.store);
 
-    this.presence = input.factories.PagePresence({ collab: this });
-    this.websocket = input.factories.PageWebsocket({ collab: this });
+    this.presence = new PagePresence({ collab: this });
+    this.websocket = this.app.env.createPageWebsocket(this);
   }
 
   async setup() {

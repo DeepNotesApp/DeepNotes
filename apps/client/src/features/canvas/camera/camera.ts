@@ -3,7 +3,9 @@ import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
 
 import type { Page } from '../page';
-import type { IRegionElemsOutput } from '../regions/region';
+
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'fixDisplay'>;
 
 export interface ICameraReact {
   pos: Vec2;
@@ -14,11 +16,11 @@ export interface ICameraReact {
 }
 
 export class PageCamera {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   readonly react: UnwrapNestedRefs<ICameraReact>;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
 
     this.react = reactive({
@@ -51,42 +53,6 @@ export class PageCamera {
 
   resetZoom() {
     this.react.zoom = 1;
-
-    this.page.fixDisplay();
-  }
-
-  fitToScreen() {
-    let regionElems: IRegionElemsOutput;
-
-    if (
-      this.page.selection.notes.length > 0 ||
-      this.page.selection.arrows.length > 0
-    ) {
-      regionElems = this.page.selection.react;
-    } else {
-      regionElems = this.page.react;
-    }
-
-    const worldRect = this.page.regions.getWorldRect(regionElems);
-
-    if (worldRect == null) {
-      this.react.pos = new Vec2();
-      this.resetZoom();
-      return;
-    }
-
-    const displayRect = this.page.rects.fromDisplay();
-
-    this.react.pos = worldRect.center;
-
-    this.react.zoom = Math.min(
-      (Math.min(60, displayRect.size.x / 4) - displayRect.size.x / 2) /
-        (worldRect.topLeft.x - this.react.pos.x),
-      (Math.min(60, displayRect.size.y / 4) - displayRect.size.y / 2) /
-        (worldRect.topLeft.y - this.react.pos.y),
-    );
-
-    this.react.zoom = Math.min(this.react.zoom, 1);
 
     this.page.fixDisplay();
   }

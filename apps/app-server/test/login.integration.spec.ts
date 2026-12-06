@@ -366,10 +366,18 @@ describe.skipIf(!enabled)('login', () => {
         ),
       );
 
-      expect(codes.filter((r) => r?.code === 'UNAUTHORIZED')).toHaveLength(4);
-      expect(codes.filter((r) => r?.code === 'TOO_MANY_REQUESTS')).toHaveLength(
-        4,
-      );
+      // One expectation on all the outcomes, so a failure shows what the
+      // odd one out was
+      expect(codes.map((r) => r?.code ?? String(r)).sort()).toEqual([
+        'TOO_MANY_REQUESTS',
+        'TOO_MANY_REQUESTS',
+        'TOO_MANY_REQUESTS',
+        'TOO_MANY_REQUESTS',
+        'UNAUTHORIZED',
+        'UNAUTHORIZED',
+        'UNAUTHORIZED',
+        'UNAUTHORIZED',
+      ]);
     }, 30_000);
 
     it('are not made up by successful logins: signing in again and again is fine', async () => {

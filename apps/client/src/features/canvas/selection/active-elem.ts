@@ -7,6 +7,9 @@ import type { ElemType } from '../elems/elem';
 import type { PageNote } from '../notes/note';
 import type { Page } from '../page';
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'arrows' | 'notes'>;
+
 export interface IActiveElemReact {
   id?: string;
   type?: ElemType;
@@ -17,11 +20,11 @@ export interface IActiveElemReact {
 }
 
 export class PageActiveElem {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   readonly react: UnwrapNestedRefs<IActiveElemReact>;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
 
     this.react = reactive({
@@ -52,27 +55,17 @@ export class PageActiveElem {
     return elemId === this.react.id;
   }
 
+  /**
+   * Makes it the active one. Only a selected element can be: use
+   * `selection.activate` to select it too.
+   */
   set(elem: PageElem | null) {
     if (elem?.type === 'note') {
       (elem as PageNote).bringToTop();
     }
 
-    if (this.react.value != null) {
-      this.react.value.react.active = false;
-    }
-
     this.react.id = elem?.id;
     this.react.type = elem?.type;
-
-    if (elem == null) {
-      return;
-    }
-
-    elem.react.active = true;
-
-    if (!elem.react.selected) {
-      this.page.selection.add(elem);
-    }
   }
 
   clear() {

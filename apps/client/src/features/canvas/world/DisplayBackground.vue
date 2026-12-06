@@ -59,7 +59,7 @@ async function onLeftClick(event: MouseEvent) {
     const clientPos = page.pos.eventToClient(event);
     const worldPos = page.pos.clientToWorld(clientPos);
 
-    await page.notes.create({
+    await page.creation.create({
       region: page,
       worldPos,
     });

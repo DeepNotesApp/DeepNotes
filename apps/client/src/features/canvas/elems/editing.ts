@@ -1,5 +1,8 @@
+import type { MarkName, NodeName } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
-import type { Editor } from '@tiptap/vue-3';
+import type { ChainedCommands, Editor } from '@tiptap/vue-3';
+import { every } from 'lodash';
+import { unsetNode } from 'src/features/text-editor/utils';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, nextTick, reactive } from 'vue';
 
@@ -7,6 +10,12 @@ import type { PageArrow } from '../arrows/arrow';
 import type { NoteTextSection } from '../notes/note';
 import type { PageNote } from '../notes/note';
 import type { Page } from '../page';
+
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<
+  Page,
+  'app' | 'arrows' | 'collab' | 'notes' | 'readOnly' | 'selection'
+>;
 
 export interface IEditingReact {
   elemId: string | null;
@@ -18,11 +27,11 @@ export interface IEditingReact {
 }
 
 export class PageEditing {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   readonly react: UnwrapNestedRefs<IEditingReact>;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
 
     this.react = reactive({
@@ -61,8 +70,6 @@ export class PageEditing {
       return;
     }
 
-    elem.react.editing = true;
-
     this.react.elemId = elem.id;
 
     if (elem.type === 'note') {
@@ -98,8 +105,52 @@ export class PageEditing {
       editor.setEditable(false);
     }
 
-    this.react.elem.react.editing = false;
-
     this.react.elemId = null;
+  }
+
+  /** Runs a text command on the text being edited, or else on all that is selected. */
+  format(
+    chainFunc: (chain: ChainedCommands, editor: Editor) => ChainedCommands,
+  ) {
+    this.page.collab.doc.transact(() => {
+      if (this.react.editor != null) {
+        chainFunc(this.react.editor.chain().focus(), this.react.editor).run();
+      } else {
+        for (const elem of this.page.selection.elems) {
+          for (const editor of elem.react.editors) {
+            chainFunc(editor.chain().selectAll(), editor).run();
+          }
+        }
+      }
+    });
+  }
+
+  toggleMark(name: MarkName, attribs?: Record<string, any>) {
+    if (
+      every(this.page.selection.elems, (elem) =>
+        every(elem.react.editors, (editor) =>
+          this.page.app.env.tiptap().isMarkActive(editor.state, name),
+        ),
+      )
+    ) {
+      this.format((chain) => chain.unsetMark(name));
+    } else {
+      this.format((chain) => chain.setMark(name, attribs));
+    }
+  }
+  toggleNode(name: NodeName, attribs?: Record<string, any>) {
+    if (
+      every(this.page.selection.elems, (elem) =>
+        every(elem.react.editors, (editor) =>
+          this.page.app.env.tiptap().isNodeActive(editor.state, name, attribs),
+        ),
+      )
+    ) {
+      this.format((chain, editor) =>
+        unsetNode(this.page.app.env.tiptap(), editor, chain, name, attribs),
+      );
+    } else {
+      this.format((chain) => chain.setNode(name, attribs));
+    }
   }
 }

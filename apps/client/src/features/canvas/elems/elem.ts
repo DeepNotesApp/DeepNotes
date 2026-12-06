@@ -1,11 +1,8 @@
 import { once } from 'lodash';
-import { wrapSlim } from 'src/features/pages/slim';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
 import { z } from 'zod';
 
-import { IArrowCollabDefault } from '../arrows/arrow';
-import { INoteCollabDefault } from '../notes/note-collab';
 import type { Page } from '../page';
 import type { PageRegion } from '../regions/region';
 
@@ -25,79 +22,69 @@ export interface IElemReact {
 
   visible: ComputedRef<boolean>;
 
-  active: boolean;
-  selected: boolean;
-  editing: boolean;
+  /** Derived from the page: the selection, the active element and editing own these. */
+  active: ComputedRef<boolean>;
+  selected: ComputedRef<boolean>;
+  editing: ComputedRef<boolean>;
 
   index: number;
 }
 
-export const PageElem = once(
-  () =>
-    class {
-      readonly page: Page;
+/**
+ * What a note and an arrow share. Each subclass says where its data lives
+ * (`_readCollab`), so this class knows neither of them.
+ */
+export abstract class PageElem {
+  readonly page: Page;
 
-      readonly id: string;
-      type!: ElemType;
+  readonly id: string;
+  abstract readonly type: ElemType;
 
-      readonly react: UnwrapNestedRefs<IElemReact>;
+  readonly react: UnwrapNestedRefs<IElemReact>;
 
-      private readonly _collab?: IElemCollab;
+  private readonly _collab?: IElemCollab;
 
-      constructor(input: {
-        page: Page;
-        id: string;
-        index: number;
-        collab?: IElemCollab;
-      }) {
-        this.page = input.page;
+  /** The elem's data from the page's document, `undefined` once it is gone. */
+  protected abstract _readCollab(): IElemCollab | undefined;
 
-        this.id = input.id;
+  constructor(input: {
+    page: Page;
+    id: string;
+    index: number;
+    collab?: IElemCollab;
+  }) {
+    this.page = input.page;
 
-        this._collab = input.collab;
+    this.id = input.id;
 
-        this.react = reactive({
-          collab: computed(() => {
-            if (this._collab != null) {
-              return this._collab;
-            }
+    this._collab = input.collab;
 
-            const collab = this.page[`${this.type}s`].react.collab[this.id];
+    this.react = reactive({
+      collab: computed(
+        () => (this._collab ?? this._readCollab()) as IElemCollab,
+      ),
 
-            if (collab == null) {
-              return undefined as any;
-            }
+      region: computed(
+        () => this.page.regions.fromId(this.react.collab?.regionId!)!,
+      ),
 
-            if (this.type === 'note') {
-              return wrapSlim(collab, INoteCollabDefault());
-            } else {
-              return wrapSlim(collab, IArrowCollabDefault());
-            }
-          }),
+      visible: computed(() => {
+        if (this.react.region.type === 'page') {
+          return true;
+        }
 
-          region: computed(
-            () => this.page.regions.fromId(this.react.collab?.regionId!)!,
-          ),
+        if (!this.react.region.react.container.visible) {
+          return false;
+        }
 
-          visible: computed(() => {
-            if (this.react.region.type === 'page') {
-              return true;
-            }
+        return this.react.region.react.visible;
+      }),
 
-            if (!this.react.region.react.container.visible) {
-              return false;
-            }
+      index: input.index,
 
-            return this.react.region.react.visible;
-          }),
-
-          index: input.index,
-
-          active: this.page.activeElem.is(this.id),
-          selected: this.page.selection.has(this),
-          editing: this.page.editing.react.elemId === this.id,
-        });
-      }
-    },
-);
-export type PageElem = InstanceType<ReturnType<typeof PageElem>>;
+      active: computed(() => this.page.activeElem.is(this.id)),
+      selected: computed(() => this.page.selection.has(this)),
+      editing: computed(() => this.page.editing.react.elemId === this.id),
+    });
+  }
+}

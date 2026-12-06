@@ -110,7 +110,7 @@ async function onLeftPointerUp(event: PointerEvent) {
       return;
     }
 
-    const newNote = await page.notes.create({
+    const newNote = await page.creation.create({
       region: note,
       worldPos: page.pos.eventToWorld(event).sub(containerWorldTopLeft),
     });
@@ -133,7 +133,7 @@ async function onLeftClick(event: MouseEvent) {
       return;
     }
 
-    await page.notes.create({
+    await page.creation.create({
       region: note,
       worldPos: page.pos.eventToWorld(event).sub(containerWorldTopLeft),
     });

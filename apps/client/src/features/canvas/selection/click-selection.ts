@@ -3,10 +3,16 @@ import { isCtrlDown } from 'src/shared/utils/misc';
 import type { PageElem } from '../elems/elem';
 import type { Page } from '../page';
 
-export class PageClickSelection {
-  readonly page: Page;
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<
+  Page,
+  'activeElem' | 'activeRegion' | 'app' | 'collab' | 'fixDisplay' | 'selection'
+>;
 
-  constructor(input: { page: Page }) {
+export class PageClickSelection {
+  readonly page: PageDeps;
+
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
   }
 

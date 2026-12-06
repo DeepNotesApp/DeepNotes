@@ -2,10 +2,13 @@ import type { PageArrow } from '../arrows/arrow';
 import type { PageNote } from '../notes/note';
 import type { Page } from '../page';
 
-export class PageDeleting {
-  readonly page: Page;
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'arrows' | 'collab' | 'readOnly' | 'selection'>;
 
-  constructor(input: { page: Page }) {
+export class PageDeleting {
+  readonly page: PageDeps;
+
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
   }
 

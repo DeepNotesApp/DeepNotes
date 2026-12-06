@@ -1,0 +1,124 @@
+import { describe, expect, it } from 'vitest';
+
+import { createRealPage } from './support/real-page';
+
+/** A page with a note that holds `children` notes in a container. */
+function pageWithContainer(children = 2) {
+  const real = createRealPage();
+  const [parent] = real.addNotes(1);
+
+  parent.react.collab.container.enabled = true;
+
+  const kids = real.addNotes(children, parent);
+
+  return { ...real, parent, kids };
+}
+
+describe('regions, on a real page', () => {
+  it('puts the notes of a container in its region', () => {
+    const { parent, kids, page } = pageWithContainer();
+
+    expect(parent.react.notes.map((n) => n.id)).toEqual(kids.map((k) => k.id));
+    expect(kids[0].react.region).toBe(parent);
+    expect(page.react.notes.map((n) => n.id)).toEqual([parent.id]);
+  });
+
+  it('selecting in another region replaces the selection and moves the active region', () => {
+    const { page, parent, kids } = pageWithContainer();
+
+    page.selection.set(parent);
+    expect(page.activeRegion.value).toBe(page);
+
+    page.selection.add(kids[0]);
+
+    expect(page.activeRegion.value).toBe(parent);
+    expect(page.selection.noteIds).toEqual([kids[0].id]);
+    expect(parent.react.selected).toBe(false);
+  });
+
+  it('select all takes the notes of the active region, and the arrows between them', () => {
+    const { page, addConnectedNotes } = createRealPage();
+    const { source, target, arrow } = addConnectedNotes();
+
+    page.selection.selectAll();
+
+    expect(page.selection.noteIds.sort()).toEqual(
+      [source.id, target.id].sort(),
+    );
+    expect(page.selection.arrowIds).toEqual([arrow.id]);
+  });
+
+  it('moves the selection, and the arrows that leave its region, into a container', () => {
+    const { page, parent, addConnectedNotes } = (() => {
+      const real = pageWithContainer(0);
+
+      return real;
+    })();
+    const { source, target, arrow } = addConnectedNotes();
+
+    page.selection.set(source);
+    page.selection.moveToRegion(parent);
+
+    expect(source.react.region).toBe(parent);
+    expect(target.react.region).toBe(page);
+    expect(page.activeRegion.value).toBe(parent);
+    expect(page.selection.noteIds).toEqual([source.id]);
+    // The arrow crosses two regions now, so it stays where the page has it
+    // only if it is moved with the note: it follows the moved note
+    expect(arrow.react.region).toBe(parent);
+    expect(parent.react.notes.map((n) => n.id)).toEqual([source.id]);
+  });
+
+  it('shifts the selected notes', () => {
+    const { page, addNotes } = createRealPage();
+    const [a, b] = addNotes(2);
+
+    page.selection.set(a);
+    page.selection.shift({ x: 10, y: -5 } as any);
+
+    expect(a.react.collab.pos).toMatchObject({ x: 10, y: -5 });
+    expect(b.react.collab.pos).toMatchObject({ x: 0, y: 0 });
+  });
+});
+
+describe('cloning, on a real page', () => {
+  it('copies the selected notes and selects the copies', async () => {
+    const { page, addNotes } = createRealPage();
+    const [a] = addNotes(1);
+
+    a.react.collab.pos.x = 100;
+    page.selection.set(a);
+
+    await page.cloning.perform({ shiftNotes: true });
+
+    expect(page.react.notes).toHaveLength(2);
+
+    const copy = page.selection.notes[0];
+
+    expect(copy.id).not.toBe(a.id);
+    expect(page.selection.noteIds).toEqual([copy.id]);
+    expect(copy.react.collab.pos.x).toBe(108);
+    expect(a.react.collab.pos.x).toBe(100);
+  });
+
+  it('copies an arrow with the notes it joins', async () => {
+    const { page, addConnectedNotes } = createRealPage();
+    addConnectedNotes();
+
+    page.selection.selectAll();
+    await page.cloning.perform();
+
+    expect(page.react.notes).toHaveLength(4);
+    expect(Object.keys(page.collab.store.arrows)).toHaveLength(2);
+  });
+
+  it('does nothing on a read-only page', async () => {
+    const { page, addNotes } = createRealPage({ role: 'viewer' });
+    const [a] = addNotes(1);
+
+    page.selection.set(a);
+    await page.cloning.perform();
+
+    expect(page.react.notes).toHaveLength(1);
+  });
+});

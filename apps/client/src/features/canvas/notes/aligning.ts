@@ -2,10 +2,13 @@ import type { Page } from '../page';
 import type { Alignment } from './alignment';
 import { alignmentAxis, alignmentOffsets } from './alignment';
 
-export class NoteAligning {
-  readonly page: Page;
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'collab' | 'selection'>;
 
-  constructor(input: { page: Page }) {
+export class NoteAligning {
+  readonly page: PageDeps;
+
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
   }
 

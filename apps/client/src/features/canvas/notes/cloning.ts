@@ -3,10 +3,13 @@ import { nextTick } from 'vue';
 import type { PageElem } from '../elems/elem';
 import type { Page } from '../page';
 
-export class NoteCloning {
-  readonly page: Page;
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'activeRegion' | 'app' | 'readOnly' | 'selection'>;
 
-  constructor(input: { page: Page }) {
+export class NoteCloning {
+  readonly page: PageDeps;
+
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
   }
 

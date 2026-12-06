@@ -1,23 +1,24 @@
 import { isNanoID, Vec2 } from '@stdlib/misc';
+import { pull } from 'lodash';
 import { unpack } from 'msgpackr';
 import { mainLogger } from 'src/boot/logger.client';
-import type { Factories } from 'src/core/factories';
 import { router } from 'src/core/helpers';
 import { pagesStore } from 'src/core/stores';
 import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
+import { bumpPage } from 'src/features/pages/api/bump';
 import { multiModePath } from 'src/shared/utils/misc';
 import { scrollIntoView } from 'src/shared/utils/scroll-into-view';
 import type { ComputedRef, ShallowRef, UnwrapNestedRefs } from 'vue';
 import { computed, nextTick, reactive, shallowRef } from 'vue';
 
-import type { Page } from '../canvas/page';
+import { Page } from '../canvas/page';
 import type {
   ISerialArrowInput,
   ISerialObjectInput,
 } from '../canvas/serialization';
-import type { Serialization } from '../canvas/serialization';
-import type { PageCache } from './page-cache';
+import { Serialization } from '../canvas/serialization';
+import { PageCache } from './page-cache';
 import type { PagesEnv } from './pages-env';
 
 export interface IAppReact {
@@ -43,8 +44,6 @@ export interface IAppReact {
 }
 
 export class Pages {
-  readonly factories: Factories;
-
   readonly serialization: Serialization;
   readonly pageCache: PageCache;
 
@@ -65,12 +64,11 @@ export class Pages {
 
   readonly env: PagesEnv;
 
-  constructor(input: { factories: Factories; env: PagesEnv }) {
-    this.factories = input.factories;
+  constructor(input: { env: PagesEnv }) {
     this.env = input.env;
 
-    this.serialization = input.factories.Serialization({ app: this });
-    this.pageCache = input.factories.PageCache({ app: this });
+    this.serialization = new Serialization({ app: this });
+    this.pageCache = new PageCache({ app: this });
 
     this.react = reactive({
       pathPageIds: [],
@@ -189,7 +187,7 @@ export class Pages {
     if (this.pageCache.has(pageId)) {
       page = this.pageCache.get(pageId)!;
     } else {
-      page = this.factories.Page({ app: this, id: pageId });
+      page = new Page({ app: this, id: pageId });
 
       this.pageCache.add(page);
     }
@@ -214,6 +212,26 @@ export class Pages {
     document
       .querySelector(`.current-path[data-page-id="${pageId}"]`)
       ?.scrollIntoView();
+  }
+
+  /** Moves a page to the front of the recent pages and tells the server. */
+  async bump(pageId: string, parentPageId?: string) {
+    // Bump on page cache
+
+    this.pageCache.bump(pageId);
+
+    // Bump on recent pages
+
+    this.recentPageIdsKeepOverride = true;
+    this.react.recentPageIdsOverride = this.react.recentPageIds.slice();
+    pull(this.react.recentPageIdsOverride!, pageId);
+    this.react.recentPageIdsOverride!.unshift(pageId);
+
+    // Bump on server
+
+    if (authStore().loggedIn) {
+      await bumpPage({ pageId, parentPageId });
+    }
   }
 
   async updateCurrentPath(pageId: string, parentPageId?: string) {

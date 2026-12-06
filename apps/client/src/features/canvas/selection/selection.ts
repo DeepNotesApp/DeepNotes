@@ -1,9 +1,4 @@
-import type { MarkName, NodeName } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
-import { getClipboardText, setClipboardText } from '@stdlib/misc';
-import type { ChainedCommands, Editor } from '@tiptap/vue-3';
-import { every } from 'lodash';
-import { unsetNode } from 'src/features/text-editor/utils';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
 
@@ -12,6 +7,12 @@ import type { PageElem } from '../elems/elem';
 import type { PageNote } from '../notes/note';
 import type { Page } from '../page';
 import type { PageRegion } from '../regions/region';
+
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<
+  Page,
+  'activeElem' | 'activeRegion' | 'arrows' | 'collab' | 'notes'
+>;
 
 export interface ISelectionReact {
   noteSet: Record<string, boolean>;
@@ -27,11 +28,11 @@ export interface ISelectionReact {
 }
 
 export class PageSelection {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   readonly react: UnwrapNestedRefs<ISelectionReact>;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
 
     this.react = reactive({
@@ -113,7 +114,6 @@ export class PageSelection {
           this.clear(elem.react.region);
         }
 
-        elem.react.selected = true;
         this.react[`${elem.type}Set`][elem.id] = true;
 
         if (elem.type === 'note') {
@@ -126,6 +126,15 @@ export class PageSelection {
       }
     });
   }
+  /** Makes it the active element, selecting it first if it is not selected. */
+  activate(elem: PageElem | null) {
+    if (elem != null && !elem.react.selected) {
+      this.add(elem);
+    } else {
+      this.page.activeElem.set(elem);
+    }
+  }
+
   remove(...elems: PageElem[]) {
     this.page.collab.doc.transact(() => {
       for (const elem of elems) {
@@ -133,7 +142,6 @@ export class PageSelection {
           continue;
         }
 
-        elem.react.selected = false;
         delete this.react[`${elem.type}Set`][elem.id];
 
         if (elem.react.active) {
@@ -217,91 +225,6 @@ export class PageSelection {
     });
   }
 
-  format(
-    chainFunc: (chain: ChainedCommands, editor: Editor) => ChainedCommands,
-  ) {
-    this.page.collab.doc.transact(() => {
-      if (this.page.editing.react.editor != null) {
-        chainFunc(
-          this.page.editing.react.editor.chain().focus(),
-          this.page.editing.react.editor,
-        ).run();
-      } else {
-        for (const elem of this.react.elems) {
-          for (const editor of elem.react.editors) {
-            chainFunc(editor.chain().selectAll(), editor).run();
-          }
-        }
-      }
-    });
-  }
-
-  toggleMark(name: MarkName, attribs?: Record<string, any>) {
-    if (
-      every(this.react.elems, (elem) =>
-        every(elem.react.editors, (editor) =>
-          this.page.app.env.tiptap().isMarkActive(editor.state, name),
-        ),
-      )
-    ) {
-      this.format((chain) => chain.unsetMark(name));
-    } else {
-      this.format((chain) => chain.setMark(name, attribs));
-    }
-  }
-  toggleNode(name: NodeName, attribs?: Record<string, any>) {
-    if (
-      every(this.react.elems, (elem) =>
-        every(elem.react.editors, (editor) =>
-          this.page.app.env.tiptap().isNodeActive(editor.state, name, attribs),
-        ),
-      )
-    ) {
-      this.format((chain, editor) =>
-        unsetNode(this.page.app.env.tiptap(), editor, chain, name, attribs),
-      );
-    } else {
-      this.format((chain) => chain.setNode(name, attribs));
-    }
-  }
-
-  async copy() {
-    if (this.page.editing.react.editor != null) {
-      const state = this.page.editing.react.editor.view.state;
-
-      await setClipboardText(
-        state.doc.cut(state.selection.from, state.selection.to).textContent,
-      );
-    } else {
-      await this.page.clipboard.copy();
-    }
-  }
-  async cut() {
-    if (this.page.editing.react.editor != null) {
-      await this.copy();
-
-      this.page.editing.react.editor.commands.deleteSelection();
-    } else {
-      await this.page.clipboard.cut();
-    }
-  }
-  async paste() {
-    if (this.page.editing.react.editor != null) {
-      const text = await getClipboardText();
-
-      if (text != null) {
-        this.page.editing.react.editor
-          .chain()
-          .focus()
-          .deleteSelection()
-          .insertContent(text)
-          .run();
-      }
-    } else {
-      await this.page.clipboard.paste();
-    }
-  }
-
   moveToRegion(region: PageRegion, afterId?: string) {
     const oldActiveElem = this.page.activeElem.value;
 
@@ -346,6 +269,6 @@ export class PageSelection {
 
     this.add(...notesArray, ...arrowsArray);
 
-    this.page.activeElem.set(oldActiveElem);
+    this.activate(oldActiveElem);
   }
 }

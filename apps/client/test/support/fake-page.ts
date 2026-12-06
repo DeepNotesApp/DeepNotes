@@ -132,6 +132,9 @@ export function createFakePage() {
       // Page logic that needs the session fails loudly here
       services: {} as any,
       tiptap: () => ({ schema }),
+      createRealtimeContext: () => ({}) as any,
+      pageGroupId: () => undefined,
+      routeElemId: () => '',
       isGroupPublic: () => true,
       isMobileAltKeyDown: () => false,
     },

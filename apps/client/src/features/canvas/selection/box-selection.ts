@@ -7,6 +7,12 @@ import { computed, reactive } from 'vue';
 import type { Page } from '../page';
 import type { PageRegion } from '../regions/region';
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<
+  Page,
+  'app' | 'collab' | 'panning' | 'pos' | 'rects' | 'regions' | 'selection'
+>;
+
 export interface IBoxSelectionReact {
   active: boolean;
 
@@ -20,13 +26,13 @@ export interface IBoxSelectionReact {
 }
 
 export class PageBoxSelection {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   readonly react: UnwrapNestedRefs<IBoxSelectionReact>;
 
   private _cancelPointerEvents?: () => void;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
 
     this.react = reactive({

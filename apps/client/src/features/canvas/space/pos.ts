@@ -1,17 +1,18 @@
 import { Vec2 } from '@stdlib/misc';
 
 import type { Page } from '../page';
+import { getDisplayRect } from './display';
+
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'camera'>;
 
 export class PagePos {
-  readonly page: Page;
+  readonly page: PageDeps;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
   }
 
-  get rects() {
-    return this.page.rects;
-  }
   get camera() {
     return this.page.camera;
   }
@@ -27,18 +28,18 @@ export class PagePos {
   }
 
   clientToDisplay(clientPos: Vec2): Vec2 {
-    const displayRect = this.rects.fromDisplay();
+    const displayRect = getDisplayRect();
 
     return clientPos.sub(displayRect.topLeft);
   }
   displayToClient(displayPos: Vec2): Vec2 {
-    const displayRect = this.rects.fromDisplay();
+    const displayRect = getDisplayRect();
 
     return displayPos.add(displayRect.topLeft);
   }
 
   displayToWorld(displayPos: Vec2): Vec2 {
-    const displayRect = this.rects.fromDisplay();
+    const displayRect = getDisplayRect();
 
     return new Vec2(
       this.camera.pos.x +
@@ -48,7 +49,7 @@ export class PagePos {
     );
   }
   worldToDisplay(worldPos: Vec2): Vec2 {
-    const displayRect = this.rects.fromDisplay();
+    const displayRect = getDisplayRect();
 
     return new Vec2(
       displayRect.size.x / 2 +

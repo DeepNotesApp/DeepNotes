@@ -14,15 +14,34 @@ import {
 } from './dragging-math';
 import type { PageNote } from './note';
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<
+  Page,
+  | 'activeElem'
+  | 'activeRegion'
+  | 'cloning'
+  | 'collab'
+  | 'id'
+  | 'panning'
+  | 'pos'
+  | 'readOnly'
+  | 'regions'
+  | 'selection'
+  | 'sizes'
+>;
+
 export interface IDraggingReact {
   active: boolean;
+
+  /** The notes being dragged. */
+  noteIds: Record<string, boolean>;
 
   dropRegionId?: string;
   dropIndex?: number;
 }
 
 export class NoteDragging {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   react: UnwrapRef<IDraggingReact>;
 
@@ -34,11 +53,12 @@ export class NoteDragging {
 
   private _cancelPointerEvents?: () => void;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
 
     this.react = refProp<IDraggingReact>(this, 'react', {
       active: false,
+      noteIds: {},
     });
   }
 
@@ -60,7 +80,7 @@ export class NoteDragging {
       return;
     }
 
-    this.react = { active: false };
+    this.react = { active: false, noteIds: {} };
 
     this.initialPointerPos = this.page.pos.eventToClient(params.event);
 
@@ -89,7 +109,7 @@ export class NoteDragging {
     // Update note dragging states
 
     for (const selectedNote of this.page.selection.notes) {
-      selectedNote.react.dragging = selectedNote.react.collab.movable;
+      this.react.noteIds[selectedNote.id] = selectedNote.react.collab.movable;
 
       if (!selectedNote.react.dragging) {
         this.page.selection.remove(selectedNote);
@@ -163,7 +183,7 @@ export class NoteDragging {
 
     const oldRegion = this.page.activeRegion.value;
 
-    this.page.selection.moveToRegion(this.page);
+    this.page.selection.moveToRegion(this.page.regions.root);
 
     // Obtain active region
 
@@ -252,9 +272,7 @@ export class NoteDragging {
 
     this.react.active = false;
 
-    for (const selectedNote of this.page.selection.notes) {
-      selectedNote.react.dragging = false;
-    }
+    this.react.noteIds = {};
   };
 
   cancel = () => {

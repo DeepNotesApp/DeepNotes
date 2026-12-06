@@ -4,8 +4,11 @@ import { reactive } from 'vue';
 
 import type { Page } from '../page';
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'camera' | 'fixDisplay' | 'pos'>;
+
 export class PagePanning {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   currentPos: Vec2 = new Vec2();
 
@@ -15,7 +18,7 @@ export class PagePanning {
 
   cancelPointerEvents?: () => void;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
   }
 

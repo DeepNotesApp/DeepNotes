@@ -57,15 +57,6 @@ watchEffect(() => {
   props.arrow.react.index = props.index ?? 0;
 });
 
-watchEffect(() => {
-  if (props.arrow.react.collab == null || props.arrow.id === '') {
-    return;
-  }
-
-  props.arrow.react.sourceNote?.outgoingArrowIds.add(props.arrow.id);
-  props.arrow.react.targetNote?.incomingArrowIds.add(props.arrow.id);
-});
-
 function onLeftPointerDown(event: PointerEvent) {
   page.editing.stop();
 

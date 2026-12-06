@@ -2,7 +2,7 @@ import { listenPointerEvents } from '@stdlib/misc';
 import { Rect } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
 import { isCtrlDown } from 'src/shared/utils/misc';
-import { nextTick } from 'vue';
+import { nextTick, reactive } from 'vue';
 
 import type { Page } from '../page';
 import type { NoteSection, NoteSide } from './note';
@@ -13,13 +13,37 @@ import {
   resizeSelectedNote,
 } from './resize-math';
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<
+  Page,
+  'activeElem' | 'app' | 'pos' | 'readOnly' | 'selection'
+>;
+
+/** A note being resized: where it was and where the pointer put it. */
+export interface NoteResizeState {
+  active?: boolean;
+
+  oldWorldRect: Rect;
+  newWorldRect: Rect;
+
+  section?: NoteSection;
+
+  oldResizeRect: Rect;
+  newResizeRect: Rect;
+}
+
 export class NoteResizing {
-  readonly page: Page;
+  readonly page: PageDeps;
+
+  /** The resizes in progress, by note id. This is the one place they live. */
+  readonly react = reactive({
+    states: {} as Record<string, NoteResizeState>,
+  });
 
   side!: NoteSide;
   section!: NoteSection | null;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
   }
 
@@ -36,7 +60,7 @@ export class NoteResizing {
     this.side = side;
     this.section = section ?? null;
 
-    this.page.activeElem.set(note);
+    this.page.selection.activate(note);
 
     for (const selectedNote of this.page.selection.notes) {
       const worldRect = selectedNote.getWorldRect('note-frame');
@@ -62,7 +86,7 @@ export class NoteResizing {
         resizeRect = worldRect;
       }
 
-      selectedNote.react.resizing = {
+      this.react.states[selectedNote.id] = {
         oldWorldRect: new Rect(worldRect),
         newWorldRect: new Rect(worldRect),
 
@@ -141,7 +165,7 @@ export class NoteResizing {
       selectedNote.react.collab.pos.x = newPos.x;
       selectedNote.react.collab.pos.y = newPos.y;
 
-      selectedNote.react.resizing = undefined;
+      delete this.react.states[selectedNote.id];
     }
   };
 

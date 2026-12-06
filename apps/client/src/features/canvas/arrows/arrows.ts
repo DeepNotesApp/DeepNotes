@@ -1,28 +1,56 @@
 import type { Y } from '@syncedstore/core';
 import { getYjsValue } from '@syncedstore/core';
 import { isString } from 'lodash';
-import type { Factories } from 'src/core/factories';
 import { computed, reactive, shallowReactive } from 'vue';
 
 import type { Page } from '../page';
 import type { IArrowCollabOutput } from './arrow';
 import type { PageArrow } from './arrow';
 
-export class PageArrows {
-  readonly factories: Factories;
+type ArrowArgs = Omit<ConstructorParameters<typeof PageArrow>[0], 'page'>;
 
-  readonly page: Page;
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'collab'>;
+
+export class PageArrows {
+  readonly page: PageDeps;
+
+  private readonly _createArrow: (args: ArrowArgs) => PageArrow;
 
   readonly react = reactive({
     map: shallowReactive({} as Record<string, PageArrow>),
 
     collab: computed(() => this.page.collab.store.arrows),
+
+    /**
+     * The arrows that leave and enter each note, by note id. Worked out from
+     * the arrows' data, so it is right whether or not their views exist.
+     */
+    byNote: computed(() => {
+      const outgoing: Record<string, string[]> = {};
+      const incoming: Record<string, string[]> = {};
+
+      for (const arrow of Object.values(this.react.map)) {
+        const { source, target } = arrow.react.collab ?? {};
+
+        if (isString(source) && source !== '') {
+          (outgoing[source] ??= []).push(arrow.id);
+        }
+        if (isString(target) && target !== '') {
+          (incoming[target] ??= []).push(arrow.id);
+        }
+      }
+
+      return { outgoing, incoming };
+    }),
   });
 
-  constructor(input: { factories: Factories; page: Page }) {
-    this.factories = input.factories;
-
+  constructor(input: {
+    page: PageDeps;
+    createArrow: (args: ArrowArgs) => PageArrow;
+  }) {
     this.page = input.page;
+    this._createArrow = input.createArrow;
   }
 
   fromId(arrowId: string | null): PageArrow | null {
@@ -63,11 +91,7 @@ export class PageArrows {
       return arrow;
     }
 
-    arrow = this.factories.PageArrow({
-      page: this.page,
-      id: arrowId,
-      index,
-    });
+    arrow = this._createArrow({ id: arrowId, index });
 
     this.react.map[arrow.id] = arrow;
 
@@ -101,30 +125,6 @@ export class PageArrows {
         for (const [arrowId, change] of event.changes.keys) {
           if (change.action !== 'delete') {
             continue;
-          }
-
-          // Remove arrow from outgoing arrows
-
-          const source = change.oldValue._map.get('source')?.content.arr?.[0];
-
-          if (isString(source)) {
-            const note = this.page.notes.fromId(source);
-
-            if (note != null) {
-              note.outgoingArrowIds.delete(arrowId);
-            }
-          }
-
-          // Remove arrow from incoming arrows
-
-          const target = change.oldValue._map.get('target')?.content.arr?.[0];
-
-          if (isString(target)) {
-            const note = this.page.notes.fromId(target);
-
-            if (note != null) {
-              note.incomingArrowIds.delete(arrowId);
-            }
           }
 
           // Remove arrow from map

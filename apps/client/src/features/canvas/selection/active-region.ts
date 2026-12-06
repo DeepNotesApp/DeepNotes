@@ -4,6 +4,9 @@ import { computed, reactive } from 'vue';
 import type { Page } from '../page';
 import type { PageRegion } from '../regions/region';
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'id' | 'regions'>;
+
 export interface IActiveRegionReact {
   id: string;
 
@@ -11,11 +14,11 @@ export interface IActiveRegionReact {
 }
 
 export class PageActiveRegion {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   readonly react: UnwrapNestedRefs<IActiveRegionReact>;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
 
     this.react = reactive({

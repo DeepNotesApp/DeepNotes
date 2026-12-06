@@ -2,7 +2,6 @@ import type { IVec2 } from '@stdlib/misc';
 import { listenPointerEvents } from '@stdlib/misc';
 import { cloneDeep } from 'lodash';
 import { nanoid } from 'nanoid';
-import type { Factories } from 'src/core/factories';
 import { makeSlim } from 'src/features/pages/slim';
 import { reactive } from 'vue';
 import {
@@ -18,8 +17,16 @@ import type { IArrowCollabInput, PageArrow } from './arrow';
 import { IArrowCollabDefault } from './arrow';
 import { IArrowCollab } from './arrow';
 
+type ArrowArgs = Omit<ConstructorParameters<typeof PageArrow>[0], 'page'>;
+
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<
+  Page,
+  'app' | 'arrows' | 'collab' | 'pos' | 'readOnly' | 'selection'
+>;
+
 export class PageArrowCreation {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   readonly react = reactive({
     active: false,
@@ -29,11 +36,13 @@ export class PageArrowCreation {
 
   readonly fakeArrow: PageArrow;
 
-  constructor(input: { factories: Factories; page: Page }) {
+  constructor(input: {
+    page: PageDeps;
+    createArrow: (args: ArrowArgs) => PageArrow;
+  }) {
     this.page = input.page;
 
-    this.fakeArrow = input.factories.PageArrow({
-      page: input.page,
+    this.fakeArrow = input.createArrow({
       id: '',
       index: -1,
       collab: reactive(IArrowCollab().parse({})),

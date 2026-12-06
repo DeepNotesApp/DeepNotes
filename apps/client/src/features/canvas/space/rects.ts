@@ -2,11 +2,15 @@ import { Rect } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
 
 import type { Page } from '../page';
+import { getDisplayRect } from './display';
+
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'pos'>;
 
 export class PageRects {
-  readonly page: Page;
+  readonly page: PageDeps;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
   }
 
@@ -15,15 +19,7 @@ export class PageRects {
   }
 
   fromDisplay() {
-    const elem = document.querySelector('.display-page');
-
-    if (elem == null) {
-      throw 'No active display';
-    }
-
-    const domClientRect = elem.getBoundingClientRect();
-
-    return this.fromDOM(domClientRect);
+    return getDisplayRect();
   }
   fromDOM(domRect: DOMRect) {
     return new Rect(
