@@ -1,7 +1,11 @@
+import {
+  arrowShade,
+  arrowShades,
+  colorNameToColorHex,
+} from 'src/shared/utils/colors';
 import type { ComputedRef } from 'vue';
 import { computed } from 'vue';
 
-import { arrowShade, arrowShades, colorNameToColorHex } from '../colors';
 import type { PageArrow } from './arrow';
 
 /** How an arrow looks: the colour it is drawn in right now. */

@@ -2,7 +2,7 @@ import { hasVertScrollbar } from '@stdlib/misc';
 import { Rect } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
 import type { Editor } from '@tiptap/vue-3';
-import { wrapSlim } from 'src/features/pages/slim';
+import { wrapSlim } from 'src/features/canvas/slim';
 import { resolveNoteLinkUrl } from 'src/shared/utils/link-url';
 import type {
   ComputedRef,

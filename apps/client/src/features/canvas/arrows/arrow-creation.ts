@@ -2,8 +2,8 @@ import type { IVec2, Vec2 } from '@stdlib/misc';
 import { listenPointerEvents, required } from '@stdlib/misc';
 import { cloneDeep } from 'lodash';
 import { nanoid } from 'nanoid';
+import { makeSlim } from 'src/features/canvas/slim';
 import type { PagesEnv } from 'src/features/pages/pages-env';
-import { makeSlim } from 'src/features/pages/slim';
 import { reactive } from 'vue';
 import {
   prosemirrorJSONToYXmlFragment,

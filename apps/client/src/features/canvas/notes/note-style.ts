@@ -1,7 +1,7 @@
+import { colorNameToColorHex } from 'src/shared/utils/colors';
 import type { ComputedRef } from 'vue';
 import { computed } from 'vue';
 
-import { colorNameToColorHex } from '../colors';
 import type { PageNote } from './note';
 import type { NoteSection } from './note-layout';
 import { noteCursor, sectionHeightCSS } from './note-layout';

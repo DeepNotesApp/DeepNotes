@@ -143,7 +143,7 @@
 import { selfUserEmail } from 'src/core/self-user-name';
 import { uiStore } from 'src/core/stores';
 import { logout } from 'src/features/auth/logout';
+import { openFeedbackDialog } from 'src/features/feedback/open-feedback-dialog';
 import ThemeSegments from 'src/shared/components/ThemeSegments.vue';
 import { multiModePath } from 'src/shared/utils/misc';
-import { openFeedbackDialog } from 'src/shared/utils/open-feedback-dialog';
 </script>

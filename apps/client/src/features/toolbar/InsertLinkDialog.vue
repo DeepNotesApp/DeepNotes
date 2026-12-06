@@ -52,10 +52,10 @@
 import { sleep, splitStr } from '@stdlib/misc';
 import { $quasar } from 'src/core/helpers';
 import { createPageBacklink } from 'src/features/pages/api/backlinks/create';
+import LinkURL from 'src/features/pages/ui/LinkURL.vue';
 import { usePages } from 'src/features/pages/use-pages';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import LinkURL from 'src/shared/components/LinkURL.vue';
 import type { ComponentPublicInstance, Ref } from 'vue';
 import { computed, onMounted, ref } from 'vue';
 
