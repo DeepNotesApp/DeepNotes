@@ -10,7 +10,7 @@ import {
   encodeClipboard,
   shiftRootNotes,
 } from '../src/features/canvas/elems/clipboard-codec';
-import { ISerialObject } from '../src/features/canvas/serialization';
+import { ISerialObject } from '../src/features/canvas/serial-format';
 
 const doc = (text: string) => ({
   type: 'doc',

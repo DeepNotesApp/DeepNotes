@@ -15,7 +15,7 @@ import { INoteCollab } from '../../src/features/canvas/notes/note-collab';
 import {
   IArrowCollab,
   IArrowCollabDefault,
-} from '../../src/features/canvas/arrows/arrow';
+} from '../../src/features/canvas/arrows/arrow-collab';
 import { INoteCollabDefault } from '../../src/features/canvas/notes/note-collab';
 import { makeSlim, wrapSlim } from '../../src/features/pages/slim';
 import { prosemirrorJSONToYXmlFragment } from 'y-prosemirror';

@@ -15,10 +15,11 @@ import type { PageNote } from '../notes/note';
 import type { Page } from '../page';
 import type { PageHost } from '../page-host';
 import type { PageRegion } from '../regions/region';
-import { ISerialArrow } from '../serialization';
-import type { IArrowCollabInput, PageArrow } from './arrow';
-import { IArrowCollabDefault } from './arrow';
-import { IArrowCollab } from './arrow';
+import { ISerialArrow } from '../serial-format';
+import type { PageArrow } from './arrow';
+import type { IArrowCollabInput } from './arrow-collab';
+import { IArrowCollabDefault } from './arrow-collab';
+import { IArrowCollab } from './arrow-collab';
 
 type ArrowArgs = Omit<
   ConstructorParameters<typeof PageArrow>[0],

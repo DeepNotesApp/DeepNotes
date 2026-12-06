@@ -4,8 +4,8 @@ import { isString } from 'lodash';
 import { computed, reactive, shallowReactive } from 'vue';
 
 import type { Page } from '../page';
-import type { IArrowCollabOutput } from './arrow';
 import type { PageArrow } from './arrow';
+import type { IArrowCollabOutput } from './arrow-collab';
 
 type ArrowArgs = Omit<
   ConstructorParameters<typeof PageArrow>[0],

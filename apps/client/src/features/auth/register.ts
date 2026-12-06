@@ -10,7 +10,7 @@ import { sealNewPage } from 'src/core/page-crypto';
 import type {
   ISerialArrowInput,
   ISerialObjectInput,
-} from 'src/features/canvas/serialization';
+} from 'src/features/canvas/serial-format';
 
 export async function getRegistrationValues(input: {
   derivedUserValues: Awaited<ReturnType<typeof deriveUserValues>>;

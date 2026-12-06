@@ -1,19 +1,18 @@
 import type { Rect } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
-import { Y } from '@syncedstore/core';
 import type { Editor } from '@tiptap/vue-3';
-import { once } from 'lodash';
 import { mainLogger } from 'src/boot/logger.client';
 import { wrapSlim } from 'src/features/pages/slim';
 import type { ComputedRef, ShallowRef, UnwrapNestedRefs } from 'vue';
 import { computed, shallowRef } from 'vue';
-import { z } from 'zod';
 
 import type { IElemReact } from '../elems/elem';
 import type { ElemEnv, ElemPage } from '../elems/elem';
-import { IElemCollab, PageElem } from '../elems/elem';
+import { PageElem } from '../elems/elem';
 import type { PageNote } from '../notes/note';
 import type { PageRegion } from '../regions/region';
+import type { IArrowCollabOutput } from './arrow-collab';
+import { IArrowCollabDefault } from './arrow-collab';
 import type { ArrowFacts, ArrowNoteFacts } from './arrow-geometry';
 import {
   arrowAngles,
@@ -23,57 +22,6 @@ import {
   isArrowValid,
 } from './arrow-geometry';
 import { ArrowStyle } from './arrow-style';
-
-export const IArrowCollab = once(() =>
-  IElemCollab().extend({
-    source: z.string().default(''),
-    target: z.string().default(''),
-
-    sourceAnchor: z
-      .object({
-        x: z.number(),
-        y: z.number(),
-      })
-      .nullable()
-      .default(null),
-    targetAnchor: z
-      .object({
-        x: z.number(),
-        y: z.number(),
-      })
-      .nullable()
-      .default(null),
-
-    sourceHead: z.string().default('none'),
-    targetHead: z.string().default('open'),
-
-    bodyType: z.string().default('curve'),
-    bodyStyle: z.string().default('solid'),
-
-    label: z.any().default(() => {
-      const fragment = new Y.XmlFragment();
-
-      const paragraph = new Y.XmlElement('paragraph');
-
-      paragraph.insert(0, [new Y.XmlText('')]);
-
-      fragment.insert(0, [paragraph]);
-
-      return fragment;
-    }) as z.ZodType<Y.XmlFragment>,
-
-    color: z.string().default('grey'),
-
-    readOnly: z.boolean().default(false),
-
-    createdAt: z.number().nullable().default(null),
-    editedAt: z.number().nullable().default(null),
-  }),
-);
-export type IArrowCollabInput = z.input<ReturnType<typeof IArrowCollab>>;
-export type IArrowCollabOutput = z.output<ReturnType<typeof IArrowCollab>>;
-
-export const IArrowCollabDefault = once(() => IArrowCollab().parse({}));
 
 export interface IArrowReact extends IElemReact {
   collab: ComputedRef<IArrowCollabOutput>;

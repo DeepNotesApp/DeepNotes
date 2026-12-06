@@ -70,10 +70,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0",
-          "n1"
-        ],
+        "selectedNotes": ["n0", "n1"],
         "selectedArrows": 0,
         "active": "n1",
         "activeRegion": "unplaced",
@@ -128,10 +125,7 @@
         ],
         "arrows": [],
         "noteCount": 5,
-        "selectedNotes": [
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n1", "n2"],
         "selectedArrows": 0,
         "active": "n2",
         "activeRegion": "unplaced",
@@ -233,9 +227,7 @@
         ],
         "arrows": [],
         "noteCount": 5,
-        "selectedNotes": [
-          "n4"
-        ],
+        "selectedNotes": ["n4"],
         "selectedArrows": 0,
         "active": "n4",
         "activeRegion": "unplaced",
@@ -329,9 +321,7 @@
         ],
         "arrows": [],
         "noteCount": 5,
-        "selectedNotes": [
-          "n4"
-        ],
+        "selectedNotes": ["n4"],
         "selectedArrows": 0,
         "active": "n4",
         "activeRegion": "unplaced",
@@ -386,13 +376,7 @@
         ],
         "arrows": [],
         "noteCount": 5,
-        "selectedNotes": [
-          "n0",
-          "n1",
-          "n2",
-          "n3",
-          "n4"
-        ],
+        "selectedNotes": ["n0", "n1", "n2", "n3", "n4"],
         "selectedArrows": 0,
         "active": "n4",
         "activeRegion": "unplaced",
@@ -514,10 +498,7 @@
           }
         ],
         "noteCount": 4,
-        "selectedNotes": [
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n1", "n2"],
         "selectedArrows": 1,
         "active": null,
         "activeRegion": "unplaced",
@@ -573,10 +554,7 @@
           }
         ],
         "noteCount": 4,
-        "selectedNotes": [
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n1", "n2"],
         "selectedArrows": 1,
         "active": null,
         "activeRegion": "unplaced",
@@ -728,11 +706,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0",
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n0", "n1", "n2"],
         "selectedArrows": 0,
         "active": "n2",
         "activeRegion": "unplaced",
@@ -771,11 +745,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0",
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n0", "n1", "n2"],
         "selectedArrows": 0,
         "active": "n2",
         "activeRegion": "unplaced",
@@ -814,11 +784,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0",
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n0", "n1", "n2"],
         "selectedArrows": 0,
         "active": "n2",
         "activeRegion": "unplaced",
@@ -857,11 +823,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0",
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n0", "n1", "n2"],
         "selectedArrows": 0,
         "active": "n2",
         "activeRegion": "unplaced",
@@ -900,11 +862,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0",
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n0", "n1", "n2"],
         "selectedArrows": 0,
         "active": "n2",
         "activeRegion": "unplaced",
@@ -943,11 +901,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0",
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n0", "n1", "n2"],
         "selectedArrows": 0,
         "active": "n2",
         "activeRegion": "unplaced",
@@ -989,9 +943,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0.0"
-        ],
+        "selectedNotes": ["n0.0"],
         "selectedArrows": 0,
         "active": "n0.0",
         "activeRegion": "n0",
@@ -1031,9 +983,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0.1"
-        ],
+        "selectedNotes": ["n0.1"],
         "selectedArrows": 0,
         "active": "n0.1",
         "activeRegion": "n0",
@@ -1073,9 +1023,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0"
-        ],
+        "selectedNotes": ["n0"],
         "selectedArrows": 0,
         "active": "n0",
         "activeRegion": "unplaced",
@@ -1115,9 +1063,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0"
-        ],
+        "selectedNotes": ["n0"],
         "selectedArrows": 0,
         "active": "n0",
         "activeRegion": "unplaced",
@@ -1157,9 +1103,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0"
-        ],
+        "selectedNotes": ["n0"],
         "selectedArrows": 0,
         "active": "n0",
         "activeRegion": "unplaced",
@@ -1199,9 +1143,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n1.0"
-        ],
+        "selectedNotes": ["n1.0"],
         "selectedArrows": 0,
         "active": "n1.0",
         "activeRegion": "n1",
@@ -1241,9 +1183,7 @@
         ],
         "arrows": [],
         "noteCount": 4,
-        "selectedNotes": [
-          "n1.0"
-        ],
+        "selectedNotes": ["n1.0"],
         "selectedArrows": 0,
         "active": "n1.0",
         "activeRegion": "n1",
@@ -1321,10 +1261,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0",
-          "n1"
-        ],
+        "selectedNotes": ["n0", "n1"],
         "selectedArrows": 0,
         "active": "n1",
         "activeRegion": "unplaced",
@@ -1363,11 +1300,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0",
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n0", "n1", "n2"],
         "selectedArrows": 0,
         "active": "n2",
         "activeRegion": "unplaced",
@@ -1406,10 +1339,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n1", "n2"],
         "selectedArrows": 0,
         "active": "n2",
         "activeRegion": "unplaced",
@@ -1448,10 +1378,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n1", "n2"],
         "selectedArrows": 0,
         "active": "n2",
         "activeRegion": "unplaced",
@@ -1490,10 +1417,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n1", "n2"],
         "selectedArrows": 0,
         "active": "n2",
         "activeRegion": "unplaced",
@@ -1532,10 +1456,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n1", "n2"],
         "selectedArrows": 0,
         "active": "n2",
         "activeRegion": "unplaced",
@@ -1652,9 +1573,7 @@
         ],
         "arrows": [],
         "noteCount": 1,
-        "selectedNotes": [
-          "n0"
-        ],
+        "selectedNotes": ["n0"],
         "selectedArrows": 0,
         "active": "n0",
         "activeRegion": "unplaced",
@@ -1677,9 +1596,7 @@
         ],
         "arrows": [],
         "noteCount": 1,
-        "selectedNotes": [
-          "n0"
-        ],
+        "selectedNotes": ["n0"],
         "selectedArrows": 0,
         "active": "n0",
         "activeRegion": "unplaced",
@@ -1702,9 +1619,7 @@
         ],
         "arrows": [],
         "noteCount": 1,
-        "selectedNotes": [
-          "n0"
-        ],
+        "selectedNotes": ["n0"],
         "selectedArrows": 0,
         "active": "n0",
         "activeRegion": "unplaced",
@@ -1727,9 +1642,7 @@
         ],
         "arrows": [],
         "noteCount": 1,
-        "selectedNotes": [
-          "n0"
-        ],
+        "selectedNotes": ["n0"],
         "selectedArrows": 0,
         "active": "n0",
         "activeRegion": "unplaced",
@@ -1813,13 +1726,8 @@
       "step": "serialized",
       "state": {
         "root": {
-          "noteIdxs": [
-            0,
-            1
-          ],
-          "arrowIdxs": [
-            0
-          ]
+          "noteIdxs": [0, 1],
+          "arrowIdxs": [0]
         },
         "notes": [
           {
@@ -2000,10 +1908,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n1", "n2"],
         "selectedArrows": 0,
         "active": "n2",
         "activeRegion": "unplaced",
@@ -2051,10 +1956,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0.0",
-          "n0.1"
-        ],
+        "selectedNotes": ["n0.0", "n0.1"],
         "selectedArrows": 0,
         "active": "n0.0",
         "activeRegion": "n0",
@@ -2105,10 +2007,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": ["n1", "n2"],
         "selectedArrows": 0,
         "active": "n2",
         "activeRegion": "unplaced",
@@ -2188,9 +2087,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0"
-        ],
+        "selectedNotes": ["n0"],
         "selectedArrows": 0,
         "active": "n0",
         "activeRegion": "unplaced",
@@ -2230,9 +2127,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0"
-        ],
+        "selectedNotes": ["n0"],
         "selectedArrows": 0,
         "active": "n0",
         "activeRegion": "unplaced",
@@ -2282,9 +2177,7 @@
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n0.0"
-        ],
+        "selectedNotes": ["n0.0"],
         "selectedArrows": 0,
         "active": "n0.0",
         "activeRegion": "n0",
@@ -2436,9 +2329,7 @@
         ],
         "arrows": [],
         "noteCount": 4,
-        "selectedNotes": [
-          "n0.0"
-        ],
+        "selectedNotes": ["n0.0"],
         "selectedArrows": 0,
         "active": "n0.0",
         "activeRegion": "n0",
@@ -2486,9 +2377,7 @@
         ],
         "arrows": [],
         "noteCount": 4,
-        "selectedNotes": [
-          "n0.0"
-        ],
+        "selectedNotes": ["n0.0"],
         "selectedArrows": 0,
         "active": "n0.0",
         "activeRegion": "n0",
@@ -2521,9 +2410,7 @@
         ],
         "arrows": [],
         "noteCount": 2,
-        "selectedNotes": [
-          "n1"
-        ],
+        "selectedNotes": ["n1"],
         "selectedArrows": 0,
         "active": "n1",
         "activeRegion": "unplaced",
@@ -2554,9 +2441,7 @@
         ],
         "arrows": [],
         "noteCount": 2,
-        "selectedNotes": [
-          "n1"
-        ],
+        "selectedNotes": ["n1"],
         "selectedArrows": 0,
         "active": "n1",
         "activeRegion": "unplaced",
@@ -2788,9 +2673,7 @@
           }
         ],
         "noteCount": 4,
-        "selectedNotes": [
-          "n3"
-        ],
+        "selectedNotes": ["n3"],
         "selectedArrows": 0,
         "active": "n3",
         "activeRegion": "unplaced",
@@ -2889,9 +2772,7 @@
           }
         ],
         "noteCount": 5,
-        "selectedNotes": [
-          "n2.0"
-        ],
+        "selectedNotes": ["n2.0"],
         "selectedArrows": 0,
         "active": "n2.0",
         "activeRegion": "n2",

@@ -48,9 +48,7 @@ describe('the computed graph over a fake realtime client', () => {
   beforeAll(async () => {
     await sodium.ready;
 
-    ({ createComputedGraph } = await import(
-      '../src/core/computed/graph'
-    ));
+    ({ createComputedGraph } = await import('../src/core/computed/graph'));
   });
 
   it('finds the group of a page, and nothing for no page', async () => {

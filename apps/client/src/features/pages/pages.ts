@@ -16,7 +16,7 @@ import { Page } from '../canvas/page';
 import type {
   ISerialArrowInput,
   ISerialObjectInput,
-} from '../canvas/serialization';
+} from '../canvas/serial-format';
 import { OptimisticIds } from './optimistic-ids';
 import { PageCache } from './page-cache';
 import { PagePath } from './page-path';
