@@ -33,7 +33,8 @@ export class PageActiveElem {
           return null;
         }
 
-        const elems = this.page[`${this.react.type}s`];
+        const elems =
+          this.react.type === 'note' ? this.page.notes : this.page.arrows;
         const activeElem = elems.react.map[this.react.id] ?? null;
 
         if (activeElem == null) {
