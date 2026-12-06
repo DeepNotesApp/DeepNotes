@@ -13,25 +13,13 @@ import {
   resizeRectToPointer,
   resizeSelectedNote,
 } from './resize-math';
+import type { NoteResizeState } from './resize-state';
 
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<Page, 'activeElem' | 'pos' | 'readOnly' | 'selection'>;
 
 /** What this needs from the app around the page. */
 type Env = Pick<PagesEnv, 'isMobileAltKeyDown'>;
-
-/** A note being resized: where it was and where the pointer put it. */
-export interface NoteResizeState {
-  active?: boolean;
-
-  oldWorldRect: Rect;
-  newWorldRect: Rect;
-
-  section?: NoteSection;
-
-  oldResizeRect: Rect;
-  newResizeRect: Rect;
-}
 
 export class NoteResizing {
   readonly page: PageDeps;

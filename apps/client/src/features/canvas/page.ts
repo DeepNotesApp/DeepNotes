@@ -9,6 +9,7 @@ import { computed, reactive, toRaw } from 'vue';
 
 import { PageArrow } from './arrows/arrow';
 import { PageArrowCreation } from './arrows/arrow-creation';
+import { ArrowGrabbing } from './arrows/arrow-grabbing';
 import { PageArrows } from './arrows/arrows';
 import { PageCamera } from './camera/camera';
 import { PagePanning } from './camera/panning';
@@ -18,6 +19,7 @@ import { PageCollab } from './collab/collab';
 import { PageClipboard } from './elems/clipboard';
 import { PageDeleting } from './elems/deleting';
 import { PageEditing } from './elems/editing';
+import type { ElemState } from './elems/elem';
 import { PageElems } from './elems/elems';
 import { PageFindAndReplace } from './elems/find-and-replace';
 import { NoteAligning } from './notes/aligning';
@@ -81,6 +83,9 @@ export class Page {
   /** The region at the top: the page's own notes and arrows. */
   readonly root: PageRoot;
 
+  /** The editor's answers about an elem, for notes and arrows (`ElemState`). */
+  readonly elemState: ElemState;
+
   readonly serialization: Serialization;
 
   readonly collab: PageCollab;
@@ -119,6 +124,7 @@ export class Page {
 
   readonly arrows: PageArrows;
   readonly arrowCreation: PageArrowCreation;
+  readonly arrowGrabbing: ArrowGrabbing;
 
   constructor(input: { host: PageHost; id: string }) {
     this.host = input.host;
@@ -126,6 +132,14 @@ export class Page {
     this.id = input.id;
 
     this.realtimeCtx = this.env.createRealtimeContext();
+
+    this.elemState = {
+      isActive: (id) => this.activeElem.is(id),
+      isSelected: (elem) => this.selection.has(elem),
+      isEditing: (id) => this.editing.elemId === id,
+      isDragging: (id) => !!this.dragging.noteIds[id],
+      resizeOf: (id) => this.resizing.states[id],
+    };
 
     this.react = reactive({
       // Page
@@ -210,6 +224,7 @@ export class Page {
     });
     this.serialization = new Serialization({ page: this, env: this.env });
 
+    this.arrowGrabbing = new ArrowGrabbing({ page: this, env: this.env });
     this.arrowCreation = new PageArrowCreation({
       page: this,
       env: this.env,

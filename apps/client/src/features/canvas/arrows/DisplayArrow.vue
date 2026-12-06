@@ -60,7 +60,7 @@ watchEffect(() => {
 function onLeftPointerDown(event: PointerEvent) {
   page.editing.stop();
 
-  props.arrow.grab(event);
+  page.arrowGrabbing.grab(props.arrow, event);
 }
 
 async function onLeftPointerUp(event: PointerEvent) {
