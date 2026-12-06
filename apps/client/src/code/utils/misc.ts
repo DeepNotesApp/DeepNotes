@@ -149,31 +149,6 @@ export function useResizeObserver(
   });
 }
 
-// setTimeout interceptor
-
-const oldSetTimeout = setTimeout;
-globalThis.setTimeout = newSetTimeout as any;
-
-let _isWithinTimeout = false;
-
-function newSetTimeout(
-  callback: (...args: any[]) => void,
-  ms?: number,
-  ...args: any[]
-): NodeJS.Timeout {
-  return oldSetTimeout(() => {
-    _isWithinTimeout = true;
-
-    callback(args);
-
-    _isWithinTimeout = false;
-  }, ms);
-}
-
-export function isWithinTimeout() {
-  return _isWithinTimeout;
-}
-
 export function getRequestConfig(cookies: Cookies | undefined) {
   return process.env.SERVER
     ? {
