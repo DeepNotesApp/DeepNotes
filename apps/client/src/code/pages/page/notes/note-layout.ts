@@ -13,6 +13,9 @@ import { isNumeric } from '@stdlib/misc';
 export type NoteSection = 'head' | 'body' | 'container';
 export type NoteSizeProp = 'expanded' | 'collapsed';
 
+/** A handle of a note's frame: the sides and corners one can drag. */
+export type NoteSide = 'nw' | 'n' | 'ne' | 'w' | 'e' | 'sw' | 's' | 'se';
+
 export interface NoteSectionsEnabled {
   head: boolean;
   body: boolean;

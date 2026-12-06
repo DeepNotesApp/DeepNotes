@@ -44,9 +44,7 @@ import {
   widthTargetCSS,
 } from './note-layout';
 
-export type { NoteSection, NoteSizeProp } from './note-layout';
-
-export type NoteSide = 'nw' | 'n' | 'ne' | 'w' | 'e' | 'sw' | 's' | 'se';
+export type { NoteSection, NoteSide, NoteSizeProp } from './note-layout';
 
 export type NoteTextSection = 'head' | 'body';
 
