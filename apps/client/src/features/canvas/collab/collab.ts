@@ -18,8 +18,14 @@ export interface IAppCollabStore {
   arrows: Record<string, IArrowCollabOutput>;
 }
 
+/** What syncing a page needs from the app around it. */
+type CollabEnv = Pick<
+  PagesEnv,
+  'createPageWebsocket' | 'groupMemberName' | 'isGroupPublic' | 'userId'
+>;
+
 export class PageCollab {
-  readonly env: PagesEnv;
+  readonly env: CollabEnv;
 
   readonly page: Page;
 
@@ -30,8 +36,8 @@ export class PageCollab {
   readonly presence: PagePresence;
   readonly websocket: PageWebsocket;
 
-  constructor(input: { page: Page }) {
-    this.env = input.page.env;
+  constructor(input: { page: Page; env: CollabEnv }) {
+    this.env = input.env;
     this.page = input.page;
 
     this.store = createPageStore();

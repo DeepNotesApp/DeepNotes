@@ -3,7 +3,7 @@ import { getClipboardText, setClipboardText } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { every } from 'lodash';
 import { mainLogger } from 'src/boot/logger.client';
-import { $quasar } from 'src/core/helpers';
+import type { PagesEnv } from 'src/features/pages/pages-env';
 import { nextTick } from 'vue';
 
 import type { Page } from '../page';
@@ -30,9 +30,11 @@ type PageDeps = Pick<
 
 export class PageClipboard {
   readonly page: PageDeps;
+  readonly env: Pick<PagesEnv, 'notifyError'>;
 
-  constructor(input: { page: PageDeps }) {
+  constructor(input: { page: PageDeps; env: Pick<PagesEnv, 'notifyError'> }) {
     this.page = input.page;
+    this.env = input.env;
   }
 
   async copy() {
@@ -138,10 +140,7 @@ export class PageClipboard {
 
       this.page.selection.set(...(notes as PageElem[]).concat(arrows));
     } catch (error) {
-      $quasar().notify({
-        message: 'Failed to paste from clipboard.',
-        type: 'negative',
-      });
+      this.env.notifyError('Failed to paste from clipboard.');
 
       mainLogger.error(error);
     }

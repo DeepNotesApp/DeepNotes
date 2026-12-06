@@ -1,16 +1,22 @@
 import { Vec2 } from '@stdlib/misc';
+import type { PagesEnv } from 'src/features/pages/pages-env';
 
 import type { Page } from '../page';
 import { getDisplayRect } from './display';
 
 /** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<Page, 'camera' | 'env'>;
+type PageDeps = Pick<Page, 'camera'>;
+
+/** What this needs from the app around the page. */
+type Env = Pick<PagesEnv, 'dom'>;
 
 export class PagePos {
   readonly page: PageDeps;
+  readonly env: Env;
 
-  constructor(input: { page: PageDeps }) {
+  constructor(input: { page: PageDeps; env: Env }) {
     this.page = input.page;
+    this.env = input.env;
   }
 
   get camera() {
@@ -28,18 +34,18 @@ export class PagePos {
   }
 
   clientToDisplay(clientPos: Vec2): Vec2 {
-    const displayRect = getDisplayRect(this.page.env.dom);
+    const displayRect = getDisplayRect(this.env.dom);
 
     return clientPos.sub(displayRect.topLeft);
   }
   displayToClient(displayPos: Vec2): Vec2 {
-    const displayRect = getDisplayRect(this.page.env.dom);
+    const displayRect = getDisplayRect(this.env.dom);
 
     return displayPos.add(displayRect.topLeft);
   }
 
   displayToWorld(displayPos: Vec2): Vec2 {
-    const displayRect = getDisplayRect(this.page.env.dom);
+    const displayRect = getDisplayRect(this.env.dom);
 
     return new Vec2(
       this.camera.pos.x +
@@ -49,7 +55,7 @@ export class PagePos {
     );
   }
   worldToDisplay(worldPos: Vec2): Vec2 {
-    const displayRect = getDisplayRect(this.page.env.dom);
+    const displayRect = getDisplayRect(this.env.dom);
 
     return new Vec2(
       displayRect.size.x / 2 +

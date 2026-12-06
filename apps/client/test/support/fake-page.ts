@@ -130,13 +130,16 @@ export function createFakePage() {
     services: {} as any,
     tiptap: () => ({ schema }),
     createRealtimeContext: () => ({}) as any,
+    userId: () => 'user-1',
+    groupMemberName: () => undefined,
+    notifyError: () => undefined,
     pageGroupId: () => undefined,
     routeElemId: () => '',
     isGroupPublic: () => true,
     isMobileAltKeyDown: () => false,
   };
 
-  const serialization = new Serialization({ page: page as any });
+  const serialization = new Serialization({ page: page as any, env: page.env });
 
   return {
     store,

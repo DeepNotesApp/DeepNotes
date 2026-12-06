@@ -1,5 +1,6 @@
 import { once } from 'lodash';
 import { nanoid } from 'nanoid';
+import type { PagesEnv } from 'src/features/pages/pages-env';
 import {
   prosemirrorJSONToYXmlFragment,
   yXmlFragmentToProsemirrorJSON,
@@ -176,14 +177,19 @@ export interface DeserializationAux {
 }
 
 /** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<Page, 'arrows' | 'collab' | 'env' | 'notes'>;
+type PageDeps = Pick<Page, 'arrows' | 'collab' | 'notes'>;
+
+/** What this needs from the app around the page. */
+type Env = Pick<PagesEnv, 'tiptap'>;
 
 /** Turns the elements of one page to plain data and back. */
 export class Serialization {
   readonly page: PageDeps;
+  readonly env: Env;
 
-  constructor(input: { page: PageDeps }) {
+  constructor(input: { page: PageDeps; env: Env }) {
     this.page = input.page;
+    this.env = input.env;
   }
 
   serialize(input: IRegionElemsOutput): ISerialObjectOutput {
@@ -402,7 +408,7 @@ export class Serialization {
           ...serialNote.head,
 
           value: prosemirrorJSONToYXmlFragment(
-            this.page.env.tiptap().schema,
+            this.env.tiptap().schema,
             serialNote.head.value,
           ),
         },
@@ -410,7 +416,7 @@ export class Serialization {
           ...serialNote.body,
 
           value: prosemirrorJSONToYXmlFragment(
-            this.page.env.tiptap().schema,
+            this.env.tiptap().schema,
             serialNote.body.value,
           ),
         },
@@ -488,7 +494,7 @@ export class Serialization {
         target: noteMap.get(serialArrow.target as any),
 
         label: prosemirrorJSONToYXmlFragment(
-          this.page.env.tiptap().schema,
+          this.env.tiptap().schema,
           serialArrow.label,
         ),
       } as IArrowCollabInput),

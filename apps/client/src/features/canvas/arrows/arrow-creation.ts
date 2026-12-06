@@ -2,6 +2,7 @@ import type { IVec2 } from '@stdlib/misc';
 import { listenPointerEvents } from '@stdlib/misc';
 import { cloneDeep } from 'lodash';
 import { nanoid } from 'nanoid';
+import type { PagesEnv } from 'src/features/pages/pages-env';
 import { makeSlim } from 'src/features/pages/slim';
 import { reactive } from 'vue';
 import {
@@ -17,16 +18,23 @@ import type { IArrowCollabInput, PageArrow } from './arrow';
 import { IArrowCollabDefault } from './arrow';
 import { IArrowCollab } from './arrow';
 
-type ArrowArgs = Omit<ConstructorParameters<typeof PageArrow>[0], 'page'>;
+type ArrowArgs = Omit<
+  ConstructorParameters<typeof PageArrow>[0],
+  'page' | 'env'
+>;
 
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<
   Page,
-  'arrows' | 'collab' | 'env' | 'host' | 'pos' | 'readOnly' | 'selection'
+  'arrows' | 'collab' | 'host' | 'pos' | 'readOnly' | 'selection'
 >;
+
+/** What this needs from the app around the page. */
+type Env = Pick<PagesEnv, 'tiptap'>;
 
 export class PageArrowCreation {
   readonly page: PageDeps;
+  readonly env: Env;
 
   readonly react = reactive({
     active: false,
@@ -38,9 +46,11 @@ export class PageArrowCreation {
 
   constructor(input: {
     page: PageDeps;
+    env: Env;
     createArrow: (args: ArrowArgs) => PageArrow;
   }) {
     this.page = input.page;
+    this.env = input.env;
 
     this.fakeArrow = input.createArrow({
       id: '',
@@ -133,7 +143,7 @@ export class PageArrowCreation {
     newCollab[`${this.fakeArrow.react.looseEndpoint!}Anchor`] = input.anchor;
 
     newCollab.label = prosemirrorJSONToYXmlFragment(
-      this.page.env.tiptap().schema,
+      this.env.tiptap().schema,
       this.fakeArrow.react.collab.label,
     );
 

@@ -5,7 +5,7 @@ import { computed, reactive, shallowReactive } from 'vue';
 import type { Page } from '../page';
 import type { PageNote } from './note';
 
-type NoteArgs = Omit<ConstructorParameters<typeof PageNote>[0], 'page'>;
+type NoteArgs = Omit<ConstructorParameters<typeof PageNote>[0], 'page' | 'env'>;
 
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<Page, 'arrows' | 'collab'>;

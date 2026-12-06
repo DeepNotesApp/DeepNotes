@@ -71,7 +71,7 @@ export interface IAppPageReact {
 
 export class Page {
   readonly host: PageHost;
-  readonly env: PagesEnv;
+  private readonly env: PagesEnv;
   readonly id: string;
 
   readonly realtimeCtx: InstanceType<ReturnType<typeof RealtimeContext>>;
@@ -163,12 +163,12 @@ export class Page {
       loading: true,
     });
 
-    this.collab = new PageCollab({ page: this });
-    this.root = new PageRoot({ page: this });
+    this.collab = new PageCollab({ page: this, env: this.env });
+    this.root = new PageRoot({ page: this, env: this.env });
     this.undoRedo = new PageUndoRedo({ page: this });
 
-    this.pos = new PagePos({ page: this });
-    this.rects = new PageRects({ page: this });
+    this.pos = new PagePos({ page: this, env: this.env });
+    this.rects = new PageRects({ page: this, env: this.env });
     this.sizes = new PageSizes({ page: this });
 
     this.camera = new PageCamera({ page: this });
@@ -179,38 +179,42 @@ export class Page {
     this.selection = new PageSelection({ page: this });
     this.activeElem = new PageActiveElem({ page: this });
     this.activeRegion = new PageActiveRegion({ page: this });
-    this.clickSelection = new PageClickSelection({ page: this });
-    this.boxSelection = new PageBoxSelection({ page: this });
+    this.clickSelection = new PageClickSelection({ page: this, env: this.env });
+    this.boxSelection = new PageBoxSelection({ page: this, env: this.env });
 
     this.regions = new PageRegions({ page: this, root: this.root });
 
     this.elems = new PageElems({ page: this });
     this.deleting = new PageDeleting({ page: this });
-    this.clipboard = new PageClipboard({ page: this });
-    this.editing = new PageEditing({ page: this });
+    this.clipboard = new PageClipboard({ page: this, env: this.env });
+    this.editing = new PageEditing({ page: this, env: this.env });
     this.findAndReplace = new PageFindAndReplace({ page: this });
 
     this.notes = new PageNotes({
       page: this,
-      createNote: (args) => new PageNote({ page: this, ...args }),
+      createNote: (args) =>
+        new PageNote({ page: this, env: this.env, ...args }),
       onReinserted: (note) => this.selection.remove(note),
     });
     this.creation = new NoteCreation({ page: this });
     this.dragging = new NoteDragging({ page: this });
     this.dropping = new NoteDropping({ page: this });
     this.cloning = new NoteCloning({ page: this });
-    this.resizing = new NoteResizing({ page: this });
+    this.resizing = new NoteResizing({ page: this, env: this.env });
     this.aligning = new NoteAligning({ page: this });
 
     this.arrows = new PageArrows({
       page: this,
-      createArrow: (args) => new PageArrow({ page: this, ...args }),
+      createArrow: (args) =>
+        new PageArrow({ page: this, env: this.env, ...args }),
     });
-    this.serialization = new Serialization({ page: this });
+    this.serialization = new Serialization({ page: this, env: this.env });
 
     this.arrowCreation = new PageArrowCreation({
       page: this,
-      createArrow: (args) => new PageArrow({ page: this, ...args }),
+      env: this.env,
+      createArrow: (args) =>
+        new PageArrow({ page: this, env: this.env, ...args }),
     });
   }
 

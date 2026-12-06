@@ -16,6 +16,7 @@ import { computed, shallowRef } from 'vue';
 import type { PageArrow } from '../arrows/arrow';
 import { colorNameToColorHex } from '../colors';
 import type { IElemReact } from '../elems/elem';
+import type { ElemEnv } from '../elems/elem';
 import { PageElem } from '../elems/elem';
 import type { Page } from '../page';
 import type { PageRegion } from '../regions/region';
@@ -154,7 +155,7 @@ export class PageNote extends PageElem implements IPageRegion {
   }
 
   getContainerClientRect() {
-    const frameElem = this.page.env.dom.query(
+    const frameElem = this.env.dom.query(
       `#note-${this.id} .note-container-frame`,
     );
 
@@ -233,6 +234,7 @@ export class PageNote extends PageElem implements IPageRegion {
 
   constructor(args: {
     page: Page;
+    env: ElemEnv;
     id: string;
     index: number;
     collab?: INoteCollabComplete;
@@ -489,16 +491,16 @@ export class PageNote extends PageElem implements IPageRegion {
 
   getElem(part: string | null): HTMLElement | null {
     if (part == null) {
-      return this.page.env.dom.query(`#note-${this.id}`);
+      return this.env.dom.query(`#note-${this.id}`);
     } else {
-      return this.page.env.dom.query(`#note-${this.id} .${part}`);
+      return this.env.dom.query(`#note-${this.id} .${part}`);
     }
   }
   getElems(part: string | null): HTMLElement[] {
     if (part == null) {
-      return this.page.env.dom.queryAll(`#note-${this.id}`);
+      return this.env.dom.queryAll(`#note-${this.id}`);
     } else {
-      return this.page.env.dom.queryAll(`#note-${this.id} .${part}`);
+      return this.env.dom.queryAll(`#note-${this.id} .${part}`);
     }
   }
 

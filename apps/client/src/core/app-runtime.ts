@@ -2,8 +2,9 @@
 // serialization...). They are created here, through dynamic imports, so a
 // visitor who only reads the public pages never downloads them.
 import { appRuntime } from 'src/core/app-runtime-state';
-import { route } from 'src/core/helpers';
+import { $quasar, route } from 'src/core/helpers';
 import { clientServices } from 'src/core/services';
+import { authStore } from 'src/core/stores';
 import { browserDom } from 'src/features/canvas/dom';
 
 export async function initAppRuntime() {
@@ -13,7 +14,9 @@ export async function initAppRuntime() {
     'src/features/canvas/collab/websocket'
   );
   const { RealtimeContext } = await import('src/core/realtime/context');
-  const { pageGroupIds } = await import('src/core/computed/graph');
+  const { groupMemberNames, pageGroupIds } = await import(
+    'src/core/computed/graph'
+  );
 
   // Same instances however many times this runs
   appRuntime.realtime ??= new (RealtimeClient())();
@@ -21,6 +24,13 @@ export async function initAppRuntime() {
     env: {
       services: clientServices(),
       dom: browserDom,
+      userId: () => authStore().userId,
+      groupMemberName: (groupId, userId) => {
+        const name = groupMemberNames()(`${groupId}:${userId}`).get();
+
+        return name.status === 'success' ? name.text : undefined;
+      },
+      notifyError: (message) => $quasar().notify({ message, type: 'negative' }),
       tiptap: () => appRuntime.tiptap(),
       createPageWebsocket: (collab) => new (PageWebsocket())({ collab }),
       createRealtimeContext: () => new (RealtimeContext())(),

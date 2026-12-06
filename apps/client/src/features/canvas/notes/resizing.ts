@@ -1,6 +1,7 @@
 import { listenPointerEvents } from '@stdlib/misc';
 import { Rect } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
+import type { PagesEnv } from 'src/features/pages/pages-env';
 import { isCtrlDown } from 'src/shared/utils/misc';
 import { nextTick, reactive } from 'vue';
 
@@ -14,10 +15,10 @@ import {
 } from './resize-math';
 
 /** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<
-  Page,
-  'activeElem' | 'env' | 'pos' | 'readOnly' | 'selection'
->;
+type PageDeps = Pick<Page, 'activeElem' | 'pos' | 'readOnly' | 'selection'>;
+
+/** What this needs from the app around the page. */
+type Env = Pick<PagesEnv, 'isMobileAltKeyDown'>;
 
 /** A note being resized: where it was and where the pointer put it. */
 export interface NoteResizeState {
@@ -34,6 +35,7 @@ export interface NoteResizeState {
 
 export class NoteResizing {
   readonly page: PageDeps;
+  readonly env: Env;
 
   /** The resizes in progress, by note id. This is the one place they live. */
   readonly react = reactive({
@@ -43,8 +45,9 @@ export class NoteResizing {
   side!: NoteSide;
   section!: NoteSection | null;
 
-  constructor(input: { page: PageDeps }) {
+  constructor(input: { page: PageDeps; env: Env }) {
     this.page = input.page;
+    this.env = input.env;
   }
 
   async start(
@@ -116,7 +119,7 @@ export class NoteResizing {
       active.oldResizeRect,
       this.side,
       this.page.pos.eventToWorld(event),
-      isCtrlDown(event) || this.page.env.isMobileAltKeyDown(),
+      isCtrlDown(event) || this.env.isMobileAltKeyDown(),
     );
 
     for (const selectedNote of this.page.selection.notes) {

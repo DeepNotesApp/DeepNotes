@@ -1,4 +1,5 @@
 import { Vec2 } from '@stdlib/misc';
+import type { PagesEnv } from 'src/features/pages/pages-env';
 import type { UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
 
@@ -8,10 +9,10 @@ import type { IPageRegion, IRegionReact, PageRegion } from './region';
 import { getIslandRegions, getIslandRoot } from './region';
 
 /** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<
-  Page,
-  'arrows' | 'collab' | 'env' | 'id' | 'notes' | 'rects'
->;
+type PageDeps = Pick<Page, 'arrows' | 'collab' | 'id' | 'notes' | 'rects'>;
+
+/** What this needs from the app around the page. */
+type Env = Pick<PagesEnv, 'dom'>;
 
 /**
  * The region at the top of a page: the notes and arrows that belong to the
@@ -26,9 +27,11 @@ export class PageRoot implements IPageRegion {
   readonly react: UnwrapNestedRefs<IRegionReact>;
 
   private readonly page: PageDeps;
+  private readonly env: Env;
 
-  constructor(input: { page: PageDeps }) {
+  constructor(input: { page: PageDeps; env: Env }) {
     this.page = input.page;
+    this.env = input.env;
 
     this.id = input.page.id;
 
@@ -62,7 +65,7 @@ export class PageRoot implements IPageRegion {
   }
 
   getContainerClientRect() {
-    const pageElem = this.page.env.dom.query(
+    const pageElem = this.env.dom.query(
       `.display-page[data-page-id="${this.id}"]`,
     );
 
@@ -83,7 +86,7 @@ export class PageRoot implements IPageRegion {
   }
 
   getOriginClientPos() {
-    const originElem = this.page.env.dom.query(
+    const originElem = this.env.dom.query(
       `.display-page[data-page-id="${this.id}"] .dom-viewbox`,
     );
 

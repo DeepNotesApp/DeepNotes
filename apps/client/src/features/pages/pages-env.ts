@@ -24,6 +24,15 @@ export interface PagesEnv {
   /** A realtime context for one page, released when the page is destroyed. */
   createRealtimeContext(): InstanceType<ReturnType<typeof RealtimeContext>>;
 
+  /** The signed-in user's id. */
+  userId(): string;
+
+  /** The name of a group member as shown to others, once known. */
+  groupMemberName(groupId: string, userId: string): string | undefined;
+
+  /** Tells the user that something failed. */
+  notifyError(message: string): void;
+
   /** Where the page is drawn (the browser's document, or a fake). */
   dom: CanvasDom;
 

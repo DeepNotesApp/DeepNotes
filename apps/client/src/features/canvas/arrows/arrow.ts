@@ -12,6 +12,7 @@ import { z } from 'zod';
 
 import { arrowShade, arrowShades, colorNameToColorHex } from '../colors';
 import type { IElemReact } from '../elems/elem';
+import type { ElemEnv } from '../elems/elem';
 import { IElemCollab, PageElem } from '../elems/elem';
 import type { PageNote } from '../notes/note';
 import type { Page } from '../page';
@@ -185,6 +186,7 @@ export class PageArrow extends PageElem {
 
   constructor(args: {
     page: Page;
+    env: ElemEnv;
     id: string;
     index: number;
     collab?: IArrowCollabOutput;
@@ -365,7 +367,7 @@ export class PageArrow extends PageElem {
   }
 
   getHitboxElem(): SVGPathElement | null {
-    return this.page.env.dom.query<SVGPathElement>(
+    return this.env.dom.query<SVGPathElement>(
       `#arrow-${this.id} > .arrow-hitbox`,
     );
   }
@@ -412,9 +414,7 @@ export class PageArrow extends PageElem {
       return;
     }
 
-    const path = this.page.env.dom.query<SVGPathElement>(
-      `#arrow-${this.id} .arrow`,
-    );
+    const path = this.env.dom.query<SVGPathElement>(`#arrow-${this.id} .arrow`);
 
     if (path == null) {
       return;
