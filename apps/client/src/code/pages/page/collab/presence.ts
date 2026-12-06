@@ -92,10 +92,8 @@ export class PagePresence {
 
   setup() {
     this.unwatchUserName = watchEffect(() => {
-      const groupIsPublic = internals.realtime.globalCtx.hget(
-        'group',
+      const groupIsPublic = this.page.app.env.isGroupPublic(
         this.collab.page.react.groupId,
-        'is-public',
       );
 
       if (groupIsPublic !== false) {

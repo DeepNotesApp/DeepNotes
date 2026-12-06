@@ -10,6 +10,9 @@ export interface PagesEnv {
   /** The text editor's schema and helpers (only exist in the browser). */
   tiptap(): ReturnType<typeof tiptap>;
 
+  /** `undefined` while it is not known yet. */
+  isGroupPublic(groupId: string): boolean | undefined;
+
   /** The on-screen Alt button of touch devices is held down. */
   isMobileAltKeyDown(): boolean;
 }

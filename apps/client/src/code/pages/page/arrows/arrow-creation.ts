@@ -66,7 +66,7 @@ export class PageArrowCreation {
               input.baseArrow.react.collab.label,
             ),
           })
-        : ISerialArrow().parse(internals.pages.defaultArrow);
+        : ISerialArrow().parse(this.page.app.defaultArrow);
 
     const fixedEndpoint =
       input.looseEndpoint === 'source' ? 'target' : 'source';
@@ -123,7 +123,7 @@ export class PageArrowCreation {
     newCollab[`${this.fakeArrow.react.looseEndpoint!}Anchor`] = input.anchor;
 
     newCollab.label = prosemirrorJSONToYXmlFragment(
-      internals.tiptap().schema,
+      this.page.app.env.tiptap().schema,
       this.fakeArrow.react.collab.label,
     );
 

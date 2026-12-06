@@ -85,6 +85,24 @@ module.exports = {
     'public/argon2-bundled.min.js',
   ],
 
+  overrides: [
+    {
+      // The page and note core gets what it needs from its Pages (app.env),
+      // so it runs in a spec without the app around it
+      files: ['src/code/pages/page/**/*.ts'],
+      rules: {
+        'no-restricted-globals': [
+          'error',
+          {
+            name: 'internals',
+            message:
+              'Use the page: this.page.app (and app.env, see pages/pages-env.ts).',
+          },
+        ],
+      },
+    },
+  ],
+
   // add your custom rules here
   rules: {
     'prefer-promise-reject-errors': 'off',
