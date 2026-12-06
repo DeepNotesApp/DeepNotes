@@ -11,6 +11,11 @@ export class PageRegions {
     this.page = input.page;
   }
 
+  /** The page, as the region at the top of the tree. */
+  get root(): PageRegion {
+    return this.page;
+  }
+
   fromId(regionId: string): PageRegion {
     const note = this.page.notes.fromId(regionId);
 

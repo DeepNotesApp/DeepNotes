@@ -13,6 +13,12 @@ import {
   resizeSelectedNote,
 } from './resize-math';
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<
+  Page,
+  'activeElem' | 'app' | 'pos' | 'readOnly' | 'selection'
+>;
+
 /** A note being resized: where it was and where the pointer put it. */
 export interface NoteResizeState {
   active?: boolean;
@@ -27,7 +33,7 @@ export interface NoteResizeState {
 }
 
 export class NoteResizing {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   /** The resizes in progress, by note id. This is the one place they live. */
   readonly react = reactive({
@@ -37,7 +43,7 @@ export class NoteResizing {
   side!: NoteSide;
   section!: NoteSection | null;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
   }
 

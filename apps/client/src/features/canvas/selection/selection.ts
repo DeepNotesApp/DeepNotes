@@ -13,6 +13,19 @@ import type { PageNote } from '../notes/note';
 import type { Page } from '../page';
 import type { PageRegion } from '../regions/region';
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<
+  Page,
+  | 'activeElem'
+  | 'activeRegion'
+  | 'app'
+  | 'arrows'
+  | 'clipboard'
+  | 'collab'
+  | 'editing'
+  | 'notes'
+>;
+
 export interface ISelectionReact {
   noteSet: Record<string, boolean>;
   arrowSet: Record<string, boolean>;
@@ -27,11 +40,11 @@ export interface ISelectionReact {
 }
 
 export class PageSelection {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   readonly react: UnwrapNestedRefs<ISelectionReact>;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
 
     this.react = reactive({

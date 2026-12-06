@@ -14,6 +14,9 @@ import {
   prevResult,
 } from './find-navigation';
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'app' | 'editing' | 'react'>;
+
 interface IPageFindAndReplaceReact {
   active: boolean;
 
@@ -23,7 +26,7 @@ interface IPageFindAndReplaceReact {
 }
 
 export class PageFindAndReplace {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   readonly react: UnwrapNestedRefs<IPageFindAndReplaceReact>;
 
@@ -38,7 +41,7 @@ export class PageFindAndReplace {
   editorIndex = 0;
   resultIndex = 0;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
 
     this.react = reactive({

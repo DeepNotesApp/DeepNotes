@@ -8,6 +8,9 @@ import type { NoteTextSection } from '../notes/note';
 import type { PageNote } from '../notes/note';
 import type { Page } from '../page';
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'arrows' | 'notes' | 'readOnly' | 'selection'>;
+
 export interface IEditingReact {
   elemId: string | null;
 
@@ -18,11 +21,11 @@ export interface IEditingReact {
 }
 
 export class PageEditing {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   readonly react: UnwrapNestedRefs<IEditingReact>;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
 
     this.react = reactive({

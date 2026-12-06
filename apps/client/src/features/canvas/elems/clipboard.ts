@@ -14,10 +14,23 @@ import {
 } from './clipboard-codec';
 import type { PageElem } from './elem';
 
-export class PageClipboard {
-  readonly page: Page;
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<
+  Page,
+  | 'activeRegion'
+  | 'app'
+  | 'camera'
+  | 'collab'
+  | 'deleting'
+  | 'readOnly'
+  | 'regions'
+  | 'selection'
+>;
 
-  constructor(input: { page: Page }) {
+export class PageClipboard {
+  readonly page: PageDeps;
+
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
   }
 

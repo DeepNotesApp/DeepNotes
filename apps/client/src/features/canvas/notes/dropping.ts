@@ -5,10 +5,13 @@ import type { Page } from '../page';
 import { roundTimeToMinutes } from './date';
 import type { PageNote } from './note';
 
-export class NoteDropping {
-  readonly page: Page;
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'collab' | 'dragging' | 'selection'>;
 
-  constructor(args: { page: Page }) {
+export class NoteDropping {
+  readonly page: PageDeps;
+
+  constructor(args: { page: PageDeps }) {
     this.page = args.page;
   }
 

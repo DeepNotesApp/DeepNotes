@@ -7,6 +7,9 @@ import type { ElemType } from '../elems/elem';
 import type { PageNote } from '../notes/note';
 import type { Page } from '../page';
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'arrows' | 'notes' | 'selection'>;
+
 export interface IActiveElemReact {
   id?: string;
   type?: ElemType;
@@ -17,11 +20,11 @@ export interface IActiveElemReact {
 }
 
 export class PageActiveElem {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   readonly react: UnwrapNestedRefs<IActiveElemReact>;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
 
     this.react = reactive({

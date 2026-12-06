@@ -14,6 +14,22 @@ import {
 } from './dragging-math';
 import type { PageNote } from './note';
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<
+  Page,
+  | 'activeElem'
+  | 'activeRegion'
+  | 'cloning'
+  | 'collab'
+  | 'id'
+  | 'panning'
+  | 'pos'
+  | 'readOnly'
+  | 'regions'
+  | 'selection'
+  | 'sizes'
+>;
+
 export interface IDraggingReact {
   active: boolean;
 
@@ -25,7 +41,7 @@ export interface IDraggingReact {
 }
 
 export class NoteDragging {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   react: UnwrapRef<IDraggingReact>;
 
@@ -37,7 +53,7 @@ export class NoteDragging {
 
   private _cancelPointerEvents?: () => void;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
 
     this.react = refProp<IDraggingReact>(this, 'react', {
@@ -167,7 +183,7 @@ export class NoteDragging {
 
     const oldRegion = this.page.activeRegion.value;
 
-    this.page.selection.moveToRegion(this.page);
+    this.page.selection.moveToRegion(this.page.regions.root);
 
     // Obtain active region
 

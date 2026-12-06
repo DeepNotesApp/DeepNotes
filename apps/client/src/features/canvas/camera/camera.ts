@@ -5,6 +5,12 @@ import { computed, reactive } from 'vue';
 import type { Page } from '../page';
 import type { IRegionElemsOutput } from '../regions/region';
 
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<
+  Page,
+  'fixDisplay' | 'react' | 'rects' | 'regions' | 'selection'
+>;
+
 export interface ICameraReact {
   pos: Vec2;
 
@@ -14,11 +20,11 @@ export interface ICameraReact {
 }
 
 export class PageCamera {
-  readonly page: Page;
+  readonly page: PageDeps;
 
   readonly react: UnwrapNestedRefs<ICameraReact>;
 
-  constructor(input: { page: Page }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
 
     this.react = reactive({

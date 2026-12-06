@@ -2,10 +2,13 @@ import { Vec2 } from '@stdlib/misc';
 
 import type { Page } from '../page';
 
-export class PagePos {
-  readonly page: Page;
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'camera' | 'rects'>;
 
-  constructor(input: { page: Page }) {
+export class PagePos {
+  readonly page: PageDeps;
+
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
   }
 
