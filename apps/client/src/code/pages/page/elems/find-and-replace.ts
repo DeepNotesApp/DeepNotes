@@ -5,6 +5,13 @@ import type { UnwrapNestedRefs } from 'vue';
 import type { PageArrow } from '../arrows/arrow';
 import type { PageNote } from '../notes/note';
 import type { Page } from '../page';
+import type { FindCounts, FindCursor } from './find-navigation';
+import {
+  compareReadingOrder,
+  firstResult,
+  nextResult,
+  prevResult,
+} from './find-navigation';
 
 interface IPageFindAndReplaceReact {
   active: boolean;
@@ -58,13 +65,9 @@ export class PageFindAndReplace {
         .filter((item) => item.clientRect != null);
 
       if (spatial) {
-        elemsWithRects.sort((a, b) => {
-          if (a.clientRect.center.y !== b.clientRect.center.y) {
-            return a.clientRect.center.y - b.clientRect.center.y;
-          } else {
-            return a.clientRect.center.x - b.clientRect.center.x;
-          }
-        });
+        elemsWithRects.sort((a, b) =>
+          compareReadingOrder(a.clientRect, b.clientRect),
+        );
       }
 
       this.elems.push(...elemsWithRects.map((item) => item.elem));
@@ -172,7 +175,10 @@ export class PageFindAndReplace {
     if (this.page.editing.react.editor !== editor) {
       await this.page.editing.start(
         elemInfo.elem,
-        this.editorIndex === 0 ? 'head' : 'body',
+        elemInfo.elem.type === 'note' &&
+          elemInfo.elem.react.body.editor === editor
+          ? 'body'
+          : 'head',
       );
     }
 
@@ -186,62 +192,49 @@ export class PageFindAndReplace {
     });
   }
 
+  /** How many results each editor has now, in the shape the cursor needs. */
+  private _counts(): FindCounts {
+    return this.elemInfos.map((info) =>
+      info.editors.map((editor) => this._results(editor).length),
+    );
+  }
+
+  private _results(editor: Editor): Range[] {
+    return (editor.state as any).findAndReplace$.results;
+  }
+
+  private get _cursor(): FindCursor {
+    return {
+      elem: this.elemIndex,
+      editor: this.editorIndex,
+      result: this.resultIndex,
+    };
+  }
+
+  private _moveTo(cursor: FindCursor | null) {
+    if (cursor == null) {
+      return;
+    }
+
+    this.elemIndex = cursor.elem;
+    this.editorIndex = cursor.editor;
+    this.resultIndex = cursor.result;
+  }
+
   async findNext() {
     if (this.firstInteraction) {
       this.firstInteraction = false;
 
-      this.elemIndex = 0;
-      this.editorIndex = 0;
-      this.resultIndex = 0;
+      this._moveTo(firstResult(this._counts()));
     } else {
-      const elemInfo = this.elemInfos[this.elemIndex];
-      const editor = elemInfo.editors[this.editorIndex];
-      const results = (editor.state as any).findAndReplace$.results;
-
-      if (this.resultIndex < results.length - 1) {
-        this.resultIndex++;
-      } else if (this.editorIndex < elemInfo.elem.react.editors.length - 1) {
-        this.editorIndex++;
-        this.resultIndex = 0;
-      } else if (this.elemIndex < this.elemInfos.length - 1) {
-        this.elemIndex++;
-        this.editorIndex = 0;
-        this.resultIndex = 0;
-      } else {
-        this.elemIndex = 0;
-        this.editorIndex = 0;
-        this.resultIndex = 0;
-      }
+      this._moveTo(nextResult(this._cursor, this._counts()));
     }
 
     await this.focusCurrentResult();
   }
 
   async findPrev() {
-    const elemInfo = this.elemInfos[this.elemIndex];
-
-    if (this.resultIndex > 0) {
-      this.resultIndex--;
-    } else if (this.editorIndex > 0) {
-      this.editorIndex--;
-      const newEditor = elemInfo.elem.react.editors[this.editorIndex];
-      this.resultIndex =
-        (newEditor.state as any).findAndReplace$.results.length - 1;
-    } else if (this.elemIndex > 0) {
-      this.elemIndex--;
-      const newElemInfo = this.elemInfos[this.elemIndex];
-      this.editorIndex = newElemInfo.elem.react.editors.length - 1;
-      const newEditor = newElemInfo.elem.react.editors[this.editorIndex];
-      this.resultIndex =
-        (newEditor.state as any).findAndReplace$.results.length - 1;
-    } else {
-      this.elemIndex = this.elemInfos.length - 1;
-      const newElemInfo = this.elemInfos[this.elemIndex];
-      this.editorIndex = newElemInfo.elem.react.editors.length - 1;
-      const newEditor = newElemInfo.elem.react.editors[this.editorIndex];
-      this.resultIndex =
-        (newEditor.state as any).findAndReplace$.results.length - 1;
-    }
+    this._moveTo(prevResult(this._cursor, this._counts()));
 
     await this.focusCurrentResult();
   }

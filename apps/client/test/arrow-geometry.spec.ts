@@ -15,7 +15,10 @@ import {
 const page = { name: 'page' };
 const island = { name: 'island' };
 
-const note = (id: string, over: Partial<ArrowNoteFacts> = {}): ArrowNoteFacts => ({
+const note = (
+  id: string,
+  over: Partial<ArrowNoteFacts> = {},
+): ArrowNoteFacts => ({
   id,
   loaded: true,
   visible: true,
@@ -68,9 +71,9 @@ describe('isArrowValid', () => {
   });
 
   it('rejects ends that lay out in different islands', () => {
-    expect(
-      isArrowValid(facts({ target: note('b', { islandRoot: {} }) })),
-    ).toBe(false);
+    expect(isArrowValid(facts({ target: note('b', { islandRoot: {} }) }))).toBe(
+      false,
+    );
   });
 
   it('while one end follows the pointer, only the other end has to exist', () => {
@@ -84,9 +87,9 @@ describe('isArrowValid', () => {
         facts({ looseEnd: 'target', target: undefined, source: note('a') }),
       ),
     ).toBe(true);
-    expect(
-      isArrowValid(facts({ looseEnd: 'source', target: undefined })),
-    ).toBe(false);
+    expect(isArrowValid(facts({ looseEnd: 'source', target: undefined }))).toBe(
+      false,
+    );
     // Ready or not, nothing else is checked then
     expect(
       isArrowValid(
