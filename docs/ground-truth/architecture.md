@@ -37,12 +37,12 @@ Session secrets (`ACCESS_SECRET`, `REFRESH_SECRET`), email pepper (`USER_EMAIL_E
 
 ## Client page and note code
 - The rules of a note or arrow are plain functions of plain data in their own files (`notes/note-layout.ts`, `notes/alignment.ts`, `notes/resize-math.ts`, `notes/dragging-math.ts`, `arrows/arrow-geometry.ts`, `elems/find-navigation.ts`, `utils/link-url.ts`); `PageNote` and `PageArrow` only read their state and call them. New rules go there, with a spec in `apps/client/test/`.
-- Page code takes what it needs from its `Pages` (`app.react.page`, `app.env`, see `pages/pages-env.ts`), never from the global `internals`; `app-runtime.ts` is the one place that binds `app.env` to the real app. A spec passes a fake: `test/support/fake-page.ts` is a real Yjs page store behind a fake page.
+- Page code takes what it needs from its `Pages` (`app.react.page`, `app.env`, see `pages/pages-env.ts`), never from global state; `app-runtime.ts` is the one place that binds `app.env` to the real app. A spec passes a fake: `test/support/fake-page.ts` is a real Yjs page store behind a fake page.
 - Arrows between regions that sit inside a scrolling (overflow) list are not drawn, on purpose (the maintainer's decision; `isArrowValid` compares island roots). The client imports only types from `@deepnotes/app-server` (a lint rule enforces `import type`), so the server never enters the browser bundle.
 - `deserialize` validates the whole payload before it writes (a pasted clipboard is untrusted): indexes in range, every note and arrow placed once, no cycles, arrows only between placed notes.
 
 ## Gaps
-- Most of the client still reads the global `internals` (realtime, keys, router, stores: about 130 files), and the models use Vue's auto-imported `computed`/`reactive`; only the page and note core above is free of them.
+- The old global `internals` is gone. Its parts are `appRuntime` (realtime client, page system, tiptap), `userSession` (keys) and `appStorages`, imported by name; ESLint keeps logic code (page core, composables, data layer, api-interface, utils) from importing them. Data code reads and decrypts through `ClientServices` (`code/services.ts`); `pages/computed/graph.ts` builds every derived keyring and name from it and has a spec over a fake realtime client. Components get the page system with `usePages()` (provided at startup by `boot/pages.universal.ts`). There are no auto-imports: every name is imported where it is used. Models still import `computed`/`reactive` from Vue directly (they are not Vue-free).
 - Durable Objects with open sockets do not hibernate, so they are billed for their open time.
 
 ## Source
