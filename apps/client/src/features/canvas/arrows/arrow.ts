@@ -369,7 +369,9 @@ export class PageArrow extends PageElem {
   }
 
   getHitboxElem(): SVGPathElement | null {
-    return document.querySelector(`#arrow-${this.id} > .arrow-hitbox`);
+    return this.page.app.env.dom.query<SVGPathElement>(
+      `#arrow-${this.id} > .arrow-hitbox`,
+    );
   }
 
   getClientRect() {
@@ -414,9 +416,9 @@ export class PageArrow extends PageElem {
       return;
     }
 
-    const path = document.querySelector(
+    const path = this.page.app.env.dom.query<SVGPathElement>(
       `#arrow-${this.id} .arrow`,
-    ) as SVGPathElement;
+    );
 
     if (path == null) {
       return;

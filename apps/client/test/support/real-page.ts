@@ -9,6 +9,8 @@ import StarterKit from '@tiptap/starter-kit';
 import * as Vue from 'vue';
 
 import { PageArrow } from '../../src/features/canvas/arrows/arrow';
+import type { CanvasDom } from '../../src/features/canvas/dom';
+import { emptyDom } from '../../src/features/canvas/dom';
 import { PageNote } from '../../src/features/canvas/notes/note';
 import { Page } from '../../src/features/canvas/page';
 import { Serialization } from '../../src/features/canvas/serialization';
@@ -20,13 +22,16 @@ const schema = getSchema([StarterKit]);
 
 const noop = () => undefined;
 
-export function createRealPage(options: { role?: string } = {}) {
+export function createRealPage(
+  options: { role?: string; dom?: CanvasDom } = {},
+) {
   const role = options.role ?? 'owner';
 
   const app: any = {
     react: { page: undefined as any, recentPageIds: [] },
     env: {
       services: { userId: 'user-1' },
+      dom: options.dom ?? emptyDom,
       tiptap: () => ({ schema }),
       createPageWebsocket: () => ({
         destroy: noop,

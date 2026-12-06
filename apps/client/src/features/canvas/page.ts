@@ -287,14 +287,14 @@ export class Page {
   }
 
   fixDisplay() {
-    const pageElem = document.querySelector(
+    const pageElem = this.app.env.dom.query(
       `.display-screens[data-page-id="${this.id}"]`,
-    ) as HTMLElement;
-    const worldElem = document.querySelector(
+    );
+    const worldElem = this.app.env.dom.query(
       `.display-world[data-page-id="${this.id}"]`,
-    ) as HTMLElement;
+    );
 
-    if (worldElem == null) {
+    if (pageElem == null || worldElem == null) {
       return;
     }
 

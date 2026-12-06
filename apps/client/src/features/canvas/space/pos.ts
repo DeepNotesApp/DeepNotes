@@ -4,7 +4,7 @@ import type { Page } from '../page';
 import { getDisplayRect } from './display';
 
 /** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<Page, 'camera'>;
+type PageDeps = Pick<Page, 'app' | 'camera'>;
 
 export class PagePos {
   readonly page: PageDeps;
@@ -28,18 +28,18 @@ export class PagePos {
   }
 
   clientToDisplay(clientPos: Vec2): Vec2 {
-    const displayRect = getDisplayRect();
+    const displayRect = getDisplayRect(this.page.app.env.dom);
 
     return clientPos.sub(displayRect.topLeft);
   }
   displayToClient(displayPos: Vec2): Vec2 {
-    const displayRect = getDisplayRect();
+    const displayRect = getDisplayRect(this.page.app.env.dom);
 
     return displayPos.add(displayRect.topLeft);
   }
 
   displayToWorld(displayPos: Vec2): Vec2 {
-    const displayRect = getDisplayRect();
+    const displayRect = getDisplayRect(this.page.app.env.dom);
 
     return new Vec2(
       this.camera.pos.x +
@@ -49,7 +49,7 @@ export class PagePos {
     );
   }
   worldToDisplay(worldPos: Vec2): Vec2 {
-    const displayRect = getDisplayRect();
+    const displayRect = getDisplayRect(this.page.app.env.dom);
 
     return new Vec2(
       displayRect.size.x / 2 +

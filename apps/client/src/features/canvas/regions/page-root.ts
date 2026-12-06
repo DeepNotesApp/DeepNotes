@@ -8,7 +8,10 @@ import type { IPageRegion, IRegionReact, PageRegion } from './region';
 import { getIslandRegions, getIslandRoot } from './region';
 
 /** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<Page, 'arrows' | 'collab' | 'id' | 'notes' | 'rects'>;
+type PageDeps = Pick<
+  Page,
+  'app' | 'arrows' | 'collab' | 'id' | 'notes' | 'rects'
+>;
 
 /**
  * The region at the top of a page: the notes and arrows that belong to the
@@ -59,7 +62,7 @@ export class PageRoot implements IPageRegion {
   }
 
   getContainerClientRect() {
-    const pageElem = document.querySelector(
+    const pageElem = this.page.app.env.dom.query(
       `.display-page[data-page-id="${this.id}"]`,
     );
 
@@ -80,7 +83,7 @@ export class PageRoot implements IPageRegion {
   }
 
   getOriginClientPos() {
-    const originElem = document.querySelector(
+    const originElem = this.page.app.env.dom.query(
       `.display-page[data-page-id="${this.id}"] .dom-viewbox`,
     );
 

@@ -4,6 +4,7 @@
 import { appRuntime } from 'src/core/app-runtime-state';
 import { route } from 'src/core/helpers';
 import { clientServices } from 'src/core/services';
+import { browserDom } from 'src/features/canvas/dom';
 
 export async function initAppRuntime() {
   const { RealtimeClient } = await import('src/core/realtime/client');
@@ -19,6 +20,7 @@ export async function initAppRuntime() {
   appRuntime.pages ??= new Pages({
     env: {
       services: clientServices(),
+      dom: browserDom,
       tiptap: () => appRuntime.tiptap(),
       createPageWebsocket: (collab) => new (PageWebsocket())({ collab }),
       createRealtimeContext: () => new (RealtimeContext())(),
