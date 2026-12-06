@@ -441,6 +441,10 @@ export class PageNote extends PageElem implements IPageRegion {
     this.react.size = size;
   }
   /** Where the note sits in the list that holds it, as drawn. */
+  /** Where the container's origin is from the note's top left, as drawn. */
+  reportContainerOrigin(offset: Vec2) {
+    this.react.container.originOffset = offset;
+  }
   reportOffsetInList(offset: Vec2) {
     this.react.offsetInList = offset;
   }
