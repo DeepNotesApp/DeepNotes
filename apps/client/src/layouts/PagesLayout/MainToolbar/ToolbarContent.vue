@@ -85,6 +85,7 @@
 <script setup lang="ts">
 import { usePages } from 'src/code/pages/use-pages';
 import { useResizeObserver } from 'src/code/utils/misc';
+import { computed, ref } from 'vue';
 
 import { toolbarGroups } from './toolbar-groups';
 import { computeToolbarStructure } from './toolbar-layout';

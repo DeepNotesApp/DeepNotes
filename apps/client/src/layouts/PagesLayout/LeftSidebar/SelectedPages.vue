@@ -52,7 +52,9 @@
 <script setup lang="ts">
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
 import { usePages } from 'src/code/pages/use-pages';
+import { uiStore } from 'src/code/stores';
 import { pageSelectionStore } from 'src/stores/page-selection';
+import { computed } from 'vue';
 
 import PageList from './PageList.vue';
 import SectionMenu from './SectionMenu.vue';

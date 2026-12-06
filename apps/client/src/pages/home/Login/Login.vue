@@ -21,6 +21,8 @@
 
 <script setup lang="ts">
 import { appStorages } from 'src/code/app-storages';
+import { useMeta } from 'src/code/utils/use-meta';
+import { onMounted, provide, ref } from 'vue';
 
 import Authenticator from './Authenticator.vue';
 import Recovery from './Recovery.vue';

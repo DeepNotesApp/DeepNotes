@@ -27,6 +27,7 @@
 </template>
 
 <script setup lang="ts">
+import { useMeta } from 'src/code/utils/use-meta';
 const title = 'Can I search text across multiple pages?';
 
 useMeta(() => ({

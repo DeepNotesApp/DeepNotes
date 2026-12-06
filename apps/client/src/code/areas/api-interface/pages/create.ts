@@ -13,6 +13,7 @@ import {
   rememberSelfUserName,
 } from 'src/code/self-user-name';
 import { clientServices } from 'src/code/services';
+import { trpcClient } from 'src/code/trpc';
 import { asyncDialog } from 'src/code/utils/misc';
 import { zxcvbn } from 'src/code/utils/zxcvbn';
 

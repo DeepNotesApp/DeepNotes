@@ -3,6 +3,7 @@ import { wrapSymmetricKey } from '@stdlib/crypto';
 import { objEntries, objFromEntries } from '@stdlib/misc';
 import { pack } from 'msgpackr';
 import { clientServices } from 'src/code/services';
+import { authStore } from 'src/code/stores';
 
 const services = clientServices();
 

@@ -46,6 +46,11 @@
 </template>
 
 <script setup lang="ts">
+import { mainLogger } from 'src/boot/logger.client';
+import { route } from 'src/code/helpers';
+import { trpcClient } from 'src/code/trpc';
+import { useMeta } from 'src/code/utils/use-meta';
+import { onMounted, ref } from 'vue';
 useMeta(() => ({
   title: 'Email verification - DeepNotes',
 }));

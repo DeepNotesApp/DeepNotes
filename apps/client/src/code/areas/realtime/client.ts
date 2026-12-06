@@ -12,8 +12,12 @@ import * as decoding from 'lib0/decoding';
 import * as encoding from 'lib0/encoding';
 import { once, throttle } from 'lodash';
 import { pack, unpack } from 'msgpackr';
+import { mainLogger } from 'src/boot/logger.client';
 import { appRuntime } from 'src/code/app-runtime-state';
+import { $quasar } from 'src/code/helpers';
+import { pagesStore } from 'src/code/stores';
 import { userSession } from 'src/code/user-session';
+import { reactive } from 'vue';
 
 import { getNotificationInfo } from '../../pages/notifications/notifications';
 import { RealtimeContext } from './context';

@@ -33,6 +33,7 @@ import { appRuntime } from 'src/code/app-runtime-state';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
 import { isCtrlDown } from 'src/code/utils/misc';
+import { inject } from 'vue';
 
 const page = inject<Page>('page')!;
 const note = inject<PageNote>('note')!;

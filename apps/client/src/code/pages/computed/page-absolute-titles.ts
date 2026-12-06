@@ -1,6 +1,7 @@
 import { DataLayer } from '@stdlib/crypto';
 import { bytesToText, textToBytes } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
+import { mainLogger } from 'src/boot/logger.client';
 import type { ClientServices } from 'src/code/services';
 
 import type { createPageGroupIds } from './page-group-id';

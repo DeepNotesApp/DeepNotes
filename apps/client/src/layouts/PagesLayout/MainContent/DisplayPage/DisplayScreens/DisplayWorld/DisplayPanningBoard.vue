@@ -11,6 +11,7 @@
 import { listenPointerEvents, Vec2 } from '@stdlib/misc';
 import { useEventListener } from '@vueuse/core';
 import type { Page } from 'src/code/pages/page/page';
+import { inject, ref } from 'vue';
 
 const page = inject<Page>('page')!;
 

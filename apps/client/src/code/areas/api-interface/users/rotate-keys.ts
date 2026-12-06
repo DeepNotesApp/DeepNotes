@@ -11,6 +11,7 @@ import {
 import sodium from 'libsodium-wrappers-sumo';
 import { deriveDeviceUserValues } from 'src/code/areas/auth/derive-user-values';
 import { clientServices } from 'src/code/services';
+import { authStore } from 'src/code/stores';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
 
 const services = clientServices();

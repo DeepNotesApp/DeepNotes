@@ -25,9 +25,11 @@
 </template>
 
 <script setup lang="ts">
+import { $quasar } from 'src/code/helpers';
 import type { Page } from 'src/code/pages/page/page';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import type { Ref } from 'vue';
+import { inject } from 'vue';
 
 import PanelSection from '../PanelSection.vue';
 

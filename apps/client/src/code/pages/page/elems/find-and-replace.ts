@@ -1,6 +1,7 @@
 import type { Editor, Range } from '@tiptap/vue-3';
 import { scrollIntoView } from 'src/code/utils/scroll-into-view';
 import type { UnwrapNestedRefs } from 'vue';
+import { reactive } from 'vue';
 
 import type { PageArrow } from '../arrows/arrow';
 import type { PageNote } from '../notes/note';

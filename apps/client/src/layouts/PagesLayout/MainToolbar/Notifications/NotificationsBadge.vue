@@ -10,6 +10,8 @@
 </template>
 
 <script setup lang="ts">
+import { pagesStore } from 'src/code/stores';
+import { computed } from 'vue';
 const numUnreadNotifications = computed(() => {
   return (
     pagesStore().notifications.items.reduce((acc, notification) => {

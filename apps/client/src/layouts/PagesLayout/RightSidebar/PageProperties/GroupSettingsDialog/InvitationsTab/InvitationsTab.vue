@@ -126,8 +126,11 @@ import { pluralS } from '@stdlib/misc';
 import type { QNotifyUpdateOptions } from 'quasar';
 import { cancelJoinInvitation } from 'src/code/areas/api-interface/groups/join-invitations/cancel';
 import type { RealtimeContext } from 'src/code/areas/realtime/context';
+import { $quasar } from 'src/code/helpers';
 import { groupInvitationNames } from 'src/code/pages/computed/graph';
+import { authStore, pagesStore } from 'src/code/stores';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import { computed, inject, ref } from 'vue';
 
 import GroupMemberDetailsDialog from '../GroupMemberDetailsDialog.vue';
 import InviteUserDialog from './InviteUserDialog.vue';

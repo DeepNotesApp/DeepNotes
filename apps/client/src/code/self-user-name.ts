@@ -2,6 +2,7 @@ import { bytesToText, textToBytes } from '@stdlib/misc';
 import { createSmartComputed } from '@stdlib/vue';
 import { once } from 'lodash';
 import { clientServices } from 'src/code/services';
+import { authStore } from 'src/code/stores';
 
 const services = clientServices();
 

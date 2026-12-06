@@ -2,6 +2,9 @@ import type { Vec2 } from '@stdlib/misc';
 import { getClipboardText, setClipboardText } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { every } from 'lodash';
+import { mainLogger } from 'src/boot/logger.client';
+import { $quasar } from 'src/code/helpers';
+import { nextTick } from 'vue';
 
 import type { Page } from '../page';
 import {

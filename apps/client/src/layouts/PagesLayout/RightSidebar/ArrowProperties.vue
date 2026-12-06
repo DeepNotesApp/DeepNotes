@@ -236,15 +236,19 @@
 <script setup lang="ts">
 import { setClipboardText } from '@stdlib/misc';
 import { pack } from 'msgpackr';
+import { $quasar } from 'src/code/helpers';
 import type { PageArrow } from 'src/code/pages/page/arrows/arrow';
 import type { Page } from 'src/code/pages/page/page';
 import type { ISerialArrowInput } from 'src/code/pages/serialization';
 import { ISerialArrow } from 'src/code/pages/serialization';
 import { usePages } from 'src/code/pages/use-pages';
+import { authStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { userSession } from 'src/code/user-session';
 import { handleError } from 'src/code/utils/misc';
 import ColorPicker from 'src/components/ColorPicker.vue';
 import type { Ref } from 'vue';
+import { computed, inject } from 'vue';
 import { yXmlFragmentToProsemirrorJSON } from 'y-prosemirror';
 
 import PanelSection from './PanelSection.vue';

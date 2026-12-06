@@ -63,7 +63,9 @@ import download from 'downloadjs';
 import html2canvas from 'html2canvas';
 import type { IRegionElemsOutput } from 'src/code/pages/page/regions/region';
 import { usePages } from 'src/code/pages/use-pages';
+import CustomDialog from 'src/components/CustomDialog.vue';
 import type { Ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
 const pages = usePages();
 

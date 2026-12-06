@@ -1,5 +1,6 @@
 import { minmax, Vec2 } from '@stdlib/misc';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
+import { computed, reactive } from 'vue';
 
 import type { Page } from '../page';
 import type { IRegionElemsOutput } from '../regions/region';

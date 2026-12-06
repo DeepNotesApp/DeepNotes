@@ -25,6 +25,9 @@
 <script setup lang="ts">
 import { appRuntime } from 'src/code/app-runtime-state';
 import { deriveDeviceUserValues } from 'src/code/areas/auth/derive-user-values';
+import { $quasar } from 'src/code/helpers';
+import { authStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 
 import EnableTwoFactorAuthDialog from './EnableTwoFactorAuthDialog.vue';

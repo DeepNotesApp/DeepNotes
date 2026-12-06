@@ -1,6 +1,7 @@
 import type { Vec2 } from '@stdlib/misc';
 import { listenPointerEvents } from '@stdlib/misc';
 import type { ComputedRef, UnwrapNestedRefs, WatchStopHandle } from 'vue';
+import { computed, reactive, watch } from 'vue';
 
 import type { Page } from '../page';
 

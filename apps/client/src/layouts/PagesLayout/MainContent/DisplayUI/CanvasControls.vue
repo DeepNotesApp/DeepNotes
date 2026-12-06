@@ -57,6 +57,7 @@
 
 <script setup lang="ts">
 import { usePages } from 'src/code/pages/use-pages';
+import { computed } from 'vue';
 
 import TakeScreenshotDialog from '../../MainToolbar/TakeScreenshotDialog.vue';
 

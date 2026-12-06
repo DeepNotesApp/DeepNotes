@@ -56,6 +56,7 @@
 
 <script setup lang="ts">
 import { usePages } from 'src/code/pages/use-pages';
+import { uiStore } from 'src/code/stores';
 import ThemeToggle from 'src/components/ThemeToggle.vue';
 
 import AccountPopup from './AccountPopup.vue';

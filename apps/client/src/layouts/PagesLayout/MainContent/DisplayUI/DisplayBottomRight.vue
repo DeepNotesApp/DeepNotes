@@ -35,6 +35,8 @@ import { rolesMap } from '@deeplib/misc';
 import { pluralS } from '@stdlib/misc';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
 import { usePages } from 'src/code/pages/use-pages';
+import { authStore } from 'src/code/stores';
+import { computed } from 'vue';
 
 const pages = usePages();
 

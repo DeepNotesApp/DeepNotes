@@ -6,6 +6,9 @@
 
 <script setup lang="ts">
 import { useEventListener } from '@vueuse/core';
+import { appStore, authStore, uiStore } from 'src/code/stores';
+import { useMeta } from 'src/code/utils/use-meta';
+import { onMounted, watchPostEffect } from 'vue';
 
 import { isCtrlDown } from './code/utils/misc';
 

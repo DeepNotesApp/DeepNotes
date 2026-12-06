@@ -9,6 +9,10 @@ import { isString, pull } from 'lodash';
 import { nanoid } from 'nanoid';
 import type { Cookies } from 'quasar';
 import type { QDialogOptions } from 'quasar';
+import { mainLogger } from 'src/boot/logger.client';
+import { $quasar } from 'src/code/helpers';
+import { appStore } from 'src/code/stores';
+import { nextTick, onBeforeUnmount, onMounted } from 'vue';
 
 export async function asyncDialog<T = any>(opts: QDialogOptions): Promise<T> {
   return new Promise((resolve, reject) => {

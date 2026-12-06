@@ -25,6 +25,7 @@
 import { Monitor, Moon, Sun } from '@lucide/vue';
 import type { ThemePreference } from 'src/code/theme/theme';
 import { useTheme } from 'src/code/theme/use-theme';
+import { computed } from 'vue';
 
 // One button that goes through the three choices on each click. The icon is
 // the choice itself ("System" shows a monitor, not what it resolved to)

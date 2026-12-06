@@ -1,6 +1,9 @@
 import { pack } from 'msgpackr';
+import { $quasar } from 'src/code/helpers';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Pages } from 'src/code/pages/pages';
+import { authStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { userSession } from 'src/code/user-session';
 import { handleError } from 'src/code/utils/misc';
 

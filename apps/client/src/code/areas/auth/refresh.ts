@@ -11,7 +11,10 @@ import {
   wrapKeyPair,
   wrapSymmetricKey,
 } from '@stdlib/crypto';
+import { mainLogger } from 'src/boot/logger.client';
 import { appStorages } from 'src/code/app-storages';
+import { route, router } from 'src/code/helpers';
+import { authStore } from 'src/code/stores';
 import { userSession } from 'src/code/user-session';
 
 import { redirectIfNecessary } from '../../routing';

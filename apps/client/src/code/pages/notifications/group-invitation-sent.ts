@@ -1,4 +1,5 @@
 import { rejectJoinInvitation } from 'src/code/areas/api-interface/groups/join-invitations/reject';
+import { $quasar } from 'src/code/helpers';
 import type { Pages } from 'src/code/pages/pages';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import AcceptInvitationDialog from 'src/layouts/PagesLayout/MainContent/DisplayPage/DisplayScreens/AcceptInvitationDialog.vue';

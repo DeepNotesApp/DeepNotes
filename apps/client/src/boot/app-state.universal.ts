@@ -5,8 +5,10 @@ import { defineBoot } from '#q-app/wrappers';
 
 const moduleLogger = mainLogger.sub('boot/app-state.universal.ts');
 
+import { mainLogger } from 'src/boot/logger.client';
 import { appRuntime } from 'src/code/app-runtime-state';
 import { appStorages } from 'src/code/app-storages';
+import { appStore, authStore, pagesStore, uiStore } from 'src/code/stores';
 import { userSession } from 'src/code/user-session';
 moduleLogger.info('Initializing app state');
 

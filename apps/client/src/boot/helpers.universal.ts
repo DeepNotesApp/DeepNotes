@@ -1,3 +1,6 @@
+import { $quasar } from 'src/code/helpers';
+import { appStore, authStore, pagesStore, uiStore } from 'src/code/stores';
+
 import { defineBoot } from '#q-app/wrappers';
 
 export default defineBoot(async ({ app, store }) => {

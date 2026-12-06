@@ -110,7 +110,6 @@
     "serialize-javascript": "^7.1.4",
     "tailwindcss": "^4.3.5",
     "tsup": "^7.2.0",
-    "unplugin-auto-import": "^0.11.5",
     "unplugin-vue-components": "^0.22.12",
     "wrangler": "4.170.0"
   },

@@ -39,8 +39,11 @@
 </template>
 
 <script setup lang="ts">
+import { useQuasar } from 'quasar';
 import { usePages } from 'src/code/pages/use-pages';
+import { authStore } from 'src/code/stores';
 import { getNameInitials } from 'src/code/utils/misc';
+import { computed } from 'vue';
 
 const pages = usePages();
 

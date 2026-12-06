@@ -54,7 +54,10 @@
 <script setup lang="ts">
 import { marked } from 'marked';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
+import { uiStore } from 'src/code/stores';
+import { useMeta } from 'src/code/utils/use-meta';
 import ImageLightboxContent from 'src/components/ImageLightboxContent.vue';
+import { ref } from 'vue';
 
 import WhitepaperItems from './WhitepaperItems.vue';
 

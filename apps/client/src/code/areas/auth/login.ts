@@ -3,6 +3,7 @@ import type { SymmetricKey } from '@stdlib/crypto';
 import { createPrivateKeyring } from '@stdlib/crypto';
 import { createSymmetricKeyring, wrapSymmetricKey } from '@stdlib/crypto';
 import { appStorages } from 'src/code/app-storages';
+import { $quasar, route } from 'src/code/helpers';
 
 import { multiModePath } from '../../utils/misc';
 import { storeClientTokenExpirations } from './tokens';

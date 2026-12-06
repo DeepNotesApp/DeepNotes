@@ -134,8 +134,12 @@ import { appStorages } from 'src/code/app-storages';
 import { enterDemo } from 'src/code/areas/auth/demo';
 import { deriveDeviceUserValues } from 'src/code/areas/auth/derive-user-values';
 import { getRegistrationValues } from 'src/code/areas/auth/register';
+import { $quasar, route, router } from 'src/code/helpers';
+import { trpcClient } from 'src/code/trpc';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import { useMeta } from 'src/code/utils/use-meta';
 import { zxcvbn } from 'src/code/utils/zxcvbn';
+import { ref } from 'vue';
 
 useMeta(() => ({
   title: 'Register - DeepNotes',

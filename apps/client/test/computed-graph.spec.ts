@@ -1,15 +1,8 @@
 import { createSymmetricKeyring, DataLayer } from '@stdlib/crypto';
 import sodium from 'libsodium-wrappers-sumo';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { ClientServices } from '../src/code/services';
-
-// The page code reads these auto-imported globals; the graph itself reads none
-// of `internals`, which is what this spec checks by never defining it.
-vi.stubGlobal('mainLogger', {
-  sub: () => ({ info() {}, warn() {}, error() {} }),
-});
-vi.stubGlobal('pagesStore', () => ({ dict: {} }));
 
 type Row = Record<string, Uint8Array | string | boolean | undefined>;
 
@@ -39,6 +32,7 @@ const services = (tables: Record<string, Record<string, Row>>) =>
     realtime: fakeRealtime(tables),
     userId: 'user-1',
     personalGroupId: 'personal',
+    takeGroupContentKeyring: () => undefined,
   }) as unknown as ClientServices;
 
 describe('the computed graph over a fake realtime client', () => {

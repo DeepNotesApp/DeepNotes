@@ -4,6 +4,7 @@ import type {
 } from '@deepnotes/app-server/src/websocket/users/account/email-change/finish';
 import { createPrivateKeyring, createSymmetricKeyring } from '@stdlib/crypto';
 import { deriveDeviceUserValues } from 'src/code/areas/auth/derive-user-values';
+import { authStore } from 'src/code/stores';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
 
 export async function changeEmail(input: {

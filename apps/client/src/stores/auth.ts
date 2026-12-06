@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { reactive, ref, toRefs } from 'vue';
 
 export const useAuthStore = defineStore('auth', () => {
   const state = reactive({

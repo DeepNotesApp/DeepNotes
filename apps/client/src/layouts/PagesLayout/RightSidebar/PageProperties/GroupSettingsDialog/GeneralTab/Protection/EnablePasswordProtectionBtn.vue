@@ -8,7 +8,9 @@
 
 <script setup lang="ts">
 import { enableGroupPasswordProtection } from 'src/code/areas/api-interface/groups/password/enable';
+import { $quasar } from 'src/code/helpers';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import { inject } from 'vue';
 
 import EnablePasswordDialog from './EnablePasswordDialog.vue';
 

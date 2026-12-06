@@ -126,8 +126,12 @@
 import { watchUntilTrue } from '@stdlib/vue';
 import { appRuntime } from 'src/code/app-runtime-state';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
+import { uiStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { handleError } from 'src/code/utils/misc';
+import CustomDialog from 'src/components/CustomDialog.vue';
 import type { Ref } from 'vue';
+import { computed, onMounted, provide, ref } from 'vue';
 
 import GeneralTab from './GeneralTab.vue';
 import GroupsTab from './GroupsTab.vue';

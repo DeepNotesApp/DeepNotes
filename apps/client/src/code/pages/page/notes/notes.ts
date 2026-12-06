@@ -3,6 +3,7 @@ import { watchUntilTrue } from '@stdlib/vue';
 import type { Y } from '@syncedstore/core';
 import { getYjsValue } from '@syncedstore/core';
 import type { Factories } from 'src/code/factories';
+import { computed, nextTick, reactive, shallowReactive } from 'vue';
 
 import type { Page } from '../page';
 import type { PageRegion } from '../regions/region';

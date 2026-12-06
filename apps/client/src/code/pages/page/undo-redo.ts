@@ -1,4 +1,6 @@
 import { getYjsValue, Y } from '@syncedstore/core';
+import { mainLogger } from 'src/boot/logger.client';
+import { computed, reactive } from 'vue';
 import { ySyncPluginKey } from 'y-prosemirror';
 
 import type { Page } from './page';

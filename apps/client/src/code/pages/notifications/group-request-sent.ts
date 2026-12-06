@@ -1,4 +1,5 @@
 import { rejectJoinRequest } from 'src/code/areas/api-interface/groups/join-requests/reject';
+import { $quasar } from 'src/code/helpers';
 import type { Pages } from 'src/code/pages/pages';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import GroupSettingsDialog from 'src/layouts/PagesLayout/RightSidebar/PageProperties/GroupSettingsDialog/GroupSettingsDialog.vue';

@@ -69,6 +69,7 @@ import { QMenu } from 'quasar';
 import { usePages } from 'src/code/pages/use-pages';
 import type { CSSPosition } from 'src/code/utils/position';
 import { flipPos, posToBasis } from 'src/code/utils/position';
+import { computed, ref } from 'vue';
 
 const pages = usePages();
 

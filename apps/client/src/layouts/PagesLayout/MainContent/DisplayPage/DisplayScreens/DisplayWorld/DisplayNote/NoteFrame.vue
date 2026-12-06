@@ -23,6 +23,7 @@
 import { Vec2 } from '@stdlib/misc';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import { useResizeObserver } from 'src/code/utils/misc';
+import { inject, nextTick, ref } from 'vue';
 
 const emit = defineEmits(['resize']);
 

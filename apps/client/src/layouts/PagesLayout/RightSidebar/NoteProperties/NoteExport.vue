@@ -78,11 +78,13 @@
 import { setClipboardText } from '@stdlib/misc';
 import type { Editor } from '@tiptap/vue-3';
 import { saveAs } from 'file-saver';
+import { $quasar } from 'src/code/helpers';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
 import { handleError } from 'src/code/utils/misc';
 import TurndownService from 'turndown';
 import type { Ref } from 'vue';
+import { inject } from 'vue';
 
 import PanelSection from '../PanelSection.vue';
 

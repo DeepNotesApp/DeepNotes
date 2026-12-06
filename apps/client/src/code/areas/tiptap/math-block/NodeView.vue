@@ -39,6 +39,7 @@
 import type { NodeViewProps } from '@tiptap/vue-3';
 import { NodeViewWrapper } from '@tiptap/vue-3';
 import katex from 'katex';
+import { computed, ref, watch } from 'vue';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface Props extends NodeViewProps {}

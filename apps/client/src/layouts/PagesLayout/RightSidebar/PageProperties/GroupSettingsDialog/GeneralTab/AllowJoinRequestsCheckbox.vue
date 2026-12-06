@@ -14,7 +14,10 @@
 
 <script setup lang="ts">
 import { appRuntime } from 'src/code/app-runtime-state';
+import { $quasar } from 'src/code/helpers';
+import { trpcClient } from 'src/code/trpc';
 import { handleError } from 'src/code/utils/misc';
+import { inject } from 'vue';
 
 const groupId = inject<string>('groupId')!;
 

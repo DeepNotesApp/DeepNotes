@@ -24,6 +24,7 @@
 import { sleep } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { appRuntime } from 'src/code/app-runtime-state';
+import { $quasar } from 'src/code/helpers';
 import { useEditingOnTyping } from 'src/code/pages/composables/use-editing-on-typing';
 import { useElementPasting } from 'src/code/pages/composables/use-element-pasting';
 import { useImagePasting } from 'src/code/pages/composables/use-image-pasting';
@@ -34,10 +35,12 @@ import { usePageNavigationInterception } from 'src/code/pages/composables/use-pa
 import { useTableContextMenu } from 'src/code/pages/composables/use-table-context-menu';
 import { useTouchscreenPointerCaptureRelease } from 'src/code/pages/composables/use-touchscreen-pointer-capture-release';
 import { useWindowResizeListener } from 'src/code/pages/composables/use-window-resize-listener';
+import { appStore, pagesStore, uiStore } from 'src/code/stores';
 import LeftSidebar from 'src/layouts/PagesLayout/LeftSidebar/LeftSidebar.vue';
 import MainContent from 'src/layouts/PagesLayout/MainContent/MainContent.vue';
 import TopBar from 'src/layouts/PagesLayout/MainToolbar/TopBar.vue';
 import RightSidebar from 'src/layouts/PagesLayout/RightSidebar/RightSidebar.vue';
+import { onBeforeUnmount, onMounted, watch } from 'vue';
 
 import TableContextMenu from './TableContextMenu.vue';
 

@@ -29,6 +29,7 @@ import {
   indexToPosBasis,
   posToIndex,
 } from 'src/code/utils/position';
+import { computed } from 'vue';
 
 const props = defineProps<{
   pos: CSSPosition;

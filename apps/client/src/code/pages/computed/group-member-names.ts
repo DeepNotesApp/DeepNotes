@@ -2,6 +2,7 @@ import { hget } from '@deeplib/data/src/universal';
 import { createKeyring } from '@stdlib/crypto';
 import { bytesToText, splitStr, textToBytes } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
+import { mainLogger } from 'src/boot/logger.client';
 import { selfUserEmail } from 'src/code/self-user-name';
 import type { ClientServices } from 'src/code/services';
 

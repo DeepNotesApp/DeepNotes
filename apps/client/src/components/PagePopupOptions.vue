@@ -97,8 +97,10 @@ import type { QMenuProps } from 'quasar';
 import { addFavoritePages } from 'src/code/areas/api-interface/users/add-favorite-pages';
 import { removeFavoritePages } from 'src/code/areas/api-interface/users/remove-favorite-pages';
 import { removeRecentPages } from 'src/code/areas/api-interface/users/remove-recent-pages';
+import { $quasar } from 'src/code/helpers';
 import { usePages } from 'src/code/pages/use-pages';
 import { pageSelectionStore } from 'src/stores/page-selection';
+import { ref } from 'vue';
 
 import type { DeepBtnProps } from './DeepBtn.vue';
 

@@ -5,3 +5,7 @@
     }"
   />
 </template>
+
+<script setup lang="ts">
+import { uiStore } from 'src/code/stores';
+</script>

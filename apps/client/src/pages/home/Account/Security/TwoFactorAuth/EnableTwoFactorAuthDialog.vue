@@ -145,9 +145,14 @@
 import { sleep } from '@stdlib/misc';
 import { BREAKPOINT_MD_MIN } from '@stdlib/misc';
 import QRCode from 'qrcode';
+import { $quasar } from 'src/code/helpers';
+import { uiStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { handleError } from 'src/code/utils/misc';
+import CustomDialog from 'src/components/CustomDialog.vue';
 import DeepBtn from 'src/components/DeepBtn.vue';
 import type { Ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 
 import RecoveryCodeDialog from './RecoveryCodeDialog.vue';
 

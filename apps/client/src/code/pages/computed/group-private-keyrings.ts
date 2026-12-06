@@ -1,6 +1,7 @@
 import { createPrivateKeyring } from '@stdlib/crypto';
 import { createSmartComputedDict } from '@stdlib/vue';
 import { once } from 'lodash';
+import { mainLogger } from 'src/boot/logger.client';
 import type { ClientServices } from 'src/code/services';
 
 import type { createGroupInternalKeyrings } from './group-internal-keyrings';

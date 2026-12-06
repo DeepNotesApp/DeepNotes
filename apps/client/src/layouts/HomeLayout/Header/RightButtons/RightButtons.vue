@@ -35,6 +35,7 @@
 
 <script setup lang="ts">
 import { BREAKPOINT_MD_MIN } from '@stdlib/misc';
+import { uiStore } from 'src/code/stores';
 import { multiModePath } from 'src/code/utils/misc';
 import Button from 'src/ui/button/Button.vue';
 import { RouterLink } from 'vue-router';

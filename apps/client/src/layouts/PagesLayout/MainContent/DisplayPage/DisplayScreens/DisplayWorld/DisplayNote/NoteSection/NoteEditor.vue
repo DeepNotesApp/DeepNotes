@@ -18,12 +18,14 @@
 
 <script setup lang="ts">
 import { Y } from '@syncedstore/core';
+import { mainLogger } from 'src/boot/logger.client';
 import { appRuntime } from 'src/code/app-runtime-state';
 import { roundTimeToMinutes } from 'src/code/pages/page/notes/date';
 import type { NoteTextSection, PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
 import { useResizeObserver } from 'src/code/utils/misc';
 import type { ComponentPublicInstance } from 'vue';
+import { computed, inject, nextTick, ref } from 'vue';
 
 const props = defineProps<{
   section: NoteTextSection;

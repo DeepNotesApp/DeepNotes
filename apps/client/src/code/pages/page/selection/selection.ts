@@ -5,6 +5,7 @@ import type { ChainedCommands, Editor } from '@tiptap/vue-3';
 import { every } from 'lodash';
 import { unsetNode } from 'src/code/areas/tiptap/utils';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
+import { computed, reactive } from 'vue';
 
 import type { PageArrow } from '../arrows/arrow';
 import type { PageElem } from '../elems/elem';

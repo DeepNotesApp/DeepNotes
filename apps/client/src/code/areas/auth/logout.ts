@@ -1,4 +1,6 @@
+import { mainLogger } from 'src/boot/logger.client';
 import { appStorages } from 'src/code/app-storages';
+import { authStore } from 'src/code/stores';
 
 import { clearCookie } from '../../cookies';
 import { trpcClient } from '../../trpc';

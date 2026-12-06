@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { makeStoreFunc } from 'src/code/stores';
+import { reactive, toRefs } from 'vue';
 
 const _usePageSelection = defineStore('page-selection', () => {
   const state = reactive({

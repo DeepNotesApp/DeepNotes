@@ -55,10 +55,13 @@
 </template>
 
 <script setup lang="ts">
+import { $quasar } from 'src/code/helpers';
 import type { Page } from 'src/code/pages/page/page';
 import { usePages } from 'src/code/pages/use-pages';
+import { trpcClient } from 'src/code/trpc';
 import { handleError } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
+import { computed, inject } from 'vue';
 
 import PanelSection from '../PanelSection.vue';
 

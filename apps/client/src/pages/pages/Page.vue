@@ -3,9 +3,13 @@
 </template>
 
 <script setup lang="ts">
+import { route } from 'src/code/helpers';
 import { groupNames } from 'src/code/pages/computed/graph';
 import { getPageTitle } from 'src/code/pages/page-title';
 import { usePages } from 'src/code/pages/use-pages';
+import { pagesStore } from 'src/code/stores';
+import { useMeta } from 'src/code/utils/use-meta';
+import { onBeforeUpdate, onMounted } from 'vue';
 
 const pages = usePages();
 

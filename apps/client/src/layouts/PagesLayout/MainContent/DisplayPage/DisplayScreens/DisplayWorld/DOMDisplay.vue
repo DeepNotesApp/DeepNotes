@@ -44,6 +44,7 @@ export default {
 <script setup lang="ts">
 import type { Page } from 'src/code/pages/page/page';
 import type { PageRegion } from 'src/code/pages/page/regions/region';
+import { inject } from 'vue';
 
 defineProps<{
   region: PageRegion;

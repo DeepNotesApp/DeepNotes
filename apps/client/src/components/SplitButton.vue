@@ -40,6 +40,8 @@
 </template>
 
 <script setup lang="ts">
+import { mainLogger } from 'src/boot/logger.client';
+import { ref } from 'vue';
 // The accent button with a small second half that opens more choices. One
 // rounded shape and one divider: nothing of Quasar's own split button, whose
 // two halves are separate buttons that each keep their own corners.

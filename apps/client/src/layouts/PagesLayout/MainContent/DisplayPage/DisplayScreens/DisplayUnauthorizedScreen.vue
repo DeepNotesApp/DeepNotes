@@ -67,8 +67,10 @@
 import { cancelJoinRequest } from 'src/code/areas/api-interface/groups/join-requests/cancel';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
 import type { Page } from 'src/code/pages/page/page';
+import { authStore, uiStore } from 'src/code/stores';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import { multiModePath } from 'src/code/utils/misc';
+import { computed, inject } from 'vue';
 
 import RequestAccessDialog from './RequestAccessDialog.vue';
 

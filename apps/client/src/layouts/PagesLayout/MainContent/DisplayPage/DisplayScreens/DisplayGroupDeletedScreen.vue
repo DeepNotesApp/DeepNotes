@@ -35,8 +35,11 @@ import { appRuntime } from 'src/code/app-runtime-state';
 import { deleteGroupPermanently } from 'src/code/areas/api-interface/groups/deletion/delete-permanently';
 import { restoreGroup } from 'src/code/areas/api-interface/groups/deletion/restore';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
+import { $quasar } from 'src/code/helpers';
 import type { Page } from 'src/code/pages/page/page';
+import { authStore } from 'src/code/stores';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import { computed, inject, onMounted, ref } from 'vue';
 
 const page = inject<Page>('page')!;
 

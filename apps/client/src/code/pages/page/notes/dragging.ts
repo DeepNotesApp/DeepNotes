@@ -3,6 +3,7 @@ import { Vec2 } from '@stdlib/misc';
 import { refProp, watchUntilTrue } from '@stdlib/vue';
 import { isCtrlDown } from 'src/code/utils/misc';
 import type { UnwrapRef } from 'vue';
+import { nextTick } from 'vue';
 
 import type { Page } from '../page';
 import { roundTimeToMinutes } from './date';

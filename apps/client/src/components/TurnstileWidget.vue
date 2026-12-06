@@ -3,6 +3,7 @@
 </template>
 
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 // Cloudflare Turnstile. It gives a token that works once, which the server
 // checks with Cloudflare. A token is also lost when it expires or is used, so
 // whoever uses this resets the widget after sending it.

@@ -53,6 +53,7 @@
 
 <script setup lang="ts">
 import { Maximize2 } from '@lucide/vue';
+import { ref } from 'vue';
 
 import ImageLightboxContent from './ImageLightboxContent.vue';
 

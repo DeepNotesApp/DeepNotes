@@ -1,6 +1,7 @@
 import { wrapSymmetricKey } from '@stdlib/crypto';
 import { Y } from '@syncedstore/core';
 import { pageKeyrings } from 'src/code/pages/computed/graph';
+import { trpcClient } from 'src/code/trpc';
 
 export async function savePageSnapshot(input: {
   pageId: string;

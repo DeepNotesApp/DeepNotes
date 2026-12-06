@@ -1,4 +1,6 @@
 import { useEventListener } from '@vueuse/core';
+import { mainLogger } from 'src/boot/logger.client';
+import { $quasar } from 'src/code/helpers';
 import type { Pages } from 'src/code/pages/pages';
 
 export function useImagePasting(pages: Pages) {

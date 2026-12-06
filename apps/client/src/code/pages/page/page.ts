@@ -2,12 +2,16 @@ import { rolesMap } from '@deeplib/misc';
 import { isNanoID, sleep, Vec2 } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { once, pull } from 'lodash';
+import { mainLogger } from 'src/boot/logger.client';
 import { bumpPage } from 'src/code/areas/api-interface/pages/bump';
 import { RealtimeContext } from 'src/code/areas/realtime/context';
 import type { Factories } from 'src/code/factories';
+import { route } from 'src/code/helpers';
 import type { Pages } from 'src/code/pages/pages';
+import { authStore } from 'src/code/stores';
 import { scrollIntoView } from 'src/code/utils/scroll-into-view';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
+import { computed, reactive } from 'vue';
 import type { z } from 'zod';
 
 import { pageGroupIds } from '../computed/graph';

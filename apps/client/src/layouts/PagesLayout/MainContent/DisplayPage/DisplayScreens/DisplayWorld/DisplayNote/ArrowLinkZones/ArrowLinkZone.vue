@@ -16,6 +16,7 @@ import type { IVec2 } from '@stdlib/misc';
 import { keyDown } from 'src/code/pages/composables/use-key-state-tracking';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
+import { inject, ref, watchEffect } from 'vue';
 
 const props = defineProps<{
   points: string;

@@ -110,6 +110,7 @@
 
 <script setup lang="ts">
 import { BREAKPOINT_LG_MIN, BREAKPOINT_MD_MIN } from '@stdlib/misc';
+import { uiStore } from 'src/code/stores';
 import { useResizeObserver } from 'src/code/utils/misc';
 import ThemeToggle from 'src/components/ThemeToggle.vue';
 import AccountItems from 'src/pages/home/Account/AccountItems.vue';
@@ -117,6 +118,7 @@ import PrivacyPolicyItems from 'src/pages/home/PrivacyPolicy/PrivacyPolicyItems.
 import TermsOfServiceItems from 'src/pages/home/TermsOfService/TermsOfServiceItems.vue';
 import WhitepaperItems from 'src/pages/home/Whitepaper/WhitepaperItems.vue';
 import type { ComponentPublicInstance } from 'vue';
+import { ref } from 'vue';
 
 import RightButtons from './RightButtons/RightButtons.vue';
 import RightMenu from './RightButtons/RightMenu.vue';

@@ -1,5 +1,6 @@
 import { DataLayer } from '@stdlib/crypto';
 import { groupAccessKeyrings } from 'src/code/pages/computed/graph';
+import { trpcClient } from 'src/code/trpc';
 
 export async function makeGroupPublic(input: { groupId: string }) {
   const accessKeyring = await groupAccessKeyrings()(input.groupId).getAsync();

@@ -47,6 +47,7 @@ import { useRealtimeContext } from 'src/code/areas/realtime/context';
 import { groupNames } from 'src/code/pages/computed/graph';
 import { pageGroupIds } from 'src/code/pages/computed/graph';
 import { getPageTitle } from 'src/code/pages/page-title';
+import { computed, onMounted, ref } from 'vue';
 
 const props = defineProps<{
   icon: boolean;

@@ -150,7 +150,10 @@
 import { BREAKPOINT_SM_MIN } from '@stdlib/misc';
 import { setClipboardText } from '@stdlib/misc';
 import download from 'downloadjs';
+import { uiStore } from 'src/code/stores';
+import CustomDialog from 'src/components/CustomDialog.vue';
 import type { Ref } from 'vue';
+import { computed, ref } from 'vue';
 
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 

@@ -17,6 +17,7 @@
 </template>
 
 <script setup lang="ts">
+import { useMeta } from 'src/code/utils/use-meta';
 const title = 'What is the refund policy on DeepNotes?';
 
 useMeta(() => ({

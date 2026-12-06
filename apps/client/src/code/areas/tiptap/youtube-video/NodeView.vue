@@ -35,6 +35,7 @@ import { nodeViewProps } from '@tiptap/vue-3';
 import { NodeViewWrapper } from '@tiptap/vue-3';
 import { useEventListener } from '@vueuse/core';
 import { usePages } from 'src/code/pages/use-pages';
+import { reactive, ref } from 'vue';
 
 import { getEmbedUrlFromYoutubeUrl } from './utils';
 

@@ -3,7 +3,9 @@ import { RealtimeCommandType } from '@deeplib/misc';
 import { getFullKey } from '@stdlib/misc';
 import { Resolvable, splitStr } from '@stdlib/misc';
 import { once } from 'lodash';
+import { mainLogger } from 'src/boot/logger.client';
 import { appRuntime } from 'src/code/app-runtime-state';
+import { onBeforeUnmount, reactive } from 'vue';
 
 export const RealtimeContext = once(
   () =>

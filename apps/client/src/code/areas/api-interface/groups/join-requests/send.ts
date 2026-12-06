@@ -10,6 +10,7 @@ import {
   rememberSelfUserName,
 } from 'src/code/self-user-name';
 import { clientServices } from 'src/code/services';
+import { authStore } from 'src/code/stores';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
 
 const services = clientServices();

@@ -51,6 +51,7 @@
 
 <script setup lang="ts">
 import Card from 'src/ui/card/Card.vue';
+import { computed } from 'vue';
 
 import type { Plan } from './plans';
 

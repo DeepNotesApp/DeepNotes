@@ -8,6 +8,8 @@ import { wrapSymmetricKey } from '@stdlib/crypto';
 import { nanoidToBytes } from '@stdlib/misc';
 import sodium from 'libsodium-wrappers-sumo';
 import { nanoid } from 'nanoid';
+import { mainLogger } from 'src/boot/logger.client';
+import { pagesStore } from 'src/code/stores';
 import { GROUP_CONTENT_KEYRING } from 'src/stores/pages';
 
 import { groupContentKeyrings } from './pages/computed/graph';

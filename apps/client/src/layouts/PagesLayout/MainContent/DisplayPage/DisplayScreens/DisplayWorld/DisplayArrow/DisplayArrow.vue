@@ -37,6 +37,7 @@ import type { PageArrow } from 'src/code/pages/page/arrows/arrow';
 import { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
 import { createDoubleClickChecker } from 'src/code/utils/misc';
+import { inject, provide, watchEffect } from 'vue';
 
 import CurveArrow from './Bodies/CurveArrow.vue';
 import LineArrow from './Bodies/LineArrow.vue';

@@ -125,8 +125,12 @@
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
 import { appRuntime } from 'src/code/app-runtime-state';
+import { authStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { handleError } from 'src/code/utils/misc';
+import { useMeta } from 'src/code/utils/use-meta';
 import Button from 'src/ui/button/Button.vue';
+import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import { COMPARISON, FAQ } from './plans';

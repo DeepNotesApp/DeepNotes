@@ -39,7 +39,11 @@
 <script setup lang="ts">
 import { useIntervalFn } from '@vueuse/core';
 import { appStorages } from 'src/code/app-storages';
+import { $quasar } from 'src/code/helpers';
+import { trpcClient } from 'src/code/trpc';
 import { handleError } from 'src/code/utils/misc';
+import { useMeta } from 'src/code/utils/use-meta';
+import { ref } from 'vue';
 
 useMeta(() => ({
   title: 'Finish registration - DeepNotes',

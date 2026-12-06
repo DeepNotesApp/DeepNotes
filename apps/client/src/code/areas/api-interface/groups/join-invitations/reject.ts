@@ -4,6 +4,7 @@ import type {
 } from '@deepnotes/app-server/src/websocket/groups/join-invitations/reject';
 import { groupInvitationNames } from 'src/code/pages/computed/graph';
 import { createNotifications } from 'src/code/pages/notifications/create-notifications';
+import { authStore } from 'src/code/stores';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
 
 export async function rejectJoinInvitation(input: { groupId: string }) {

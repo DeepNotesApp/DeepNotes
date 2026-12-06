@@ -66,8 +66,11 @@ import { QForm } from 'quasar';
 import { appRuntime } from 'src/code/app-runtime-state';
 import { changePassword } from 'src/code/areas/api-interface/users/change-password';
 import { logout } from 'src/code/areas/auth/logout';
+import { $quasar } from 'src/code/helpers';
+import { authStore } from 'src/code/stores';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import { zxcvbn } from 'src/code/utils/zxcvbn';
+import { ref } from 'vue';
 
 // Change password
 

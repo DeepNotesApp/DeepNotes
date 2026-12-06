@@ -1,6 +1,7 @@
 import { pull } from 'lodash';
 import type { Pages } from 'src/code/pages/pages';
 import { clientServices } from 'src/code/services';
+import { trpcClient } from 'src/code/trpc';
 import { handleError } from 'src/code/utils/misc';
 
 const services = clientServices();

@@ -178,6 +178,7 @@
 <script setup lang="ts">
 import type { ChainedCommands } from '@tiptap/vue-3';
 import { usePages } from 'src/code/pages/use-pages';
+import { computed } from 'vue';
 
 const pages = usePages();
 

@@ -4,6 +4,7 @@ import type {
 } from '@deepnotes/app-server/src/websocket/groups/join-requests/cancel';
 import { groupRequestNames } from 'src/code/pages/computed/graph';
 import { createNotifications } from 'src/code/pages/notifications/create-notifications';
+import { authStore } from 'src/code/stores';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
 
 export async function cancelJoinRequest(input: { groupId: string }) {

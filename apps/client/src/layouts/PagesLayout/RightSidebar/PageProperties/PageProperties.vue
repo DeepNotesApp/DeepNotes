@@ -117,6 +117,7 @@ import { deletePagePermanently } from 'src/code/areas/api-interface/pages/deleti
 import { movePage } from 'src/code/areas/api-interface/pages/move';
 import { addFavoritePages } from 'src/code/areas/api-interface/users/add-favorite-pages';
 import { removeFavoritePages } from 'src/code/areas/api-interface/users/remove-favorite-pages';
+import { $quasar } from 'src/code/helpers';
 import { pageAbsoluteTitles } from 'src/code/pages/computed/graph';
 import { pageRelativeTitles } from 'src/code/pages/computed/graph';
 import type { Page } from 'src/code/pages/page/page';
@@ -124,6 +125,7 @@ import { usePages } from 'src/code/pages/use-pages';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import DeletionDialog from 'src/components/DeletionDialog.vue';
 import type { Ref } from 'vue';
+import { inject } from 'vue';
 
 import PanelSection from '../PanelSection.vue';
 import GroupSettingsDialog from './GroupSettingsDialog/GroupSettingsDialog.vue';

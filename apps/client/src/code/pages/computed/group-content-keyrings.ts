@@ -3,8 +3,8 @@ import { createSymmetricKeyring } from '@stdlib/crypto';
 import { DataLayer } from '@stdlib/crypto';
 import { createSmartComputedDict } from '@stdlib/vue';
 import { once } from 'lodash';
+import { mainLogger } from 'src/boot/logger.client';
 import type { ClientServices } from 'src/code/services';
-import { GROUP_CONTENT_KEYRING } from 'src/stores/pages';
 
 import type { createGroupAccessKeyrings } from './group-access-keyrings';
 
@@ -23,12 +23,10 @@ export const createGroupContentKeyrings = (
       }
 
       let groupContentKeyring: SymmetricKeyring | undefined =
-        pagesStore().dict[`${GROUP_CONTENT_KEYRING}:${groupId}`];
+        services.takeGroupContentKeyring(groupId);
 
       if (groupContentKeyring != null) {
         _moduleLogger().info(`${groupId}: keyring already wrapped`);
-
-        delete pagesStore().dict[`${GROUP_CONTENT_KEYRING}:${groupId}`];
 
         return groupContentKeyring;
       }

@@ -148,6 +148,7 @@ import type { Page } from 'src/code/pages/page/page';
 import { usePages } from 'src/code/pages/use-pages';
 import TutorialTooltip from 'src/components/TutorialTooltip.vue';
 import type { Ref } from 'vue';
+import { computed, inject, ref } from 'vue';
 
 import PanelSection from '../PanelSection.vue';
 

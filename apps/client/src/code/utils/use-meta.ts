@@ -1,6 +1,7 @@
 import { isString } from 'lodash';
 import { useMeta as _useMeta } from 'quasar';
 import type { MetaOptions } from 'quasar/dist/types/meta';
+import { useRoute } from 'vue-router';
 
 export function useMeta(options: MetaOptions | (() => MetaOptions)) {
   const optionsFunc = typeof options === 'function' ? options : () => options;

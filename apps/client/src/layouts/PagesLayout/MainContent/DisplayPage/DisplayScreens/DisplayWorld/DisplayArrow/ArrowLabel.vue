@@ -25,12 +25,14 @@
 
 <script setup lang="ts">
 import { Y } from '@syncedstore/core';
+import { mainLogger } from 'src/boot/logger.client';
 import { appRuntime } from 'src/code/app-runtime-state';
 import { isTiptapEditorEmpty } from 'src/code/areas/tiptap/utils';
 import type { PageArrow } from 'src/code/pages/page/arrows/arrow';
 import { roundTimeToMinutes } from 'src/code/pages/page/notes/date';
 import type { Page } from 'src/code/pages/page/page';
 import { createDoubleClickChecker } from 'src/code/utils/misc';
+import { computed, inject } from 'vue';
 
 const props = defineProps<{
   arrow: PageArrow;

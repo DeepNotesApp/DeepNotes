@@ -8,6 +8,7 @@ import { createSymmetricKeyring } from '@stdlib/crypto';
 import { DataLayer } from '@stdlib/crypto';
 import { objEntries, objFromEntries, textToBytes } from '@stdlib/misc';
 import { Y } from '@syncedstore/core';
+import { mainLogger } from 'src/boot/logger.client';
 import {
   generateGroupValues,
   unlockGroupContentKeyring,

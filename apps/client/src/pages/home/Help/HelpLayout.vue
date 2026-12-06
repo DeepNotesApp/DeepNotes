@@ -22,6 +22,7 @@
 </template>
 
 <script setup lang="ts">
+import { useMeta } from 'src/code/utils/use-meta';
 useMeta(() => ({
   title: 'How to create a group? - Help - DeepNotes',
 }));

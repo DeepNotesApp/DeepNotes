@@ -1,4 +1,5 @@
 import type { ShallowReactive, UnwrapNestedRefs } from 'vue';
+import { reactive, shallowReactive } from 'vue';
 
 import type { Page } from './page/page';
 import type { Pages } from './pages';

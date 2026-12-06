@@ -1,5 +1,8 @@
+import { useQuasar } from 'quasar';
 import type { Ref } from 'vue';
+import { getCurrentInstance } from 'vue';
 import type { RouteLocationNormalized, Router } from 'vue-router';
+import { useRouter } from 'vue-router';
 
 function makeHelper<T>(
   name: string,

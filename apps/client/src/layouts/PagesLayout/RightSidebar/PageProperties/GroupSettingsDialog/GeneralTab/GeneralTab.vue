@@ -279,9 +279,12 @@ import type { RealtimeContext } from 'src/code/areas/realtime/context';
 import { groupMemberNames } from 'src/code/pages/computed/graph';
 import { groupNames } from 'src/code/pages/computed/graph';
 import { usePages } from 'src/code/pages/use-pages';
+import { authStore } from 'src/code/stores';
 import { userSession } from 'src/code/user-session';
 import { isCtrlDown } from 'src/code/utils/misc';
+import type CustomDialog from 'src/components/CustomDialog.vue';
 import type { Ref } from 'vue';
+import { computed, inject } from 'vue';
 
 import AllowJoinRequestsCheckbox from './AllowJoinRequestsCheckbox.vue';
 import DeleteGroupBtn from './DeleteGroupBtn.vue';

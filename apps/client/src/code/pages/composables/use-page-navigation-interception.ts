@@ -1,4 +1,5 @@
 import { useEventListener } from '@vueuse/core';
+import { mainLogger } from 'src/boot/logger.client';
 import { imageResizing } from 'src/code/areas/tiptap/image-resize/NodeView.vue';
 import { youtubeResizing } from 'src/code/areas/tiptap/youtube-video/NodeView.vue';
 import type { Pages } from 'src/code/pages/pages';

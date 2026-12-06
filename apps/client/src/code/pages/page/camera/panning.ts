@@ -1,5 +1,6 @@
 import { listenPointerEvents } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
+import { reactive } from 'vue';
 
 import type { Page } from '../page';
 

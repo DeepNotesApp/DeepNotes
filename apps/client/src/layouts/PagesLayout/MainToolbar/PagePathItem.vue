@@ -59,6 +59,7 @@ import { pageGroupIds } from 'src/code/pages/computed/graph';
 import { getPageTitle } from 'src/code/pages/page-title';
 import { usePages } from 'src/code/pages/use-pages';
 import { isCtrlDown } from 'src/code/utils/misc';
+import { computed, onMounted, ref } from 'vue';
 
 const pages = usePages();
 

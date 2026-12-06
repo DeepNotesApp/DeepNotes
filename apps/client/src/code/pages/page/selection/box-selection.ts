@@ -2,6 +2,7 @@ import { listenPointerEvents } from '@stdlib/misc';
 import { Rect } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
+import { computed, reactive } from 'vue';
 
 import type { Page } from '../page';
 import type { PageRegion } from '../regions/region';

@@ -48,8 +48,8 @@ export default {
 
 <script setup lang="ts">
 /* eslint-disable vue/no-mutating-props */
-
 import type { PageNote } from 'src/code/pages/page/notes/note';
+import { provide, watchEffect } from 'vue';
 
 import ArrowLinkZones from './ArrowLinkZones/ArrowLinkZones.vue';
 import NoteAnchor from './NoteAnchor.vue';

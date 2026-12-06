@@ -60,6 +60,7 @@ const replacement = ref('');
 
 <script setup lang="ts">
 import { usePages } from 'src/code/pages/use-pages';
+import { computed, ref, watch } from 'vue';
 
 const pages = usePages();
 const page = computed(() => pages.react.page);

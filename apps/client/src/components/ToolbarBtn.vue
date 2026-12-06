@@ -30,6 +30,7 @@
 
 <script setup lang="ts">
 import type { QBtnProps } from 'quasar';
+import { computed } from 'vue';
 
 // The one icon button of the interface chrome: always 32px, icon 18px.
 // (`round` and `iconSize` are gone on purpose: sizes were tuned per icon

@@ -71,8 +71,12 @@ import { pluralS } from '@stdlib/misc';
 import type { QNotifyUpdateOptions } from 'quasar';
 import { changeUserRole } from 'src/code/areas/api-interface/groups/change-user-role';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
+import { $quasar } from 'src/code/helpers';
+import { authStore } from 'src/code/stores';
 import { handleError } from 'src/code/utils/misc';
+import CustomDialog from 'src/components/CustomDialog.vue';
 import type { Ref } from 'vue';
+import { computed, ref } from 'vue';
 
 const props = defineProps<{
   groupId: string;

@@ -1,11 +1,16 @@
 import { bytesToBase64 } from '@stdlib/base64';
+import { Cookies } from 'quasar';
+import { mainLogger } from 'src/boot/logger.client';
 import {
   loadAppModules,
   loadStripeNear,
   needsAppModules,
 } from 'src/code/app-modules';
 import { clearCookie } from 'src/code/cookies';
+import { router } from 'src/code/helpers';
 import { getRedirectDest } from 'src/code/routing';
+import { authStore, uiStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import type { RouteLocationRaw } from 'vue-router';
 import {
   createMemoryHistory,

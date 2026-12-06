@@ -544,6 +544,7 @@ import ColorPicker from 'src/components/ColorPicker.vue';
 import SplitButton from 'src/components/SplitButton.vue';
 import TutorialTooltip from 'src/components/TutorialTooltip.vue';
 import type { Ref } from 'vue';
+import { computed, inject, ref } from 'vue';
 
 import PanelSection from '../PanelSection.vue';
 import NoteContainerProperties from './NoteContainerProperties.vue';

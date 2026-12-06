@@ -19,6 +19,7 @@
 <script setup lang="ts">
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
 import { usePages } from 'src/code/pages/use-pages';
+import { computed } from 'vue';
 
 import type { ComboboxProps } from './Combobox.vue';
 

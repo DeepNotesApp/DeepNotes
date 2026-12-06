@@ -110,6 +110,7 @@ import { enterDemo } from 'src/code/areas/auth/demo';
 import { logInWithPassword } from 'src/code/areas/auth/password-login';
 import { handleError } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
+import { inject, onMounted, ref, watch } from 'vue';
 
 // Email
 

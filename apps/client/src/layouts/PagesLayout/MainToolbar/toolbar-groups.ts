@@ -1,4 +1,6 @@
+import { appRuntime } from 'src/code/app-runtime-state';
 import { unsetNode } from 'src/code/areas/tiptap/utils';
+import { $quasar } from 'src/code/helpers';
 import type { Page } from 'src/code/pages/page/page';
 import { getAltKeyName, getCtrlKeyName } from 'src/code/utils/misc';
 

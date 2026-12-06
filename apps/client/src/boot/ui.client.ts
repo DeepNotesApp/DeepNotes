@@ -1,4 +1,5 @@
 import { appStorages } from 'src/code/app-storages';
+import { uiStore } from 'src/code/stores';
 
 import { defineBoot } from '#q-app/wrappers';
 

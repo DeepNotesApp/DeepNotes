@@ -19,6 +19,7 @@
 </template>
 
 <script setup lang="ts">
+import { useMeta } from 'src/code/utils/use-meta';
 const title = 'Can I use DeepNotes while offline?';
 
 useMeta(() => ({

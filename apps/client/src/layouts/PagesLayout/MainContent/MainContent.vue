@@ -19,6 +19,7 @@
 
 <script setup lang="ts">
 import { usePages } from 'src/code/pages/use-pages';
+import { pagesStore } from 'src/code/stores';
 
 import DisplayPage from './DisplayPage/DisplayPage.vue';
 import DisplayUI from './DisplayUI/DisplayUI.vue';

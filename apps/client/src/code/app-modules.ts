@@ -1,3 +1,4 @@
+import { Cookies } from 'quasar';
 import { initAppRuntime } from 'src/code/app-runtime';
 import { appRuntime } from 'src/code/app-runtime-state';
 import { appStorages } from 'src/code/app-storages';

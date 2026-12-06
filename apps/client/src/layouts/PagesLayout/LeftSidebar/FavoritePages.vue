@@ -29,7 +29,10 @@
 <script setup lang="ts">
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
 import { usePages } from 'src/code/pages/use-pages';
+import { uiStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import { computed } from 'vue';
 
 import PageList from './PageList.vue';
 import SectionMenu from './SectionMenu.vue';

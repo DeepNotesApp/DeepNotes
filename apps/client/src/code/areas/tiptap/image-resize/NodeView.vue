@@ -32,6 +32,7 @@ import { listenPointerEvents } from '@stdlib/misc';
 import { nodeViewProps } from '@tiptap/vue-3';
 import { NodeViewWrapper } from '@tiptap/vue-3';
 import { usePages } from 'src/code/pages/use-pages';
+import { ref } from 'vue';
 
 const pages = usePages();
 

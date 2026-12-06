@@ -121,8 +121,11 @@ import type { QNotifyUpdateOptions } from 'quasar';
 import { rotateGroupKeys } from 'src/code/areas/api-interface/groups/key-rotation';
 import { removeGroupUser } from 'src/code/areas/api-interface/groups/remove-user';
 import type { RealtimeContext } from 'src/code/areas/realtime/context';
+import { $quasar } from 'src/code/helpers';
 import { groupMemberNames } from 'src/code/pages/computed/graph';
+import { authStore, pagesStore } from 'src/code/stores';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import { computed, inject, ref } from 'vue';
 
 import GroupMemberDetailsDialog from '../GroupMemberDetailsDialog.vue';
 import ChangeRoleDialog from './ChangeRoleDialog.vue';

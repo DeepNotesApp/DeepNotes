@@ -33,7 +33,11 @@
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
 import { appRuntime } from 'src/code/app-runtime-state';
+import { authStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { handleError } from 'src/code/utils/misc';
+import { useMeta } from 'src/code/utils/use-meta';
+import { onMounted, ref } from 'vue';
 
 import SettingsSection from '../SettingsSection.vue';
 

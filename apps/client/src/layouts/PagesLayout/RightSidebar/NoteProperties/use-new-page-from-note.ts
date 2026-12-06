@@ -1,5 +1,6 @@
 import { splitStr } from '@stdlib/misc';
 import { createPage } from 'src/code/areas/api-interface/pages/create';
+import { $quasar } from 'src/code/helpers';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
 import type { Ref } from 'vue';

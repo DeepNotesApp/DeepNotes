@@ -53,18 +53,19 @@ import { appRuntime } from 'src/code/app-runtime-state';
 import { cancelJoinInvitation } from 'src/code/areas/api-interface/groups/join-invitations/cancel';
 import { rejectJoinInvitation } from 'src/code/areas/api-interface/groups/join-invitations/reject';
 import type { RealtimeContext } from 'src/code/areas/realtime/context';
+import { $quasar, router } from 'src/code/helpers';
 import { getGroupInvitationSentNotificationInfo } from 'src/code/pages/notifications/group-invitation-sent';
 import { usePages } from 'src/code/pages/use-pages';
-import { usePages } from 'src/code/pages/use-pages';
+import { authStore } from 'src/code/stores';
 import { userSession } from 'src/code/user-session';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import AcceptInvitationDialog from 'src/layouts/PagesLayout/MainContent/DisplayPage/DisplayScreens/AcceptInvitationDialog.vue';
 import GroupSettingsDialog from 'src/layouts/PagesLayout/RightSidebar/PageProperties/GroupSettingsDialog/GroupSettingsDialog.vue';
 import type { Ref } from 'vue';
+import { computed, inject } from 'vue';
 
 import NotificationItem from '../NotificationItem.vue';
 
-const pages = usePages();
 const pages = usePages();
 
 const props = defineProps<{

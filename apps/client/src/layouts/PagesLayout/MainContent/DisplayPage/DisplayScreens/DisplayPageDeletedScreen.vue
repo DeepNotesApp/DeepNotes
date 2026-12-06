@@ -35,8 +35,11 @@ import { appRuntime } from 'src/code/app-runtime-state';
 import { deletePagePermanently } from 'src/code/areas/api-interface/pages/deletion/delete-permanently';
 import { restorePageDeletion } from 'src/code/areas/api-interface/pages/deletion/restore';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
+import { $quasar } from 'src/code/helpers';
 import type { Page } from 'src/code/pages/page/page';
+import { authStore } from 'src/code/stores';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import { computed, inject, onMounted, ref } from 'vue';
 
 const page = inject<Page>('page')!;
 

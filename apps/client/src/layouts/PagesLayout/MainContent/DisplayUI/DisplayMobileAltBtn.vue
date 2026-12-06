@@ -32,6 +32,7 @@
 
 <script setup lang="ts">
 import { listenPointerEvents } from '@stdlib/misc';
+import { useQuasar } from 'quasar';
 import { appRuntime } from 'src/code/app-runtime-state';
 
 const $q = useQuasar();

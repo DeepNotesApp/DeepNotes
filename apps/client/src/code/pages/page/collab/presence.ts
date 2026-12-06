@@ -2,12 +2,14 @@ import { hashFNV1a } from '@stdlib/misc';
 import Color from 'color';
 import { cloneDeep, isArray, mergeWith } from 'lodash';
 import { nanoid } from 'nanoid';
+import { authStore } from 'src/code/stores';
 import {
   adjectives,
   animals,
   uniqueNamesGenerator,
 } from 'unique-names-generator';
 import type { WatchStopHandle } from 'vue';
+import { computed, reactive, watchEffect } from 'vue';
 import * as awarenessProtocol from 'y-protocols/awareness';
 
 import { groupMemberNames } from '../../computed/graph';

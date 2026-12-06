@@ -1,6 +1,10 @@
 import { isNanoID, Vec2 } from '@stdlib/misc';
 import { unpack } from 'msgpackr';
+import { mainLogger } from 'src/boot/logger.client';
+import { router } from 'src/code/helpers';
+import { pagesStore } from 'src/code/stores';
 import type { ComputedRef, ShallowRef, UnwrapNestedRefs } from 'vue';
+import { computed, nextTick, reactive, shallowRef } from 'vue';
 
 import type { Factories } from '../factories';
 import { authStore } from '../stores';

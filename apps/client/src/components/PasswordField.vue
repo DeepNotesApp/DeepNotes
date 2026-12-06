@@ -28,6 +28,7 @@ export interface PasswordFieldProps extends /* @vue-ignore */ QInputProps {
 </script>
 
 <script setup lang="ts">
+import { ref } from 'vue';
 defineProps<PasswordFieldProps>();
 
 const showPassword = ref(false);

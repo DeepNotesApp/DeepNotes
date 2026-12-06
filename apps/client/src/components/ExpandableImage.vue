@@ -30,6 +30,8 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue';
+
 import ImageLightboxContent from './ImageLightboxContent.vue';
 
 defineOptions({ inheritAttrs: false });

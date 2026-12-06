@@ -4,6 +4,7 @@ import type { QNotifyUpdateOptions } from 'quasar';
 import { deletePage } from 'src/code/areas/api-interface/pages/deletion/delete';
 import { deletePagePermanently } from 'src/code/areas/api-interface/pages/deletion/delete-permanently';
 import { movePage } from 'src/code/areas/api-interface/pages/move';
+import { $quasar } from 'src/code/helpers';
 import type { Pages } from 'src/code/pages/pages';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import DeletionDialog from 'src/components/DeletionDialog.vue';

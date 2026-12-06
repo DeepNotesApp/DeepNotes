@@ -1,7 +1,9 @@
 import type { KeyPair, SymmetricKeyring } from '@stdlib/crypto';
 import { appRuntime } from 'src/code/app-runtime-state';
 import type { RealtimeClient } from 'src/code/areas/realtime/client';
+import { authStore, pagesStore } from 'src/code/stores';
 import { userSession } from 'src/code/user-session';
+import { GROUP_CONTENT_KEYRING } from 'src/stores/pages';
 
 /**
  * What the code that reads and decrypts shared data needs from the signed-in
@@ -16,6 +18,12 @@ export interface ClientServices {
   symmetricKeyring: SymmetricKeyring;
   personalGroupId: string;
   userId: string;
+
+  /**
+   * A group content keyring that was just unlocked or made, kept so the group
+   * does not have to be unlocked again. Handing it over removes it.
+   */
+  takeGroupContentKeyring(groupId: string): SymmetricKeyring | undefined;
 }
 
 /**
@@ -37,5 +45,13 @@ export const clientServices = (): ClientServices => ({
   },
   get userId() {
     return authStore().userId;
+  },
+  takeGroupContentKeyring(groupId) {
+    const key = `${GROUP_CONTENT_KEYRING}:${groupId}`;
+    const keyring = pagesStore().dict[key];
+
+    delete pagesStore().dict[key];
+
+    return keyring;
   },
 });

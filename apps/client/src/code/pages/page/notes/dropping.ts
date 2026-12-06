@@ -1,4 +1,5 @@
 import { Vec2 } from '@stdlib/misc';
+import { nextTick } from 'vue';
 
 import type { Page } from '../page';
 import { roundTimeToMinutes } from './date';

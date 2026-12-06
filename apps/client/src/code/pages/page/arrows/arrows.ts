@@ -2,6 +2,7 @@ import type { Y } from '@syncedstore/core';
 import { getYjsValue } from '@syncedstore/core';
 import { isString } from 'lodash';
 import type { Factories } from 'src/code/factories';
+import { computed, reactive, shallowReactive } from 'vue';
 
 import type { Page } from '../page';
 import type { IArrowCollabOutput } from './arrow';

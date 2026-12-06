@@ -1,5 +1,6 @@
 import { Resolvable } from '@stdlib/misc';
 import { pack, unpack } from 'msgpackr';
+import { mainLogger } from 'src/boot/logger.client';
 
 const moduleLogger = mainLogger.sub('Websocket endpoints');
 

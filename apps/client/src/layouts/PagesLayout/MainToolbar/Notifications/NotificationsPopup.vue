@@ -93,7 +93,10 @@
 
 <script setup lang="ts">
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
+import { pagesStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { handleError } from 'src/code/utils/misc';
+import { provide, ref } from 'vue';
 
 import GroupInvitationAccepted from './Items/GroupInvitationAccepted.vue';
 import GroupInvitationCanceled from './Items/GroupInvitationCanceled.vue';

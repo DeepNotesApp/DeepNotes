@@ -13,10 +13,12 @@ import { wrapSymmetricKey } from '@stdlib/crypto';
 import { createSmartComputed } from '@stdlib/vue';
 import { unpack } from 'msgpackr';
 import type { QMenu } from 'quasar';
+import { $quasar, router } from 'src/code/helpers';
 import { getGroupRequestAcceptedNotificationInfo } from 'src/code/pages/notifications/group-request-accepted';
 import { userSession } from 'src/code/user-session';
 import GroupSettingsDialog from 'src/layouts/PagesLayout/RightSidebar/PageProperties/GroupSettingsDialog/GroupSettingsDialog.vue';
 import type { Ref } from 'vue';
+import { computed, inject } from 'vue';
 
 import NotificationItem from '../NotificationItem.vue';
 

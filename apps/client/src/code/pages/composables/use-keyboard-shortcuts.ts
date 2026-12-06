@@ -1,6 +1,8 @@
 import { Vec2 } from '@stdlib/misc';
 import { useEventListener } from '@vueuse/core';
+import { mainLogger } from 'src/boot/logger.client';
 import { unsetNode } from 'src/code/areas/tiptap/utils';
+import { $quasar } from 'src/code/helpers';
 import type { Pages } from 'src/code/pages/pages';
 import { modsMatch } from 'src/code/utils/misc';
 import InsertImageDialog from 'src/layouts/PagesLayout/MainToolbar/InsertImageDialog.vue';

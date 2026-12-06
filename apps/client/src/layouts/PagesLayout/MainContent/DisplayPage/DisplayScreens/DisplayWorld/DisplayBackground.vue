@@ -32,7 +32,9 @@
 <script setup lang="ts">
 import { appRuntime } from 'src/code/app-runtime-state';
 import type { Page } from 'src/code/pages/page/page';
+import { uiStore } from 'src/code/stores';
 import { createDoubleClickChecker, isCtrlDown } from 'src/code/utils/misc';
+import { inject } from 'vue';
 
 import DisplayGrid from './DisplayGrid.vue';
 

@@ -108,8 +108,12 @@
 <script setup lang="ts">
 import { maxFeedbackLength } from '@deeplib/misc';
 import { sendFeedback } from 'src/code/areas/api-interface/feedback/send';
+import { $quasar } from 'src/code/helpers';
+import { uiStore } from 'src/code/stores';
 import { handleError } from 'src/code/utils/misc';
+import CustomDialog from 'src/components/CustomDialog.vue';
 import type { Ref } from 'vue';
+import { computed, ref } from 'vue';
 
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 

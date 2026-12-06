@@ -1,4 +1,5 @@
 import { useEventListener } from '@vueuse/core';
+import { reactive } from 'vue';
 
 export const keyDown: Record<string, boolean> = reactive({});
 

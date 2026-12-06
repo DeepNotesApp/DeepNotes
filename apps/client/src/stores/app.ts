@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import { reactive, toRefs } from 'vue';
 
 export const useAppStore = defineStore('app', () => {
   const state = reactive({

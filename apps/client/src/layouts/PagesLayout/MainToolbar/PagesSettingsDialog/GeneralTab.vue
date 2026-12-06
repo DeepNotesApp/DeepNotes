@@ -69,5 +69,6 @@
 import { maxNameLength } from '@deeplib/misc';
 import { bytesToBase64 } from '@stdlib/base64';
 import { selfUserName } from 'src/code/self-user-name';
+import { authStore } from 'src/code/stores';
 import { userSession } from 'src/code/user-session';
 </script>

@@ -16,6 +16,7 @@
 <script setup lang="ts">
 import type { Page } from 'src/code/pages/page/page';
 import type { PageRegion } from 'src/code/pages/page/regions/region';
+import { inject } from 'vue';
 
 import ArrowLabel from './DisplayArrow/ArrowLabel.vue';
 import DisplayArrow from './DisplayArrow/DisplayArrow.vue';

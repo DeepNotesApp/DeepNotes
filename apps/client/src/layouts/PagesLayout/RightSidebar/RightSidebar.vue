@@ -33,6 +33,8 @@
 
 <script setup lang="ts">
 import { usePages } from 'src/code/pages/use-pages';
+import { uiStore } from 'src/code/stores';
+import { computed, provide } from 'vue';
 
 import ArrowProperties from './ArrowProperties.vue';
 import NoteProperties from './NoteProperties/NoteProperties.vue';

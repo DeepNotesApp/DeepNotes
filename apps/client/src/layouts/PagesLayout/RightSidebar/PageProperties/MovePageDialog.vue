@@ -121,7 +121,10 @@ import { useRealtimeContext } from 'src/code/areas/realtime/context';
 import { groupNames } from 'src/code/pages/computed/graph';
 import { usePages } from 'src/code/pages/use-pages';
 import { selfUserName } from 'src/code/self-user-name';
+import { authStore, uiStore } from 'src/code/stores';
+import CustomDialog from 'src/components/CustomDialog.vue';
 import type { ComponentPublicInstance, Ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 const pages = usePages();
 

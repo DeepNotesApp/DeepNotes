@@ -1,6 +1,7 @@
 import { createSymmetricKeyring, DataLayer } from '@stdlib/crypto';
 import { createSmartComputedDict } from '@stdlib/vue';
 import { once } from 'lodash';
+import { mainLogger } from 'src/boot/logger.client';
 import type { ClientServices } from 'src/code/services';
 
 const _moduleLogger = once(() => mainLogger.sub('groupInternalKeyrings'));

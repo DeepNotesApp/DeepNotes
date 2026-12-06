@@ -36,7 +36,11 @@ import { appStorages } from 'src/code/app-storages';
 import { changeEmail } from 'src/code/areas/api-interface/users/change-email';
 import { deriveDeviceUserValues } from 'src/code/areas/auth/derive-user-values';
 import { logout } from 'src/code/areas/auth/logout';
+import { $quasar } from 'src/code/helpers';
+import { authStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import { ref } from 'vue';
 
 const newEmail = ref('');
 
