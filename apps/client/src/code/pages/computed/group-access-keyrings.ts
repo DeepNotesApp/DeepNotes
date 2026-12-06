@@ -42,7 +42,8 @@ export const createGroupAccessKeyrings = (services: ClientServices) =>
             services.keyPair.privateKey,
           );
         } catch (error) {
-          //
+          // Not unwrappable with our keys: it stays wrapped, and callers treat
+          // a wrapped keyring as locked
         }
       }
 

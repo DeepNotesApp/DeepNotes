@@ -195,7 +195,8 @@ export function createWebsocketEndpoint<Input>(input: {
 
           await messageHandler.handle(message);
         } catch (error) {
-          //
+          // One bad message must not end the connection
+          moduleLogger.error('Failed to handle a websocket message: %o', error);
         }
       });
 

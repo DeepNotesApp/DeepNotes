@@ -613,7 +613,8 @@ export class DataAbstraction<
                   dataAbstraction: this,
                 })) ?? model?.[field?.columns?.[0] as any];
             } catch (error) {
-              //
+              // The value stays undefined
+              classLogger.warn(`Failed to read field ${name}: %o`, error);
             }
 
             return [name, value];
@@ -767,7 +768,7 @@ export class DataAbstraction<
                   dataAbstraction: this,
                 });
               } catch (error) {
-                //
+                classLogger.warn(`Failed to read field ${name}: %o`, error);
               }
 
               return [name, value];

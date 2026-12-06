@@ -9,10 +9,9 @@ import { createGroupMemberNames } from './group-member-names';
 import { createGroupNames } from './group-names';
 import { createGroupPrivateKeyrings } from './group-private-keyrings';
 import { createGroupRequestNames } from './group-request-names';
-import { createPageAbsoluteTitles } from './page-absolute-titles';
 import { createPageGroupIds } from './page-group-id';
 import { createPageKeyrings } from './page-keyrings';
-import { createPageRelativeTitles } from './page-relative-titles';
+import { createPageTitles } from './page-titles';
 
 /**
  * Every derived, decrypted view of shared data, wired to what it reads from.
@@ -40,11 +39,11 @@ export function createComputedGraph(services: ClientServices) {
   });
   const pageGroupIds = createPageGroupIds(services);
   const pageKeyrings = createPageKeyrings(services, { groupContentKeyrings });
-  const pageAbsoluteTitles = createPageAbsoluteTitles(services, {
+  const pageAbsoluteTitles = createPageTitles('absolute', services, {
     pageGroupIds,
     pageKeyrings,
   });
-  const pageRelativeTitles = createPageRelativeTitles(services, {
+  const pageRelativeTitles = createPageTitles('relative', services, {
     pageGroupIds,
     pageKeyrings,
   });

@@ -7,10 +7,25 @@ import type { ClientServices } from 'src/code/services';
 import type { createPageGroupIds } from './page-group-id';
 import type { createPageKeyrings } from './page-keyrings';
 
-const _getLogger = mainLogger.sub('pageAbsoluteTitles.get');
-const _setLogger = mainLogger.sub('pageAbsoluteTitles.set');
+const _getLogger = mainLogger.sub('pageTitles.get');
+const _setLogger = mainLogger.sub('pageTitles.set');
 
-export const createPageAbsoluteTitles = (
+/** The two titles of a page: how it is named from the page itself, and from its parent. */
+const KINDS = {
+  absolute: {
+    field: 'encrypted-absolute-title',
+    context: 'PageAbsoluteTitle',
+  },
+  relative: {
+    field: 'encrypted-relative-title',
+    context: 'PageRelativeTitle',
+  },
+} as const;
+
+export type PageTitleKind = keyof typeof KINDS;
+
+export const createPageTitles = (
+  kind: PageTitleKind,
   services: ClientServices,
   deps: {
     pageGroupIds: ReturnType<typeof createPageGroupIds>;
@@ -31,10 +46,10 @@ export const createPageAbsoluteTitles = (
         return { text: '[Unknown page]', status: 'unknown' };
       }
 
-      const pageEncryptedAbsoluteTitle = services.realtime.globalCtx.hget(
+      const encryptedTitle = services.realtime.globalCtx.hget(
         'page',
         pageId,
-        'encrypted-absolute-title',
+        KINDS[kind].field,
       );
 
       const pagePermanentDeletionDate = services.realtime.globalCtx.hget(
@@ -51,7 +66,7 @@ export const createPageAbsoluteTitles = (
         'permanent-deletion-date',
       );
 
-      if (pageEncryptedAbsoluteTitle == null) {
+      if (encryptedTitle == null) {
         _getLogger.info(`${pageId}: No encrypted page title found`);
 
         return { text: `[Page ${pageId}]`, status: 'unknown' };
@@ -90,19 +105,19 @@ export const createPageAbsoluteTitles = (
       }
 
       try {
-        const pageAbsoluteTitle = bytesToText(
-          pageKeyring.decrypt(pageEncryptedAbsoluteTitle, {
+        const title = bytesToText(
+          pageKeyring.decrypt(encryptedTitle, {
             padding: true,
             associatedData: {
-              context: 'PageAbsoluteTitle',
+              context: KINDS[kind].context,
               pageId,
             },
           }),
         );
 
-        _getLogger.info(`${pageId}: ${pageAbsoluteTitle}`);
+        _getLogger.info(`${pageId}: ${title}`);
 
-        return { text: pageAbsoluteTitle, status: 'success' };
+        return { text: title, status: 'success' };
       } catch (error) {
         _getLogger.info(`${pageId}: Failed to decrypt page title`);
 
@@ -138,23 +153,15 @@ export const createPageAbsoluteTitles = (
         return;
       }
 
-      const pageEncryptedAbsoluteTitle = pageKeyring.encrypt(
-        textToBytes(value),
-        {
-          padding: true,
-          associatedData: {
-            context: 'PageAbsoluteTitle',
-            pageId,
-          },
+      const encryptedTitle = pageKeyring.encrypt(textToBytes(value), {
+        padding: true,
+        associatedData: {
+          context: KINDS[kind].context,
+          pageId,
         },
-      );
+      });
 
-      services.realtime.hset(
-        'page',
-        pageId,
-        'encrypted-absolute-title',
-        pageEncryptedAbsoluteTitle,
-      );
+      services.realtime.hset('page', pageId, KINDS[kind].field, encryptedTitle);
 
       _setLogger.info(`${pageId}: ${value}`);
     },

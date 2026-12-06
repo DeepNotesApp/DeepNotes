@@ -494,7 +494,11 @@ export const PageWebsocket = once(
               this,
             );
           } catch (error) {
-            // this._logger.error(error);
+            // A peer's update we cannot read (other keys, damaged): skip it
+            this._logger.warn(
+              'Ignored an update that could not be applied: %o',
+              error,
+            );
           }
         }
       }
@@ -546,7 +550,11 @@ export const PageWebsocket = once(
               });
               Y.applyUpdateV2(this.doc, rawUpdate, this);
             } catch (error) {
-              // this._logger.error(error);
+              // A peer's update we cannot read (other keys, damaged): skip it
+              this._logger.warn(
+                'Ignored an update that could not be applied: %o',
+                error,
+              );
             }
           }
         });
@@ -626,7 +634,11 @@ export const PageWebsocket = once(
           });
           Y.applyUpdateV2(this.doc, rawUpdate, this);
         } catch (error) {
-          // this._logger.error(error);
+          // A peer's update we cannot read (other keys, damaged): skip it
+          this._logger.warn(
+            'Ignored an update that could not be applied: %o',
+            error,
+          );
         }
       }
 

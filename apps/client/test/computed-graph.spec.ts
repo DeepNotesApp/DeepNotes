@@ -1,4 +1,5 @@
 import { createSymmetricKeyring, DataLayer } from '@stdlib/crypto';
+import { textToBytes } from '@stdlib/misc';
 import sodium from 'libsodium-wrappers-sumo';
 import { beforeAll, describe, expect, it } from 'vitest';
 
@@ -12,7 +13,13 @@ function fakeRealtime(tables: Record<string, Record<string, Row>>) {
     tables[table]?.[id]?.[field];
 
   return {
+    // Writes land in the same tables, as the real client's do once synced
+    hset(table: string, id: string, field: string, value: Row[string]) {
+      ((tables[table] ??= {})[id] ??= {})[field] = value;
+    },
     globalCtx: {
+      hget: (table: string, id: string, field: string) =>
+        tables[table]?.[id]?.[field],
       hgetAsync,
       async mhgetCoalesceAsync(items: [string, string, string][]) {
         for (const [table, id, field] of items) {
@@ -114,5 +121,86 @@ describe('the computed graph over a fake realtime client', () => {
 
     expect(await a.pageGroupIds('p').getAsync()).toBe('A');
     expect(await b.pageGroupIds('p').getAsync()).toBe('B');
+  });
+  describe('page titles', () => {
+    const groupId = 'g1';
+    const pageId = 'p1';
+
+    /** A public group with one page whose two titles are stored encrypted. */
+    function setup(titles: { absolute?: string; relative?: string }) {
+      const access = createSymmetricKeyring();
+      const content = createSymmetricKeyring();
+      const pageKeyring = createSymmetricKeyring();
+
+      const encrypt = (text: string, context: string) =>
+        pageKeyring.encrypt(textToBytes(text), {
+          padding: true,
+          associatedData: { context, pageId },
+        });
+
+      const graph = createComputedGraph(
+        services({
+          group: {
+            [groupId]: {
+              'access-keyring': access.wrappedValue,
+              'encrypted-content-keyring': content.wrapSymmetric(access, {
+                associatedData: { context: 'GroupContentKeyring', groupId },
+              }).wrappedValue,
+            },
+          },
+          page: {
+            [pageId]: {
+              'group-id': groupId,
+              'encrypted-symmetric-keyring': pageKeyring.wrapSymmetric(
+                content,
+                { associatedData: { context: 'PageKeyring', pageId } },
+              ).wrappedValue,
+              'encrypted-absolute-title': titles.absolute
+                ? encrypt(titles.absolute, 'PageAbsoluteTitle')
+                : undefined,
+              // Stored under the wrong context on purpose when asked to
+              'encrypted-relative-title': titles.relative
+                ? encrypt(titles.relative, 'PageRelativeTitle')
+                : undefined,
+            },
+          },
+        }),
+      );
+
+      return graph;
+    }
+
+    /** Titles read the keyring through reactive dependencies: let them load. */
+    async function load(graph: ReturnType<typeof setup>) {
+      await graph.pageKeyrings(`${groupId}:${pageId}`).getAsync();
+      await graph.pageGroupIds(pageId).getAsync();
+    }
+
+    it('decrypts the absolute and the relative title with their own context', async () => {
+      const graph = setup({ absolute: 'Full name', relative: 'Short' });
+      await load(graph);
+
+      expect(await graph.pageAbsoluteTitles(pageId).getAsync()).toEqual({
+        text: 'Full name',
+        status: 'success',
+      });
+      expect(await graph.pageRelativeTitles(pageId).getAsync()).toEqual({
+        text: 'Short',
+        status: 'success',
+      });
+    });
+
+    it('names a page by its id when no title is stored', async () => {
+      const graph = setup({});
+      await load(graph);
+
+      expect(await graph.pageAbsoluteTitles(pageId).getAsync()).toEqual({
+        text: `[Page ${pageId}]`,
+        status: 'unknown',
+      });
+      expect(
+        (await graph.pageAbsoluteTitles(undefined).getAsync()).status,
+      ).toBe('unknown');
+    });
   });
 });
