@@ -1,4 +1,6 @@
 import {
+  arrowShade,
+  arrowShades,
   colorNames,
   colorNameToColorHex,
   toColorName,
@@ -24,6 +26,28 @@ describe('colors', () => {
     expect(colorNameToColorHex('notes', 'nope')).toBe('var(--note-grey)');
     expect(colorNameToColorHex('arrows', 'nope')).toBe(
       colorNameToColorHex('arrows', 'grey'),
+    );
+  });
+});
+
+describe('arrow shades', () => {
+  const shades = arrowShades('#2F6FE8');
+
+  it('lightens the colour in two steps', () => {
+    expect(shades.base).toBe('#2F6FE8');
+    expect(shades.light).not.toBe(shades.base);
+    expect(shades.highlight).not.toBe(shades.light);
+  });
+
+  it('shows the lightest shade for the active arrow, then the selected ones', () => {
+    expect(arrowShade(shades, { active: true, selected: true })).toBe(
+      shades.highlight,
+    );
+    expect(arrowShade(shades, { active: false, selected: true })).toBe(
+      shades.light,
+    );
+    expect(arrowShade(shades, { active: false, selected: false })).toBe(
+      shades.base,
     );
   });
 });

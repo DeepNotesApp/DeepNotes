@@ -476,6 +476,17 @@ export class PageNote extends PageElem implements IPageRegion {
     }
   }
 
+  // What the views measure, handed over here rather than written into the state
+
+  /** The size of the note's frame as drawn, in world units. */
+  reportSize(size: Vec2) {
+    this.react.size = size;
+  }
+  /** Where the note sits in the list that holds it, as drawn. */
+  reportOffsetInList(offset: Vec2) {
+    this.react.offsetInList = offset;
+  }
+
   getElem(part: string | null): HTMLElement | null {
     if (part == null) {
       return this.page.app.env.dom.query(`#note-${this.id}`);
