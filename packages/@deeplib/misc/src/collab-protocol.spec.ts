@@ -4,13 +4,19 @@ import { describe, expect, it } from 'vitest';
 import {
   CollabClientDocMessageType,
   CollabMessageType,
+  CollabServerDocMessageType,
+} from './collab';
+import {
   decodeClientMessage,
+  decodeServerMessage,
+  encodeAllUpdatesUnmergedResponseMessage,
+  encodeSingleUpdateFromClientMessage,
   encodeAllUpdatesUnmergedMessage,
   encodeAwarenessMessage,
   encodeKeyRotationValues,
   encodeSingleUpdateAckMessage,
   encodeSingleUpdateMessage,
-} from '../src/protocol';
+} from './collab-protocol';
 
 const hex = (bytes: Uint8Array) =>
   Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join(' ');
@@ -271,5 +277,184 @@ describe('messages from the client', () => {
     expect(decoding.readUint8(decoder)).toBe(1);
     expect(decoding.readVarUint8Array(decoder)).toEqual(bytes(9));
     expect(decoding.hasContent(decoder)).toBe(false);
+  });
+});
+
+describe('messages the client sends', () => {
+  it('single update, pinned and read back', () => {
+    const message = encodeSingleUpdateFromClientMessage({
+      updateId: 7,
+      encryptedData: bytes(1, 2, 3),
+    });
+
+    expect(hex(message)).toBe('00 01 07 03 01 02 03');
+    expect(decodeClientMessage(message)).toEqual({
+      type: CollabMessageType.DOC,
+      doc: {
+        type: CollabClientDocMessageType.SINGLE_UPDATE,
+        updateId: 7,
+        encryptedData: bytes(1, 2, 3),
+      },
+    });
+  });
+
+  it('the answer to a request, plain: pinned and read back', () => {
+    const response = {
+      requestId: bytes(9),
+      updateIndex: 5,
+      encryptedUpdate: bytes(0xaa),
+    };
+
+    const message = encodeAllUpdatesUnmergedResponseMessage(response);
+
+    expect(hex(message)).toBe('00 00 01 09 00 05 01 aa 00');
+    expect(decodeClientMessage(message)).toEqual({
+      type: CollabMessageType.DOC,
+      doc: {
+        type: CollabClientDocMessageType.ALL_UPDATES_UNMERGED_RESPONSE,
+        ...response,
+        rotation: undefined,
+        snapshot: undefined,
+      },
+    });
+  });
+
+  it('the answer with a rotation and a snapshot reads back whole, keys in order', () => {
+    const response = {
+      requestId: bytes(1, 2),
+      rotation: {
+        encryptedKeyring: bytes(10),
+        encryptedRelativeTitle: bytes(11, 12),
+        encryptedAbsoluteTitle: bytes(13),
+        encryptedSnapshotSymmetricKeys: new Map([
+          ['snap-b', bytes(20)],
+          ['snap-a', bytes(21, 22)],
+        ]),
+      },
+      updateIndex: 300,
+      encryptedUpdate: bytes(30, 31),
+      snapshot: {
+        encryptedSymmetricKey: bytes(40),
+        encryptedData: bytes(41, 42, 43),
+      },
+    };
+
+    const decoded = decodeClientMessage(
+      encodeAllUpdatesUnmergedResponseMessage(response),
+    );
+
+    expect(decoded).toEqual({
+      type: CollabMessageType.DOC,
+      doc: {
+        type: CollabClientDocMessageType.ALL_UPDATES_UNMERGED_RESPONSE,
+        ...response,
+      },
+    });
+    expect(
+      decoded.type === CollabMessageType.DOC &&
+        decoded.doc.type ===
+          CollabClientDocMessageType.ALL_UPDATES_UNMERGED_RESPONSE && [
+          ...decoded.doc.rotation!.encryptedSnapshotSymmetricKeys.keys(),
+        ],
+    ).toEqual(['snap-b', 'snap-a']);
+  });
+});
+
+describe('messages the client reads', () => {
+  it('awareness', () => {
+    expect(
+      decodeServerMessage(encodeAwarenessMessage([bytes(9), bytes(8, 7)])),
+    ).toEqual({
+      type: CollabMessageType.AWARENESS,
+      updates: [bytes(9), bytes(8, 7)],
+    });
+  });
+
+  it('single update and its acknowledgement', () => {
+    expect(decodeServerMessage(encodeSingleUpdateMessage(bytes(1, 2)))).toEqual(
+      {
+        type: CollabMessageType.DOC,
+        doc: {
+          type: CollabServerDocMessageType.SINGLE_UPDATE,
+          encryptedData: bytes(1, 2),
+        },
+      },
+    );
+
+    expect(decodeServerMessage(encodeSingleUpdateAckMessage(300))).toEqual({
+      type: CollabMessageType.DOC,
+      doc: {
+        type: CollabServerDocMessageType.SINGLE_UPDATE_ACK,
+        updateId: 300,
+      },
+    });
+  });
+
+  it('all updates, with no request to answer', () => {
+    expect(
+      decodeServerMessage(
+        encodeAllUpdatesUnmergedMessage({
+          updateIndex: 5,
+          updates: [bytes(1), bytes(2, 3)],
+          createSnapshot: false,
+        }),
+      ),
+    ).toEqual({
+      type: CollabMessageType.DOC,
+      doc: {
+        type: CollabServerDocMessageType.ALL_UPDATES_UNMERGED,
+        updateIndex: 5,
+        updates: [bytes(1), bytes(2, 3)],
+        rotation: undefined,
+        createSnapshot: false,
+        requestId: undefined,
+      },
+    });
+  });
+
+  it('all updates, with a rotation and a request to answer', () => {
+    const decoded = decodeServerMessage(
+      encodeAllUpdatesUnmergedMessage({
+        updateIndex: 2,
+        updates: [bytes(1)],
+        rotationValues: encodeKeyRotationValues({
+          encryptedRelativeTitle: bytes(5),
+          encryptedAbsoluteTitle: bytes(6, 7),
+          snapshotKeys: [
+            { id: 's1', encryptedSymmetricKey: bytes(8) },
+            { id: 's2', encryptedSymmetricKey: bytes(9) },
+          ],
+        }),
+        createSnapshot: true,
+        requestId: bytes(4, 4),
+      }),
+    );
+
+    expect(decoded).toEqual({
+      type: CollabMessageType.DOC,
+      doc: {
+        type: CollabServerDocMessageType.ALL_UPDATES_UNMERGED,
+        updateIndex: 2,
+        updates: [bytes(1)],
+        rotation: {
+          encryptedRelativeTitle: bytes(5),
+          encryptedAbsoluteTitle: bytes(6, 7),
+          encryptedSnapshotSymmetricKeys: new Map([
+            ['s1', bytes(8)],
+            ['s2', bytes(9)],
+          ]),
+        },
+        createSnapshot: true,
+        requestId: bytes(4, 4),
+      },
+    });
+  });
+
+  it('throws on a type it does not know, or when the bytes run out', () => {
+    expect(() => decodeServerMessage(bytes(9))).toThrow('Unknown message type');
+    expect(() => decodeServerMessage(bytes(0, 9))).toThrow(
+      'Unknown sync message type',
+    );
+    expect(() => decodeServerMessage(bytes(0, 0, 1, 5, 1))).toThrow();
   });
 });

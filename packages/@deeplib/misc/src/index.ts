@@ -1,4 +1,5 @@
 export * from './collab';
+export * from './collab-protocol';
 export * from './constants';
 export * from './notifications';
 export * from './plans';

@@ -1,13 +1,5 @@
 import { getStoredPageUpdates, insertPageSnapshot } from '@deeplib/data';
 import { PageSnapshotModel, PageUpdateModel } from '@deeplib/db';
-import { rolesMap } from '@deeplib/misc';
-import { bytesToBase64 } from '@stdlib/base64';
-import { patchMultiple } from '@stdlib/db';
-import { addDays, addMinutes, mainLogger } from '@stdlib/misc';
-import { checkRedlockSignalAborted, usingLocks } from '@stdlib/redlock';
-import { randomBytes } from 'crypto';
-
-import { dataAbstraction, insertPageUpdate } from './data';
 import {
   type AllUpdatesUnmergedResponse,
   type ClientDocMessage,
@@ -19,7 +11,15 @@ import {
   encodeKeyRotationValues,
   encodeSingleUpdateAckMessage,
   encodeSingleUpdateMessage,
-} from './protocol';
+  rolesMap,
+} from '@deeplib/misc';
+import { bytesToBase64 } from '@stdlib/base64';
+import { patchMultiple } from '@stdlib/db';
+import { addDays, addMinutes, mainLogger } from '@stdlib/misc';
+import { checkRedlockSignalAborted, usingLocks } from '@stdlib/redlock';
+import { randomBytes } from 'crypto';
+
+import { dataAbstraction, insertPageUpdate } from './data';
 import type { CollabRoom } from './room';
 
 const moduleLogger = mainLogger.sub('connection.ts');
