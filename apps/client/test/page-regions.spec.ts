@@ -231,3 +231,27 @@ describe("using a note's place, on a real page", () => {
     );
   });
 });
+
+describe('pasting into a container that is not drawn, on a real page', () => {
+  it('puts the notes in it, at its corner, instead of failing', async () => {
+    const { page, parent, kids } = pageWithContainer(1);
+    const { encodeClipboard } = await import(
+      '../src/features/canvas/elems/clipboard-codec'
+    );
+
+    page.selection.set(kids[0]);
+
+    const text = encodeClipboard(page.serialization.serialize(page.selection));
+    const errors: string[] = [];
+
+    (page as any).clipboard.env.notifyError = (message: string) =>
+      errors.push(message);
+
+    page.selection.clear(parent);
+
+    await page.clipboard.paste(text);
+
+    expect(errors).toEqual([]);
+    expect(parent.react.notes).toHaveLength(2);
+  });
+});
