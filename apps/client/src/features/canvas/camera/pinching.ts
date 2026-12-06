@@ -29,8 +29,8 @@ export class PagePinching {
 
   private readonly react: UnwrapNestedRefs<IPinchingReact>;
 
-  displayCenterPos!: Vec2;
-  displayDistance!: number;
+  /** Where the two fingers were at the last move: the next move is relative to it */
+  private _last?: { displayCenterPos: Vec2; displayDistance: number };
 
   unwatchActive?: WatchStopHandle;
 
@@ -55,11 +55,7 @@ export class PagePinching {
 
           this.page.selection.clear();
 
-          const { displayCenterPos, displayDistance } =
-            this._getCenterAndDistance();
-
-          this.displayCenterPos = displayCenterPos;
-          this.displayDistance = displayDistance;
+          this._last = this._getCenterAndDistance();
 
           document.addEventListener('pointermove', this._update);
         } else {
@@ -111,16 +107,22 @@ export class PagePinching {
 
     // Compute center and distance
 
+    const last = this._last;
+
+    if (last == null) {
+      return;
+    }
+
     const { displayCenterPos, displayDistance } = this._getCenterAndDistance();
 
     // Compute ratio
 
-    const ratio = displayDistance / this.displayDistance;
+    const ratio = displayDistance / last.displayDistance;
 
     // Camera position update
 
     const centerOffset = this.page.sizes.screenToWorld2D(
-      displayCenterPos.sub(this.displayCenterPos),
+      displayCenterPos.sub(last.displayCenterPos),
     );
 
     const worldCenterPos = this.page.pos.displayToWorld(displayCenterPos);
@@ -138,8 +140,7 @@ export class PagePinching {
 
     this.page.camera.zoom = this.page.camera.zoom * ratio;
 
-    this.displayCenterPos = displayCenterPos;
-    this.displayDistance = displayDistance;
+    this._last = { displayCenterPos, displayDistance };
 
     this.page.display.fix();
   };

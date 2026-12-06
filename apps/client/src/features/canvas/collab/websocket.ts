@@ -8,7 +8,7 @@ import {
   encodeSingleUpdateFromClientMessage,
 } from '@deeplib/misc';
 import type { SymmetricKeyring } from '@stdlib/crypto';
-import { ClientSocket, required } from '@stdlib/misc';
+import { ClientSocket } from '@stdlib/misc';
 import { Resolvable } from '@stdlib/misc';
 import { Y } from '@syncedstore/core';
 import { cloneDeep, once, throttle } from 'lodash';
@@ -393,11 +393,17 @@ export const PageWebsocket = once(
         // or a snapshot is wanted
 
         if (message.requestId != null) {
-          this._answerRequest(message, message.requestId, pageKeyring);
+          void this._answerRequest(
+            message,
+            message.requestId,
+            pageKeyring,
+          ).catch((error) =>
+            this._logger.error('Request answer failed: %o', error),
+          );
         }
       }
 
-      private _answerRequest(
+      private async _answerRequest(
         message: { updateIndex: number } & Pick<
           Extract<
             ServerDocMessage,
@@ -414,10 +420,14 @@ export const PageWebsocket = once(
         if (message.rotation != null) {
           this._logger.info('Rotating page key');
 
-          const groupContentKeyring = required(
-            groupContentKeyrings()(this.page.knownGroupId).get(),
-            "the group's content keyring",
-          );
+          // Loads the keyring if it is not at hand, and fails if the user has none
+          const groupContentKeyring = await groupContentKeyrings()(
+            this.page.knownGroupId,
+          ).getAsync();
+
+          if (groupContentKeyring == null) {
+            throw new Error("The group's content keyring is not available");
+          }
 
           const rotated = rotatePageKey({
             pageId: this.page.id,

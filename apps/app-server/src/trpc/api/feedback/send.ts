@@ -6,7 +6,7 @@ import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { optionalAuthProcedure } from 'src/trpc/helpers';
 import { getClientIp } from 'src/utils/client-ip';
-import { isTurnstileEnabled, verifyTurnstile } from 'src/utils/turnstile';
+import { turnstileSecret, verifyTurnstile } from 'src/utils/turnstile';
 import { z } from 'zod';
 
 export const FEEDBACKS_PER_HOUR = 5;
@@ -56,11 +56,14 @@ export async function sendFeedback({
   // Signed-in senders are known and limited by their account. The check comes
   // after the rate limit, so that bots can't make us ask Cloudflare endlessly.
 
-  if (ctx.userId == null && isTurnstileEnabled()) {
-    const result = await verifyTurnstile(
-      input.turnstileToken,
-      getClientIp(ctx.req),
-    );
+  const secret = turnstileSecret();
+
+  if (ctx.userId == null && secret != null) {
+    const result = await verifyTurnstile({
+      secret,
+      token: input.turnstileToken,
+      clientIp: getClientIp(ctx.req),
+    });
 
     if (result === 'failed') {
       throw new TRPCError({

@@ -18,14 +18,14 @@ export class PageRegions {
     this.root = input.root;
   }
 
-  fromId(regionId: string | null | undefined): PageRegion {
-    const note = this.page.notes.fromId(regionId);
+  /** The note with this id, or the page: what is not a note is the page's own. */
+  fromId(regionId: string): PageRegion {
+    return this.page.notes.fromId(regionId) ?? this.root;
+  }
 
-    if (note != null) {
-      return note;
-    } else {
-      return this.root;
-    }
+  /** Same, for an element that may not have a region (yet): the page's. */
+  fromIdOrRoot(regionId: string | null | undefined): PageRegion {
+    return regionId == null ? this.root : this.fromId(regionId);
   }
 
   /** The box around the elements, as drawn now (those not drawn are left out). */

@@ -37,7 +37,6 @@
 </template>
 
 <script setup lang="ts">
-import { required } from '@stdlib/misc';
 import { useIntervalFn } from '@vueuse/core';
 import { appStorages } from 'src/core/app-storages';
 import { $quasar } from 'src/core/helpers';
@@ -61,9 +60,15 @@ useIntervalFn(() => {
 
 async function resendVerificationEmail() {
   try {
-    await trpcClient.users.account.resendVerificationEmail.mutate({
-      email: required(appStorages.session?.getItem('email'), 'the email'),
-    });
+    const email = appStorages.session?.getItem('email');
+
+    if (email == null) {
+      throw new Error(
+        'Your registration session was lost. Please register again.',
+      );
+    }
+
+    await trpcClient.users.account.resendVerificationEmail.mutate({ email });
 
     $quasar().notify({
       message: 'Verification email resent.',

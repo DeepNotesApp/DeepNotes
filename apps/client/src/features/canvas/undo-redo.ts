@@ -16,7 +16,8 @@ const _moduleLogger = mainLogger.sub('UndoRedo');
 export class PageUndoRedo {
   readonly page: PageDeps;
 
-  undoManager!: Y.UndoManager;
+  /** Made once the page has synced, so that what it loaded is not undoable */
+  undoManager?: Y.UndoManager;
 
   private readonly react = reactive({
     key: 0,
@@ -43,7 +44,7 @@ export class PageUndoRedo {
   }
 
   setup() {
-    this.undoManager = new Y.UndoManager(
+    const undoManager = new Y.UndoManager(
       [
         getYjsValue(this.page.collab.store.page) as any,
         getYjsValue(this.page.collab.store.notes) as any,
@@ -54,12 +55,14 @@ export class PageUndoRedo {
       },
     );
 
-    this.undoManager.on('stack-cleared', (event: any) => {
+    this.undoManager = undoManager;
+
+    undoManager.on('stack-cleared', (event: any) => {
       _moduleLogger.debug('stack-cleared: %o', event);
 
       this.updateReactiveData();
     });
-    this.undoManager.on('stack-item-added', (event: any) => {
+    undoManager.on('stack-item-added', (event: any) => {
       _moduleLogger.debug('stack-item-added: %o', event);
 
       this.updateReactiveData();
@@ -73,7 +76,7 @@ export class PageUndoRedo {
         this.page.selection.arrowIds.slice(),
       );
     });
-    this.undoManager.on('stack-item-updated', (event: any) => {
+    undoManager.on('stack-item-updated', (event: any) => {
       // _moduleLogger.debug('stack-item-updated: %o', event);
 
       this.updateReactiveData();
@@ -87,7 +90,7 @@ export class PageUndoRedo {
         this.page.selection.arrowIds.slice(),
       );
     });
-    this.undoManager.on('stack-item-popped', (event: any) => {
+    undoManager.on('stack-item-popped', (event: any) => {
       _moduleLogger.debug('stack-item-popped: %o', event);
 
       this.updateReactiveData();
@@ -109,16 +112,16 @@ export class PageUndoRedo {
   }
 
   resetCapturing() {
-    this.undoManager.stopCapturing();
+    this.undoManager?.stopCapturing();
   }
 
   undo() {
-    this.undoManager.undo();
+    this.undoManager?.undo();
 
     this.updateReactiveData();
   }
   redo() {
-    this.undoManager.redo();
+    this.undoManager?.redo();
 
     this.updateReactiveData();
   }
@@ -127,13 +130,24 @@ export class PageUndoRedo {
     this.react.key++;
   };
 
+  /** Runs `func` without its changes becoming undoable. */
   skip(func: () => void) {
-    const oldTrackedOrigins = this.undoManager.trackedOrigins;
+    const undoManager = this.undoManager;
 
-    this.undoManager.trackedOrigins = new Set();
+    // Before the page has synced nothing is tracked yet
+    if (undoManager == null) {
+      func();
+      return;
+    }
 
-    func();
+    const oldTrackedOrigins = undoManager.trackedOrigins;
 
-    this.undoManager.trackedOrigins = oldTrackedOrigins;
+    undoManager.trackedOrigins = new Set();
+
+    try {
+      func();
+    } finally {
+      undoManager.trackedOrigins = oldTrackedOrigins;
+    }
   }
 }

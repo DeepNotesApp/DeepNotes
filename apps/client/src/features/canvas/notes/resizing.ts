@@ -30,8 +30,8 @@ export class NoteResizing {
     states: {} as Record<string, NoteResizeState>,
   });
 
-  side!: NoteSide;
-  section!: NoteSection | null;
+  /** Which edge or corner, and which section, the resize in progress holds */
+  private _grip?: { side: NoteSide; section: NoteSection | null };
 
   constructor(input: { page: PageDeps; env: Env }) {
     this.page = input.page;
@@ -52,8 +52,9 @@ export class NoteResizing {
       return;
     }
 
-    this.side = side;
-    this.section = section ?? null;
+    const grip = { side, section: section ?? null };
+
+    this._grip = grip;
 
     this.page.selection.activate(note);
 
@@ -66,8 +67,8 @@ export class NoteResizing {
 
       let resizeRect;
 
-      if (this.section != null && note.react.collab[this.section].enabled) {
-        const sectionRect = note.getWorldRect(`note-${this.section}-section`);
+      if (grip.section != null && note.react.collab[grip.section].enabled) {
+        const sectionRect = note.getWorldRect(`note-${grip.section}-section`);
 
         if (sectionRect == null) {
           continue;
@@ -107,9 +108,15 @@ export class NoteResizing {
 
     const active = activeNote.react.resizing;
 
+    const grip = this._grip;
+
+    if (grip == null) {
+      return;
+    }
+
     active.newResizeRect = resizeRectToPointer(
       active.oldResizeRect,
-      this.side,
+      grip.side,
       this.page.pos.eventToWorld(event),
       isCtrlDown(event) || this.env.isMobileAltKeyDown(),
     );
@@ -123,12 +130,14 @@ export class NoteResizing {
 
       Object.assign(
         selectedNote.react.resizing,
-        resizeSelectedNote(active, selectedNote.react.resizing, this.side),
+        resizeSelectedNote(active, selectedNote.react.resizing, grip.side),
       );
     }
   };
 
   private _finish = () => {
+    this._grip = undefined;
+
     for (const selectedNote of this.page.selection.notes) {
       const resizing = selectedNote.react.resizing;
 

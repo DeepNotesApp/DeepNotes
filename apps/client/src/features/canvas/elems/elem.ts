@@ -102,7 +102,7 @@ export abstract class PageElem {
       ),
 
       region: computed(() =>
-        this.page.regions.fromId(this.react.collab?.regionId),
+        this.page.regions.fromIdOrRoot(this.react.collab?.regionId),
       ),
 
       visible: computed(() => {

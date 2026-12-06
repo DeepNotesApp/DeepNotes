@@ -114,7 +114,7 @@
 
 <script setup lang="ts">
 import { maxGroupNameLength, maxNameLength, rolesMap } from '@deeplib/misc';
-import { BREAKPOINT_MD_MIN, required } from '@stdlib/misc';
+import { BREAKPOINT_MD_MIN } from '@stdlib/misc';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { groupNames } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
@@ -218,8 +218,12 @@ onMounted(async () => {
 });
 
 async function _movePage() {
+  if (destGroupId.value == null) {
+    return;
+  }
+
   dialogRef.value.onDialogOK({
-    destGroupId: required(destGroupId.value, 'the destination group'),
+    destGroupId: destGroupId.value,
     setAsMainPage: setAsMainPage.value,
 
     ...(destGroupId.value === 'new'
