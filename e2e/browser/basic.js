@@ -186,6 +186,58 @@ run('basic', async ({ openPage, check }) => {
     },
   );
 
+  await check(
+    'undoing a drag puts the note back, and redo moves it again',
+    async () => {
+      // Where the second note is from the first: unchanged by the zoom's scale
+      const offsetX = async () =>
+        (await centerOf(notes[1])).x - (await centerOf(notes[0])).x;
+
+      await world().getByText(notes[1], { exact: true }).first().click();
+      await page.waitForTimeout(400);
+
+      const before = await offsetX();
+      const from = await centerOf(notes[1]);
+      let sentBefore = page.saves.sent;
+
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x + 60, from.y, { steps: 6 });
+      await page.mouse.move(from.x + 120, from.y, { steps: 6 });
+      await page.mouse.up();
+      await waitUntilSaved(page, sentBefore);
+
+      const moved = await offsetX();
+      if (Math.abs(moved - before - 120) > 30) {
+        throw new Error(
+          `The note moved ${moved - before}px instead of about 120px`,
+        );
+      }
+
+      sentBefore = page.saves.sent;
+      await page.keyboard.press('Control+KeyZ');
+      await waitUntilSaved(page, sentBefore);
+
+      const undone = await offsetX();
+      if (Math.abs(undone - before) > 5) {
+        throw new Error(
+          `Undo left the note ${undone - before}px from where it was`,
+        );
+      }
+
+      sentBefore = page.saves.sent;
+      await page.keyboard.press('Control+KeyY');
+      await waitUntilSaved(page, sentBefore);
+
+      const redone = await offsetX();
+      if (Math.abs(redone - moved) > 5) {
+        throw new Error(
+          `Redo left the note ${redone - moved}px from where it was moved`,
+        );
+      }
+    },
+  );
+
   await check('duplicating a note with Ctrl+D survives a reload', async () => {
     const copies = () => world().getByText(notes[1], { exact: true }).count();
 
