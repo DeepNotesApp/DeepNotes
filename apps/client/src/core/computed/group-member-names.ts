@@ -20,7 +20,8 @@ export const createGroupMemberNames = (
     {
       text: string;
       status: 'unknown' | 'encrypted' | 'success';
-    }
+    },
+    string
   >({
     get: async (key) => {
       if (key == null) {
@@ -80,7 +81,7 @@ export const createGroupMemberNames = (
         return { text: '[Encrypted name]', status: 'success' };
       }
     },
-    set: async (key, value: any) => {
+    set: async (key, value: string) => {
       if (key == null) {
         _setLogger.info(`${key}: No valid key`);
 

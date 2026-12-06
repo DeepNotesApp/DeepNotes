@@ -7,6 +7,9 @@ import type {
 } from './typescript';
 import { objFromEntries, objKeys, objValues } from './utils';
 
+/** The promises' results, one per key. */
+type Named<K extends string[], V> = { [key in K[number]]: V };
+
 export async function allResultsMerged<T extends any[]>(
   imports: [...T],
 ): Promise<TupleToIntersection<AllAwaited<[...T]>>> {
@@ -21,12 +24,12 @@ export async function namedPromises<
 >(
   keys: K,
   promises: P,
-): Promise<{
-  [key in K[number]]: P[number] extends PromiseLike<infer T> ? T : never;
-}> {
+): Promise<Named<K, P[number] extends PromiseLike<infer T> ? T : never>> {
   const results = await Promise.all(promises);
 
-  return objFromEntries(keys.map((key, index) => [key, results[index]])) as any;
+  return objFromEntries(
+    keys.map((key, index) => [key, results[index]]),
+  ) as Named<K, P[number] extends PromiseLike<infer T> ? T : never>;
 }
 
 export async function promiseProp<
@@ -46,16 +49,21 @@ export async function promiseProps<
 export async function allAsyncProps<T extends object>(promises: {
   [K in keyof T]: PromiseLike<T[K]>;
 }): Promise<{ [K in keyof T]: T[K] }> {
-  return (await namedPromises(objKeys(promises), objValues(promises))) as any;
+  // Each key keeps its own promise's type, which `namedPromises` can only say
+  // as the union of them
+  return (await namedPromises(
+    objKeys(promises),
+    objValues(promises),
+  )) as unknown as { [K in keyof T]: T[K] };
 }
 
 export function objectifyPromises<
   K extends string[],
   P extends PromiseLike<any>[],
->(keys: K, promises: P): { [key in K[number]]: P[number] } {
+>(keys: K, promises: P): Named<K, P[number]> {
   return objFromEntries(
     keys.map((key, index) => [key, promises[index]]),
-  ) as any;
+  ) as Named<K, P[number]>;
 }
 
 export async function objectifyPromiseResults<
@@ -64,14 +72,17 @@ export async function objectifyPromiseResults<
 >(
   keys: K,
   promise: P,
-): Promise<{
-  [key in K[number]]: P extends PromiseLike<infer T extends any[]>
-    ? T[number]
-    : never;
-}> {
+): Promise<
+  Named<K, P extends PromiseLike<infer T extends any[]> ? T[number] : never>
+> {
   const results = await promise;
 
-  return objFromEntries(keys.map((key, index) => [key, results[index]])) as any;
+  return objFromEntries(
+    keys.map((key, index) => [key, results[index]]),
+  ) as Named<
+    K,
+    P extends PromiseLike<infer T extends any[]> ? T[number] : never
+  >;
 }
 
 export async function allSettledResults<T extends readonly [...any]>(
@@ -79,7 +90,7 @@ export async function allSettledResults<T extends readonly [...any]>(
 ): Promise<SettledAwaited<T>> {
   return (await Promise.allSettled(promises)).map((result) =>
     result.status === 'fulfilled' ? result.value : undefined,
-  ) as any;
+  ) as unknown as SettledAwaited<T>;
 }
 
 export function makeLazyPromise(

@@ -77,10 +77,10 @@
 <script setup lang="ts">
 import { setClipboardText } from '@stdlib/misc';
 import type { Editor } from '@tiptap/vue-3';
-import { saveAs } from 'file-saver';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import { saveMarkdownFile } from 'src/shared/utils/file-picker';
 import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
@@ -181,15 +181,15 @@ function editorToMarkdown(editor: Editor) {
   });
 
   turndownService.addRule('strikethrough', {
-    filter: ['s' as any],
+    filter: ['s'],
     replacement: (content) => `~~${content}~~`,
   });
   turndownService.addRule('math-block', {
-    filter: ['math-block' as any],
+    filter: (node) => node.nodeName.toLowerCase() === 'math-block',
     replacement: (content) => `\n\n$$\n${content}\n$$\n\n`,
   });
   turndownService.addRule('inline-block', {
-    filter: ['inline-math' as any],
+    filter: (node) => node.nodeName.toLowerCase() === 'inline-math',
     replacement: (content) => `$${content}$`,
   });
   turndownService.keep(['u', 'sub', 'sup', 'table', 'iframe']);
@@ -223,24 +223,7 @@ async function downloadAsMarkdown(params: { includeDescendants: boolean }) {
       },
     );
 
-    if ((window as any).showSaveFilePicker == null) {
-      saveAs(blob, 'DeepNotes-note.md');
-    } else {
-      const fileHandle = await (window as any).showSaveFilePicker({
-        types: [
-          {
-            description: 'Markdown file',
-            accept: { 'text/markdown': ['.md'] },
-          },
-        ],
-      });
-
-      const writable = await fileHandle.createWritable();
-
-      await writable.write(blob);
-
-      await writable.close();
-    }
+    await saveMarkdownFile(blob, 'DeepNotes-note.md');
 
     $quasar().notify({
       message: 'Downloaded as markdown.',

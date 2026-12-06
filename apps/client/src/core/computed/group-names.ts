@@ -18,7 +18,8 @@ export const createGroupNames = (
     {
       text: string;
       status: 'unknown' | 'encrypted' | 'success';
-    }
+    },
+    string
   >({
     get: async (groupId) => {
       if (groupId == null) {
@@ -85,7 +86,7 @@ export const createGroupNames = (
         return { status: 'success', text: `[Group ${groupId}]` };
       }
     },
-    set: async (groupId, value: any) => {
+    set: async (groupId, value: string) => {
       if (groupId == null) {
         _setLogger.info(`${groupId}: No valid group ID`);
         return;

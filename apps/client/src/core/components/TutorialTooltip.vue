@@ -2,10 +2,8 @@
   <q-menu
     ref="menu"
     :model-value="true"
-    :anchor="
-      (basis === 'left' ? `center ${flippedPos}` : `${pos} middle`) as any
-    "
-    :self="(basis === 'left' ? `center ${pos}` : `${flippedPos} middle`) as any"
+    :anchor="attachment.anchor"
+    :self="attachment.self"
     :offset="[basis === 'left' ? 8 : 0, basis === 'top' ? 8 : 0]"
     style="position: relative; overflow: visible"
     persistent
@@ -63,6 +61,7 @@
 </template>
 
 <script setup lang="ts">
+import type { QMenuProps } from 'quasar';
 import { QMenu } from 'quasar';
 import { tutorialStore } from 'src/core/stores';
 import Gap from 'src/shared/components/Gap.vue';
@@ -78,6 +77,19 @@ const props = defineProps<{
 }>();
 
 const basis = computed(() => posToBasis(props.pos));
+
+// The tooltip sits on the side `pos` of what it points at
+const ATTACHMENTS: Record<
+  CSSPosition,
+  { anchor: QMenuProps['anchor']; self: QMenuProps['self'] }
+> = {
+  left: { anchor: 'center right', self: 'center left' },
+  right: { anchor: 'center left', self: 'center right' },
+  top: { anchor: 'top middle', self: 'bottom middle' },
+  bottom: { anchor: 'bottom middle', self: 'top middle' },
+};
+
+const attachment = computed(() => ATTACHMENTS[props.pos]);
 const flippedPos = computed(() => flipPos(props.pos));
 
 const menu = ref<QMenu>();

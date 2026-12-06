@@ -33,7 +33,8 @@ export const createPageTitles = (
     {
       text: string;
       status: 'unknown' | 'encrypted' | 'success';
-    }
+    },
+    string
   >({
     get: (pageId) => {
       if (pageId == null) {
@@ -114,7 +115,7 @@ export const createPageTitles = (
         return { text: '[Failed to decrypt]', status: 'success' };
       }
     },
-    set: async (pageId, value: any) => {
+    set: async (pageId, value: string) => {
       if (pageId == null) {
         _setLogger.info(`${pageId}: No valid page ID`);
 

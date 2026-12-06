@@ -37,8 +37,11 @@ useEventListener(
   (event) => {
     let isTouchpad = false;
 
-    if ((event as any).wheelDeltaY) {
-      if (Math.abs((event as any).wheelDeltaY) !== 120) {
+    // Chromium's legacy field: a mouse wheel notch is exactly 120
+    const { wheelDeltaY } = event as WheelEvent & { wheelDeltaY?: number };
+
+    if (wheelDeltaY) {
+      if (Math.abs(wheelDeltaY) !== 120) {
         isTouchpad = true;
       }
     } else if (event.deltaMode === 0) {

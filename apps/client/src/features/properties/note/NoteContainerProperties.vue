@@ -150,6 +150,7 @@ import type { Page } from 'src/features/canvas/page';
 import Checkbox from 'src/shared/components/Checkbox.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import { pickMarkdownFiles } from 'src/shared/utils/file-picker';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
@@ -286,24 +287,11 @@ async function onFileChange() {
 }
 
 async function importChildrenFromFiles() {
-  if ((window as any).showOpenFilePicker == null) {
+  const files = await pickMarkdownFiles();
+
+  if (files == null) {
     fileInput.value?.click();
   } else {
-    const fileHandles = await (window as any).showOpenFilePicker({
-      multiple: true,
-
-      types: [
-        {
-          description: 'Markdown file',
-          accept: { 'text/markdown': ['.md'] },
-        },
-      ],
-    });
-
-    const files = await Promise.all(
-      fileHandles.map((fileHandle: any) => fileHandle.getFile()),
-    );
-
     await importChildrenFromFilesAux(files);
   }
 }

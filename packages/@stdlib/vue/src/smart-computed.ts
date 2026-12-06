@@ -2,9 +2,13 @@ import { isPromiseLike } from '@stdlib/misc';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
 
-export function createSmartComputed<T>(params: {
+/**
+ * `T` is what is read; `S` is what a write takes, which is `T` unless `set`
+ * says otherwise (a name is read as `{ text, status }` and written as text).
+ */
+export function createSmartComputed<T, S = T>(params: {
   get: () => T | Promise<T>;
-  set?: (value: T, valueRef: Ref<T>) => void;
+  set?: (value: S, valueRef: Ref<T>) => void;
   initialValue?: T;
   defaultValue?: T;
 }) {
@@ -54,14 +58,17 @@ export function createSmartComputed<T>(params: {
 
       return valueRef.value;
     },
-    set: (value: T) => {
+    set: (value: S) => {
       if (params.set != null) {
-        return params.set?.(value, valueRef);
+        return params.set(value, valueRef);
       } else {
-        return (valueRef.value = value);
+        // Without a `set`, a write replaces the value: `S` is `T` then
+        return (valueRef.value = value as unknown as T);
       }
     },
   };
 }
 
-export type SmartComputed<T> = ReturnType<typeof createSmartComputed<T>>;
+export type SmartComputed<T, S = T> = ReturnType<
+  typeof createSmartComputed<T, S>
+>;

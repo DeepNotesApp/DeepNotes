@@ -27,7 +27,10 @@ export const ProsemirrorPasteHandlerPlugin = new Plugin({
 
                   await new Promise<void>((resolve) => {
                     reader.addEventListener('loadend', () => {
-                      (node.attrs as any).src = reader.result;
+                      // ProseMirror's attrs are typed read-only, and this one is a new node's own
+                      const attrs: Record<string, unknown> = node.attrs;
+
+                      attrs.src = reader.result;
 
                       resolve();
                     });

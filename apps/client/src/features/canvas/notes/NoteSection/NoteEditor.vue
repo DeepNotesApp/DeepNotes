@@ -55,7 +55,8 @@ function handleClick(
 ) {
   if (
     node.type.name == 'taskItem' &&
-    (event.target as any).matches('input[type="checkbox"]')
+    event.target instanceof Element &&
+    event.target.matches('input[type="checkbox"]')
   ) {
     editorView.dispatch(
       editorView.state.tr.setNodeMarkup(nodePos, null, {

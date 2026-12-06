@@ -210,7 +210,7 @@
             label="X position"
             :model-value="note.react.collab.pos.x"
             @update:model-value="
-              changeProp(parseFloat($event as any), (selectedNote, value) => {
+              changeProp(parseFloat(String($event)), (selectedNote, value) => {
                 selectedNote.react.collab.pos.x = isNaN(value) ? 0 : value;
               })
             "
@@ -227,7 +227,7 @@
             label="Y position"
             :model-value="note.react.collab.pos.y"
             @update:model-value="
-              changeProp(parseFloat($event as any), (selectedNote, value) => {
+              changeProp(parseFloat(String($event)), (selectedNote, value) => {
                 selectedNote.react.collab.pos.y = isNaN(value) ? 0 : value;
               })
             "

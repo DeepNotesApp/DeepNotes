@@ -6,7 +6,7 @@ import { createSymmetricKeyring } from '@stdlib/crypto';
 import { DataLayer } from '@stdlib/crypto';
 import { wrapKeyPair } from '@stdlib/crypto';
 import { wrapSymmetricKey } from '@stdlib/crypto';
-import { nanoidToBytes } from '@stdlib/misc';
+import { nanoidToBytes, required } from '@stdlib/misc';
 import sodium from 'libsodium-wrappers-sumo';
 import { nanoid } from 'nanoid';
 import { pagesStore } from 'src/core/stores';
@@ -17,14 +17,34 @@ import { groupContentKeyrings } from './computed/graph';
 
 const moduleLogger = mainLogger.sub('crypto.client.ts');
 
+/** The script `public/argon2-bundled.min.js` defines this global. */
+interface Argon2Global {
+  hash(options: {
+    pass: string | Uint8Array;
+    salt: Uint8Array;
+    hashLen: number;
+    time: number;
+    mem: number;
+    parallelism: number;
+    type: number;
+  }): Promise<{ hash: Uint8Array }>;
+
+  ArgonType: { Argon2id: number };
+}
+
 export async function derivePasswordValues(input: {
   password: string | Uint8Array;
   salt: Uint8Array;
 }) {
   moduleLogger.info('Started key derivation');
 
+  const argon2 = required(
+    (globalThis as { argon2?: Argon2Global }).argon2,
+    'the argon2 script',
+  );
+
   const derivedKey = (
-    await (globalThis as any).argon2.hash({
+    await argon2.hash({
       pass: input.password,
       salt: input.salt,
 
@@ -34,7 +54,7 @@ export async function derivePasswordValues(input: {
       mem: 32 * 1024,
       parallelism: 1,
 
-      type: (globalThis as any).argon2.ArgonType.Argon2id,
+      type: argon2.ArgonType.Argon2id,
     })
   ).hash as Uint8Array;
 

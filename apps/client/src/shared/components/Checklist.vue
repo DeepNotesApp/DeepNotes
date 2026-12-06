@@ -18,7 +18,7 @@
         :style="{
           'background-color': selectedItemIds.has(itemId) ? 'var(--input)' : '',
         }"
-        @click="(event) => selectItem(itemId, event as any)"
+        @click="(event) => selectItem(itemId, event)"
         v-bind="props.itemProps?.(itemId, itemIndex)"
       >
         <q-item-section
@@ -71,8 +71,9 @@ const props = defineProps<Props>();
 
 let lastSelectedItemId: string;
 
-function selectItem(itemId: string, event: MouseEvent) {
-  if (event.shiftKey || touchModifiers.alt) {
+// A click, or the key press that acts as one
+function selectItem(itemId: string, event: Event) {
+  if (('shiftKey' in event && event.shiftKey) || touchModifiers.alt) {
     const sourceItemIndex = props.itemIds.indexOf(lastSelectedItemId);
     const targetItemIndex = props.itemIds.indexOf(itemId);
 

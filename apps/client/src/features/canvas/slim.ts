@@ -14,21 +14,29 @@ function _isSlimmableObject(key: any, value: any, defaults: any): boolean {
 }
 
 export function makeSlim<T extends object>(root: T, defaults: T): T {
-  for (const [key, value] of Object.entries(root)) {
-    const defaultValue = (defaults as any)?.[key];
+  // Walked by key, as plain data
+  const data = root as Record<string, unknown>;
+  const defaultData = defaults as Record<string, unknown> | undefined;
+
+  for (const [key, value] of Object.entries(data)) {
+    const defaultValue = defaultData?.[key];
 
     if (value === defaultValue) {
-      delete (root as any)[key];
-    } else if (_isSlimmableObject(key, value, defaults)) {
+      delete data[key];
+    } else if (
+      _isSlimmableObject(key, value, defaults) &&
+      isObject(value) &&
+      isObject(defaultValue)
+    ) {
       makeSlim(value, defaultValue);
 
       if (Object.keys(value).length === 0) {
-        delete (root as any)[key];
+        delete data[key];
       }
     }
   }
 
-  return root as any;
+  return root;
 }
 
 // Where a wrapped object sits in the root: the root has no parent, every other

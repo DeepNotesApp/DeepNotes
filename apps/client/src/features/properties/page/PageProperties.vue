@@ -5,7 +5,9 @@
         label="Relative title"
         dense
         :model-value="pageRelativeTitles()(page.id).get().text"
-        @update:model-value="pageRelativeTitles()(page.id).set($event as any)"
+        @update:model-value="
+          pageRelativeTitles()(page.id).set(String($event ?? ''))
+        "
         :disable="pageRelativeTitles()(page.id).get().status !== 'success'"
         :readonly="page.readOnly"
         :maxlength="maxPageTitleLength"
@@ -16,7 +18,9 @@
         label="Absolute title"
         dense
         :model-value="pageAbsoluteTitles()(page.id).get().text"
-        @update:model-value="pageAbsoluteTitles()(page.id).set($event as any)"
+        @update:model-value="
+          pageAbsoluteTitles()(page.id).set(String($event ?? ''))
+        "
         :disable="pageAbsoluteTitles()(page.id).get().status !== 'success'"
         :readonly="page.readOnly"
         :maxlength="maxPageTitleLength"

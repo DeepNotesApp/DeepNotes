@@ -5,7 +5,7 @@ import { mainLogger } from 'src/shared/utils/logger';
 
 export function useImagePasting(pages: Pages) {
   useEventListener(
-    'paste' as any,
+    'paste',
     async (event: ClipboardEvent) => {
       const target = event.target as HTMLElement;
 
