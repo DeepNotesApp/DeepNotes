@@ -18,28 +18,21 @@ export const ProsemirrorPasteHandlerPlugin = new Plugin({
                     return;
                   }
 
-                  let imageBlob: Blob | undefined;
+                  const pastedFile = event.clipboardData?.files[0];
 
-                  if (event.clipboardData!.files.length > 0) {
-                    imageBlob = event.clipboardData!.files[0];
-                  }
-
-                  if (imageBlob == null) {
-                    const response = await fetch(node.attrs.src);
-
-                    imageBlob = await response.blob();
-                  }
+                  const imageBlob: Blob =
+                    pastedFile ?? (await (await fetch(node.attrs.src)).blob());
 
                   const reader = new FileReader();
 
                   await new Promise<void>((resolve) => {
-                    reader.addEventListener('loadend', (event) => {
-                      (node.attrs as any).src = event.target!.result;
+                    reader.addEventListener('loadend', () => {
+                      (node.attrs as any).src = reader.result;
 
                       resolve();
                     });
 
-                    reader.readAsDataURL(imageBlob!);
+                    reader.readAsDataURL(imageBlob);
                   });
                 } else {
                   await embedImages(node.content);

@@ -20,8 +20,13 @@ useMeta(() => {
     return { title: 'DeepNotes' };
   }
 
-  const groupName = groupNames()(page.groupId).get().text;
   const pageTitle = getPageTitle(page.id, { prefer: 'absolute' }).text;
+
+  if (page.groupId == null) {
+    return { title: pageTitle };
+  }
+
+  const groupName = groupNames()(page.groupId).get().text;
 
   return { title: `${pageTitle} - ${groupName}` };
 });

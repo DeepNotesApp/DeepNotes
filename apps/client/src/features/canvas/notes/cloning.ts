@@ -38,9 +38,9 @@ export class NoteCloning {
 
     // Deserialize into structure
 
-    let destIndex;
-    if (this.page.selection.notes.length > 0)
-      destIndex = this.page.selection.notes.at(-1)!.react.index + 1;
+    const lastSelected = this.page.selection.notes.at(-1);
+    const destIndex =
+      lastSelected != null ? lastSelected.react.index + 1 : undefined;
 
     const destRegion = this.page.activeRegion.value;
 
@@ -59,9 +59,7 @@ export class NoteCloning {
     if (this.page.selection.notes.length > 0) {
       await nextTick();
 
-      const lastSelectedNote = this.page.selection.notes.at(-1)!;
-
-      lastSelectedNote.scrollIntoView();
+      this.page.selection.notes.at(-1)?.scrollIntoView();
     }
   }
 }

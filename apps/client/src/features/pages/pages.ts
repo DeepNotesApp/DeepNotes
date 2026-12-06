@@ -158,8 +158,10 @@ export class Pages {
 
     let page;
 
-    if (this.pageCache.has(pageId)) {
-      page = this.pageCache.get(pageId)!;
+    const cached = this.pageCache.get(pageId);
+
+    if (cached != null) {
+      page = cached;
     } else {
       page = new Page({ host: this, id: pageId });
 
@@ -236,16 +238,17 @@ export class Pages {
     });
 
     const cachedPage = this.pageCache.get(pageId);
+    const elemId = params?.elemId;
 
     if (
       cachedPage != null &&
       cachedPage.status === 'success' &&
       !cachedPage.loading &&
-      isNanoID(params?.elemId ?? '')
+      elemId != null &&
+      isNanoID(elemId)
     ) {
       const elem =
-        cachedPage.notes.fromId(params?.elemId!) ??
-        cachedPage.arrows.fromId(params?.elemId!);
+        cachedPage.notes.fromId(elemId) ?? cachedPage.arrows.fromId(elemId);
 
       if (elem != null) {
         cachedPage.selection.set(elem);

@@ -114,9 +114,11 @@ export function getIslandRegions(region: PageRegion): Set<PageRegion> {
 
     const islandRegions = new Set<PageRegion>();
 
-    while (regionStack.length > 0) {
-      const region = regionStack.pop()!;
-
+    for (
+      let region = regionStack.pop();
+      region != null;
+      region = regionStack.pop()
+    ) {
       if (islandRegions.has(region)) {
         continue;
       }

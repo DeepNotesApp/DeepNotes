@@ -31,13 +31,13 @@
 <script setup lang="ts">
 import { negateProp } from '@stdlib/misc';
 import type { NoteSection, PageNote } from 'src/features/canvas/notes/note';
-import { inject } from 'vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 
 defineProps<{
   section: NoteSection;
 }>();
 
-const note = inject<PageNote>('note')!;
+const note = injectStrict<PageNote>('note');
 
 function onClick() {
   note.bringToTop();

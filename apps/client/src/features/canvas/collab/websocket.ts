@@ -23,6 +23,7 @@ import {
   encryptDocUpdate,
   rotatePageKey,
 } from 'src/core/page-crypto';
+import { required } from 'src/shared/utils/required';
 import { isWithinTimeout } from 'src/shared/utils/timeout-tracking';
 import * as awarenessProtocol from 'y-protocols/awareness';
 
@@ -157,7 +158,11 @@ export const PageWebsocket = once(
 
       /** The page's keyring, once it is known; nothing is sent or read before. */
       private _pageKeyring(): SymmetricKeyring | undefined {
-        return pageKeyrings()(`${this.page.groupId}:${this.page.id}`).get();
+        const groupId = this.page.groupId;
+
+        return groupId == null
+          ? undefined
+          : pageKeyrings()(`${groupId}:${this.page.id}`).get();
       }
 
       // Document update handling
@@ -410,9 +415,10 @@ export const PageWebsocket = once(
         if (message.rotation != null) {
           this._logger.info('Rotating page key');
 
-          const groupContentKeyring = groupContentKeyrings()(
-            this.page.groupId,
-          ).get()!;
+          const groupContentKeyring = required(
+            groupContentKeyrings()(this.page.knownGroupId).get(),
+            "the group's content keyring",
+          );
 
           const rotated = rotatePageKey({
             pageId: this.page.id,

@@ -60,7 +60,7 @@ const props = defineProps<{
 const realtimeCtx = useRealtimeContext();
 
 const pageGroupId = computed(() => pageGroupIds()(props.pageId).get());
-const groupNameInfo = computed(() => groupNames()(pageGroupId.value!).get());
+const groupNameInfo = computed(() => groupNames()(pageGroupId.value).get());
 const pageTitleInfo = computed(() =>
   getPageTitle(props.pageId, { prefer: props.prefer }),
 );
@@ -81,11 +81,12 @@ const isEmpty = computed(
   () =>
     !loading.value &&
     (!!realtimeCtx.hget('page', props.pageId, 'permanent-deletion-date') ||
-      !!realtimeCtx.hget(
-        'group',
-        pageGroupId.value!,
-        'permanent-deletion-date',
-      ) ||
+      (pageGroupId.value != null &&
+        !!realtimeCtx.hget(
+          'group',
+          pageGroupId.value,
+          'permanent-deletion-date',
+        )) ||
       (pageTitleInfo.value.status !== 'success' &&
         groupNameInfo.value.status !== 'success')),
 );

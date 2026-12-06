@@ -53,14 +53,16 @@ export const trpcClient = createTRPCProxyClient<AppRouter>({
 
         // Pass SSR cookies to browser
 
+        const setCookie = response.headers.get('set-cookie');
+
         if (
           process.env.SERVER &&
-          response.headers.has('set-cookie') &&
+          setCookie != null &&
           context?.ssrContext != null
         ) {
           context.ssrContext.res.setHeader(
             'set-cookie',
-            response.headers.get('set-cookie')!.split(/, (?=\w+=)/g),
+            setCookie.split(/, (?=\w+=)/g),
           );
         }
 

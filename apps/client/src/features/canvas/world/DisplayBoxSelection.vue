@@ -23,9 +23,9 @@
 
 <script setup lang="ts">
 import type { Page } from 'src/features/canvas/page';
-import { inject } from 'vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 
-const page = inject<Page>('page')!;
+const page = injectStrict<Page>('page');
 const boxSelection = page.boxSelection;
 </script>
 

@@ -250,16 +250,17 @@ import { usePages } from 'src/features/pages/use-pages';
 import ColorPicker from 'src/shared/components/ColorPicker.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
-import { computed, inject } from 'vue';
+import { computed } from 'vue';
 import { yXmlFragmentToProsemirrorJSON } from 'y-prosemirror';
 
 import PanelSection from './PanelSection.vue';
 
 const pages = usePages();
 
-const page = inject<Ref<Page>>('page')!;
+const page = injectStrict<Ref<Page>>('page');
 
 const arrow = computed(() => page.value.activeElem.value as PageArrow);
 

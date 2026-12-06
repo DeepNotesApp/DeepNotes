@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import type { Vec2 } from '@stdlib/misc';
 import type { PageArrow } from 'src/features/canvas/arrows/arrow';
-import { inject } from 'vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 
 defineProps<{
   pos: Vec2;
@@ -21,5 +21,5 @@ defineProps<{
 
 const ARROW_SIZE = 10;
 
-const arrow = inject<PageArrow>('arrow')!;
+const arrow = injectStrict<PageArrow>('arrow');
 </script>

@@ -18,7 +18,7 @@ export function useImagePasting(pages: Pages) {
 
       mainLogger.sub('useImagePasting').info('Perform');
 
-      for (const file of Array.from(event.clipboardData!.files)) {
+      for (const file of Array.from(event.clipboardData?.files ?? [])) {
         if (!file.type.startsWith('image/')) {
           continue;
         }
@@ -33,10 +33,10 @@ export function useImagePasting(pages: Pages) {
 
         const reader = new FileReader();
 
-        reader.addEventListener('loadend', (event) => {
+        reader.addEventListener('loadend', () => {
           pages.page.editing.format((chain) =>
             chain.setImage({
-              src: event.target!.result as string,
+              src: reader.result as string,
             }),
           );
         });

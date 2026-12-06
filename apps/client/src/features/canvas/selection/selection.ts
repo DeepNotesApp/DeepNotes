@@ -118,8 +118,10 @@ export class PageSelection {
         }
       }
 
-      if (this.page.activeElem.value !== elems.at(-1)) {
-        this.page.activeElem.set(elems.at(-1)!);
+      const last = elems.at(-1);
+
+      if (last != null && this.page.activeElem.value !== last) {
+        this.page.activeElem.set(last);
       }
     });
   }

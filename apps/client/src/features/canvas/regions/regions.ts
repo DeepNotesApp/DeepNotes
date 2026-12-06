@@ -18,7 +18,7 @@ export class PageRegions {
     this.root = input.root;
   }
 
-  fromId(regionId: string): PageRegion {
+  fromId(regionId: string | null | undefined): PageRegion {
     const note = this.page.notes.fromId(regionId);
 
     if (note != null) {

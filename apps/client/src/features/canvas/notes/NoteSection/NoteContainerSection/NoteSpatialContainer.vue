@@ -70,11 +70,12 @@ import type { Page } from 'src/features/canvas/page';
 import DisplayArrows from 'src/features/canvas/world/DisplayArrows.vue';
 import DOMDisplay from 'src/features/canvas/world/DOMDisplay.vue';
 import InterregionalArrows from 'src/features/canvas/world/InterregionalArrows.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { createDoubleClickChecker, isCtrlDown } from 'src/shared/utils/misc';
-import { inject, ref } from 'vue';
+import { ref } from 'vue';
 
-const page = inject<Page>('page')!;
-const note = inject<PageNote>('note')!;
+const page = injectStrict<Page>('page');
+const note = injectStrict<PageNote>('note');
 
 const pointerOver = ref(false);
 

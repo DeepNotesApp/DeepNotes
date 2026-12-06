@@ -295,6 +295,11 @@ export class PageArrow extends PageElem {
     this.react.centerPos = pos;
   }
 
+  /** The label's editor while it is mounted, `null` once it is gone. */
+  reportEditor(editor: Editor | null) {
+    this.react.editor = editor;
+  }
+
   getHitboxElem(): SVGPathElement | null {
     return this.env.dom.query<SVGPathElement>(
       `#arrow-${this.id} > .arrow-hitbox`,

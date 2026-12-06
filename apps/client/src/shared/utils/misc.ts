@@ -138,18 +138,30 @@ export function multiModePath(path: string) {
 }
 
 export function useResizeObserver(
-  elemFunc: () => Element | PromiseLike<Element>,
+  elemFunc: () => Element | undefined | PromiseLike<Element | undefined>,
   listener: ResizeListener,
 ) {
-  let elem: Element;
+  let elem: Element | undefined;
+  let unmounted = false;
 
   onMounted(async () => {
-    elem = await elemFunc();
+    const found = await elemFunc();
+
+    // The component may have gone while the element was being waited for
+    if (found == null || unmounted) {
+      return;
+    }
+
+    elem = found;
 
     observeResize(elem, listener);
   });
-  onBeforeUnmount(async () => {
-    unobserveResize(elem, listener);
+  onBeforeUnmount(() => {
+    unmounted = true;
+
+    if (elem != null) {
+      unobserveResize(elem, listener);
+    }
   });
 }
 

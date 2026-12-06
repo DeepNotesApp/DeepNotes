@@ -15,6 +15,7 @@ import { computeGroupPasswordValues } from 'src/core/crypto';
 import { rewrapPageKeyring } from 'src/core/page-crypto';
 import { clientServices } from 'src/core/services';
 import { asyncDialog } from 'src/shared/utils/misc';
+import { required } from 'src/shared/utils/required';
 import { createWebsocketRequest } from 'src/shared/utils/websocket-requests';
 
 const services = clientServices();
@@ -69,7 +70,10 @@ export async function processGroupKeyRotationValues(
     input.groupAccessKeyring != null
       ? createSymmetricKeyring(input.groupAccessKeyring)
       : createSymmetricKeyring(
-          input.groupEncryptedAccessKeyring!,
+          required(
+            input.groupEncryptedAccessKeyring,
+            'the encrypted access keyring',
+          ),
         ).unwrapAsymmetric(services.keyPair.privateKey);
   const oldGroupInternalKeyring = createSymmetricKeyring(
     input.groupEncryptedInternalKeyring,
@@ -92,15 +96,11 @@ export async function processGroupKeyRotationValues(
     }),
   });
 
-  let groupPasswordValues: Awaited<
-    ReturnType<typeof computeGroupPasswordValues>
-  >;
+  let groupPasswordValues:
+    | Awaited<ReturnType<typeof computeGroupPasswordValues>>
+    | undefined;
 
-  const passwordProtected = oldGroupContentKeyring.hasLayer(
-    DataLayer.Symmetric,
-  );
-
-  if (passwordProtected) {
+  if (oldGroupContentKeyring.hasLayer(DataLayer.Symmetric)) {
     const groupPassword = await asyncDialog<string>({
       title: 'Password protection',
       message: 'Enter the group password:',
@@ -171,8 +171,8 @@ export async function processGroupKeyRotationValues(
               }),
             },
           ),
-    groupEncryptedContentKeyring: (passwordProtected
-      ? newGroupContentKeyring.wrapSymmetric(groupPasswordValues!.passwordKey, {
+    groupEncryptedContentKeyring: (groupPasswordValues != null
+      ? newGroupContentKeyring.wrapSymmetric(groupPasswordValues.passwordKey, {
           associatedData: cipherContext(
             'GroupContentKeyringPasswordProtection',
             { groupId: input.groupId },

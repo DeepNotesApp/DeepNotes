@@ -4,6 +4,7 @@ import { cloneDeep } from 'lodash';
 import { nanoid } from 'nanoid';
 import type { PagesEnv } from 'src/features/pages/pages-env';
 import { makeSlim } from 'src/features/pages/slim';
+import { required } from 'src/shared/utils/required';
 import { reactive } from 'vue';
 import {
   prosemirrorJSONToYXmlFragment,
@@ -175,8 +176,13 @@ export class PageArrowCreation {
   }
 
   finish(input: { note: PageNote; anchor: IVec2 | null }) {
-    this.fakeArrow.react.collab[this.fakeArrow.react.looseEndpoint!] =
-      input.note.id;
+    const end = this.fakeArrow.react.looseEndpoint;
+
+    if (end == null) {
+      return;
+    }
+
+    this.fakeArrow.react.collab[end] = input.note.id;
 
     if (!this.fakeArrow.react.valid) {
       return;
@@ -189,7 +195,7 @@ export class PageArrowCreation {
       IArrowCollabDefault(),
     );
 
-    newCollab[`${this.fakeArrow.react.looseEndpoint!}Anchor`] = input.anchor;
+    newCollab[`${end}Anchor`] = input.anchor;
 
     newCollab.label = prosemirrorJSONToYXmlFragment(
       this.env.tiptap().schema,
@@ -211,7 +217,10 @@ export class PageArrowCreation {
 
     // Select arrow
 
-    const arrow = this.page.arrows.fromId(arrowId)!;
+    const arrow = required(
+      this.page.arrows.fromId(arrowId),
+      'the arrow just inserted',
+    );
 
     this.page.selection.set(arrow);
 

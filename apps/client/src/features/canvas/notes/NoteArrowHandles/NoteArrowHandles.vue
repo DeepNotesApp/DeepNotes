@@ -47,10 +47,10 @@
 <script setup lang="ts">
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
-import { inject } from 'vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 
 import NoteArrowHandle from './NoteArrowHandle.vue';
 
-const page = inject<Page>('page')!;
-const note = inject<PageNote>('note')!;
+const page = injectStrict<Page>('page');
+const note = injectStrict<PageNote>('note');
 </script>

@@ -44,16 +44,17 @@ import type {
   PageNote,
 } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { createDoubleClickChecker } from 'src/shared/utils/misc';
-import { computed, inject } from 'vue';
+import { computed } from 'vue';
 
 const props = defineProps<{
   side: NoteSide;
   section?: NoteSection;
 }>();
 
-const page = inject<Page>('page')!;
-const note = inject<PageNote>('note')!;
+const page = injectStrict<Page>('page');
+const note = injectStrict<PageNote>('note');
 
 const section = computed(
   () =>
@@ -72,8 +73,8 @@ async function onLeftPointerDown(event: PointerEvent) {
 const checkDoubleClick = createDoubleClickChecker();
 
 async function onLeftClick(event: MouseEvent) {
-  if (checkDoubleClick(event)) {
-    page.resizing.fitContent(props.side, section.value!);
+  if (checkDoubleClick(event) && section.value != null) {
+    page.resizing.fitContent(props.side, section.value);
   }
 }
 </script>

@@ -128,6 +128,7 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { required } from 'src/shared/utils/required';
 import type { ComponentPublicInstance, Ref } from 'vue';
 import { computed, onMounted, ref } from 'vue';
 
@@ -172,7 +173,7 @@ const groupOptions = computed(() => [
       }
 
       if (
-        groupId !== pages.page.groupId &&
+        groupId !== pages.page.knownGroupId &&
         !rolesMap()[groupMemberRoles.value[groupIndex]]?.permissions
           .editGroupPages
       ) {
@@ -219,7 +220,7 @@ onMounted(async () => {
 
 async function _movePage() {
   dialogRef.value.onDialogOK({
-    destGroupId: destGroupId.value!,
+    destGroupId: required(destGroupId.value, 'the destination group'),
     setAsMainPage: setAsMainPage.value,
 
     ...(destGroupId.value === 'new'

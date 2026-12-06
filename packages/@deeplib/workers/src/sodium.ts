@@ -5,7 +5,7 @@
 // `__sodiumInstantiate` instead of compiling WebAssembly from bytes, which
 // Workers forbid. It also draws random numbers while starting up, which Workers
 // only allow inside a request, so starting waits for the first call here.
-// @ts-ignore: a Wrangler module rule turns this into a compiled WebAssembly.Module
+// @ts-expect-error a Wrangler module rule turns this into a compiled WebAssembly.Module
 import wasmModule from '../generated/libsodium-sumo.wasm';
 
 let start!: () => void;

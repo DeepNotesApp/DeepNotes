@@ -136,7 +136,7 @@ const NAV = [
 const headerRef = ref<ComponentPublicInstance>();
 
 useResizeObserver(
-  () => headerRef.value!.$el,
+  () => headerRef.value?.$el,
   (entry) => {
     uiStore().headerHeight = entry.contentRect.height;
   },

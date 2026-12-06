@@ -2,7 +2,6 @@ import { getKnexConfig } from '@deeplib/data';
 import { AsyncLocalStorage } from 'async_hooks';
 import type { Knex as KnexType } from 'knex';
 import Knex from 'knex';
-// @ts-ignore: no types for the dialect file
 import Client_PG from 'knex/lib/dialects/postgres';
 import { Model } from 'objection';
 import pg from 'pg';

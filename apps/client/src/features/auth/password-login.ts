@@ -1,5 +1,6 @@
 import { trpcClient } from 'src/core/trpc';
 import { deriveDeviceUserValues } from 'src/features/auth/derive-user-values';
+import { required } from 'src/shared/utils/required';
 
 import { login } from './login';
 
@@ -42,7 +43,7 @@ export async function logInWithPassword(input: {
   });
 
   const usedKeys = response.usedCaseSensitiveLoginHash
-    ? caseSensitiveKeys!
+    ? required(caseSensitiveKeys, 'the case-sensitive login keys')
     : derivedKeys;
 
   await login({

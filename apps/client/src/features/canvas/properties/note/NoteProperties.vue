@@ -547,8 +547,9 @@ import LinkURL from 'src/shared/components/LinkURL.vue';
 import SplitButton from 'src/shared/components/SplitButton.vue';
 import TextField from 'src/shared/components/TextField.vue';
 import TutorialTooltip from 'src/shared/components/TutorialTooltip.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import type { Ref } from 'vue';
-import { computed, inject, ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import PanelSection from '../PanelSection.vue';
 import NoteContainerProperties from './NoteContainerProperties.vue';
@@ -559,7 +560,7 @@ import { useNewPageFromNote } from './use-new-page-from-note';
 const pages = usePages();
 const tutorial = tutorialStore();
 
-const page = inject<Ref<Page>>('page')!;
+const page = injectStrict<Ref<Page>>('page');
 
 const note = computed(() => page.value.activeElem.value as PageNote);
 

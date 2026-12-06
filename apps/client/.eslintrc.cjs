@@ -178,6 +178,12 @@ module.exports = {
 
   // add your custom rules here
   rules: {
+    // A `!` says "this cannot be missing" where the types say it can, and a
+    // wrong one fails far from its cause. Check for it (an early return), take
+    // `required(value, what)` (fails there, saying what) or `injectStrict` (for
+    // `inject`), so the places that are only trusted stay few and are marked.
+    '@typescript-eslint/no-non-null-assertion': 'error',
+
     // The client may use the server's types, never its code: a value import
     // would put stripe, knex and the database layer in the browser bundle
     '@typescript-eslint/no-restricted-imports': [

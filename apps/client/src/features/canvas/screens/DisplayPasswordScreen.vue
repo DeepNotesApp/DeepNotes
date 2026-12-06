@@ -1,6 +1,6 @@
 <template>
   <div style="font-weight: bold; font-size: 19px; max-width: 240px">
-    {{ groupNames()(page.groupId).get().text }}
+    {{ groupNames()(page.knownGroupId).get().text }}
   </div>
 
   <Gap style="height: 8px" />
@@ -19,7 +19,7 @@
       tabindex="-1"
       aria-hidden="true"
       readonly
-      :value="`Group: ${groupNames()(page.groupId).get().text}`"
+      :value="`Group: ${groupNames()(page.knownGroupId).get().text}`"
       style="
         position: absolute;
         opacity: 0;
@@ -63,17 +63,18 @@ import type { Page } from 'src/features/canvas/page';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import PasswordField from 'src/shared/components/PasswordField.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { GROUP_CONTENT_KEYRING } from 'src/stores/pages';
-import { inject, ref } from 'vue';
+import { ref } from 'vue';
 
-const page = inject<Page>('page')!;
+const page = injectStrict<Page>('page');
 
 const password = ref('');
 
 async function onEnterPassword() {
   try {
     let groupContentKeyring = await groupContentKeyrings()(
-      page.groupId,
+      page.knownGroupId,
     ).getAsync();
 
     if (groupContentKeyring == null) {
@@ -82,7 +83,7 @@ async function onEnterPassword() {
 
     if (groupContentKeyring.topLayer === DataLayer.Symmetric) {
       const groupPasswordValues = await computeGroupPasswordValues(
-        page.groupId,
+        page.knownGroupId,
         password.value,
       );
 
@@ -91,13 +92,13 @@ async function onEnterPassword() {
         {
           associatedData: cipherContext(
             'GroupContentKeyringPasswordProtection',
-            { groupId: page.groupId },
+            { groupId: page.knownGroupId },
           ),
         },
       );
     }
 
-    pagesStore().dict[`${GROUP_CONTENT_KEYRING}:${page.groupId}`] =
+    pagesStore().dict[`${GROUP_CONTENT_KEYRING}:${page.knownGroupId}`] =
       groupContentKeyring;
   } catch (error) {
     $quasar().notify({

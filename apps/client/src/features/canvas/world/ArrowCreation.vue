@@ -16,7 +16,7 @@
 <script setup lang="ts">
 import type { Page } from 'src/features/canvas/page';
 import type { PageRegion } from 'src/features/canvas/regions/region';
-import { inject } from 'vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 
 import ArrowLabel from '../arrows/ArrowLabel.vue';
 import DisplayArrow from '../arrows/DisplayArrow.vue';
@@ -27,7 +27,7 @@ defineProps<{
   region: PageRegion;
 }>();
 
-const page = inject<Page>('page')!;
+const page = injectStrict<Page>('page');
 </script>
 
 <style scoped lang="scss">

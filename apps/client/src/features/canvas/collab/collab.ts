@@ -25,7 +25,7 @@ type CollabEnv = Pick<
 >;
 
 /** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<Page, 'groupId' | 'id'>;
+type PageDeps = Pick<Page, 'groupId' | 'knownGroupId' | 'id'>;
 
 /** What the page's sync (presence, websocket) needs from the page. */
 export type CollabPage = PageDeps;

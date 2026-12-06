@@ -11,9 +11,10 @@
 import { listenPointerEvents, Vec2 } from '@stdlib/misc';
 import { useEventListener } from '@vueuse/core';
 import type { Page } from 'src/features/canvas/page';
-import { inject, ref } from 'vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
+import { ref } from 'vue';
 
-const page = inject<Page>('page')!;
+const page = injectStrict<Page>('page');
 
 const enabled = ref(false);
 

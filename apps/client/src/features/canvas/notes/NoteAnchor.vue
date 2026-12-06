@@ -41,9 +41,9 @@
 
 <script setup lang="ts">
 import type { PageNote } from 'src/features/canvas/notes/note';
-import { inject } from 'vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 
-const note = inject<PageNote>('note')!;
+const note = injectStrict<PageNote>('note');
 </script>
 
 <style>

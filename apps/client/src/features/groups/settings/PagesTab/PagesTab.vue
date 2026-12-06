@@ -152,20 +152,21 @@ import type CustomDialog from 'src/shared/components/CustomDialog.vue';
 import CustomInfiniteScroll from 'src/shared/components/CustomInfiniteScroll.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import type { Ref } from 'vue';
-import { computed, inject, ref } from 'vue';
+import { computed, ref } from 'vue';
 
 const pages = usePages();
 
-const dialog = inject<Ref<InstanceType<typeof CustomDialog>>>('dialog')!;
+const dialog = injectStrict<Ref<InstanceType<typeof CustomDialog>>>('dialog');
 
-const groupId = inject<string>('groupId')!;
+const groupId = injectStrict<string>('groupId');
 
-const realtimeCtx = inject<RealtimeContext>('realtimeCtx')!;
+const realtimeCtx = injectStrict<RealtimeContext>('realtimeCtx');
 
-const basePageIds = inject<Ref<Set<string>>>('pageIds')!;
+const basePageIds = injectStrict<Ref<Set<string>>>('pageIds');
 
 const finalPageIds = computed(() =>
   Array.from(basePageIds.value).filter(
@@ -177,7 +178,7 @@ const finalPageIds = computed(() =>
   ),
 );
 
-const hasMorePages = inject<Ref<boolean>>('hasMorePages')!;
+const hasMorePages = injectStrict<Ref<boolean>>('hasMorePages');
 
 const baseSelectedPageIds = ref(new Set<string>());
 const finalSelectedPageIds = computed(() =>

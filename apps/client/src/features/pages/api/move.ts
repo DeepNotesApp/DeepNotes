@@ -22,6 +22,7 @@ import {
 import { clientServices } from 'src/core/services';
 import { createPageDoc } from 'src/features/canvas/page-doc';
 import { asyncDialog } from 'src/shared/utils/misc';
+import { required } from 'src/shared/utils/required';
 import { createWebsocketRequest } from 'src/shared/utils/websocket-requests';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';
 
@@ -209,7 +210,10 @@ export async function movePage(input: {
     const moved = movePageCrypto({
       pageId: input.pageId,
       oldKeyring: oldPageKeyring,
-      destGroupContentKeyring: destGroupContentKeyring!,
+      destGroupContentKeyring: required(
+        destGroupContentKeyring,
+        'the destination keyring from the first step',
+      ),
       page: {
         encryptedRelativeTitle: input_.pageEncryptedRelativeTitle,
         encryptedAbsoluteTitle: input_.pageEncryptedAbsoluteTitle,

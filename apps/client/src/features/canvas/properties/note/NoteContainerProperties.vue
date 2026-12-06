@@ -150,14 +150,15 @@ import Checkbox from 'src/shared/components/Checkbox.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TutorialTooltip from 'src/shared/components/TutorialTooltip.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import type { Ref } from 'vue';
-import { computed, inject, ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import PanelSection from '../PanelSection.vue';
 
 const tutorial = tutorialStore();
 
-const page = inject<Ref<Page>>('page')!;
+const page = injectStrict<Ref<Page>>('page');
 
 const note = computed(() => page.value.activeElem.value as PageNote);
 
@@ -234,7 +235,11 @@ async function createChildFromFile(file: File) {
         for (const mathBlock of Array.from(
           parsedDoc.querySelectorAll('p > math-block'),
         )) {
-          mathBlock.parentElement!.outerHTML = mathBlock.outerHTML;
+          const parent = mathBlock.parentElement;
+
+          if (parent != null) {
+            parent.outerHTML = mathBlock.outerHTML;
+          }
         }
 
         // Fix blockquotes
@@ -242,7 +247,11 @@ async function createChildFromFile(file: File) {
         for (const paragraph of Array.from(
           parsedDoc.querySelectorAll('blockquote > p'),
         )) {
-          paragraph.parentElement!.innerHTML = paragraph.outerHTML;
+          const parent = paragraph.parentElement;
+
+          if (parent != null) {
+            parent.innerHTML = paragraph.outerHTML;
+          }
         }
 
         const finalHTML = parsedDoc.body.innerHTML;

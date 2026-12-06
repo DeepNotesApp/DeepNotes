@@ -24,16 +24,17 @@ import { roundTimeToMinutes } from 'src/features/canvas/notes/date';
 import type { NoteTextSection, PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import TextEditor from 'src/features/text-editor/TextEditor.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { useResizeObserver } from 'src/shared/utils/misc';
 import type { ComponentPublicInstance } from 'vue';
-import { computed, inject, nextTick, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
 const props = defineProps<{
   section: NoteTextSection;
 }>();
 
-const page = inject<Page>('page')!;
-const note = inject<PageNote>('note')!;
+const page = injectStrict<Page>('page');
+const note = injectStrict<PageNote>('note');
 
 // Collapsed padding fix
 
@@ -163,7 +164,7 @@ async function findProseMirror(): Promise<Element> {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
 
-  return editorElem.value!.$el;
+  return editorElem.value?.$el;
 }
 
 useResizeObserver(findProseMirror, () => updateOverflow());

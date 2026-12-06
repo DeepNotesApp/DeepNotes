@@ -76,7 +76,7 @@
             component: GroupSettingsDialog,
 
             componentProps: {
-              groupId: page.groupId,
+              groupId: page.knownGroupId,
             },
           })
         "
@@ -127,9 +127,9 @@ import { usePages } from 'src/features/pages/use-pages';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import DeletionDialog from 'src/shared/components/DeletionDialog.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
-import { inject } from 'vue';
 
 import MovePageDialog from './MovePageDialog.vue';
 import PageBacklinks from './PageBacklinks.vue';
@@ -138,7 +138,7 @@ import VersionHistory from './VersionHistory.vue';
 
 const pages = usePages();
 
-const page = inject<Ref<Page>>('page')!;
+const page = injectStrict<Ref<Page>>('page');
 
 async function _movePage() {
   try {
@@ -146,7 +146,7 @@ async function _movePage() {
       component: MovePageDialog,
 
       componentProps: {
-        groupId: page.value.groupId,
+        groupId: page.value.knownGroupId,
       },
     });
 

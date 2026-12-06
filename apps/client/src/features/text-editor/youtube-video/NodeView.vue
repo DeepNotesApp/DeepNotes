@@ -52,9 +52,13 @@ let startSize = new Vec2();
 let startPos = new Vec2();
 
 function onResizeHandleLeftPointerDown(event: PointerEvent) {
+  if (youtubeElem.value == null) {
+    return;
+  }
+
   startSize = new Vec2(
-    youtubeElem.value!.clientWidth,
-    youtubeElem.value!.clientHeight,
+    youtubeElem.value.clientWidth,
+    youtubeElem.value.clientHeight,
   );
   startPos = new Vec2(event.clientX, event.clientY);
 

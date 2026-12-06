@@ -120,14 +120,7 @@
 
 <script setup lang="ts">
 import Gap from 'src/shared/components/Gap.vue';
-function scrollToAnchor(anchor: string) {
-  const targetTop =
-    window.scrollY +
-    document.getElementById(anchor)!.getBoundingClientRect().top -
-    80;
-
-  window.scrollTo({ top: targetTop, behavior: 'smooth' });
-}
+import { scrollToAnchor } from 'src/shared/utils/scroll-to-anchor';
 </script>
 
 <style scoped lang="scss">

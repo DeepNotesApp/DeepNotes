@@ -1,7 +1,7 @@
 import type { KeyType, Merge } from './typescript';
 
 export function negateProp<T extends Record<any, any>>(obj: T, key: keyof T) {
-  // @ts-ignore
+  // @ts-expect-error `obj[key]` is not known to be a boolean here
   obj[key] = !obj[key];
 }
 

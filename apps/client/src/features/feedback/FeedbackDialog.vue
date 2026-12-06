@@ -172,7 +172,9 @@ async function send() {
       replyEmail: replyEmail.value.trim() || undefined,
       pagePath: window.location.pathname,
       anonymous: anonymous.value || undefined,
-      turnstileToken: needsCheck.value ? turnstileToken.value! : undefined,
+      turnstileToken: needsCheck.value
+        ? turnstileToken.value ?? undefined
+        : undefined,
     });
 
     $quasar().notify({

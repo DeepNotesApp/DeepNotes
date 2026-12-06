@@ -40,17 +40,18 @@ import { deleteGroupPermanently } from 'src/features/groups/api/deletion/delete-
 import { restoreGroup } from 'src/features/groups/api/deletion/restore';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
-import { computed, inject, onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
-const page = inject<Page>('page')!;
+const page = injectStrict<Page>('page');
 
 const permanentDate = ref<Date>();
 
 onMounted(async () => {
   permanentDate.value = await appRuntime.realtime.hget(
     'group',
-    page.groupId,
+    page.knownGroupId,
     'permanent-deletion-date',
   );
 });
@@ -68,7 +69,7 @@ const realtimeCtx = useRealtimeContext();
 const canRestore = computed(() => {
   const role = realtimeCtx.hget(
     'group-member',
-    `${page.groupId}:${authStore().userId}`,
+    `${page.knownGroupId}:${authStore().userId}`,
     'role',
   );
 
@@ -78,7 +79,7 @@ const canRestore = computed(() => {
 async function _restoreGroup() {
   try {
     await restoreGroup({
-      groupId: page.groupId,
+      groupId: page.knownGroupId,
     });
 
     $quasar().notify({
@@ -103,7 +104,7 @@ async function deletePermanently() {
     });
 
     await deleteGroupPermanently({
-      groupId: page.groupId,
+      groupId: page.knownGroupId,
     });
 
     $quasar().notify({

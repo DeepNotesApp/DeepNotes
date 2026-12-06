@@ -99,7 +99,7 @@ const toolbarRef = ref<HTMLElement>();
 const toolbarWidth = ref(0);
 
 useResizeObserver(
-  () => toolbarRef.value!,
+  () => toolbarRef.value,
   (entry) => {
     // Minus the pill's own padding and border
     toolbarWidth.value = entry.contentRect.width - 10;

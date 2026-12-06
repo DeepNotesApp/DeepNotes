@@ -3,7 +3,7 @@ export function createSmartMock(arg?: (() => any) | object): any {
 
   if (typeof arg === 'function') {
     obj = function (...args: any[]) {
-      // @ts-ignore
+      // @ts-expect-error the type system cannot follow this dynamic call
       return arg(...args);
     };
   } else if ((typeof arg === 'object' && arg !== null) || arg === undefined) {

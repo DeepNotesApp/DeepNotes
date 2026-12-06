@@ -3,6 +3,7 @@ import { watchUntilTrue } from '@stdlib/vue';
 import { mainLogger } from 'src/boot/logger.client';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import type { PagesEnv } from 'src/features/pages/pages-env';
+import { required } from 'src/shared/utils/required';
 import { scrollIntoView } from 'src/shared/utils/scroll-into-view';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive, toRaw } from 'vue';
@@ -65,7 +66,7 @@ export interface IAppPageReact {
   status?: PageStatus;
   errorMessage?: string;
 
-  groupId: ComputedRef<string>;
+  groupId: ComputedRef<string | null>;
   readOnly: ComputedRef<boolean>;
 
   loading: boolean;
@@ -146,31 +147,26 @@ export class Page {
 
       active: computed(() => this.host.page === this),
 
-      groupId: computed(() => this.env.pageGroupId(this.id)!),
+      groupId: computed(() => this.env.pageGroupId(this.id) ?? null),
 
       readOnly: computed(() => {
         const ctx = this.realtimeCtx;
         const userId = this.env.services.userId;
+        const groupId = this.react.groupId;
 
         return isPageReadOnly({
           userId,
           pageDeleted: !!ctx.hget('page', this.id, 'permanent-deletion-date'),
-          groupDeleted: !!ctx.hget(
-            'group',
-            this.react.groupId,
-            'permanent-deletion-date',
-          ),
+          groupDeleted:
+            groupId != null &&
+            !!ctx.hget('group', groupId, 'permanent-deletion-date'),
           userPlan:
             userId == null ? undefined : ctx.hget('user', userId, 'plan'),
           pageIsFree: ctx.hget('page', this.id, 'free'),
           role:
-            userId == null
+            userId == null || groupId == null
               ? undefined
-              : ctx.hget(
-                  'group-member',
-                  `${this.react.groupId}:${userId}`,
-                  'role',
-                ),
+              : ctx.hget('group-member', `${groupId}:${userId}`, 'role'),
         });
       }),
 
@@ -254,8 +250,14 @@ export class Page {
   get status() {
     return this.react.status;
   }
-  get groupId() {
+  /** The page's group: unknown while the page loads, or if it does not exist. */
+  get groupId(): string | null {
     return this.react.groupId;
+  }
+
+  /** The group of a page that is known to be there (screens, dialogs, requests). */
+  get knownGroupId(): string {
+    return required(this.react.groupId, `the group of page ${this.id}`);
   }
   get errorMessage() {
     return this.react.errorMessage;

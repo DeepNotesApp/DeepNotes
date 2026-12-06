@@ -81,7 +81,7 @@ const passwordRef = ref<ComponentPublicInstance>();
 const passwordWidth = ref(0);
 
 useResizeObserver(
-  () => passwordRef.value!.$el,
+  () => passwordRef.value?.$el,
   (entry) => {
     passwordWidth.value = entry.contentRect.width;
   },

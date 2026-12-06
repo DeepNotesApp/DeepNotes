@@ -39,7 +39,11 @@ let startWidth: number;
 let startPos: number;
 
 function onResizeHandleLeftPointerDown(event: PointerEvent) {
-  startWidth = imageElem.value!.clientWidth;
+  if (imageElem.value == null) {
+    return;
+  }
+
+  startWidth = imageElem.value.clientWidth;
   startPos = event.clientX;
 
   imageResizing.active = true;
