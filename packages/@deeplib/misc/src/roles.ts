@@ -130,8 +130,8 @@ export const rolesMap = once(() =>
 );
 
 export function canManageRole(managerRole: string, targetRole: string) {
-  const managerRoleInfo = rolesMap()[managerRole as any];
-  const targetRoleInfo = rolesMap()[targetRole as any];
+  const managerRoleInfo = rolesMap()[managerRole];
+  const targetRoleInfo = rolesMap()[targetRole];
 
   if (managerRoleInfo == null || targetRoleInfo == null) {
     return false;

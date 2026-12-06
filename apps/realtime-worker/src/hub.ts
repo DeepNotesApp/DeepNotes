@@ -53,7 +53,7 @@ export class RealtimeHub extends DurableObject {
     const knex = createWorkerKnex({
       hyperdrive: this.env.HYPERDRIVE?.connectionString,
     });
-    const sql = knexSqlRunner(knex as any);
+    const sql = knexSqlRunner(knex);
 
     const basePubSub = createPubSub({
       publisher: () => {

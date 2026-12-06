@@ -2,6 +2,7 @@ import type { ProcedureBuilder } from '@trpc/server';
 import { TRPCError } from '@trpc/server';
 import { verifyAccessJWT } from 'src/utils/jwt';
 
+import type { Context } from './build-context';
 import { trpc } from './server';
 
 export type InferProcedureResolver<TBuilder extends ProcedureBuilder<any>> =
@@ -17,9 +18,7 @@ export type InferProcedureOutput<TBuilder extends ProcedureBuilder<any>> =
   Awaited<ReturnType<InferProcedureResolver<TBuilder>>>;
 
 function createAuthHelper(input: { optional: boolean }) {
-  return async ({
-    ctx,
-  }: Parameters<Parameters<typeof trpc.middleware>[0]>[0]) => {
+  return async ({ ctx }: { ctx: Context }) => {
     if (ctx.req.cookies['loggedIn'] !== 'true') {
       if (input.optional) {
         return false;

@@ -7,6 +7,7 @@ import { objEntries } from '@stdlib/misc';
 import { pack } from 'msgpackr';
 import { dataAbstraction } from 'src/data/data-abstraction';
 import { getPubSub } from 'src/data/pubsub';
+import { bigintToNumber } from 'src/utils/bigint';
 import { z } from 'zod';
 
 export const notificationRequestSchema = z.object({
@@ -43,7 +44,7 @@ export async function notifyUsers(
 
     await Promise.all(
       notifications.map(async ({ recipients, type, encryptedContent }) => {
-        const notificationId = parseInt(
+        const notificationId = bigintToNumber(
           (
             await NotificationModel.query(trx)
               .insert({
@@ -54,7 +55,7 @@ export async function notifyUsers(
                 datetime: dateTime,
               })
               .returning('id')
-          ).id as any,
+          ).id,
         );
 
         await Promise.all(

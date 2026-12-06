@@ -20,6 +20,13 @@ const baseProcedureStep2 = authProcedure.input(groupKeyRotationSchema);
 export const rotateKeysProcedureStep2 =
   baseProcedureStep2.mutation(rotateKeysStep2);
 
+/**
+ * The group that step 1 checked and locked: step 2 rotates that one, whatever
+ * the browser sends (it holds no lock for any other). Kept per connection, by
+ * its context.
+ */
+const lockedGroups = new WeakMap<object, string>();
+
 export function registerGroupsRotateKeys(routes: WebsocketRoutes) {
   createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
     routes,
@@ -43,7 +50,7 @@ export async function rotateKeysStep1({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedureStep1>) {
-  (ctx as any).groupId = input.groupId;
+  lockedGroups.set(ctx, input.groupId);
 
   // Check sufficient permissions
 
@@ -60,11 +67,18 @@ export async function rotateKeysStep2({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedureStep2>) {
+  const groupId = lockedGroups.get(ctx);
+
+  // The endpoint hands over step 2 only after step 1 has answered
+  if (groupId == null) {
+    throw new Error('Step 2 came before step 1.');
+  }
+
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     return await rotateGroupKeys({
       ...input,
 
-      groupId: (ctx as any).groupId,
+      groupId,
 
       dtrx,
     });

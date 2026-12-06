@@ -4,6 +4,7 @@ import type { DeepNotesNotificationType } from '@deeplib/misc';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
+import { bigintToNumber } from 'src/utils/bigint';
 import { z } from 'zod';
 
 const baseProcedure = authProcedure.input(
@@ -83,7 +84,7 @@ async function _loadNotifications(input: {
 
   return {
     items: notifications.map((notification) => ({
-      id: parseInt(notification.id as any),
+      id: bigintToNumber(notification.id),
 
       type: notification.type as DeepNotesNotificationType,
 

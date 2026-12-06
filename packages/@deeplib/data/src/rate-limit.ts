@@ -9,14 +9,14 @@ import { Model } from 'objection';
  */
 /** Runs SQL on whichever Knex instance the models were given, when called. */
 export const modelSqlRunner: SqlRunner = (sql, params) =>
-  knexSqlRunner(Model.knex() as any)(sql, params);
+  knexSqlRunner(Model.knex())(sql, params);
 
 /** Adapts a Knex instance to `SqlRunner`. */
 export function knexSqlRunner(knex: {
-  raw(sql: string, bindings: any[]): PromiseLike<{ rows: any[] }>;
+  raw(sql: string, bindings: readonly unknown[]): PromiseLike<{ rows: any[] }>;
 }): SqlRunner {
   return async (sql, params) =>
-    (await knex.raw(sql.replace(/\$\d+/g, '?'), params as any[])).rows;
+    (await knex.raw(sql.replace(/\$\d+/g, '?'), params)).rows;
 }
 
 export interface RateLimitStore {

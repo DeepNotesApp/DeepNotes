@@ -40,11 +40,13 @@ async function getUserIdFromEvent(input: {
   event: Stripe.Event;
   dataAbstraction: ReturnType<typeof dataAbstraction>;
 }) {
-  const userId = await input.dataAbstraction.hget(
-    'customer',
-    (input.event.data.object as any).customer,
-    'user-id',
-  );
+  // The events this handles (subscriptions) carry the customer's id
+  const { customer } = input.event.data.object as { customer?: unknown };
+
+  const userId =
+    typeof customer === 'string'
+      ? await input.dataAbstraction.hget('customer', customer, 'user-id')
+      : undefined;
 
   // Not one of ours (another product on the same Stripe account, or an account
   // that was deleted). Answering with an error would make Stripe send the same
