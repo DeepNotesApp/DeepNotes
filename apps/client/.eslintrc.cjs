@@ -105,6 +105,21 @@ module.exports = {
 
   // add your custom rules here
   rules: {
+    // The client may use the server's types, never its code: a value import
+    // would put stripe, knex and the database layer in the browser bundle
+    '@typescript-eslint/no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            group: ['@deepnotes/app-server', '@deepnotes/app-server/*'],
+            allowTypeImports: true,
+            message: 'Use `import type`: server code must not reach the client.',
+          },
+        ],
+      },
+    ],
+
     'prefer-promise-reject-errors': 'off',
 
     quotes: ['warn', 'single', { avoidEscape: true }],
