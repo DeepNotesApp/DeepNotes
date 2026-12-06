@@ -6,16 +6,16 @@
     :title="`${groupNameInfo.text} / ${pageTitleInfo.text}`"
     @click.prevent.stop="
       (event) => {
-        internals.pages.goToPage(pageId, {
+        appRuntime.pages.goToPage(pageId, {
           openInNewTab: isCtrlDown(event as MouseEvent),
         });
 
         if (
-          pageId === internals.pages.react.pathPageIds[0] &&
-          internals.pages.react.isNewUser &&
-          internals.pages.react.tutorialStep === 5
+          pageId === appRuntime.pages.react.pathPageIds[0] &&
+          appRuntime.pages.react.isNewUser &&
+          appRuntime.pages.react.tutorialStep === 5
         ) {
-          internals.pages.react.tutorialStep++;
+          appRuntime.pages.react.tutorialStep++;
         }
       }
     "
@@ -39,9 +39,9 @@
 
     <TutorialTooltip
       v-if="
-        pageId === internals.pages.react.pathPageIds[0] &&
-        internals.pages.react.isNewUser &&
-        internals.pages.react.tutorialStep === 5
+        pageId === appRuntime.pages.react.pathPageIds[0] &&
+        appRuntime.pages.react.isNewUser &&
+        appRuntime.pages.react.tutorialStep === 5
       "
       pos="bottom"
     >
@@ -52,9 +52,10 @@
 
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
-import { groupNames } from 'src/code/pages/computed/group-names';
-import { pageGroupIds } from 'src/code/pages/computed/page-group-id';
+import { groupNames } from 'src/code/pages/computed/graph';
+import { pageGroupIds } from 'src/code/pages/computed/graph';
 import { getPageTitle } from 'src/code/pages/page-title';
 import { isCtrlDown } from 'src/code/utils/misc';
 
@@ -75,11 +76,11 @@ const loading = ref(true);
 
 onMounted(() => {
   void watchUntilTrue(() => {
-    if (!internals.realtime.loading) {
+    if (!appRuntime.realtime.loading) {
       loading.value = false;
     }
 
-    return !internals.realtime.loading;
+    return !appRuntime.realtime.loading;
   });
 });
 

@@ -10,7 +10,7 @@ import {
 import type { WatchStopHandle } from 'vue';
 import * as awarenessProtocol from 'y-protocols/awareness';
 
-import { groupMemberNames } from '../../computed/group-member-names';
+import { groupMemberNames } from '../../computed/graph';
 import type { Page } from '../page';
 import type { PageCollab } from './collab';
 

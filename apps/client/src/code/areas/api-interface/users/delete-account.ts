@@ -1,12 +1,15 @@
-import { deriveUserValues } from 'src/code/crypto';
+import { deriveDeviceUserValues } from 'src/code/areas/auth/derive-user-values';
+import { clientServices } from 'src/code/services';
+
+const services = clientServices();
 
 export async function deleteAccount(input: { password: string }) {
-  const email = await internals.realtime.hget(
+  const email = await services.realtime.hget(
     'user',
     authStore().userId,
     'email',
   );
-  const derivedUserValues = await deriveUserValues({
+  const derivedUserValues = await deriveDeviceUserValues({
     email,
     password: input.password,
   });

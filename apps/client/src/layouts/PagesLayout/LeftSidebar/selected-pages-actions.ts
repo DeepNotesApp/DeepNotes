@@ -1,6 +1,7 @@
 // Bulk actions on the pages the user collected in "Selected pages"
 import { pluralS } from '@stdlib/misc';
 import type { QNotifyUpdateOptions } from 'quasar';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { deletePage } from 'src/code/areas/api-interface/pages/deletion/delete';
 import { deletePagePermanently } from 'src/code/areas/api-interface/pages/deletion/delete-permanently';
 import { movePage } from 'src/code/areas/api-interface/pages/move';
@@ -16,7 +17,7 @@ export async function movePages(selectedPageIds: string[]) {
       component: MovePageDialog,
 
       componentProps: {
-        groupId: internals.pages.react.page.react.groupId,
+        groupId: appRuntime.pages.react.page.react.groupId,
       },
     });
 

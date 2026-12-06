@@ -5,7 +5,9 @@
 <script setup lang="ts">
 import 'katex/dist/katex.min.css';
 
-const EditorContent = internals.tiptap().EditorContent;
+import { appRuntime } from 'src/code/app-runtime-state';
+
+const EditorContent = appRuntime.tiptap().EditorContent;
 
 type _EditorContent = typeof EditorContent;
 

@@ -1,13 +1,16 @@
 import { bytesToText, textToBytes } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
-import { once } from 'lodash';
+import type { ClientServices } from 'src/code/services';
 
-import { groupAccessKeyrings } from './group-access-keyrings';
+import type { createGroupAccessKeyrings } from './group-access-keyrings';
 
 const _getLogger = mainLogger.sub('groupNames.get');
 const _setLogger = mainLogger.sub('groupNames.set');
 
-export const groupNames = once(() =>
+export const createGroupNames = (
+  services: ClientServices,
+  deps: { groupAccessKeyrings: ReturnType<typeof createGroupAccessKeyrings> },
+) =>
   createSmartComputedDict<
     string,
     {
@@ -22,11 +25,11 @@ export const groupNames = once(() =>
         return { status: 'unknown', text: '[Unknown group]' };
       }
 
-      if (groupId === internals.personalGroupId) {
+      if (groupId === services.personalGroupId) {
         return { status: 'success', text: 'Personal group' };
       }
 
-      const groupPermanentDeletionDate = internals.realtime.globalCtx.hget(
+      const groupPermanentDeletionDate = services.realtime.globalCtx.hget(
         'group',
         groupId,
         'permanent-deletion-date',
@@ -42,9 +45,9 @@ export const groupNames = once(() =>
       }
 
       const [accessKeyring, groupEncryptedName] = await Promise.all([
-        groupAccessKeyrings()(groupId!).getAsync(),
+        deps.groupAccessKeyrings(groupId!).getAsync(),
 
-        internals.realtime.globalCtx.hgetAsync(
+        services.realtime.globalCtx.hgetAsync(
           'group',
           groupId,
           'encrypted-name',
@@ -89,7 +92,7 @@ export const groupNames = once(() =>
         return;
       }
 
-      const accessKeyring = await groupAccessKeyrings()(groupId!).getAsync();
+      const accessKeyring = await deps.groupAccessKeyrings(groupId!).getAsync();
 
       if (accessKeyring == null) {
         _setLogger.info(`${groupId}: No valid keyring found`);
@@ -104,7 +107,7 @@ export const groupNames = once(() =>
         },
       });
 
-      internals.realtime.hset(
+      services.realtime.hset(
         'group',
         groupId,
         'encrypted-name',
@@ -115,5 +118,4 @@ export const groupNames = once(() =>
     },
 
     initialValue: { status: 'unknown', text: '[Unknown group]' },
-  }),
-);
+  });

@@ -53,8 +53,8 @@
 <script setup lang="ts">
 import { DataLayer } from '@stdlib/crypto';
 import { computeGroupPasswordValues } from 'src/code/crypto';
-import { groupContentKeyrings } from 'src/code/pages/computed/group-content-keyrings';
-import { groupNames } from 'src/code/pages/computed/group-names';
+import { groupContentKeyrings } from 'src/code/pages/computed/graph';
+import { groupNames } from 'src/code/pages/computed/graph';
 import type { Page } from 'src/code/pages/page/page';
 import { GROUP_CONTENT_KEYRING } from 'src/stores/pages';
 

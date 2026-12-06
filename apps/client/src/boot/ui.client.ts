@@ -1,23 +1,25 @@
+import { appStorages } from 'src/code/app-storages';
+
 import { defineBoot } from '#q-app/wrappers';
 
 export default defineBoot(({ store }) => {
-  if (internals.localStorage.getItem('leftSidebarExpanded') != null) {
+  if (appStorages.local.getItem('leftSidebarExpanded') != null) {
     uiStore(store).leftSidebarExpanded =
-      internals.localStorage.getItem('leftSidebarExpanded') === 'true';
+      appStorages.local.getItem('leftSidebarExpanded') === 'true';
   } else {
     uiStore(store).leftSidebarExpanded = window.innerWidth > 1000;
   }
 
-  if (internals.localStorage.getItem('rightSidebarExpanded') != null) {
+  if (appStorages.local.getItem('rightSidebarExpanded') != null) {
     uiStore(store).rightSidebarExpanded =
-      internals.localStorage.getItem('rightSidebarExpanded') === 'true';
+      appStorages.local.getItem('rightSidebarExpanded') === 'true';
   } else {
     uiStore(store).rightSidebarExpanded = window.innerWidth > 1000;
   }
 
-  if (internals.localStorage.getItem('leftSidebarWidth') != null) {
+  if (appStorages.local.getItem('leftSidebarWidth') != null) {
     uiStore(store).leftSidebarWidth = parseInt(
-      internals.localStorage.getItem('leftSidebarWidth') as string,
+      appStorages.local.getItem('leftSidebarWidth') as string,
     );
   }
 
@@ -27,7 +29,6 @@ export default defineBoot(({ store }) => {
     'recentPagesExpanded',
     'selectedPagesExpanded',
   ] as const) {
-    uiStore(store)[section] =
-      internals.localStorage.getItem(section) !== 'false';
+    uiStore(store)[section] = appStorages.local.getItem(section) !== 'false';
   }
 });

@@ -1,6 +1,9 @@
 import { bytesToText, textToBytes } from '@stdlib/misc';
 import { createSmartComputed } from '@stdlib/vue';
 import { once } from 'lodash';
+import { clientServices } from 'src/code/services';
+
+const services = clientServices();
 
 /**
  * The user's default display name for groups. Empty until the user first
@@ -10,7 +13,7 @@ export const selfUserName = once(() =>
   createSmartComputed({
     initialValue: '',
     get: async () => {
-      const userEncryptedName = await internals.realtime.globalCtx.hgetAsync(
+      const userEncryptedName = await services.realtime.globalCtx.hgetAsync(
         'user',
         authStore().userId,
         'encrypted-name',
@@ -23,7 +26,7 @@ export const selfUserName = once(() =>
       }
 
       return bytesToText(
-        internals.symmetricKeyring.decrypt(userEncryptedName, {
+        services.symmetricKeyring.decrypt(userEncryptedName, {
           padding: true,
           associatedData: {
             context: 'UserName',
@@ -34,11 +37,11 @@ export const selfUserName = once(() =>
     },
 
     set: (value) => {
-      internals.realtime.hset(
+      services.realtime.hset(
         'user',
         authStore().userId,
         'encrypted-name',
-        internals.symmetricKeyring.encrypt(textToBytes(value), {
+        services.symmetricKeyring.encrypt(textToBytes(value), {
           padding: true,
           associatedData: {
             context: 'UserName',
@@ -58,7 +61,7 @@ export const selfUserEmail = once(() =>
   createSmartComputed({
     initialValue: '',
     get: async () =>
-      (await internals.realtime.globalCtx.hgetAsync(
+      (await services.realtime.globalCtx.hgetAsync(
         'user',
         authStore().userId,
         'email',

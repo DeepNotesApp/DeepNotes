@@ -124,6 +124,7 @@
 
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
 import { handleError } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
@@ -154,7 +155,7 @@ onMounted(async () => {
   try {
     groupIds.value = await trpcClient.users.pages.getGroupIds.query();
 
-    await watchUntilTrue(() => !internals.realtime.loading);
+    await watchUntilTrue(() => !appRuntime.realtime.loading);
 
     mounted.value = true;
   } catch (error: any) {

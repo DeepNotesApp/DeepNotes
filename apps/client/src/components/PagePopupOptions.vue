@@ -14,10 +14,10 @@
     >
       <q-list>
         <q-item
-          v-if="internals.pages.react.recentPageIds.includes(pageId)"
+          v-if="appRuntime.pages.react.recentPageIds.includes(pageId)"
           clickable
           v-ripple
-          @click="removeRecentPages([pageId])"
+          @click="removeRecentPages(appRuntime.pages, [pageId])"
         >
           <q-item-section avatar>
             <q-icon name="mdi-trash-can" />
@@ -94,6 +94,7 @@
 
 <script setup lang="ts">
 import type { QMenuProps } from 'quasar';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { addFavoritePages } from 'src/code/areas/api-interface/users/add-favorite-pages';
 import { removeFavoritePages } from 'src/code/areas/api-interface/users/remove-favorite-pages';
 import { removeRecentPages } from 'src/code/areas/api-interface/users/remove-recent-pages';
@@ -114,7 +115,7 @@ const pageFavorited = ref(false);
 const pageSelected = ref(false);
 
 function beforeShow() {
-  pageFavorited.value = internals.pages.react.favoritePageIds.includes(
+  pageFavorited.value = appRuntime.pages.react.favoritePageIds.includes(
     props.pageId,
   );
   pageSelected.value = pageSelectionStore().selectedPages.has(props.pageId);

@@ -32,11 +32,12 @@
 
 <script setup lang="ts">
 import { listenPointerEvents } from '@stdlib/misc';
+import { appRuntime } from 'src/code/app-runtime-state';
 
 const $q = useQuasar();
 
 function onPointerDown(event: PointerEvent) {
-  internals.mobileAltKey = true;
+  appRuntime.mobileAltKey = true;
 
   listenPointerEvents(event, {
     up: onPointerUp,
@@ -44,6 +45,6 @@ function onPointerDown(event: PointerEvent) {
 }
 
 function onPointerUp() {
-  internals.mobileAltKey = false;
+  appRuntime.mobileAltKey = false;
 }
 </script>

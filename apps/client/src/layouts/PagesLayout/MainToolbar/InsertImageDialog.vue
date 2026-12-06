@@ -84,11 +84,12 @@
 
 <script setup lang="ts">
 import { maxUrlLength } from '@stdlib/misc';
+import { appRuntime } from 'src/code/app-runtime-state';
 import type { Ref } from 'vue';
 
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 
-const page = computed(() => internals.pages.react.page);
+const page = computed(() => appRuntime.pages.react.page);
 
 const fileType = ref('local');
 

@@ -26,7 +26,7 @@
           :page-id="backlinkPageId"
           prefer="absolute"
           @click="
-            internals.pages.goToPage(backlinkPageId, { fromParent: true })
+            appRuntime.pages.goToPage(backlinkPageId, { fromParent: true })
           "
           style="padding-right: 8px"
         >
@@ -57,6 +57,7 @@
 </template>
 
 <script setup lang="ts">
+import { appRuntime } from 'src/code/app-runtime-state';
 import type { Page } from 'src/code/pages/page/page';
 import { handleError } from 'src/code/utils/misc';
 import type { Ref } from 'vue';

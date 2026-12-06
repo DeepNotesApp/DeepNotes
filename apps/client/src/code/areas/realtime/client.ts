@@ -12,6 +12,8 @@ import * as decoding from 'lib0/decoding';
 import * as encoding from 'lib0/encoding';
 import { once, throttle } from 'lodash';
 import { pack, unpack } from 'msgpackr';
+import { appRuntime } from 'src/code/app-runtime-state';
+import { userSession } from 'src/code/user-session';
 
 import { getNotificationInfo } from '../../pages/notifications/notifications';
 import { RealtimeContext } from './context';
@@ -92,7 +94,7 @@ export const RealtimeClient = once(
         if (params?.subscribe) {
           return await (params.ctx ?? this.globalCtx).mhgetCoalesceAsync(items);
         } else {
-          internals.realtime.markAsDependencies(
+          appRuntime.realtime.markAsDependencies(
             items.map((item) => getFullKey(...item)),
           );
 
@@ -430,7 +432,7 @@ export const RealtimeClient = once(
         pagesStore().notifications.items.unshift(notifObj);
 
         const symmetricKey = wrapSymmetricKey(
-          internals.keyPair.decrypt(notifObj.encryptedSymmetricKey),
+          userSession.keyPair.decrypt(notifObj.encryptedSymmetricKey),
         );
 
         const notifContent = unpack(

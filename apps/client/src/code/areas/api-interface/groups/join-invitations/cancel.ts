@@ -2,9 +2,9 @@ import type {
   cancelProcedureStep1,
   cancelProcedureStep2,
 } from '@deepnotes/app-server/src/websocket/groups/join-invitations/cancel';
-import { groupInvitationNames } from 'src/code/pages/computed/group-invitation-names';
-import { groupMemberNames } from 'src/code/pages/computed/group-member-names';
-import { groupNames } from 'src/code/pages/computed/group-names';
+import { groupInvitationNames } from 'src/code/pages/computed/graph';
+import { groupMemberNames } from 'src/code/pages/computed/graph';
+import { groupNames } from 'src/code/pages/computed/graph';
 import { createNotifications } from 'src/code/pages/notifications/create-notifications';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
 

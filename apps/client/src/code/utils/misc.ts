@@ -41,10 +41,10 @@ export function handleError(error: any, logger = mainLogger) {
   logger.error(error);
 }
 
-export function shouldRememberSession() {
+export function shouldRememberSession(local: Pick<Storage, 'getItem'>) {
   return (
-    internals.localStorage.getItem('rememberSession') === 'true' &&
-    internals.localStorage.getItem('demo') !== 'true'
+    local.getItem('rememberSession') === 'true' &&
+    local.getItem('demo') !== 'true'
   );
 }
 

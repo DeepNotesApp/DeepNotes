@@ -42,7 +42,7 @@
       />
 
       <DeepBtn
-        v-if="internals.pages.react.favoritePageIds.includes(page.id)"
+        v-if="appRuntime.pages.react.favoritePageIds.includes(page.id)"
         label="Remove from favorites"
         icon="mdi-star"
         color="primary"
@@ -112,13 +112,14 @@
 <script setup lang="ts">
 import { maxPageTitleLength } from '@deeplib/misc';
 import { setClipboardText } from '@stdlib/misc';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { deletePage } from 'src/code/areas/api-interface/pages/deletion/delete';
 import { deletePagePermanently } from 'src/code/areas/api-interface/pages/deletion/delete-permanently';
 import { movePage } from 'src/code/areas/api-interface/pages/move';
 import { addFavoritePages } from 'src/code/areas/api-interface/users/add-favorite-pages';
 import { removeFavoritePages } from 'src/code/areas/api-interface/users/remove-favorite-pages';
-import { pageAbsoluteTitles } from 'src/code/pages/computed/page-absolute-titles';
-import { pageRelativeTitles } from 'src/code/pages/computed/page-relative-titles';
+import { pageAbsoluteTitles } from 'src/code/pages/computed/graph';
+import { pageRelativeTitles } from 'src/code/pages/computed/graph';
 import type { Page } from 'src/code/pages/page/page';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import DeletionDialog from 'src/components/DeletionDialog.vue';

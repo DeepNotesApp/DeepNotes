@@ -4,6 +4,12 @@
 //   pnpm run lint:types  adds the rules that need types (floating promises...)
 const typeAware = process.env.ESLINT_TYPES === '1';
 
+const serverPattern = {
+  group: ['@deepnotes/app-server', '@deepnotes/app-server/*'],
+  allowTypeImports: true,
+  message: 'Use `import type`: server code must not reach the client.',
+};
+
 module.exports = {
   // https://eslint.org/docs/user-guide/configuring#configuration-cascading-and-hierarchy
   // This option interrupts the configuration hierarchy at this file
@@ -87,16 +93,40 @@ module.exports = {
 
   overrides: [
     {
-      // The page and note core gets what it needs from its Pages (app.env),
-      // so it runs in a spec without the app around it
-      files: ['src/code/pages/page/**/*.ts'],
+      // Logic never reaches for the app's global state (appRuntime,
+      // userSession, appStorages). It takes what it needs: the page code from
+      // its Pages (app.env), data code `services` (src/code/services.ts), the
+      // rest as arguments. Only components, boot files and the code that
+      // creates that state may import it.
+      files: [
+        'src/code/pages/page/**/*.ts',
+        'src/code/pages/computed/**/*.ts',
+        'src/code/pages/composables/**/*.ts',
+        'src/code/pages/pages.ts',
+        'src/code/pages/notifications/create-notifications.ts',
+        'src/code/areas/api-interface/**/*.ts',
+        'src/code/areas/tiptap/utils.ts',
+        'src/code/self-user-name.ts',
+        'src/code/crypto.ts',
+        'src/code/utils/**/*.ts',
+      ],
       rules: {
-        'no-restricted-globals': [
+        '@typescript-eslint/no-restricted-imports': [
           'error',
           {
-            name: 'internals',
-            message:
-              'Use the page: this.page.app (and app.env, see pages/pages-env.ts).',
+            patterns: [
+              serverPattern,
+              {
+                group: [
+                  'src/code/app-runtime-state',
+                  'src/code/user-session',
+                  'src/code/app-storages',
+                ],
+                allowTypeImports: true,
+                message:
+                  'Take it as an argument: `app.env` (page code), `services: ClientServices` (src/code/services.ts).',
+              },
+            ],
           },
         ],
       },
@@ -110,13 +140,7 @@ module.exports = {
     '@typescript-eslint/no-restricted-imports': [
       'error',
       {
-        patterns: [
-          {
-            group: ['@deepnotes/app-server', '@deepnotes/app-server/*'],
-            allowTypeImports: true,
-            message: 'Use `import type`: server code must not reach the client.',
-          },
-        ],
+        patterns: [serverPattern],
       },
     ],
 

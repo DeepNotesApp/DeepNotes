@@ -7,13 +7,16 @@ import {
   generateGroupValues,
   unlockGroupContentKeyring,
 } from 'src/code/crypto';
-import { groupContentKeyrings } from 'src/code/pages/computed/group-content-keyrings';
+import { groupContentKeyrings } from 'src/code/pages/computed/graph';
 import {
   assertGroupDisplayName,
   rememberSelfUserName,
 } from 'src/code/self-user-name';
+import { clientServices } from 'src/code/services';
 import { asyncDialog } from 'src/code/utils/misc';
 import { zxcvbn } from 'src/code/utils/zxcvbn';
+
+const services = clientServices();
 
 export async function createPage(input: {
   parentPageId: string;
@@ -65,7 +68,7 @@ export async function createPage(input: {
     }
 
     const groupValues = await generateGroupValues({
-      userKeyPair: internals.keyPair,
+      userKeyPair: services.keyPair,
       isPublic: input.createGroup.groupIsPublic,
       password:
         input.createGroup.groupPassword != null
@@ -104,7 +107,7 @@ export async function createPage(input: {
       groupEncryptedPrivateKeyring:
         groupValues.encryptedPrivateKeyring.wrappedValue,
 
-      groupOwnerEncryptedName: internals.keyPair.encrypt(
+      groupOwnerEncryptedName: services.keyPair.encrypt(
         textToBytes(input.createGroup.groupMemberName),
         groupValues.keyPair.publicKey,
         { padding: true },

@@ -1,9 +1,10 @@
 import { useEventListener } from '@vueuse/core';
 import { imageResizing } from 'src/code/areas/tiptap/image-resize/NodeView.vue';
 import { youtubeResizing } from 'src/code/areas/tiptap/youtube-video/NodeView.vue';
+import type { Pages } from 'src/code/pages/pages';
 import { handleError, isCtrlDown } from 'src/code/utils/misc';
 
-export function usePageNavigationInterception() {
+export function usePageNavigationInterception(pages: Pages) {
   useEventListener('click', async (event) => {
     try {
       const target = event.target as HTMLElement;
@@ -34,7 +35,7 @@ export function usePageNavigationInterception() {
 
       if (
         event.altKey ||
-        internals.mobileAltKey ||
+        pages.env.isMobileAltKeyDown() ||
         target.isContentEditable ||
         imageResizing.active ||
         youtubeResizing.active
@@ -81,12 +82,12 @@ export function usePageNavigationInterception() {
       const elemId = matches[2];
 
       if (href.includes('/groups/')) {
-        await internals.pages.goToGroup(id, {
+        await pages.goToGroup(id, {
           fromParent: true,
           openInNewTab: isCtrlDown(event),
         });
       } else {
-        await internals.pages.goToPage(id, {
+        await pages.goToPage(id, {
           fromParent: true,
           openInNewTab: isCtrlDown(event),
           elemId,

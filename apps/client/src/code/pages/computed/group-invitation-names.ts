@@ -1,13 +1,16 @@
 import { bytesToText, splitStr } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
-import { once } from 'lodash';
+import type { ClientServices } from 'src/code/services';
 
-import { groupPrivateKeyrings } from './group-private-keyrings';
+import type { createGroupPrivateKeyrings } from './group-private-keyrings';
 
 const _getLogger = mainLogger.sub('groupMemberNames.get');
 const _setLogger = mainLogger.sub('groupMemberNames.set');
 
-export const groupInvitationNames = once(() =>
+export const createGroupInvitationNames = (
+  services: ClientServices,
+  deps: { groupPrivateKeyrings: ReturnType<typeof createGroupPrivateKeyrings> },
+) =>
   createSmartComputedDict<
     string,
     {
@@ -24,12 +27,12 @@ export const groupInvitationNames = once(() =>
 
       const [groupId, userId] = splitStr(key, ':', 2);
 
-      const isSelf = userId === authStore().userId;
+      const isSelf = userId === services.userId;
 
       const [groupPrivateKeyring, encryptedName] = await Promise.all([
-        groupPrivateKeyrings()(groupId).getAsync(),
+        deps.groupPrivateKeyrings(groupId).getAsync(),
 
-        internals.realtime.globalCtx.hgetAsync(
+        services.realtime.globalCtx.hgetAsync(
           'group-join-invitation',
           key,
           isSelf ? 'encrypted-name-for-user' : 'encrypted-name',
@@ -53,7 +56,7 @@ export const groupInvitationNames = once(() =>
 
         if (isSelf) {
           result = bytesToText(
-            internals.keyPair.decrypt(encryptedName, { padding: true }),
+            services.keyPair.decrypt(encryptedName, { padding: true }),
           );
         } else {
           if (groupPrivateKeyring == null) {
@@ -78,5 +81,4 @@ export const groupInvitationNames = once(() =>
     },
 
     initialValue: { text: '[Unknown user]', status: 'unknown' },
-  }),
-);
+  });

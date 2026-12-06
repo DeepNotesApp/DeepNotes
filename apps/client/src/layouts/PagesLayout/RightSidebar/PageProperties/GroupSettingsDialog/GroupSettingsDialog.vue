@@ -56,7 +56,7 @@
 
           <template
             v-if="
-              groupId !== internals.personalGroupId &&
+              groupId !== userSession.personalGroupId &&
               rolesMap()[
                 realtimeCtx.hget(
                   'group-member',
@@ -130,7 +130,7 @@
 
             <template
               v-if="
-                groupId !== internals.personalGroupId &&
+                groupId !== userSession.personalGroupId &&
                 rolesMap()[
                   realtimeCtx.hget(
                     'group-member',
@@ -217,7 +217,9 @@
 import { rolesMap } from '@deeplib/misc';
 import { sleep } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
+import { userSession } from 'src/code/user-session';
 import { handleError } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
 
@@ -257,7 +259,7 @@ onMounted(async () => {
   try {
     if (
       pagesStore().groups[props.groupId] == null &&
-      props.groupId !== internals.personalGroupId &&
+      props.groupId !== userSession.personalGroupId &&
       authStore().loggedIn
     ) {
       const groupUserIds = await trpcClient.groups.getUserIds.query({
@@ -271,7 +273,7 @@ onMounted(async () => {
 
     await sleep();
 
-    await watchUntilTrue(() => !internals.realtime.loading);
+    await watchUntilTrue(() => !appRuntime.realtime.loading);
 
     loading.value = false;
   } catch (error) {

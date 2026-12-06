@@ -1,11 +1,12 @@
 import { objEntries } from '@stdlib/misc';
+import { appStorages } from 'src/code/app-storages';
 
 import { defineBoot } from '#q-app/wrappers';
 
 export default defineBoot(async () => {
-  const originalSetItem = internals.sessionStorage.setItem;
-  const originalRemoveItem = internals.sessionStorage.removeItem;
-  const originalClear = internals.sessionStorage.clear;
+  const originalSetItem = appStorages.session.setItem;
+  const originalRemoveItem = appStorages.session.removeItem;
+  const originalClear = appStorages.session.clear;
 
   window.addEventListener('storage', function (event) {
     if (event.oldValue != null) {
@@ -13,57 +14,57 @@ export default defineBoot(async () => {
     }
 
     if (event.key === 'requestSessionStorage') {
-      internals.localStorage.setItem(
+      appStorages.local.setItem(
         'initSessionStorage',
-        JSON.stringify(internals.sessionStorage),
+        JSON.stringify(appStorages.session),
       );
-      internals.localStorage.removeItem('initSessionStorage');
+      appStorages.local.removeItem('initSessionStorage');
     } else if (
       event.key === 'initSessionStorage' &&
-      internals.sessionStorage.length === 0
+      appStorages.session.length === 0
     ) {
       const data = JSON.parse(event.newValue ?? '{}');
 
       for (const [key, value] of objEntries(data)) {
-        originalSetItem.call(internals.sessionStorage, key, value);
+        originalSetItem.call(appStorages.session, key, value);
       }
     } else if (event.key === 'updateSessionStorage') {
       const data = JSON.parse(event.newValue ?? '{}');
 
-      originalSetItem.call(internals.sessionStorage, data.key, data.value);
+      originalSetItem.call(appStorages.session, data.key, data.value);
     } else if (event.key === 'removeSessionStorage') {
-      originalRemoveItem.call(internals.sessionStorage, event.newValue ?? '');
+      originalRemoveItem.call(appStorages.session, event.newValue ?? '');
     } else if (event.key === 'clearSessionStorage') {
-      originalClear.call(internals.sessionStorage);
+      originalClear.call(appStorages.session);
     }
   });
 
-  if (internals.sessionStorage.length === 0) {
-    internals.localStorage.setItem('requestSessionStorage', '');
-    internals.localStorage.removeItem('requestSessionStorage');
+  if (appStorages.session.length === 0) {
+    appStorages.local.setItem('requestSessionStorage', '');
+    appStorages.local.removeItem('requestSessionStorage');
   }
 
-  internals.sessionStorage.setItem = (key, value) => {
-    originalSetItem.call(internals.sessionStorage, key, value);
+  appStorages.session.setItem = (key, value) => {
+    originalSetItem.call(appStorages.session, key, value);
 
-    internals.localStorage.setItem(
+    appStorages.local.setItem(
       'updateSessionStorage',
       JSON.stringify({ key, value }),
     );
-    internals.localStorage.removeItem('updateSessionStorage');
+    appStorages.local.removeItem('updateSessionStorage');
   };
 
-  internals.sessionStorage.removeItem = (key) => {
-    originalRemoveItem.call(internals.sessionStorage, key);
+  appStorages.session.removeItem = (key) => {
+    originalRemoveItem.call(appStorages.session, key);
 
-    internals.localStorage.setItem('removeSessionStorage', key);
-    internals.localStorage.removeItem('removeSessionStorage');
+    appStorages.local.setItem('removeSessionStorage', key);
+    appStorages.local.removeItem('removeSessionStorage');
   };
 
-  internals.sessionStorage.clear = () => {
-    originalClear.call(internals.sessionStorage);
+  appStorages.session.clear = () => {
+    originalClear.call(appStorages.session);
 
-    internals.localStorage.setItem('clearSessionStorage', '');
-    internals.localStorage.removeItem('clearSessionStorage');
+    appStorages.local.setItem('clearSessionStorage', '');
+    appStorages.local.removeItem('clearSessionStorage');
   };
 });

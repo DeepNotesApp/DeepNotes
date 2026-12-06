@@ -95,7 +95,7 @@ export default defineConfig((ctx) => {
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
     boot: [
-      { path: 'internals.universal' },
+      { path: 'app-state.universal' },
       { path: 'helpers.universal' },
       { path: 'sodium.universal' },
       { path: 'i18n.universal' },
@@ -200,8 +200,6 @@ export default defineConfig((ctx) => {
               'src/boot/logger.client': ['mainLogger'],
 
               'src/code/trpc': ['trpcClient'],
-
-              'src/code/internals': ['internals'],
 
               'src/code/stores': [
                 'appStore',

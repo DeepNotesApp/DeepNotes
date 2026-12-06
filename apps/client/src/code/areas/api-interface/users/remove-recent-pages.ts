@@ -1,20 +1,23 @@
 import { pull } from 'lodash';
+import type { Pages } from 'src/code/pages/pages';
+import { clientServices } from 'src/code/services';
 import { handleError } from 'src/code/utils/misc';
 
-export async function removeRecentPages(pageIds: string[]) {
+const services = clientServices();
+
+export async function removeRecentPages(pages: Pages, pageIds: string[]) {
   try {
     await trpcClient.users.pages.removeRecentPages.mutate({
       pageIds: pageIds,
     });
 
-    internals.pages.recentPageIdsKeepOverride = true;
-    internals.pages.react.recentPageIdsOverride =
-      internals.pages.react.recentPageIds
-        .filter((pageId) =>
-          internals.realtime.globalCtx.hget('page', pageId, 'exists'),
-        )
-        .slice();
-    pull(internals.pages.react.recentPageIdsOverride, ...pageIds);
+    pages.recentPageIdsKeepOverride = true;
+    pages.react.recentPageIdsOverride = pages.react.recentPageIds
+      .filter((pageId) =>
+        services.realtime.globalCtx.hget('page', pageId, 'exists'),
+      )
+      .slice();
+    pull(pages.react.recentPageIdsOverride, ...pageIds);
   } catch (error) {
     handleError(error);
   }

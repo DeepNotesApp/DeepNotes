@@ -128,6 +128,8 @@ export function createFakePage() {
   const app = {
     react: { page },
     env: {
+      // Page logic that needs the session fails loudly here
+      services: {} as any,
       tiptap: () => ({ schema }),
       isGroupPublic: () => true,
       isMobileAltKeyDown: () => false,

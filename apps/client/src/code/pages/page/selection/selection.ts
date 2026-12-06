@@ -239,7 +239,9 @@ export class PageSelection {
         ),
       )
     ) {
-      this.format((chain, editor) => unsetNode(editor, chain, name, attribs));
+      this.format((chain, editor) =>
+        unsetNode(this.page.app.env.tiptap(), editor, chain, name, attribs),
+      );
     } else {
       this.format((chain) => chain.setNode(name, attribs));
     }

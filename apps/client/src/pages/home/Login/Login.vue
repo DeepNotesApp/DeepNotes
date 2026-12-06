@@ -20,6 +20,8 @@
 </template>
 
 <script setup lang="ts">
+import { appStorages } from 'src/code/app-storages';
+
 import Authenticator from './Authenticator.vue';
 import Recovery from './Recovery.vue';
 import Standard from './Standard.vue';
@@ -41,6 +43,6 @@ const rememberSession = ref(false);
 provide('rememberSession', rememberSession);
 
 onMounted(() => {
-  email.value = internals.localStorage.getItem('email') ?? '';
+  email.value = appStorages.local.getItem('email') ?? '';
 });
 </script>

@@ -11,8 +11,11 @@ import {
 import { objEntries, objFromEntries } from '@stdlib/misc';
 import sodium from 'libsodium-wrappers-sumo';
 import { computeGroupPasswordValues } from 'src/code/crypto';
+import { clientServices } from 'src/code/services';
 import { asyncDialog } from 'src/code/utils/misc';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
+
+const services = clientServices();
 
 export async function rotateGroupKeys(input: { groupId: string }) {
   const { promise } = createWebsocketRequest({
@@ -65,10 +68,10 @@ export async function processGroupKeyRotationValues(
       ? createSymmetricKeyring(input.groupAccessKeyring)
       : createSymmetricKeyring(
           input.groupEncryptedAccessKeyring!,
-        ).unwrapAsymmetric(internals.keyPair.privateKey);
+        ).unwrapAsymmetric(services.keyPair.privateKey);
   const oldGroupInternalKeyring = createSymmetricKeyring(
     input.groupEncryptedInternalKeyring,
-  ).unwrapAsymmetric(internals.keyPair.privateKey);
+  ).unwrapAsymmetric(services.keyPair.privateKey);
 
   const oldGroupPublicKeyring = createKeyring(input.groupPublicKeyring);
   const oldGroupPrivateKeyring = createPrivateKeyring(
@@ -202,13 +205,13 @@ export async function processGroupKeyRotationValues(
           ...(!input.groupIsPublic
             ? {
                 encryptedAccessKeyring: newGroupAccessKeyring.wrapAsymmetric(
-                  internals.keyPair,
+                  services.keyPair,
                   createKeyring(groupMember.publicKeyring),
                 ).wrappedValue,
               }
             : {}),
           encryptedInternalKeyring: newGroupInternalKeyring.wrapAsymmetric(
-            internals.keyPair,
+            services.keyPair,
             createKeyring(groupMember.publicKeyring),
           ).wrappedValue,
 
@@ -234,13 +237,13 @@ export async function processGroupKeyRotationValues(
             ...(!input.groupIsPublic
               ? {
                   encryptedAccessKeyring: newGroupAccessKeyring.wrapAsymmetric(
-                    internals.keyPair,
+                    services.keyPair,
                     createKeyring(groupJoinInvitation.publicKeyring),
                   ).wrappedValue,
                 }
               : {}),
             encryptedInternalKeyring: newGroupInternalKeyring.wrapAsymmetric(
-              internals.keyPair,
+              services.keyPair,
               createKeyring(groupJoinInvitation.publicKeyring),
             ).wrappedValue,
 

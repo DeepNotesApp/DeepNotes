@@ -39,11 +39,12 @@
 </template>
 
 <script setup lang="ts">
+import { appRuntime } from 'src/code/app-runtime-state';
 import { getNameInitials } from 'src/code/utils/misc';
 
 const $q = useQuasar();
 
-const page = computed(() => internals.pages.react.page);
+const page = computed(() => appRuntime.pages.react.page);
 </script>
 
 <style scoped>

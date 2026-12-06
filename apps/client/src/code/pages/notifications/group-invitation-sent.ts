@@ -1,3 +1,4 @@
+import { appRuntime } from 'src/code/app-runtime-state';
 import { rejectJoinInvitation } from 'src/code/areas/api-interface/groups/join-invitations/reject';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import AcceptInvitationDialog from 'src/layouts/PagesLayout/MainContent/DisplayPage/DisplayScreens/AcceptInvitationDialog.vue';
@@ -28,7 +29,7 @@ export async function getGroupInvitationSentNotificationInfo({
 
           color: 'primary',
 
-          handler: () => internals.pages.goToGroup(groupId),
+          handler: () => appRuntime.pages.goToGroup(groupId),
         },
 
         {
@@ -70,13 +71,13 @@ export async function getGroupInvitationSentNotificationInfo({
                 },
               })
               .onOk(async () => {
-                const mainPageId = await internals.realtime.hget(
+                const mainPageId = await appRuntime.realtime.hget(
                   'group',
                   groupId,
                   'main-page-id',
                 );
 
-                await internals.pages.goToPage(mainPageId, {
+                await appRuntime.pages.goToPage(mainPageId, {
                   fromParent: true,
                 });
               }),

@@ -25,6 +25,7 @@
 
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
+import { appRuntime } from 'src/code/app-runtime-state';
 
 import SettingsSection from '../SettingsSection.vue';
 import ChangePassword from './ChangePassword.vue';
@@ -38,7 +39,7 @@ useMeta(() => ({
 const loading = ref(true);
 
 onMounted(async () => {
-  await watchUntilTrue(() => !internals.realtime.globalCtx.loading);
+  await watchUntilTrue(() => !appRuntime.realtime.globalCtx.loading);
 
   loading.value = false;
 });

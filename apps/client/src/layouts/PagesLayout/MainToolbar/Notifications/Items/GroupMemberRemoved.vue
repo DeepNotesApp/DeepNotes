@@ -14,6 +14,7 @@ import { createSmartComputed } from '@stdlib/vue';
 import { unpack } from 'msgpackr';
 import type { QMenu } from 'quasar';
 import { getGroupMemberRemovedNotificationInfo } from 'src/code/pages/notifications/group-member-removed';
+import { userSession } from 'src/code/user-session';
 import type { Ref } from 'vue';
 
 import NotificationItem from '../NotificationItem.vue';
@@ -24,7 +25,7 @@ const props = defineProps<{
 
 const notificationContent = computed(() => {
   const symmetricKey = wrapSymmetricKey(
-    internals.keyPair.decrypt(props.notification.encryptedSymmetricKey),
+    userSession.keyPair.decrypt(props.notification.encryptedSymmetricKey),
   );
 
   return unpack(

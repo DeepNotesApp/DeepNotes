@@ -27,6 +27,7 @@
 </template>
 
 <script setup lang="ts">
+import { appRuntime } from 'src/code/app-runtime-state';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 
@@ -37,7 +38,7 @@ import SidebarSection from './SidebarSection.vue';
 const realtimeCtx = useRealtimeContext();
 
 const favoritePageIds = computed(() =>
-  internals.pages.react.favoritePageIds.filter((pageId) =>
+  appRuntime.pages.react.favoritePageIds.filter((pageId) =>
     realtimeCtx.hget('page', pageId, 'exists'),
   ),
 );
@@ -56,8 +57,8 @@ async function clearFavoritePages() {
 
     await trpcClient.users.pages.clearFavoritePages.mutate();
 
-    internals.pages.favoritePageIdsKeepOverride = true;
-    internals.pages.react.favoritePageIdsOverride = [];
+    appRuntime.pages.favoritePageIdsKeepOverride = true;
+    appRuntime.pages.react.favoritePageIdsOverride = [];
   } catch (error) {
     handleError(error);
   }

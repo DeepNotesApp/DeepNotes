@@ -3,13 +3,13 @@ import type {
   finishProcedureStep2,
 } from '@deepnotes/app-server/src/websocket/users/account/email-change/finish';
 import { createPrivateKeyring, createSymmetricKeyring } from '@stdlib/crypto';
-import { deriveUserValues } from 'src/code/crypto';
+import { deriveDeviceUserValues } from 'src/code/areas/auth/derive-user-values';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
 
 export async function changeEmail(input: {
   newEmail: string;
   password: string;
-  oldDerivedUserValues: Awaited<ReturnType<typeof deriveUserValues>>;
+  oldDerivedUserValues: Awaited<ReturnType<typeof deriveDeviceUserValues>>;
   emailVerificationCode: string;
 }) {
   const { promise } = createWebsocketRequest({
@@ -32,7 +32,7 @@ export async function changeEmail(input: {
   async function step2(
     input_: (typeof finishProcedureStep1)['_def']['_output_out'],
   ): Promise<(typeof finishProcedureStep2)['_def']['_input_in']> {
-    const newDerivedUserValues = await deriveUserValues({
+    const newDerivedUserValues = await deriveDeviceUserValues({
       email: input.newEmail,
       password: input.password,
     });

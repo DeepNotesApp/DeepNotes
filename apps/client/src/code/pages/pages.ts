@@ -70,9 +70,9 @@ export class Pages {
           this.react.recentPageIdsOverride = undefined;
         }
 
-        const recentPageIds = internals.realtime.globalCtx.hget(
+        const recentPageIds = this.env.services.realtime.globalCtx.hget(
           'user',
-          authStore().userId,
+          this.env.services.userId,
           'recent-page-ids',
         );
 
@@ -86,9 +86,9 @@ export class Pages {
           this.react.favoritePageIdsOverride = undefined;
         }
 
-        const favoritePageIds = internals.realtime.globalCtx.hget(
+        const favoritePageIds = this.env.services.realtime.globalCtx.hget(
           'user',
-          authStore().userId,
+          this.env.services.userId,
           'favorite-page-ids',
         );
 
@@ -126,27 +126,27 @@ export class Pages {
     promises.push(
       (async () => {
         const [encryptedDefaultNote, encryptedDefaultArrow, isNewUser] =
-          await internals.realtime.hmget('user', authStore().userId, [
-            'encrypted-default-note',
-            'encrypted-default-arrow',
-            'new',
-          ]);
+          await this.env.services.realtime.hmget(
+            'user',
+            this.env.services.userId,
+            ['encrypted-default-note', 'encrypted-default-arrow', 'new'],
+          );
 
         this.defaultNote = unpack(
-          internals.symmetricKeyring.decrypt(encryptedDefaultNote, {
+          this.env.services.symmetricKeyring.decrypt(encryptedDefaultNote, {
             padding: true,
             associatedData: {
               context: 'UserDefaultNote',
-              userId: authStore().userId,
+              userId: this.env.services.userId,
             },
           }),
         );
         this.defaultArrow = unpack(
-          internals.symmetricKeyring.decrypt(encryptedDefaultArrow, {
+          this.env.services.symmetricKeyring.decrypt(encryptedDefaultArrow, {
             padding: true,
             associatedData: {
               context: 'UserDefaultArrow',
-              userId: authStore().userId,
+              userId: this.env.services.userId,
             },
           }),
         );
@@ -156,7 +156,12 @@ export class Pages {
         this.react.isNewUser = false;
 
         if (isNewUser) {
-          internals.realtime.hset('user', authStore().userId, 'new', false);
+          this.env.services.realtime.hset(
+            'user',
+            this.env.services.userId,
+            'new',
+            false,
+          );
         }
       })(),
     );
@@ -242,9 +247,9 @@ export class Pages {
 
     if (authStore().loggedIn) {
       this.react.pathPageIds = [
-        await internals.realtime.hget(
+        await this.env.services.realtime.hget(
           'group',
-          internals.personalGroupId,
+          this.env.services.personalGroupId,
           'main-page-id',
         ),
         pageId,
@@ -305,7 +310,7 @@ export class Pages {
             : elem.getHitboxElem();
 
         if (elemElem != null) {
-          scrollIntoView(elemElem, { centerCamera: true });
+          scrollIntoView(this, elemElem, { centerCamera: true });
         }
       }
     }

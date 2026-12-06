@@ -1,5 +1,5 @@
 import { DataLayer } from '@stdlib/crypto';
-import { groupAccessKeyrings } from 'src/code/pages/computed/group-access-keyrings';
+import { groupAccessKeyrings } from 'src/code/pages/computed/graph';
 
 export async function makeGroupPublic(input: { groupId: string }) {
   const accessKeyring = await groupAccessKeyrings()(input.groupId).getAsync();

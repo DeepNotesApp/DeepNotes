@@ -1,5 +1,6 @@
 import type { NodeName } from '@stdlib/misc';
 import type { ChainedCommands, Editor } from '@tiptap/vue-3';
+import type { tiptap } from 'src/boot/tiptap.client';
 
 export function isTiptapEditorEmpty(editor: Editor) {
   const html = editor.getHTML();
@@ -17,12 +18,13 @@ export function isTiptapEditorEmpty(editor: Editor) {
 }
 
 export function unsetNode(
+  tiptapApi: Pick<ReturnType<typeof tiptap>, 'isNodeActive'>,
   editor: Editor,
   chain: ChainedCommands,
   name: NodeName,
   attrs?: Record<string, unknown>,
 ) {
-  if (internals.tiptap().isNodeActive(editor.state, name, attrs)) {
+  if (tiptapApi.isNodeActive(editor.state, name, attrs)) {
     return chain.setNode('paragraph');
   }
 

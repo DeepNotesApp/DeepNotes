@@ -45,8 +45,8 @@
         <template #label>
           <TutorialTooltip
             v-if="
-              internals.pages.react.isNewUser &&
-              internals.pages.react.tutorialStep === 4
+              appRuntime.pages.react.isNewUser &&
+              appRuntime.pages.react.tutorialStep === 4
             "
             ref="newPageTooltip"
             pos="bottom"
@@ -88,16 +88,16 @@
                 selectedNote.react.collab.body.enabled = value;
               });
 
-              if (internals.pages.react.tutorialStep === 1) {
-                internals.pages.react.tutorialStep++;
+              if (appRuntime.pages.react.tutorialStep === 1) {
+                appRuntime.pages.react.tutorialStep++;
               }
             }
           "
         >
           <TutorialTooltip
             v-if="
-              internals.pages.react.isNewUser &&
-              internals.pages.react.tutorialStep === 1
+              appRuntime.pages.react.isNewUser &&
+              appRuntime.pages.react.tutorialStep === 1
             "
             ref="bodyTooltip"
             pos="bottom"
@@ -117,7 +117,7 @@
           style="flex: 1"
           @click="
             changeProp(null, (note) => {
-              internals
+              appRuntime
                 .tiptap()
                 .swapXmlFragments(
                   note.react.collab.head.value,
@@ -412,16 +412,16 @@
                 selectedNote.react.collab.collapsing.enabled = value;
               });
 
-              if (internals.pages.react.tutorialStep === 2) {
-                internals.pages.react.tutorialStep++;
+              if (appRuntime.pages.react.tutorialStep === 2) {
+                appRuntime.pages.react.tutorialStep++;
               }
             }
           "
         >
           <TutorialTooltip
             v-if="
-              internals.pages.react.isNewUser &&
-              internals.pages.react.tutorialStep === 2
+              appRuntime.pages.react.isNewUser &&
+              appRuntime.pages.react.tutorialStep === 2
             "
             ref="collapsibleTooltip"
             pos="bottom"
@@ -544,6 +544,7 @@
 <script setup lang="ts">
 import { setClipboardText } from '@stdlib/misc';
 import { useIntervalFn } from '@vueuse/core';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { createPageBacklink } from 'src/code/areas/api-interface/pages/backlinks/create';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
@@ -573,7 +574,7 @@ const bodyTooltip = ref<InstanceType<typeof TutorialTooltip>>();
 const collapsibleTooltip = ref<InstanceType<typeof TutorialTooltip>>();
 
 useIntervalFn(() => {
-  if (internals.pages.react.isNewUser) {
+  if (appRuntime.pages.react.isNewUser) {
     newPageTooltip.value?.updatePosition();
     bodyTooltip.value?.updatePosition();
     collapsibleTooltip.value?.updatePosition();

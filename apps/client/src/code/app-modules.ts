@@ -1,4 +1,6 @@
 import { initAppRuntime } from 'src/code/app-runtime';
+import { appRuntime } from 'src/code/app-runtime-state';
+import { appStorages } from 'src/code/app-storages';
 
 // The editor stack (tiptap, prosemirror, syncedstore: about 0.6 MB gzipped) and
 // the realtime connection are only needed once a page of the app is open, not
@@ -40,7 +42,7 @@ export function needsAppModules(path: string, loggedIn: boolean): boolean {
 export function isLoggedInHint(): boolean {
   return (
     Cookies.get('loggedIn') === 'true' ||
-    internals.storage.getItem('loggedIn') === 'true'
+    appStorages.current.getItem('loggedIn') === 'true'
   );
 }
 
@@ -57,7 +59,7 @@ export function loadAppModules(): Promise<unknown> {
   ]).then(() => {
     // Nothing sends realtime commands before this: a command sent while the
     // client was never connected would be dropped
-    internals.realtime.connect();
+    appRuntime.realtime.connect();
   });
 
   // A failed download (offline, a deploy replaced the files) must not poison

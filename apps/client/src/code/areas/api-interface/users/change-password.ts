@@ -3,8 +3,11 @@ import type {
   changePasswordProcedureStep2,
 } from '@deepnotes/app-server/src/websocket/users/account/change-password';
 import { createPrivateKeyring, createSymmetricKeyring } from '@stdlib/crypto';
-import { deriveUserValues } from 'src/code/crypto';
+import { deriveDeviceUserValues } from 'src/code/areas/auth/derive-user-values';
+import { clientServices } from 'src/code/services';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
+
+const services = clientServices();
 
 export async function changePassword(input: {
   oldPassword: string;
@@ -12,7 +15,7 @@ export async function changePassword(input: {
 }) {
   // Get user email
 
-  const email = await internals.realtime.hget(
+  const email = await services.realtime.hget(
     'user',
     authStore().userId,
     'email',
@@ -20,7 +23,7 @@ export async function changePassword(input: {
 
   // Compute derived keys
 
-  const oldDerivedUserValues = await deriveUserValues({
+  const oldDerivedUserValues = await deriveDeviceUserValues({
     email,
     password: input.oldPassword,
   });
@@ -43,7 +46,7 @@ export async function changePassword(input: {
   async function step2(
     input_: (typeof changePasswordProcedureStep1)['_def']['_output_out'],
   ): Promise<(typeof changePasswordProcedureStep2)['_def']['_input_in']> {
-    const newDerivedUserValues = await deriveUserValues({
+    const newDerivedUserValues = await deriveDeviceUserValues({
       email,
       password: input.newPassword,
     });

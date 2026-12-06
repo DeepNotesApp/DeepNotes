@@ -31,6 +31,7 @@
 <script setup lang="ts">
 import { rolesMap } from '@deeplib/misc';
 import { relativeTimeStr } from '@stdlib/misc';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { deletePagePermanently } from 'src/code/areas/api-interface/pages/deletion/delete-permanently';
 import { restorePageDeletion } from 'src/code/areas/api-interface/pages/deletion/restore';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
@@ -42,7 +43,7 @@ const page = inject<Page>('page')!;
 const permanentDate = ref<Date>();
 
 onMounted(async () => {
-  permanentDate.value = await internals.realtime.hget(
+  permanentDate.value = await appRuntime.realtime.hget(
     'page',
     page.id,
     'permanent-deletion-date',

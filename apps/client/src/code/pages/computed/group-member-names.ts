@@ -2,15 +2,18 @@ import { hget } from '@deeplib/data/src/universal';
 import { createKeyring } from '@stdlib/crypto';
 import { bytesToText, splitStr, textToBytes } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
-import { once } from 'lodash';
 import { selfUserEmail } from 'src/code/self-user-name';
+import type { ClientServices } from 'src/code/services';
 
-import { groupPrivateKeyrings } from './group-private-keyrings';
+import type { createGroupPrivateKeyrings } from './group-private-keyrings';
 
 const _getLogger = mainLogger.sub('groupMemberNames.get');
 const _setLogger = mainLogger.sub('groupMemberNames.set');
 
-export const groupMemberNames = once(() =>
+export const createGroupMemberNames = (
+  services: ClientServices,
+  deps: { groupPrivateKeyrings: ReturnType<typeof createGroupPrivateKeyrings> },
+) =>
   createSmartComputedDict<
     string,
     {
@@ -27,7 +30,7 @@ export const groupMemberNames = once(() =>
 
       const groupId = splitStr(key, ':', 2)[0];
 
-      if (groupId === internals.personalGroupId) {
+      if (groupId === services.personalGroupId) {
         // The personal group has no display names: identify by email.
         const userEmail = await selfUserEmail().getAsync();
 
@@ -35,9 +38,9 @@ export const groupMemberNames = once(() =>
       }
 
       const [privateKeyring, encryptedName] = await Promise.all([
-        groupPrivateKeyrings()(groupId).getAsync(),
+        deps.groupPrivateKeyrings(groupId).getAsync(),
 
-        internals.realtime.globalCtx.mhgetCoalesceAsync([
+        services.realtime.globalCtx.mhgetCoalesceAsync([
           hget('group-member', key, 'encrypted-name'),
           hget('group-join-invitation', key, 'encrypted-name'),
           hget('group-join-request', key, 'encrypted-name'),
@@ -86,7 +89,7 @@ export const groupMemberNames = once(() =>
       const groupId = splitStr(key, ':', 2)[0];
 
       const publicKeyring = createKeyring(
-        await internals.realtime.globalCtx.hgetAsync(
+        await services.realtime.globalCtx.hgetAsync(
           'group',
           groupId,
           'public-keyring',
@@ -99,13 +102,13 @@ export const groupMemberNames = once(() =>
         return;
       }
 
-      const encryptedName = internals.keyPair.encrypt(
+      const encryptedName = services.keyPair.encrypt(
         textToBytes(value),
         publicKeyring,
         { padding: true },
       );
 
-      internals.realtime.hset(
+      services.realtime.hset(
         'group-member',
         key,
         'encrypted-name',
@@ -116,5 +119,4 @@ export const groupMemberNames = once(() =>
     },
 
     initialValue: { text: '[Unknown user]', status: 'unknown' },
-  }),
-);
+  });

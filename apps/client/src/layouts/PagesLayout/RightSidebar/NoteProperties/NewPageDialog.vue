@@ -136,9 +136,10 @@ import {
   rolesMap,
 } from '@deeplib/misc';
 import { BREAKPOINT_MD_MIN, sleep } from '@stdlib/misc';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { createPage } from 'src/code/areas/api-interface/pages/create';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
-import { groupNames } from 'src/code/pages/computed/group-names';
+import { groupNames } from 'src/code/pages/computed/graph';
 import { selfUserName } from 'src/code/self-user-name';
 import { handleError } from 'src/code/utils/misc';
 import type { ComponentPublicInstance, Ref } from 'vue';
@@ -149,7 +150,7 @@ const props = defineProps<{
   initialPageTitle: string;
 }>();
 
-const page = computed(() => internals.pages.react.page);
+const page = computed(() => appRuntime.pages.react.page);
 
 const horizontal = computed(() => uiStore().width >= BREAKPOINT_MD_MIN);
 
@@ -218,7 +219,7 @@ onMounted(async () => {
 
   await Promise.all([
     (async () => {
-      groupIds.value = (await internals.realtime.hget(
+      groupIds.value = (await appRuntime.realtime.hget(
         'user',
         authStore().userId,
         'recent-group-ids',
@@ -226,7 +227,7 @@ onMounted(async () => {
 
       groupMemberRoles.value = await Promise.all(
         groupIds.value.map((groupId) =>
-          internals.realtime.hget(
+          appRuntime.realtime.hget(
             'group-member',
             `${groupId}:${authStore().userId}`,
             'role',
@@ -274,7 +275,7 @@ async function _createPage() {
       : */ `/pages/${response.pageId}`,
     );
 
-    await internals.pages.goToPage(response.pageId, { fromParent: true });
+    await appRuntime.pages.goToPage(response.pageId, { fromParent: true });
 
     $quasar().notify({
       message:

@@ -13,8 +13,8 @@ import { cloneDeep, once, throttle } from 'lodash';
 import { isWithinTimeout } from 'src/code/utils/timeout-tracking';
 import * as awarenessProtocol from 'y-protocols/awareness';
 
-import { groupContentKeyrings } from '../../computed/group-content-keyrings';
-import { pageKeyrings } from '../../computed/page-keyrings';
+import { groupContentKeyrings } from '../../computed/graph';
+import { pageKeyrings } from '../../computed/graph';
 import type { Page } from '../page';
 import type { PageCollab } from './collab';
 import type { IAwarenessChanges } from './presence';

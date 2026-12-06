@@ -49,10 +49,12 @@ import { wrapSymmetricKey } from '@stdlib/crypto';
 import { createSmartComputed } from '@stdlib/vue';
 import { unpack } from 'msgpackr';
 import type { QMenu } from 'quasar';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { cancelJoinInvitation } from 'src/code/areas/api-interface/groups/join-invitations/cancel';
 import { rejectJoinInvitation } from 'src/code/areas/api-interface/groups/join-invitations/reject';
 import type { RealtimeContext } from 'src/code/areas/realtime/context';
 import { getGroupInvitationSentNotificationInfo } from 'src/code/pages/notifications/group-invitation-sent';
+import { userSession } from 'src/code/user-session';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import AcceptInvitationDialog from 'src/layouts/PagesLayout/MainContent/DisplayPage/DisplayScreens/AcceptInvitationDialog.vue';
 import GroupSettingsDialog from 'src/layouts/PagesLayout/RightSidebar/PageProperties/GroupSettingsDialog/GroupSettingsDialog.vue';
@@ -94,7 +96,7 @@ const canAcceptInvitation = computed(() =>
 
 const notificationContent = computed(() => {
   const symmetricKey = wrapSymmetricKey(
-    internals.keyPair.decrypt(props.notification.encryptedSymmetricKey),
+    userSession.keyPair.decrypt(props.notification.encryptedSymmetricKey),
   );
 
   return unpack(
@@ -181,13 +183,13 @@ async function _acceptJoinInvitation() {
       },
     })
     .onOk(async () => {
-      const mainPageId = await internals.realtime.hget(
+      const mainPageId = await appRuntime.realtime.hget(
         'group',
         notificationContent.value.groupId,
         'main-page-id',
       );
 
-      await internals.pages.goToPage(mainPageId, { fromParent: true });
+      await appRuntime.pages.goToPage(mainPageId, { fromParent: true });
     })
     .onDismiss(() => {
       notificationsMenu.value.hide();

@@ -13,9 +13,10 @@
         icon="mdi-arrow-left"
         class="nav-btn"
         :disable="
-          internals.pages.react.pageId === internals.pages.react.pathPageIds[0]
+          appRuntime.pages.react.pageId ===
+          appRuntime.pages.react.pathPageIds[0]
         "
-        @click="internals.pages.goBackward()"
+        @click="appRuntime.pages.goBackward()"
       />
 
       <ToolbarBtn
@@ -23,10 +24,10 @@
         icon="mdi-arrow-right"
         class="nav-btn"
         :disable="
-          internals.pages.react.pageId ===
-          internals.pages.react.pathPageIds.at(-1)
+          appRuntime.pages.react.pageId ===
+          appRuntime.pages.react.pathPageIds.at(-1)
         "
-        @click="internals.pages.goForward()"
+        @click="appRuntime.pages.goForward()"
       />
 
       <PagePath />
@@ -60,6 +61,7 @@
 </template>
 
 <script setup lang="ts">
+import { appRuntime } from 'src/code/app-runtime-state';
 import ThemeToggle from 'src/components/ThemeToggle.vue';
 
 import AccountPopup from './AccountPopup.vue';

@@ -130,9 +130,10 @@
 
 <script setup lang="ts">
 import { maxEmailLength, w3cEmailRegex } from '@stdlib/misc';
+import { appStorages } from 'src/code/app-storages';
 import { enterDemo } from 'src/code/areas/auth/demo';
+import { deriveDeviceUserValues } from 'src/code/areas/auth/derive-user-values';
 import { getRegistrationValues } from 'src/code/areas/auth/register';
-import { deriveUserValues } from 'src/code/crypto';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import { zxcvbn } from 'src/code/utils/zxcvbn';
 
@@ -195,7 +196,7 @@ async function register() {
       );
     }
 
-    const derivedUserValues = await deriveUserValues({
+    const derivedUserValues = await deriveDeviceUserValues({
       email: email.value,
       password: password.value,
     });
@@ -211,7 +212,7 @@ async function register() {
       ...registrationValues,
     });
 
-    internals.sessionStorage.setItem('email', email.value);
+    appStorages.session.setItem('email', email.value);
 
     if (process.env.SEND_EMAILS !== 'false') {
       $quasar().notify({

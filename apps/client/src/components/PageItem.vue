@@ -10,7 +10,7 @@
       active-class="bg-secondary"
       class="page-item"
       @click="
-        internals.pages.goToPage(pageId, {
+        appRuntime.pages.goToPage(pageId, {
           openInNewTab: isCtrlDown($event as MouseEvent),
         })
       "
@@ -34,6 +34,7 @@ export default {
 </script>
 
 <script setup lang="ts">
+import { appRuntime } from 'src/code/app-runtime-state';
 import { isCtrlDown } from 'src/code/utils/misc';
 
 defineProps<{

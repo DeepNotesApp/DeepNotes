@@ -75,9 +75,10 @@
 <script setup lang="ts">
 import { pluralS } from '@stdlib/misc';
 import type { QNotifyUpdateOptions } from 'quasar';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { cancelJoinRequest } from 'src/code/areas/api-interface/groups/join-requests/cancel';
 import type { RealtimeContext } from 'src/code/areas/realtime/context';
-import { groupNames } from 'src/code/pages/computed/group-names';
+import { groupNames } from 'src/code/pages/computed/graph';
 import { asyncDialog, handleError, isCtrlDown } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
 
@@ -198,7 +199,7 @@ async function cancelSelectedRequests() {
 }
 
 async function goToMainPage(event: MouseEvent) {
-  await internals.pages.goToGroup(activeGroupId.value!, {
+  await appRuntime.pages.goToGroup(activeGroupId.value!, {
     openInNewTab: isCtrlDown(event),
   });
 

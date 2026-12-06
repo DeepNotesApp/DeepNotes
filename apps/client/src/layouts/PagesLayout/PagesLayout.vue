@@ -23,6 +23,7 @@
 <script setup lang="ts">
 import { sleep } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { useEditingOnTyping } from 'src/code/pages/composables/use-editing-on-typing';
 import { useElementPasting } from 'src/code/pages/composables/use-element-pasting';
 import { useImagePasting } from 'src/code/pages/composables/use-image-pasting';
@@ -45,52 +46,52 @@ import TableContextMenu from './TableContextMenu.vue';
 onMounted(async () => {
   await watchUntilTrue(() => !appStore().loading);
 
-  await internals.pages.loadUserData();
+  await appRuntime.pages.loadUserData();
 });
 
 onBeforeUnmount(() => {
-  internals.pages.destroy();
-  internals.pages = undefined as any;
+  appRuntime.pages.destroy();
+  appRuntime.pages = undefined as any;
 });
 
 if (process.env.CLIENT) {
   useTouchscreenPointerCaptureRelease();
-  useKeyboardShortcuts();
-  useEditingOnTyping();
-  useElementPasting();
-  useImagePasting();
-  usePageNavigationInterception();
+  useKeyboardShortcuts(appRuntime.pages);
+  useEditingOnTyping(appRuntime.pages);
+  useElementPasting(appRuntime.pages);
+  useImagePasting(appRuntime.pages);
+  usePageNavigationInterception(appRuntime.pages);
   useMiddleClickPastePrevention();
-  useTableContextMenu();
+  useTableContextMenu(appRuntime.pages);
   useWindowResizeListener();
   useKeyStateTracking();
 }
 
 const stopWatch = watch(
   [
-    () => internals.pages.react.tutorialStep,
+    () => appRuntime.pages.react.tutorialStep,
     () => uiStore().rightSidebarExpanded,
   ],
   async () => {
     await sleep();
 
-    if (internals.pages.react.isNewUser) {
-      if (internals.pages.react.tutorialStep === 2) {
+    if (appRuntime.pages.react.isNewUser) {
+      if (appRuntime.pages.react.tutorialStep === 2) {
         document.querySelector('.collapsible-checkbox')?.scrollIntoView({
           behavior: 'smooth',
           block: 'center',
         });
-      } else if (internals.pages.react.tutorialStep === 3) {
+      } else if (appRuntime.pages.react.tutorialStep === 3) {
         document.querySelector('.container-checkbox')?.scrollIntoView({
           behavior: 'smooth',
           block: 'center',
         });
-      } else if (internals.pages.react.tutorialStep === 4) {
+      } else if (appRuntime.pages.react.tutorialStep === 4) {
         document.querySelector('.new-page-button')?.scrollIntoView({
           behavior: 'smooth',
           block: 'center',
         });
-      } else if (internals.pages.react.tutorialStep === 6) {
+      } else if (appRuntime.pages.react.tutorialStep === 6) {
         $quasar().notify({
           html: true,
           message: "These were the basics of DeepNotes.<br/>You're good to go!",

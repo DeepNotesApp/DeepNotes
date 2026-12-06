@@ -4,7 +4,6 @@ export default defineBoot(async ({ app }) => {
   app.config.unwrapInjectedRef = true;
 
   app.config.globalProperties.global = globalThis;
-  app.config.globalProperties.internals = internals;
 
   app.config.globalProperties.appStore = appStore;
   app.config.globalProperties.authStore = authStore;

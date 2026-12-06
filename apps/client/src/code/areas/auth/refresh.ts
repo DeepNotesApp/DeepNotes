@@ -11,6 +11,8 @@ import {
   wrapKeyPair,
   wrapSymmetricKey,
 } from '@stdlib/crypto';
+import { appStorages } from 'src/code/app-storages';
+import { userSession } from 'src/code/user-session';
 
 import { redirectIfNecessary } from '../../routing';
 import { trpcClient } from '../../trpc';
@@ -37,8 +39,8 @@ export async function tryRefreshTokens(): Promise<void> {
 
   if (
     !isClientTokenValid('refresh') ||
-    internals.storage.getItem('encryptedPrivateKeyring') == null ||
-    internals.storage.getItem('encryptedSymmetricKeyring') == null
+    appStorages.current.getItem('encryptedPrivateKeyring') == null ||
+    appStorages.current.getItem('encryptedSymmetricKeyring') == null
   ) {
     moduleLogger.info('Requirements not met, logging out');
     await logout();
@@ -48,8 +50,8 @@ export async function tryRefreshTokens(): Promise<void> {
   // Skip refresh if unnecessary
 
   if (
-    internals.keyPair != null &&
-    internals.symmetricKeyring != null &&
+    userSession.keyPair != null &&
+    userSession.symmetricKeyring != null &&
     !areClientTokensExpiring()
   ) {
     moduleLogger.info('Tokens are not expiring, skipping refresh request');
@@ -86,14 +88,15 @@ export async function tryRefreshTokens(): Promise<void> {
 
     moduleLogger.info('Reencrypting keys');
 
-    internals.personalGroupId = internals.storage.getItem('personalGroupId')!;
+    userSession.personalGroupId =
+      appStorages.current.getItem('personalGroupId')!;
 
     const publicKeyring = createKeyring(
-      base64ToBytesSafe(internals.storage.getItem('publicKeyring'))!,
+      base64ToBytesSafe(appStorages.current.getItem('publicKeyring'))!,
     );
 
     const privateKeyring = createPrivateKeyring(
-      base64ToBytes(internals.storage.getItem('encryptedPrivateKeyring')!),
+      base64ToBytes(appStorages.current.getItem('encryptedPrivateKeyring')!),
     ).unwrapSymmetric(oldSessionKey, {
       associatedData: {
         context: 'SessionUserPrivateKeyring',
@@ -101,10 +104,10 @@ export async function tryRefreshTokens(): Promise<void> {
       },
     });
 
-    internals.keyPair = wrapKeyPair(publicKeyring, privateKeyring);
+    userSession.keyPair = wrapKeyPair(publicKeyring, privateKeyring);
 
-    internals.symmetricKeyring = createSymmetricKeyring(
-      base64ToBytes(internals.storage.getItem('encryptedSymmetricKeyring')!),
+    userSession.symmetricKeyring = createSymmetricKeyring(
+      base64ToBytes(appStorages.current.getItem('encryptedSymmetricKeyring')!),
     ).unwrapSymmetric(oldSessionKey, {
       associatedData: {
         context: 'SessionUserSymmetricKeyring',
@@ -114,7 +117,7 @@ export async function tryRefreshTokens(): Promise<void> {
 
     // Update storage
 
-    internals.storage.setItem(
+    appStorages.current.setItem(
       'encryptedPrivateKeyring',
       bytesToBase64(
         privateKeyring.wrapSymmetric(newSessionKey, {
@@ -126,10 +129,10 @@ export async function tryRefreshTokens(): Promise<void> {
       ),
     );
 
-    internals.storage.setItem(
+    appStorages.current.setItem(
       'encryptedSymmetricKeyring',
       bytesToBase64(
-        internals.symmetricKeyring.wrapSymmetric(newSessionKey, {
+        userSession.symmetricKeyring.wrapSymmetric(newSessionKey, {
           associatedData: {
             context: 'SessionUserSymmetricKeyring',
             userId: authStore().userId,

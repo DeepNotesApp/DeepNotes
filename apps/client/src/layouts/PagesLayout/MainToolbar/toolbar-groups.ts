@@ -230,7 +230,7 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
             page.selection.format((chain, editor) =>
-              unsetNode(editor, chain, 'heading'),
+              unsetNode(appRuntime.tiptap(), editor, chain, 'heading'),
             ),
         },
       ],

@@ -1,5 +1,6 @@
 import { sleep } from '@stdlib/misc';
 import { isLoggedInHint } from 'src/code/app-modules';
+import { appStorages } from 'src/code/app-storages';
 
 import { defineBoot } from '#q-app/wrappers';
 
@@ -12,12 +13,12 @@ export default defineBoot(async ({ store }) => {
 
   authStore(store).loggedIn = isLoggedInHint();
 
-  if (authStore(store).loggedIn && internals.storage.length === 0) {
+  if (authStore(store).loggedIn && appStorages.current.length === 0) {
     await sleep(500); // Required for cross-tab sessionStorage to work
   }
 
-  authStore(store).userId = internals.storage.getItem('userId') ?? '';
-  authStore(store).sessionId = internals.storage.getItem('sessionId') ?? '';
+  authStore(store).userId = appStorages.current.getItem('userId') ?? '';
+  authStore(store).sessionId = appStorages.current.getItem('sessionId') ?? '';
 
   // Try to refresh tokens
 

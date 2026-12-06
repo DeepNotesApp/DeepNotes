@@ -105,6 +105,7 @@
 
 <script setup lang="ts">
 import { maxEmailLength, w3cEmailRegex } from '@stdlib/misc';
+import { appStorages } from 'src/code/app-storages';
 import { enterDemo } from 'src/code/areas/auth/demo';
 import { logInWithPassword } from 'src/code/areas/auth/password-login';
 import { handleError } from 'src/code/utils/misc';
@@ -118,17 +119,17 @@ const rememberEmail = ref(false);
 watch([email, rememberEmail], () => {
   if (rememberEmail.value) {
     if (w3cEmailRegex.test(email.value)) {
-      internals.localStorage.setItem('email', email.value);
+      appStorages.local.setItem('email', email.value);
     } else {
-      internals.localStorage.setItem('email', '');
+      appStorages.local.setItem('email', '');
     }
   } else {
-    internals.localStorage.removeItem('email');
+    appStorages.local.removeItem('email');
   }
 });
 
 onMounted(() => {
-  rememberEmail.value = internals.localStorage.getItem('email') != null;
+  rememberEmail.value = appStorages.local.getItem('email') != null;
 });
 
 // Additional options
@@ -138,14 +139,11 @@ const rememberSession = inject('rememberSession') as Ref<boolean>;
 
 onMounted(() => {
   rememberSession.value =
-    internals.localStorage.getItem('rememberSession') === 'true';
+    appStorages.local.getItem('rememberSession') === 'true';
 });
 
 watch(rememberSession, () => {
-  internals.localStorage.setItem(
-    'rememberSession',
-    String(rememberSession.value),
-  );
+  appStorages.local.setItem('rememberSession', String(rememberSession.value));
 });
 
 // Login

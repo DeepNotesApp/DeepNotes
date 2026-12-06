@@ -50,6 +50,7 @@
 
 <script setup lang="ts">
 import { sleep, splitStr } from '@stdlib/misc';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { createPageBacklink } from 'src/code/areas/api-interface/pages/backlinks/create';
 import type { ComponentPublicInstance, Ref } from 'vue';
 
@@ -57,7 +58,7 @@ import NewPageDialog from '../RightSidebar/NoteProperties/NewPageDialog.vue';
 
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 
-const page = computed(() => internals.pages.react.page);
+const page = computed(() => appRuntime.pages.react.page);
 
 const url = ref('');
 const urlElem = ref<ComponentPublicInstance>();

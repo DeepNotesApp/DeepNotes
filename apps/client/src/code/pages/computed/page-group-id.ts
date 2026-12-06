@@ -1,14 +1,14 @@
 import { createSmartComputedDict } from '@stdlib/vue';
-import { once } from 'lodash';
+import type { ClientServices } from 'src/code/services';
 
-export const pageGroupIds = once(() =>
+export const createPageGroupIds = (services: ClientServices) =>
   createSmartComputedDict({
     get: async (pageId) => {
       if (pageId == null) {
         return;
       }
 
-      const groupId = await internals.realtime.globalCtx.hgetAsync(
+      const groupId = await services.realtime.globalCtx.hgetAsync(
         'page',
         pageId,
         'group-id',
@@ -18,5 +18,4 @@ export const pageGroupIds = once(() =>
     },
 
     defaultValue: undefined,
-  }),
-);
+  });

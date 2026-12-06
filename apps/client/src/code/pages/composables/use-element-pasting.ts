@@ -1,7 +1,8 @@
 import { isDetachedDOM } from '@stdlib/misc';
 import { useEventListener } from '@vueuse/core';
+import type { Pages } from 'src/code/pages/pages';
 
-export function useElementPasting() {
+export function useElementPasting(pages: Pages) {
   useEventListener(
     'paste' as any,
     async (event: ClipboardEvent) => {
@@ -23,7 +24,7 @@ export function useElementPasting() {
         'text',
       );
 
-      await internals.pages.react.page.clipboard.paste(text);
+      await pages.react.page.clipboard.paste(text);
     },
     { capture: true },
   );

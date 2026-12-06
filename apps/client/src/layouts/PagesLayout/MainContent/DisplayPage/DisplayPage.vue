@@ -22,9 +22,9 @@
 
 import { DataLayer } from '@stdlib/crypto';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
-import { groupContentKeyrings } from 'src/code/pages/computed/group-content-keyrings';
-import { pageGroupIds } from 'src/code/pages/computed/page-group-id';
-import { pageKeyrings } from 'src/code/pages/computed/page-keyrings';
+import { groupContentKeyrings } from 'src/code/pages/computed/graph';
+import { pageGroupIds } from 'src/code/pages/computed/graph';
+import { pageKeyrings } from 'src/code/pages/computed/graph';
 import type { Page } from 'src/code/pages/page/page';
 
 import DisplayScreens from './DisplayScreens/DisplayScreens.vue';

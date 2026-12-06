@@ -137,6 +137,7 @@
 import { rolesMap } from '@deeplib/misc';
 import { pluralS } from '@stdlib/misc';
 import type { QNotifyUpdateOptions } from 'quasar';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { deletePage } from 'src/code/areas/api-interface/pages/deletion/delete';
 import { deletePagePermanently } from 'src/code/areas/api-interface/pages/deletion/delete-permanently';
 import { movePage } from 'src/code/areas/api-interface/pages/move';
@@ -208,7 +209,7 @@ async function onLoad(index: number, done: (stop?: boolean) => void) {
 }
 
 async function goToPage(pageId: string) {
-  await internals.pages.goToPage(pageId);
+  await appRuntime.pages.goToPage(pageId);
 
   dialog.value.onDialogOK();
 }

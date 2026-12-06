@@ -2,7 +2,7 @@
   <Checkbox
     @update:model-value="(value) => setJoinRequestsAllowed(value)"
     :model-value="
-      internals.realtime.globalCtx.hget(
+      appRuntime.realtime.globalCtx.hget(
         'group',
         groupId,
         'are-join-requests-allowed',
@@ -13,6 +13,7 @@
 </template>
 
 <script setup lang="ts">
+import { appRuntime } from 'src/code/app-runtime-state';
 import { handleError } from 'src/code/utils/misc';
 
 const groupId = inject<string>('groupId')!;

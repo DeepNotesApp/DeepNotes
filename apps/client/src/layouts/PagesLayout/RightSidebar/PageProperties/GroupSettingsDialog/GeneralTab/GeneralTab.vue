@@ -1,7 +1,7 @@
 <template>
   <div style="display: flex; flex-direction: column">
     <template
-      v-if="authStore().loggedIn && groupId !== internals.personalGroupId"
+      v-if="authStore().loggedIn && groupId !== userSession.personalGroupId"
     >
       <div>
         Group name
@@ -146,7 +146,7 @@
       color="primary"
       @click="
         async (event) => {
-          await internals.pages.goToGroup(groupId, {
+          await appRuntime.pages.goToGroup(groupId, {
             openInNewTab: isCtrlDown(event as MouseEvent),
           });
 
@@ -177,10 +177,10 @@
       <Gap style="height: 20px" />
 
       <div style="max-width: 300px; display: flex; flex-direction: column">
-        <template v-if="groupId !== internals.personalGroupId">
+        <template v-if="groupId !== userSession.personalGroupId">
           <template
             v-if="
-              internals.realtime.globalCtx.hget(
+              appRuntime.realtime.globalCtx.hget(
                 'group',
                 groupId,
                 'is-password-protected',
@@ -207,7 +207,7 @@
 
     <template
       v-if="
-        groupId !== internals.personalGroupId &&
+        groupId !== userSession.personalGroupId &&
         rolesMap()[
           realtimeCtx.hget(
             'group-member',
@@ -234,7 +234,7 @@
 
         <MakePrivateBtn
           v-if="
-            internals.realtime.globalCtx.hget('group', groupId, 'is-public')
+            appRuntime.realtime.globalCtx.hget('group', groupId, 'is-public')
           "
         />
         <MakePublicBtn v-else />
@@ -243,7 +243,7 @@
 
     <template
       v-if="
-        groupId !== internals.personalGroupId &&
+        groupId !== userSession.personalGroupId &&
         rolesMap()[
           realtimeCtx.hget(
             'group-member',
@@ -274,9 +274,11 @@
 import { maxGroupNameLength, maxNameLength, rolesMap } from '@deeplib/misc';
 import { bytesToBase64 } from '@stdlib/base64';
 import { createSymmetricKeyring } from '@stdlib/crypto';
+import { appRuntime } from 'src/code/app-runtime-state';
 import type { RealtimeContext } from 'src/code/areas/realtime/context';
-import { groupMemberNames } from 'src/code/pages/computed/group-member-names';
-import { groupNames } from 'src/code/pages/computed/group-names';
+import { groupMemberNames } from 'src/code/pages/computed/graph';
+import { groupNames } from 'src/code/pages/computed/graph';
+import { userSession } from 'src/code/user-session';
 import { isCtrlDown } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
 

@@ -3,13 +3,17 @@ import { createSymmetricKeyring } from '@stdlib/crypto';
 import { DataLayer } from '@stdlib/crypto';
 import { createSmartComputedDict } from '@stdlib/vue';
 import { once } from 'lodash';
+import type { ClientServices } from 'src/code/services';
 import { GROUP_CONTENT_KEYRING } from 'src/stores/pages';
 
-import { groupAccessKeyrings } from './group-access-keyrings';
+import type { createGroupAccessKeyrings } from './group-access-keyrings';
 
 const _moduleLogger = once(() => mainLogger.sub('groupContentKeyrings'));
 
-export const groupContentKeyrings = once(() =>
+export const createGroupContentKeyrings = (
+  services: ClientServices,
+  deps: { groupAccessKeyrings: ReturnType<typeof createGroupAccessKeyrings> },
+) =>
   createSmartComputedDict({
     get: async (groupId) => {
       if (groupId == null) {
@@ -32,13 +36,13 @@ export const groupContentKeyrings = once(() =>
       // Get keyring bytes
 
       const [groupContentKeyringBytes, accessKeyring] = await Promise.all([
-        internals.realtime.globalCtx.hgetAsync(
+        services.realtime.globalCtx.hgetAsync(
           'group',
           groupId,
           'encrypted-content-keyring',
         ),
 
-        groupAccessKeyrings()(groupId).getAsync(),
+        deps.groupAccessKeyrings(groupId).getAsync(),
       ]);
 
       if (groupContentKeyringBytes == null) {
@@ -76,5 +80,4 @@ export const groupContentKeyrings = once(() =>
     },
 
     defaultValue: undefined,
-  }),
-);
+  });

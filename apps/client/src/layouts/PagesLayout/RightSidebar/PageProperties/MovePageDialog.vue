@@ -115,9 +115,10 @@
 <script setup lang="ts">
 import { maxGroupNameLength, maxNameLength, rolesMap } from '@deeplib/misc';
 import { BREAKPOINT_MD_MIN } from '@stdlib/misc';
+import { appRuntime } from 'src/code/app-runtime-state';
 import type { movePage } from 'src/code/areas/api-interface/pages/move';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
-import { groupNames } from 'src/code/pages/computed/group-names';
+import { groupNames } from 'src/code/pages/computed/graph';
 import { selfUserName } from 'src/code/self-user-name';
 import type { ComponentPublicInstance, Ref } from 'vue';
 
@@ -160,7 +161,7 @@ const groupOptions = computed(() => [
       }
 
       if (
-        groupId !== internals.pages.react.page.react.groupId &&
+        groupId !== appRuntime.pages.react.page.react.groupId &&
         !rolesMap()[groupMemberRoles.value[groupIndex]]?.permissions
           .editGroupPages
       ) {
@@ -182,7 +183,7 @@ onMounted(async () => {
 
   await Promise.all([
     (async () => {
-      groupIds.value = (await internals.realtime.hget(
+      groupIds.value = (await appRuntime.realtime.hget(
         'user',
         authStore().userId,
         'recent-group-ids',
@@ -190,7 +191,7 @@ onMounted(async () => {
 
       groupMemberRoles.value = await Promise.all(
         groupIds.value.map((groupId) =>
-          internals.realtime.hget(
+          appRuntime.realtime.hget(
             'group-member',
             `${groupId}:${authStore().userId}`,
             'role',

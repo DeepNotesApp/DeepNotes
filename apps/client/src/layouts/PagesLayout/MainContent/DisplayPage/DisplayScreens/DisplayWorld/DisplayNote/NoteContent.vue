@@ -29,6 +29,7 @@ import {
   isMouseOverScrollbar,
   isTouchOverScrollbar,
 } from '@stdlib/misc';
+import { appRuntime } from 'src/code/app-runtime-state';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
 import { isCtrlDown } from 'src/code/utils/misc';
@@ -59,7 +60,7 @@ function onLeftPointerDown(event: PointerEvent) {
       note.react.link.url) &&
     !event.altKey &&
     !event.shiftKey &&
-    !internals.mobileAltKey &&
+    !appRuntime.mobileAltKey &&
     !note.react.selected
   ) {
     return;

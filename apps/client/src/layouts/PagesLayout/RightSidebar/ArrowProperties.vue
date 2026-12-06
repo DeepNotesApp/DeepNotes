@@ -236,10 +236,12 @@
 <script setup lang="ts">
 import { setClipboardText } from '@stdlib/misc';
 import { pack } from 'msgpackr';
+import { appRuntime } from 'src/code/app-runtime-state';
 import type { PageArrow } from 'src/code/pages/page/arrows/arrow';
 import type { Page } from 'src/code/pages/page/page';
 import type { ISerialArrowInput } from 'src/code/pages/serialization';
 import { ISerialArrow } from 'src/code/pages/serialization';
+import { userSession } from 'src/code/user-session';
 import { handleError } from 'src/code/utils/misc';
 import ColorPicker from 'src/components/ColorPicker.vue';
 import type { Ref } from 'vue';
@@ -270,10 +272,10 @@ async function setAsDefault() {
       label: yXmlFragmentToProsemirrorJSON(arrow.value.react.collab.label),
     } as ISerialArrowInput);
 
-    internals.pages.defaultArrow = serialArrow;
+    appRuntime.pages.defaultArrow = serialArrow;
 
     await trpcClient.users.pages.setEncryptedDefaultArrow.mutate(
-      internals.symmetricKeyring.encrypt(pack(serialArrow), {
+      userSession.symmetricKeyring.encrypt(pack(serialArrow), {
         padding: true,
         associatedData: {
           context: 'UserDefaultArrow',

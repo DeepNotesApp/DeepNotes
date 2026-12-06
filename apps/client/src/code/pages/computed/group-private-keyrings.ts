@@ -1,12 +1,18 @@
 import { createPrivateKeyring } from '@stdlib/crypto';
 import { createSmartComputedDict } from '@stdlib/vue';
 import { once } from 'lodash';
+import type { ClientServices } from 'src/code/services';
 
-import { groupInternalKeyrings } from './group-internal-keyrings';
+import type { createGroupInternalKeyrings } from './group-internal-keyrings';
 
 const _moduleLogger = once(() => mainLogger.sub('groupPrivateKeyrings'));
 
-export const groupPrivateKeyrings = once(() =>
+export const createGroupPrivateKeyrings = (
+  services: ClientServices,
+  deps: {
+    groupInternalKeyrings: ReturnType<typeof createGroupInternalKeyrings>;
+  },
+) =>
   createSmartComputedDict({
     get: async (groupId) => {
       if (groupId == null) {
@@ -17,9 +23,9 @@ export const groupPrivateKeyrings = once(() =>
 
       const [groupInternalKeyring, encryptedPrivateKeyring] = await Promise.all(
         [
-          groupInternalKeyrings()(groupId).getAsync(),
+          deps.groupInternalKeyrings(groupId).getAsync(),
 
-          internals.realtime.globalCtx.hgetAsync(
+          services.realtime.globalCtx.hgetAsync(
             'group',
             groupId,
             'encrypted-private-keyring',
@@ -55,5 +61,4 @@ export const groupPrivateKeyrings = once(() =>
     },
 
     defaultValue: undefined,
-  }),
-);
+  });

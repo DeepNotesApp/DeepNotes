@@ -27,6 +27,7 @@
 </template>
 
 <script setup lang="ts">
+import { appRuntime } from 'src/code/app-runtime-state';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 
@@ -37,7 +38,7 @@ import SidebarSection from './SidebarSection.vue';
 const realtimeCtx = useRealtimeContext();
 
 const recentPageIds = computed(() =>
-  internals.pages.react.recentPageIds.filter((pageId) =>
+  appRuntime.pages.react.recentPageIds.filter((pageId) =>
     realtimeCtx.hget('page', pageId, 'exists'),
   ),
 );
@@ -56,8 +57,8 @@ async function clearRecentPages() {
 
     await trpcClient.users.pages.clearRecentPages.mutate();
 
-    internals.pages.recentPageIdsKeepOverride = true;
-    internals.pages.react.recentPageIdsOverride = [];
+    appRuntime.pages.recentPageIdsKeepOverride = true;
+    appRuntime.pages.react.recentPageIdsOverride = [];
   } catch (error) {
     handleError(error);
   }

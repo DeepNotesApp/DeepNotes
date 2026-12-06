@@ -1,13 +1,14 @@
 import { useEventListener } from '@vueuse/core';
+import type { Pages } from 'src/code/pages/pages';
 import { isCtrlDown } from 'src/code/utils/misc';
 
-export function useEditingOnTyping() {
+export function useEditingOnTyping(pages: Pages) {
   useEventListener('keypress', async (event) => {
     if (isCtrlDown(event)) {
       return;
     }
 
-    const page = internals.pages.react.page;
+    const page = pages.react.page;
 
     if (page == null) {
       return;

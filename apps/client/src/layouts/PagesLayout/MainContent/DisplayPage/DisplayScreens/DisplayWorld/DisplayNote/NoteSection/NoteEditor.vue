@@ -18,6 +18,7 @@
 
 <script setup lang="ts">
 import { Y } from '@syncedstore/core';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { roundTimeToMinutes } from 'src/code/pages/page/notes/date';
 import type { NoteTextSection, PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
@@ -62,7 +63,7 @@ function handleClick(
   }
 }
 
-const editor = internals.tiptap().useEditor({
+const editor = appRuntime.tiptap().useEditor({
   content: value instanceof Y.XmlFragment ? undefined : value,
 
   editable: false,
@@ -74,14 +75,14 @@ const editor = internals.tiptap().useEditor({
   },
 
   extensions: [
-    ...internals.tiptap().extensions(),
+    ...appRuntime.tiptap().extensions(),
 
     ...(value instanceof Y.XmlFragment
       ? [
-          internals.tiptap().Collaboration.configure({
+          appRuntime.tiptap().Collaboration.configure({
             fragment: value,
           }),
-          internals.tiptap().CollaborationCursor.configure({
+          appRuntime.tiptap().CollaborationCursor.configure({
             provider: page.collab.websocket,
           }),
         ]

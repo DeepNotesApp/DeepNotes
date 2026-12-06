@@ -5,9 +5,9 @@
   >
     <div class="items">
       <template
-        v-for="(pageId, index) in internals.pages.react.pathPageIds.slice(
+        v-for="(pageId, index) in appRuntime.pages.react.pathPageIds.slice(
           0,
-          internals.pages.react.pageIndex + 1,
+          appRuntime.pages.react.pageIndex + 1,
         )"
         :key="pageId"
       >
@@ -19,7 +19,7 @@
 
         <PagePathItem
           :page-id="pageId"
-          :active="index === internals.pages.react.pageIndex"
+          :active="index === appRuntime.pages.react.pageIndex"
         />
       </template>
     </div>
@@ -27,6 +27,8 @@
 </template>
 
 <script setup lang="ts">
+import { appRuntime } from 'src/code/app-runtime-state';
+
 import PagePathItem from './PagePathItem.vue';
 </script>
 

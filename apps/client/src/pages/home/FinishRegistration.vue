@@ -1,11 +1,11 @@
 <template>
   <q-page>
     <ResponsiveContainer style="padding: 180px 0; text-align: center">
-      <template v-if="internals.sessionStorage?.getItem('email') != null">
+      <template v-if="appStorages.session?.getItem('email') != null">
         <div style="font-size: 16px">
           We've sent a verification link to<br />
           <span style="color: var(--link)">{{
-            internals.sessionStorage?.getItem('email')
+            appStorages.session?.getItem('email')
           }}</span
           >.<br />
           Check your email to proceed.
@@ -38,6 +38,7 @@
 
 <script setup lang="ts">
 import { useIntervalFn } from '@vueuse/core';
+import { appStorages } from 'src/code/app-storages';
 import { handleError } from 'src/code/utils/misc';
 
 useMeta(() => ({
@@ -53,7 +54,7 @@ useIntervalFn(() => {
 async function resendVerificationEmail() {
   try {
     await trpcClient.users.account.resendVerificationEmail.mutate({
-      email: internals.sessionStorage?.getItem('email')!,
+      email: appStorages.session?.getItem('email')!,
     });
 
     $quasar().notify({

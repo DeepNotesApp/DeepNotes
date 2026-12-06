@@ -10,7 +10,7 @@ import sodium from 'libsodium-wrappers-sumo';
 import { nanoid } from 'nanoid';
 import { GROUP_CONTENT_KEYRING } from 'src/stores/pages';
 
-import { groupContentKeyrings } from './pages/computed/group-content-keyrings';
+import { groupContentKeyrings } from './pages/computed/graph';
 
 const moduleLogger = mainLogger.sub('crypto.client.ts');
 
@@ -48,11 +48,9 @@ export async function deriveUserValues(input: {
   password: string;
   keepEmailCase?: boolean;
 }) {
-  // Keys are derived from the lowercase address, except for some old accounts.
-  // Logging in remembers whether this is one of them.
-  const keepEmailCase =
-    input.keepEmailCase ??
-    internals.storage.getItem('caseSensitiveEmail') === input.email;
+  // Keys are derived from the lowercase address, except for some old accounts
+  // (see deriveDeviceUserValues, which knows which)
+  const keepEmailCase = input.keepEmailCase ?? false;
 
   const emailHash = sodium.crypto_generichash(
     sodium.crypto_pwhash_SALTBYTES,

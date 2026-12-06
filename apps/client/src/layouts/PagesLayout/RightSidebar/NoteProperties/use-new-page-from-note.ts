@@ -1,4 +1,5 @@
 import { splitStr } from '@stdlib/misc';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { createPage } from 'src/code/areas/api-interface/pages/create';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
@@ -17,7 +18,7 @@ export function useNewPageFromNote(
     let initialPageTitle = splitStr(getSelection()?.toString() ?? '', '\n')[0];
 
     if (initialPageTitle === '') {
-      const activeElem = internals.pages.react.page.activeElem.react.value;
+      const activeElem = appRuntime.pages.react.page.activeElem.react.value;
 
       if (activeElem?.type !== 'note') {
         return '';
@@ -61,7 +62,7 @@ export function useNewPageFromNote(
       selectedNote.react.collab.link = url;
     });
 
-    await internals.pages.goToPage(response.pageId, { fromParent: true });
+    await appRuntime.pages.goToPage(response.pageId, { fromParent: true });
 
     $quasar().notify({
       message:
@@ -72,8 +73,8 @@ export function useNewPageFromNote(
       type: 'positive',
     });
 
-    if (internals.pages.react.tutorialStep === 4) {
-      internals.pages.react.tutorialStep++;
+    if (appRuntime.pages.react.tutorialStep === 4) {
+      appRuntime.pages.react.tutorialStep++;
     }
   }
 
@@ -91,8 +92,8 @@ export function useNewPageFromNote(
           selectedNote.react.collab.link = url;
         });
 
-        if (internals.pages.react.tutorialStep === 4) {
-          internals.pages.react.tutorialStep++;
+        if (appRuntime.pages.react.tutorialStep === 4) {
+          appRuntime.pages.react.tutorialStep++;
         }
       });
   }

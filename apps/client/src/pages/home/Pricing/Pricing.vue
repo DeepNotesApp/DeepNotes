@@ -124,6 +124,7 @@
 
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { handleError } from 'src/code/utils/misc';
 import Button from 'src/ui/button/Button.vue';
 import { RouterLink } from 'vue-router';
@@ -140,13 +141,13 @@ const COLUMNS = ['basic', 'pro'] as const;
 const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
 
 const currentPlan = computed(() =>
-  internals.realtime.globalCtx.hget('user', authStore().userId, 'plan'),
+  appRuntime.realtime.globalCtx.hget('user', authStore().userId, 'plan'),
 );
 
 const loading = ref(true);
 
 onMounted(async () => {
-  await watchUntilTrue(() => !internals.realtime.globalCtx.loading);
+  await watchUntilTrue(() => !appRuntime.realtime.globalCtx.loading);
 
   loading.value = false;
 });

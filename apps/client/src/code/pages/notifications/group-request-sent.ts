@@ -1,9 +1,10 @@
+import { appRuntime } from 'src/code/app-runtime-state';
 import { rejectJoinRequest } from 'src/code/areas/api-interface/groups/join-requests/reject';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import GroupSettingsDialog from 'src/layouts/PagesLayout/RightSidebar/PageProperties/GroupSettingsDialog/GroupSettingsDialog.vue';
 import AcceptRequestDialog from 'src/layouts/PagesLayout/RightSidebar/PageProperties/GroupSettingsDialog/RequestsTab/AcceptRequestDialog.vue';
 
-import { groupNames } from '../computed/group-names';
+import { groupNames } from '../computed/graph';
 import type { NotificationInfo } from './notifications';
 
 export async function getGroupRequestSentNotificationInfo({
@@ -32,7 +33,7 @@ export async function getGroupRequestSentNotificationInfo({
           color: 'primary',
 
           handler: async () => {
-            await internals.pages.goToGroup(groupId);
+            await appRuntime.pages.goToGroup(groupId);
 
             $quasar().dialog({
               component: GroupSettingsDialog,

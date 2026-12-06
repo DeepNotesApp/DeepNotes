@@ -10,7 +10,7 @@ import { scrollIntoView } from 'src/code/utils/scroll-into-view';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import type { z } from 'zod';
 
-import { pageGroupIds } from '../computed/page-group-id';
+import { pageGroupIds } from '../computed/graph';
 import type { PageArrowCreation } from './arrows/arrow-creation';
 import type { PageArrows } from './arrows/arrows';
 import type { PageCamera } from './camera/camera';
@@ -324,7 +324,7 @@ export class Page implements IPageRegion {
               : elem.getHitboxElem();
 
           if (elemElem != null) {
-            scrollIntoView(elemElem, {
+            scrollIntoView(this.app, elemElem, {
               animate: false,
               centerCamera: true,
             });

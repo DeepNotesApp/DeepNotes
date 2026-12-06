@@ -42,9 +42,10 @@
 
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
-import { groupNames } from 'src/code/pages/computed/group-names';
-import { pageGroupIds } from 'src/code/pages/computed/page-group-id';
+import { groupNames } from 'src/code/pages/computed/graph';
+import { pageGroupIds } from 'src/code/pages/computed/graph';
 import { getPageTitle } from 'src/code/pages/page-title';
 
 const props = defineProps<{
@@ -67,11 +68,11 @@ const loading = ref(true);
 
 onMounted(() => {
   void watchUntilTrue(() => {
-    if (!internals.realtime.loading) {
+    if (!appRuntime.realtime.loading) {
       loading.value = false;
     }
 
-    return !internals.realtime.loading;
+    return !appRuntime.realtime.loading;
   });
 });
 

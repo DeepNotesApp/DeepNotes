@@ -43,6 +43,7 @@
 
 <script setup lang="ts">
 import type { QItemProps, QListProps } from 'quasar';
+import { appRuntime } from 'src/code/app-runtime-state';
 import type { Component } from 'vue';
 
 const emit = defineEmits(['select', 'unselect']);
@@ -67,7 +68,7 @@ const props = defineProps<Props>();
 let lastSelectedItemId: string;
 
 function selectItem(itemId: string, event: MouseEvent) {
-  if (event.shiftKey || internals.mobileAltKey) {
+  if (event.shiftKey || appRuntime.mobileAltKey) {
     const sourceItemIndex = props.itemIds.indexOf(lastSelectedItemId);
     const targetItemIndex = props.itemIds.indexOf(itemId);
 
