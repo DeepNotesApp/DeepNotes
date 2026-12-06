@@ -12,7 +12,7 @@
         tooltip="Go backward"
         icon="mdi-arrow-left"
         class="nav-btn"
-        :disable="pages.react.pageId === pages.react.pathPageIds[0]"
+        :disable="pages.react.pageId === pages.path.first"
         @click="pages.goBackward()"
       />
 
@@ -20,7 +20,7 @@
         tooltip="Go forward"
         icon="mdi-arrow-right"
         class="nav-btn"
-        :disable="pages.react.pageId === pages.react.pathPageIds.at(-1)"
+        :disable="pages.react.pageId === pages.path.last"
         @click="pages.goForward()"
       />
 

@@ -1,4 +1,3 @@
-import { pull } from 'lodash';
 import { clientServices } from 'src/core/services';
 import { trpcClient } from 'src/core/trpc';
 import type { Pages } from 'src/features/pages/pages';
@@ -12,13 +11,13 @@ export async function removeRecentPages(pages: Pages, pageIds: string[]) {
       pageIds: pageIds,
     });
 
-    pages.recentPageIdsKeepOverride = true;
-    pages.react.recentPageIdsOverride = pages.react.recentPageIds
-      .filter((pageId) =>
-        services.realtime.globalCtx.hget('page', pageId, 'exists'),
-      )
-      .slice();
-    pull(pages.react.recentPageIdsOverride, ...pageIds);
+    pages.recents.set(
+      pages.recents.ids.filter(
+        (pageId) =>
+          !pageIds.includes(pageId) &&
+          services.realtime.globalCtx.hget('page', pageId, 'exists'),
+      ),
+    );
   } catch (error) {
     handleError(error);
   }
