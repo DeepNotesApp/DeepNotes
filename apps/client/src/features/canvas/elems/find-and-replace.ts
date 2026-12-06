@@ -15,7 +15,7 @@ import {
 } from './find-navigation';
 
 /** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<Page, 'app' | 'editing' | 'react'>;
+type PageDeps = Pick<Page, 'app' | 'editing' | 'root'>;
 
 interface IPageFindAndReplaceReact {
   active: boolean;
@@ -85,7 +85,11 @@ export class PageFindAndReplace {
       }
     };
 
-    _collectElems(this.page.react.notes, this.page.react.arrows, true);
+    _collectElems(
+      this.page.root.react.notes,
+      this.page.root.react.arrows,
+      true,
+    );
   }
 
   async updateSearch(findTerm: string) {

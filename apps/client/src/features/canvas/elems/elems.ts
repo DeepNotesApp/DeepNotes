@@ -1,7 +1,7 @@
 import type { Page } from '../page';
 
 /** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<Page, 'arrows' | 'notes' | 'react'>;
+type PageDeps = Pick<Page, 'arrows' | 'notes' | 'root'>;
 
 export class PageElems {
   readonly page: PageDeps;
@@ -11,10 +11,10 @@ export class PageElems {
   }
 
   setup() {
-    this.page.notes.createAndObserveIds(this.page.react.collab.noteIds);
+    this.page.notes.createAndObserveIds(this.page.root.react.collab.noteIds);
     this.page.notes.observeMap();
 
-    this.page.arrows.createAndObserveIds(this.page.react.collab.arrowIds);
+    this.page.arrows.createAndObserveIds(this.page.root.react.collab.arrowIds);
     this.page.arrows.observeMap();
   }
 }

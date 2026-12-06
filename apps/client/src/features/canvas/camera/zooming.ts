@@ -8,7 +8,7 @@ import type { IRegionElemsOutput } from '../regions/region';
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<
   Page,
-  'camera' | 'fixDisplay' | 'pos' | 'react' | 'rects' | 'regions' | 'selection'
+  'camera' | 'fixDisplay' | 'pos' | 'rects' | 'regions' | 'root' | 'selection'
 >;
 
 export class PageZooming {
@@ -69,7 +69,7 @@ export class PageZooming {
     ) {
       regionElems = this.page.selection.react;
     } else {
-      regionElems = this.page.react;
+      regionElems = this.page.root.react;
     }
 
     const worldRect = this.page.regions.getWorldRect(regionElems);

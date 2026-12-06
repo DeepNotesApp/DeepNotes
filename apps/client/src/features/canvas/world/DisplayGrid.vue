@@ -1,6 +1,6 @@
 <template>
   <SVGDisplay
-    :region="page"
+    :region="page.root"
     class="display-grid"
     :style="{
       top: `-${insetPct}%`,

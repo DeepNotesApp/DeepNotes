@@ -61,7 +61,7 @@ export function createRealPage(options: { role?: string } = {}) {
   page.undoRedo.setup();
 
   /** Adds `count` notes to a region (the page by default); returns them. */
-  function addNotes(count: number, region: any = page) {
+  function addNotes(count: number, region: any = page.root) {
     const result = app.serialization.deserialize(
       {
         root: { noteIdxs: Array.from({ length: count }, (_, i) => i) },
@@ -74,7 +74,7 @@ export function createRealPage(options: { role?: string } = {}) {
   }
 
   /** Two new notes with an arrow from the first to the second. */
-  function addConnectedNotes(region: any = page) {
+  function addConnectedNotes(region: any = page.root) {
     const result = app.serialization.deserialize(
       {
         root: { noteIdxs: [0, 1], arrowIdxs: [0] },

@@ -18,7 +18,6 @@ import { PageCollab } from './collab/collab';
 import { PageClipboard } from './elems/clipboard';
 import { PageDeleting } from './elems/deleting';
 import { PageEditing } from './elems/editing';
-import type { PageElem } from './elems/elem';
 import { PageElems } from './elems/elems';
 import { PageFindAndReplace } from './elems/find-and-replace';
 import { NoteAligning } from './notes/aligning';
@@ -30,10 +29,7 @@ import { PageNote } from './notes/note';
 import { PageNotes } from './notes/notes';
 import { NoteResizing } from './notes/resizing';
 import { isPageReadOnly } from './page-permissions';
-import type { IPageRegion, IRegionReact } from './regions/region';
-import type { IPageCollabOutput } from './regions/region';
-import { getIslandRegions } from './regions/region';
-import { getIslandRoot } from './regions/region';
+import { PageRoot } from './regions/page-root';
 import { PageRegions } from './regions/regions';
 import { PageActiveElem } from './selection/active-elem';
 import { PageActiveRegion } from './selection/active-region';
@@ -59,9 +55,7 @@ export type PageStatus =
   | 'password'
   | 'success';
 
-export interface IAppPageReact extends IRegionReact {
-  collab: ComputedRef<IPageCollabOutput>;
-
+export interface IAppPageReact {
   active: ComputedRef<boolean>;
 
   status?: PageStatus;
@@ -73,15 +67,16 @@ export interface IAppPageReact extends IRegionReact {
   loading: boolean;
 }
 
-export class Page implements IPageRegion {
-  readonly type = 'page';
-
+export class Page {
   readonly app: Pages;
   readonly id: string;
 
   readonly realtimeCtx: InstanceType<ReturnType<typeof RealtimeContext>>;
 
   readonly react: UnwrapNestedRefs<IAppPageReact>;
+
+  /** The region at the top: the page's own notes and arrows. */
+  readonly root: PageRoot;
 
   readonly collab: PageCollab;
   readonly undoRedo: PageUndoRedo;
@@ -120,42 +115,6 @@ export class Page implements IPageRegion {
   readonly arrows: PageArrows;
   readonly arrowCreation: PageArrowCreation;
 
-  getContainerClientRect() {
-    const pageElem = document.querySelector(
-      `.display-page[data-page-id="${this.id}"]`,
-    );
-
-    if (pageElem == null) {
-      return;
-    }
-
-    return this.rects.fromDOM(pageElem.getBoundingClientRect());
-  }
-  getContainerWorldRect() {
-    const containerClientRect = this.getContainerClientRect();
-
-    if (containerClientRect == null) {
-      return;
-    }
-
-    return this.rects.clientToWorld(containerClientRect);
-  }
-
-  getOriginClientPos() {
-    const originElem = document.querySelector(
-      `.display-page[data-page-id="${this.id}"] .dom-viewbox`,
-    );
-
-    if (originElem == null) {
-      return;
-    }
-
-    return this.rects.fromDOM(originElem.getBoundingClientRect()).topLeft;
-  }
-  getOriginWorldPos() {
-    return new Vec2();
-  }
-
   constructor(input: { app: Pages; id: string }) {
     this.app = input.app;
     this.id = input.id;
@@ -163,32 +122,6 @@ export class Page implements IPageRegion {
     this.realtimeCtx = input.app.env.createRealtimeContext();
 
     this.react = reactive({
-      // Region
-
-      collab: computed(() => this.collab.store.page),
-
-      _nextZIndex: 0,
-      nextZIndex: computed({
-        get: () =>
-          Math.max(this.react.collab.nextZIndex, this.react._nextZIndex),
-        set: (value) => {
-          value ||= 0;
-
-          this.react.collab.nextZIndex = value;
-          this.react._nextZIndex = value;
-        },
-      }),
-
-      notes: computed(() => this.notes.fromIds(this.react.collab.noteIds)),
-      arrows: computed(() => this.arrows.fromIds(this.react.collab.arrowIds)),
-
-      elems: computed(() =>
-        (this.react.notes as PageElem[]).concat(this.react.arrows),
-      ),
-
-      islandRoot: computed(() => getIslandRoot(this)),
-      islandRegions: computed(() => getIslandRegions(this)),
-
       // Page
 
       active: computed(() => this.app.page === this),
@@ -225,6 +158,7 @@ export class Page implements IPageRegion {
     });
 
     this.collab = new PageCollab({ page: this });
+    this.root = new PageRoot({ page: this });
     this.undoRedo = new PageUndoRedo({ page: this });
 
     this.pos = new PagePos({ page: this });
@@ -242,7 +176,7 @@ export class Page implements IPageRegion {
     this.clickSelection = new PageClickSelection({ page: this });
     this.boxSelection = new PageBoxSelection({ page: this });
 
-    this.regions = new PageRegions({ page: this, root: this });
+    this.regions = new PageRegions({ page: this, root: this.root });
 
     this.elems = new PageElems({ page: this });
     this.deleting = new PageDeleting({ page: this });
@@ -295,7 +229,7 @@ export class Page implements IPageRegion {
 
       await sleep();
       await watchUntilTrue(() => {
-        for (const note of this.react.notes) {
+        for (const note of this.root.react.notes) {
           if (!note.react.loaded) {
             return false;
           }

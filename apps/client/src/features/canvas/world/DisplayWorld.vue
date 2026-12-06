@@ -11,19 +11,19 @@
   >
     <DisplayBackground />
 
-    <DisplayArrows :region="page" />
+    <DisplayArrows :region="page.root" />
 
-    <DOMDisplay :region="page">
+    <DOMDisplay :region="page.root">
       <DisplayNote
-        v-for="(note, index) in page.react.notes"
+        v-for="(note, index) in page.root.react.notes"
         :key="note.id"
         :note="note"
         :index="index"
       />
     </DOMDisplay>
 
-    <InterregionalArrows :region="page" />
-    <ArrowCreation :region="page" />
+    <InterregionalArrows :region="page.root" />
+    <ArrowCreation :region="page.root" />
 
     <DisplayBoxSelection />
 
@@ -78,7 +78,7 @@ async function onLeftPointerUp(event: PointerEvent) {
     const worldPos = page.pos.clientToWorld(clientPos);
 
     const note = await page.creation.create({
-      region: page,
+      region: page.root,
       worldPos,
     });
 

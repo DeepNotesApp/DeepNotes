@@ -84,7 +84,7 @@ async function takeScreenshot() {
   ) {
     regionElems = page.value.selection.react;
   } else {
-    regionElems = page.value.react;
+    regionElems = page.value.root.react;
   }
 
   const worldRect = page.value.regions.getWorldRect(regionElems);
