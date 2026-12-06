@@ -63,8 +63,14 @@ describe('applyTheme', () => {
     const toggle = vi.fn();
     const set = vi.fn();
 
-    applyTheme('dark', { root: { classList: { toggle } }, quasarDark: { set } });
-    applyTheme('light', { root: { classList: { toggle } }, quasarDark: { set } });
+    applyTheme('dark', {
+      root: { classList: { toggle } },
+      quasarDark: { set },
+    });
+    applyTheme('light', {
+      root: { classList: { toggle } },
+      quasarDark: { set },
+    });
 
     expect(toggle).toHaveBeenNthCalledWith(1, 'dark', true);
     expect(toggle).toHaveBeenNthCalledWith(2, 'dark', false);

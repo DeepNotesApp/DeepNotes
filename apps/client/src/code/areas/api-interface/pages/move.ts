@@ -14,7 +14,7 @@ import {
 } from 'src/code/crypto';
 import { groupContentKeyrings } from 'src/code/pages/computed/group-content-keyrings';
 import { pageKeyrings } from 'src/code/pages/computed/page-keyrings';
-import { createPageDoc } from 'src/code/pages/utils';
+import { createPageDoc } from 'src/code/pages/page-doc';
 import {
   assertGroupDisplayName,
   rememberSelfUserName,

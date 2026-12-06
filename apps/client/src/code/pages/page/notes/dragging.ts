@@ -6,6 +6,11 @@ import type { UnwrapRef } from 'vue';
 
 import type { Page } from '../page';
 import { roundTimeToMinutes } from './date';
+import {
+  dragOutOfListPosition,
+  lockToDominantAxis,
+  sanitizePos,
+} from './dragging-math';
 import type { PageNote } from './note';
 
 export interface IDraggingReact {
@@ -116,27 +121,24 @@ export class NoteDragging {
 
     const clientPos = this.page.pos.eventToClient(event);
 
-    const worldDiff = this.page.sizes.screenToWorld2D(
+    let worldDiff = this.page.sizes.screenToWorld2D(
       clientPos.sub(this.initialPointerPos),
     );
 
     if (event.shiftKey) {
-      if (Math.abs(worldDiff.x) < Math.abs(worldDiff.y)) {
-        worldDiff.x = 0;
-      } else {
-        worldDiff.y = 0;
-      }
+      worldDiff = lockToDominantAxis(worldDiff);
     }
 
     // Move selected notes
 
     this.page.collab.doc.transact(() => {
       for (const selectedNote of this.page.selection.react.notes) {
-        const newPos =
-          this.originalNotePositions[selectedNote.id].add(worldDiff);
+        const newPos = sanitizePos(
+          this.originalNotePositions[selectedNote.id].add(worldDiff),
+        );
 
-        selectedNote.react.collab.pos.x = newPos.x || 0;
-        selectedNote.react.collab.pos.y = newPos.y || 0;
+        selectedNote.react.collab.pos.x = newPos.x;
+        selectedNote.react.collab.pos.y = newPos.y;
       }
     });
   };
@@ -220,15 +222,12 @@ export class NoteDragging {
             continue;
           }
 
-          const worldSize = worldRect.size;
-
-          const result = prevCenter
-            .add(mouseOffset)
-            .add(
-              worldSize.mul(
-                new Vec2(selectedNote.react.collab.anchor).subScalar(0.5),
-              ),
-            );
+          const result = dragOutOfListPosition({
+            prevCenter,
+            mouseOffset,
+            worldSize: worldRect.size,
+            anchor: new Vec2(selectedNote.react.collab.anchor),
+          });
 
           selectedNote.react.collab.pos.x = result.x;
           selectedNote.react.collab.pos.y = result.y;

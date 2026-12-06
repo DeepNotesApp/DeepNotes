@@ -21,7 +21,7 @@ import type {
 import { IRegionCollab } from './page/regions/region';
 import type { Pages } from './pages';
 import { makeSlim } from './slim';
-import { IVec2 } from './utils';
+import { IVec2 } from './vec2-schema';
 
 // Region
 
@@ -107,6 +107,60 @@ export const ISerialObject = once(() =>
 );
 export type ISerialObjectInput = z.input<ReturnType<typeof ISerialObject>>;
 export type ISerialObjectOutput = z.output<ReturnType<typeof ISerialObject>>;
+
+/**
+ * Refuses a serialized object that does not describe a tree of notes: indexes
+ * out of range, a note or arrow placed twice (which includes a note inside
+ * itself), or an arrow to a note that is not placed. Deserializing writes to
+ * the page as it goes, so this must run first: a pasted clipboard can be
+ * anything.
+ */
+export function validateSerialObject(serialObj: ISerialObjectOutput) {
+  const placedNotes = new Set<number>();
+  const placedArrows = new Set<number>();
+
+  const place = (
+    kind: 'note' | 'arrow',
+    index: number,
+    placed: Set<number>,
+    length: number,
+  ) => {
+    if (!Number.isInteger(index) || index < 0 || index >= length) {
+      throw new Error(`Invalid ${kind} index: ${index}`);
+    }
+
+    if (placed.has(index)) {
+      throw new Error(`The ${kind} ${index} is placed more than once`);
+    }
+
+    placed.add(index);
+  };
+
+  const visit = (region: ISerialRegionOutput) => {
+    for (const index of region.arrowIdxs) {
+      place('arrow', index, placedArrows, serialObj.arrows.length);
+    }
+
+    for (const index of region.noteIdxs) {
+      place('note', index, placedNotes, serialObj.notes.length);
+
+      visit(serialObj.notes[index]);
+    }
+  };
+
+  visit(serialObj.root);
+
+  for (const index of placedArrows) {
+    for (const end of ['source', 'target'] as const) {
+      const note = serialObj.arrows[index][end];
+
+      // (Free ends are positions, not notes)
+      if (typeof note === 'number' && !placedNotes.has(note)) {
+        throw new Error(`The arrow ${index} points to a missing note`);
+      }
+    }
+  }
+}
 
 export interface SerializationAux {
   serialObj: ISerialObjectOutput;
@@ -200,10 +254,10 @@ export class Serialization {
     for (const arrow of [
       ...region.arrows,
 
-      ...internals.pages.react.page.arrows.fromIds(
+      ...this.app.react.page.arrows.fromIds(
         Array.from(note?.incomingArrowIds ?? []),
       ),
-      ...internals.pages.react.page.arrows.fromIds(
+      ...this.app.react.page.arrows.fromIds(
         Array.from(note?.outgoingArrowIds ?? []),
       ),
     ]) {
@@ -263,13 +317,15 @@ export class Serialization {
   ): IRegionElemsOutput {
     const serialObj = ISerialObject().parse(serialObjInput);
 
+    validateSerialObject(serialObj);
+
     const noteMap = new Map<number, string>();
 
     const fakeRegionCollab = IRegionCollab().parse({
       nextZIndex: destRegion.react.nextZIndex,
     });
 
-    internals.pages.react.page.collab.doc.transact(() => {
+    this.app.react.page.collab.doc.transact(() => {
       this._deserializeRegionNotes(
         serialObj.root,
         serialObj,
@@ -298,13 +354,11 @@ export class Serialization {
     });
 
     return {
-      notes: internals.pages.react.page.notes.fromIds(
+      notes: this.app.react.page.notes.fromIds(
         fakeRegionCollab.noteIds,
         destRegion.id,
       ),
-      arrows: internals.pages.react.page.arrows.fromIds(
-        fakeRegionCollab.arrowIds,
-      ),
+      arrows: this.app.react.page.arrows.fromIds(fakeRegionCollab.arrowIds),
     };
   }
   private _deserializeRegionNotes(
@@ -346,7 +400,7 @@ export class Serialization {
           ...serialNote.head,
 
           value: prosemirrorJSONToYXmlFragment(
-            internals.tiptap().schema,
+            this.app.env.tiptap().schema,
             serialNote.head.value,
           ),
         },
@@ -354,7 +408,7 @@ export class Serialization {
           ...serialNote.body,
 
           value: prosemirrorJSONToYXmlFragment(
-            internals.tiptap().schema,
+            this.app.env.tiptap().schema,
             serialNote.body.value,
           ),
         },
@@ -384,7 +438,7 @@ export class Serialization {
       noteCollab,
     );
 
-    internals.pages.react.page.notes.react.collab[noteId] = noteCollab;
+    this.app.react.page.notes.react.collab[noteId] = noteCollab;
   }
 
   private _deserializeRegionArrows(
@@ -405,7 +459,7 @@ export class Serialization {
 
     for (const noteIndex of serialRegion.noteIdxs) {
       const noteId = noteMap.get(noteIndex)!;
-      const noteCollab = internals.pages.react.page.notes.react.collab[noteId];
+      const noteCollab = this.app.react.page.notes.react.collab[noteId];
 
       this._deserializeRegionArrows(
         serialObj.notes[noteIndex],
@@ -432,7 +486,7 @@ export class Serialization {
         target: noteMap.get(serialArrow.target as any),
 
         label: prosemirrorJSONToYXmlFragment(
-          internals.tiptap().schema,
+          this.app.env.tiptap().schema,
           serialArrow.label,
         ),
       } as IArrowCollabInput),
@@ -446,6 +500,6 @@ export class Serialization {
 
     destRegionCollab.arrowIds.push(arrowId);
 
-    internals.pages.react.page.arrows.react.collab[arrowId] = arrowCollab;
+    this.app.react.page.arrows.react.collab[arrowId] = arrowCollab;
   }
 }

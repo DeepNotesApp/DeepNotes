@@ -1,7 +1,7 @@
 import { wrapSymmetricKey } from '@stdlib/crypto';
 import { Y } from '@syncedstore/core';
 import { pageKeyrings } from 'src/code/pages/computed/page-keyrings';
-import { revertToSnapshot } from 'src/code/pages/utils';
+import { revertToSnapshot } from 'src/code/pages/page-doc';
 
 export async function restorePageSnapshot(input: {
   pageId: string;

@@ -141,7 +141,7 @@ import { deletePage } from 'src/code/areas/api-interface/pages/deletion/delete';
 import { deletePagePermanently } from 'src/code/areas/api-interface/pages/deletion/delete-permanently';
 import { movePage } from 'src/code/areas/api-interface/pages/move';
 import type { RealtimeContext } from 'src/code/areas/realtime/context';
-import { getPageTitle } from 'src/code/pages/utils';
+import { getPageTitle } from 'src/code/pages/page-title';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import CustomInfiniteScroll from 'src/components/CustomInfiniteScroll.vue';
 import DeletionDialog from 'src/components/DeletionDialog.vue';

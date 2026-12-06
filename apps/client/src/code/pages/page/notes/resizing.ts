@@ -6,6 +6,11 @@ import { isCtrlDown } from 'src/code/utils/misc';
 import type { Page } from '../page';
 import type { NoteSection, NoteSide } from './note';
 import type { PageNote } from './note';
+import {
+  resizeOutcome,
+  resizeRectToPointer,
+  resizeSelectedNote,
+} from './resize-math';
 
 export class NoteResizing {
   readonly page: Page;
@@ -80,53 +85,13 @@ export class NoteResizing {
       return;
     }
 
-    const worldPos = this.page.pos.eventToWorld(event);
+    const active = activeNote.react.resizing;
 
-    if (this.side.includes('w')) {
-      activeNote.react.resizing.newResizeRect.topLeft.x = worldPos.x;
-    }
-    if (this.side.includes('n')) {
-      activeNote.react.resizing.newResizeRect.topLeft.y = worldPos.y;
-    }
-    if (this.side.includes('e')) {
-      activeNote.react.resizing.newResizeRect.bottomRight.x = worldPos.x;
-    }
-    if (this.side.includes('s')) {
-      activeNote.react.resizing.newResizeRect.bottomRight.y = worldPos.y;
-    }
-
-    if (isCtrlDown(event) || internals.mobileAltKey) {
-      if (this.side.includes('w')) {
-        activeNote.react.resizing.newResizeRect.bottomRight.x =
-          activeNote.react.resizing.oldResizeRect.center.x +
-          activeNote.react.resizing.oldResizeRect.center.x -
-          worldPos.x;
-      }
-      if (this.side.includes('n')) {
-        activeNote.react.resizing.newResizeRect.bottomRight.y =
-          activeNote.react.resizing.oldResizeRect.center.y +
-          activeNote.react.resizing.oldResizeRect.center.y -
-          worldPos.y;
-      }
-      if (this.side.includes('e')) {
-        activeNote.react.resizing.newResizeRect.topLeft.x =
-          activeNote.react.resizing.oldResizeRect.center.x +
-          activeNote.react.resizing.oldResizeRect.center.x -
-          worldPos.x;
-      }
-      if (this.side.includes('s')) {
-        activeNote.react.resizing.newResizeRect.topLeft.y =
-          activeNote.react.resizing.oldResizeRect.center.y +
-          activeNote.react.resizing.oldResizeRect.center.y -
-          worldPos.y;
-      }
-    }
-
-    const posDiff = activeNote.react.resizing.newResizeRect.topLeft.sub(
-      activeNote.react.resizing.oldResizeRect.topLeft,
-    );
-    const sizeDiff = activeNote.react.resizing.newResizeRect.size.sub(
-      activeNote.react.resizing.oldResizeRect.size,
+    active.newResizeRect = resizeRectToPointer(
+      active.oldResizeRect,
+      this.side,
+      this.page.pos.eventToWorld(event),
+      isCtrlDown(event) || this.page.app.env.isMobileAltKeyDown(),
     );
 
     for (const selectedNote of this.page.selection.react.notes) {
@@ -136,67 +101,41 @@ export class NoteResizing {
 
       selectedNote.react.resizing.active = true;
 
-      if (this.side.includes('w') || this.side.includes('e')) {
-        selectedNote.react.resizing.newResizeRect.size = new Vec2(
-          activeNote.react.resizing.newResizeRect.size.x,
-          selectedNote.react.resizing.newResizeRect.size.y,
-        );
-      }
-
-      if (this.side.includes('n') || this.side.includes('s')) {
-        selectedNote.react.resizing.newResizeRect.size = new Vec2(
-          selectedNote.react.resizing.newResizeRect.size.x,
-          activeNote.react.resizing.newResizeRect.size.y,
-        );
-      }
-
-      const newWorldTopLeft =
-        selectedNote.react.resizing.oldWorldRect.topLeft.add(posDiff);
-
-      selectedNote.react.resizing.newWorldRect = new Rect(
-        newWorldTopLeft,
-        newWorldTopLeft.add(
-          selectedNote.react.resizing.oldWorldRect.size.add(sizeDiff),
-        ),
+      Object.assign(
+        selectedNote.react.resizing,
+        resizeSelectedNote(active, selectedNote.react.resizing, this.side),
       );
     }
   };
 
   private _finish = () => {
     for (const selectedNote of this.page.selection.react.notes) {
-      if (selectedNote.react.resizing == null) {
+      const resizing = selectedNote.react.resizing;
+
+      if (resizing == null) {
         continue;
       }
 
-      if (
-        selectedNote.react.resizing.newResizeRect.size.x !==
-        selectedNote.react.resizing.oldResizeRect.size.x
-      ) {
+      const outcome = resizeOutcome(
+        resizing,
+        new Vec2(selectedNote.react.collab.anchor),
+        resizing.section != null,
+      );
+
+      if (outcome.width != null) {
         selectedNote.react.collab.width[selectedNote.react.sizeProp] =
-          selectedNote.react.resizing.newResizeRect.size.x.toString();
+          outcome.width.toString();
       }
 
-      if (
-        selectedNote.react.resizing.section != null &&
-        selectedNote.react.resizing.newResizeRect.size.y !==
-          selectedNote.react.resizing.oldResizeRect.size.y
-      ) {
-        selectedNote.react.collab[selectedNote.react.resizing.section].height[
+      if (resizing.section != null && outcome.height != null) {
+        selectedNote.react.collab[resizing.section].height[
           selectedNote.react.sizeProp
-        ] = selectedNote.react.resizing.newResizeRect.size.y.toString();
+        ] = outcome.height.toString();
       }
 
-      const anchor = new Vec2(selectedNote.react.collab.anchor);
-
-      const posDiff = selectedNote.react.resizing.newWorldRect.topLeft
-        .add(selectedNote.react.resizing.newWorldRect.size.mul(anchor))
-        .sub(
-          selectedNote.react.resizing.oldWorldRect.topLeft.add(
-            selectedNote.react.resizing.oldWorldRect.size.mul(anchor),
-          ),
-        );
-
-      const newPos = new Vec2(selectedNote.react.collab.pos).add(posDiff);
+      const newPos = new Vec2(selectedNote.react.collab.pos).add(
+        outcome.posDiff,
+      );
 
       selectedNote.react.collab.pos.x = newPos.x;
       selectedNote.react.collab.pos.y = newPos.y;

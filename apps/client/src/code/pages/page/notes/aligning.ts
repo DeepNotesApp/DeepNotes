@@ -1,7 +1,6 @@
-import type { Rect } from '@stdlib/misc';
-
 import type { Page } from '../page';
-import type { PageNote } from './note';
+import type { Alignment } from './alignment';
+import { alignmentAxis, alignmentOffsets } from './alignment';
 
 export class NoteAligning {
   readonly page: Page;
@@ -10,148 +9,38 @@ export class NoteAligning {
     this.page = input.page;
   }
 
-  alignLeft() {
+  align(alignment: Alignment) {
     this.page.collab.doc.transact(() => {
-      // Get note rects
+      const notes = this.page.selection.react.notes;
+      const axis = alignmentAxis(alignment);
 
-      const noteRects = new Map<PageNote, Rect>();
-
-      for (const note of this.page.selection.react.notes) {
-        noteRects.set(note, note.react.relativeRect);
-      }
-
-      // Get minimum X
-
-      const minX = Math.min(
-        ...Array.from(noteRects.values()).map((rect) => rect.topLeft.x),
+      const offsets = alignmentOffsets(
+        notes.map((note) => note.react.relativeRect),
+        alignment,
       );
 
-      // Shift notes
-
-      for (const [note, rect] of noteRects) {
-        note.react.collab.pos.x -= rect.topLeft.x - minX;
-      }
+      notes.forEach((note, index) => {
+        note.react.collab.pos[axis] += offsets[index];
+      });
     });
+  }
+
+  alignLeft() {
+    this.align('left');
   }
   alignRight() {
-    this.page.collab.doc.transact(() => {
-      // Get note rects
-
-      const noteRects = new Map<PageNote, Rect>();
-
-      for (const note of this.page.selection.react.notes) {
-        noteRects.set(note, note.react.relativeRect);
-      }
-
-      // Get maximum X
-
-      const maxX = Math.max(
-        ...Array.from(noteRects.values()).map((rect) => rect.bottomRight.x),
-      );
-
-      // Shift notes
-
-      for (const [note, rect] of noteRects) {
-        note.react.collab.pos.x += maxX - rect.bottomRight.x;
-      }
-    });
+    this.align('right');
   }
-
   alignTop() {
-    this.page.collab.doc.transact(() => {
-      // Get note rects
-
-      const noteRects = new Map<PageNote, Rect>();
-
-      for (const note of this.page.selection.react.notes) {
-        noteRects.set(note, note.react.relativeRect);
-      }
-
-      // Get minimum Y
-
-      const minY = Math.min(
-        ...Array.from(noteRects.values()).map((rect) => rect.topLeft.y),
-      );
-
-      // Shift notes
-
-      for (const [note, rect] of noteRects) {
-        note.react.collab.pos.y -= rect.topLeft.y - minY;
-      }
-    });
+    this.align('top');
   }
   alignBottom() {
-    this.page.collab.doc.transact(() => {
-      // Get note rects
-
-      const noteRects = new Map<PageNote, Rect>();
-
-      for (const note of this.page.selection.react.notes) {
-        noteRects.set(note, note.react.relativeRect);
-      }
-
-      // Get maximum Y
-
-      const maxY = Math.max(
-        ...Array.from(noteRects.values()).map((rect) => rect.bottomRight.y),
-      );
-
-      // Shift notes
-
-      for (const [note, rect] of noteRects) {
-        note.react.collab.pos.y += maxY - rect.bottomRight.y;
-      }
-    });
+    this.align('bottom');
   }
-
   alignCenterHorizontal() {
-    this.page.collab.doc.transact(() => {
-      // Get note rects
-
-      const noteRects = new Map<PageNote, Rect>();
-
-      for (const note of this.page.selection.react.notes) {
-        noteRects.set(note, note.react.relativeRect);
-      }
-
-      // Get center X
-
-      const centerX =
-        Array.from(noteRects.values()).reduce(
-          (sum, rect) => sum + rect.center.x,
-          0,
-        ) / noteRects.size;
-
-      // Shift notes
-
-      for (const [note, rect] of noteRects) {
-        note.react.collab.pos.x -= rect.center.x - centerX;
-      }
-    });
+    this.align('centerHorizontal');
   }
   alignCenterVertical() {
-    this.page.collab.doc.transact(() => {
-      // Get note rects
-
-      const noteRects = new Map<PageNote, Rect>();
-
-      for (const note of this.page.selection.react.notes) {
-        noteRects.set(note, note.react.relativeRect);
-      }
-
-      // Get center Y
-
-      const centerY =
-        Array.from(noteRects.values()).reduce(
-          (sum, rect) => sum + rect.center.y,
-          0,
-        ) / noteRects.size;
-
-      // Shift notes
-
-      for (const [note, rect] of noteRects) {
-        note.react.collab.pos.y -= rect.center.y - centerY;
-      }
-    });
+    this.align('centerVertical');
   }
 }

@@ -2,7 +2,7 @@ import { Y } from '@syncedstore/core';
 import { once } from 'lodash';
 import { z } from 'zod';
 
-import { IVec2 } from '../../utils';
+import { IVec2 } from '../../vec2-schema';
 import { IElemCollab } from '../elems/elem';
 import { IRegionCollab } from '../regions/region';
 

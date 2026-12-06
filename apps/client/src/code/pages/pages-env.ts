@@ -1,0 +1,15 @@
+import type { tiptap } from 'src/boot/tiptap.client';
+
+/**
+ * What the page and note code needs from the app around it. `Pages` receives
+ * it when it is created (see app-runtime.ts, the one place that binds it to
+ * the real app), so this code never reaches for the global `internals` and
+ * tests can pass a small fake.
+ */
+export interface PagesEnv {
+  /** The text editor's schema and helpers (only exist in the browser). */
+  tiptap(): ReturnType<typeof tiptap>;
+
+  /** The on-screen Alt button of touch devices is held down. */
+  isMobileAltKeyDown(): boolean;
+}

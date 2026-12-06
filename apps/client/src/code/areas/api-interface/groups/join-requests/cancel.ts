@@ -3,7 +3,7 @@ import type {
   cancelProcedureStep2,
 } from '@deepnotes/app-server/src/websocket/groups/join-requests/cancel';
 import { groupRequestNames } from 'src/code/pages/computed/group-request-names';
-import { createNotifications } from 'src/code/pages/utils';
+import { createNotifications } from 'src/code/pages/notifications/create-notifications';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
 
 export async function cancelJoinRequest(input: { groupId: string }) {

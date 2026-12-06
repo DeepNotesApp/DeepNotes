@@ -10,7 +10,9 @@ const css = readFileSync(
 
 function block(selector: string) {
   const match = css.match(
-    new RegExp(`(?:^|\\n)${selector.replace('.', '\\.')}\\s*\\{([\\s\\S]*?)\\n\\}`),
+    new RegExp(
+      `(?:^|\\n)${selector.replace('.', '\\.')}\\s*\\{([\\s\\S]*?)\\n\\}`,
+    ),
   );
 
   if (match == null) {

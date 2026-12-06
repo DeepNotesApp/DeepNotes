@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { groupNames } from 'src/code/pages/computed/group-names';
-import { getPageTitle } from 'src/code/pages/utils';
+import { getPageTitle } from 'src/code/pages/page-title';
 
 useMeta(() => {
   const page = internals.pages?.react.page;

@@ -11,8 +11,8 @@ function files(dir: string): string[] {
     return statSync(full).isDirectory()
       ? files(full)
       : /\.(ts|vue)$/.test(name)
-        ? [full]
-        : [];
+      ? [full]
+      : [];
   });
 }
 

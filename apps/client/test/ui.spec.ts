@@ -15,8 +15,16 @@ describe('cn', () => {
 
 describe('buttonVariants', () => {
   it('uses theme tokens only, never raw colors', () => {
-    for (const variant of ['default', 'secondary', 'outline', 'ghost', 'destructive'] as const) {
-      expect(buttonVariants({ variant })).not.toMatch(/#[0-9a-f]{3,6}|\b(?:red|blue|green|gray|slate)-\d/);
+    for (const variant of [
+      'default',
+      'secondary',
+      'outline',
+      'ghost',
+      'destructive',
+    ] as const) {
+      expect(buttonVariants({ variant })).not.toMatch(
+        /#[0-9a-f]{3,6}|\b(?:red|blue|green|gray|slate)-\d/,
+      );
     }
   });
 

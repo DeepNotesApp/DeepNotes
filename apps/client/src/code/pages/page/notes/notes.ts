@@ -126,7 +126,7 @@ export class PageNotes {
     }
 
     const note = this.page.app.serialization.deserialize(
-      internals.pages.defaultNote,
+      this.page.app.defaultNote,
       params.region,
       params?.destIndex,
     ).notes[0];
