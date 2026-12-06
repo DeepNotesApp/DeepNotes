@@ -2,7 +2,7 @@
   <path
     ref="bodyElem"
     class="arrow"
-    :stroke="arrow.react.color.final"
+    :stroke="arrow.style.stroke"
     :d="getPathDefinition()"
     :stroke-dasharray="
       arrow.react.collab.bodyStyle === 'dashed' ? '6,6' : undefined

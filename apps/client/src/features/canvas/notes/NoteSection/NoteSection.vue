@@ -16,7 +16,7 @@
       :class="`note-${section}-section`"
       style="display: flex"
       :style="{
-        height: note.react[section].heightCSS,
+        height: note.style.heightCSS(section),
         'min-height':
           section === 'container'
             ? note.react.notes.length === 0

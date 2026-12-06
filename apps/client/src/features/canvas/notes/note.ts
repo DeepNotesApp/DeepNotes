@@ -14,7 +14,6 @@ import type {
 import { computed, shallowRef } from 'vue';
 
 import type { PageArrow } from '../arrows/arrow';
-import { colorNameToColorHex } from '../colors';
 import type { IElemReact } from '../elems/elem';
 import type { ElemEnv, ElemPage } from '../elems/elem';
 import { PageElem } from '../elems/elem';
@@ -37,16 +36,12 @@ import {
   isSectionVisible,
   isWidthPinned,
   isWidthStretched,
-  noteCursor,
   numEnabledSections,
-  sectionHeightCSS,
   sizeProp,
   topSection,
-  widthFinalCSS,
-  widthMinCSS,
   widthSelf,
-  widthTargetCSS,
 } from './note-layout';
+import { NoteStyle } from './note-style';
 import type { NoteResizeState } from './resizing';
 
 export type { NoteSection, NoteSide, NoteSizeProp } from './note-layout';
@@ -65,7 +60,6 @@ export interface INoteVec2React {
 
 export interface INoteSectionReact {
   visible: ComputedRef<boolean>;
-  heightCSS: ComputedRef<string>;
 }
 
 export interface INoteTextSectionReact extends INoteSectionReact {
@@ -105,9 +99,6 @@ export interface INoteReact extends IRegionReact, IElemReact {
     pinned: ComputedRef<boolean>;
 
     self: ComputedRef<string>;
-    minCSS: ComputedRef<string | undefined>;
-    finalCSS: ComputedRef<string | undefined>;
-    targetCSS: ComputedRef<string | undefined>;
   };
 
   topSection: ComputedRef<NoteSection>;
@@ -118,10 +109,6 @@ export interface INoteReact extends IRegionReact, IElemReact {
   offsetInList: Vec2;
   relativeRect: ComputedRef<Rect>;
   islandRect: ComputedRef<Rect>;
-
-  cursor: ComputedRef<string | undefined>;
-
-  color: ComputedRef<string>;
 
   link: {
     url: ComputedRef<string>;
@@ -135,6 +122,9 @@ export interface INoteReact extends IRegionReact, IElemReact {
 
 export class PageNote extends PageElem implements IPageRegion {
   readonly type = 'note';
+
+  /** How the note looks. */
+  readonly style: NoteStyle;
 
   declare readonly react: UnwrapNestedRefs<INoteReact>;
 
@@ -192,22 +182,8 @@ export class PageNote extends PageElem implements IPageRegion {
     };
   }
 
-  private _sectionHeightCSS(section: NoteSection) {
-    const resizing = this.react.resizing;
-
-    return sectionHeightCSS({
-      resizingHeight:
-        resizing?.active && resizing.section === section
-          ? resizing.newResizeRect.size.y
-          : undefined,
-      collapsed: this.react.collapsing.collapsed,
-      numEnabledSections: this.react.numEnabledSections,
-      heights: this.react.collab[section].height,
-    });
-  }
-
   /** Everything the width rules need, read from the reactive state. */
-  private _widthInput(): NoteWidthInput {
+  widthInput(): NoteWidthInput {
     const region = this.react.region;
     const parent = region.type === 'note' ? region : undefined;
 
@@ -239,6 +215,8 @@ export class PageNote extends PageElem implements IPageRegion {
     collab?: INoteCollabComplete;
   }) {
     super(args);
+
+    this.style = new NoteStyle(this);
 
     const react: Omit<INoteReact, keyof IElemReact> = {
       // Region
@@ -296,7 +274,6 @@ export class PageNote extends PageElem implements IPageRegion {
             this.react.collapsing.collapsed,
           ),
         ),
-        heightCSS: computed(() => this._sectionHeightCSS('head')),
       },
       body: {
         editor: shallowRef(null),
@@ -307,7 +284,6 @@ export class PageNote extends PageElem implements IPageRegion {
             this.react.collapsing.collapsed,
           ),
         ),
-        heightCSS: computed(() => this._sectionHeightCSS('body')),
       },
       container: {
         visible: computed(() =>
@@ -317,7 +293,6 @@ export class PageNote extends PageElem implements IPageRegion {
             this.react.collapsing.collapsed,
           ),
         ),
-        heightCSS: computed(() => this._sectionHeightCSS('container')),
 
         spatial: computed(
           () =>
@@ -365,13 +340,10 @@ export class PageNote extends PageElem implements IPageRegion {
       ),
 
       width: {
-        stretched: computed(() => isWidthStretched(this._widthInput())),
-        pinned: computed(() => isWidthPinned(this._widthInput())),
+        stretched: computed(() => isWidthStretched(this.widthInput())),
+        pinned: computed(() => isWidthPinned(this.widthInput())),
 
-        self: computed(() => widthSelf(this._widthInput())),
-        minCSS: computed(() => widthMinCSS(this._widthInput())),
-        finalCSS: computed(() => widthFinalCSS(this._widthInput())),
-        targetCSS: computed(() => widthTargetCSS(this._widthInput())),
+        self: computed(() => widthSelf(this.widthInput())),
       },
 
       topSection: computed(() => topSection(this._sectionsEnabled())),
@@ -421,23 +393,6 @@ export class PageNote extends PageElem implements IPageRegion {
 
         return new Rect(topLeft, topLeft.add(this.react.size));
       }),
-
-      cursor: computed(() =>
-        noteCursor({
-          readOnly: this.page.readOnly,
-          editing: this.react.editing,
-          selected: this.react.selected,
-          hasLink: !!this.react.link.url,
-        }),
-      ),
-
-      color: computed(() =>
-        this.react.region.type === 'note' &&
-        (this.react.region.react.collab.container.forceColorInheritance ||
-          this.react.collab.color.inherit)
-          ? this.react.region.react.color
-          : colorNameToColorHex('notes', this.react.collab.color.value),
-      ),
 
       link: {
         url: computed(() => resolveNoteLinkUrl(this.react.collab.link)),

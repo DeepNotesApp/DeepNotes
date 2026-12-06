@@ -3,8 +3,8 @@
     class="note-frame"
     ref="frameElem"
     :style="{
-      'min-width': note.react.width.minCSS,
-      width: note.react.width.finalCSS,
+      'min-width': note.style.widthMin,
+      width: note.style.widthFinal,
 
       transform:
         note.react.floating && !note.react.resizing?.active

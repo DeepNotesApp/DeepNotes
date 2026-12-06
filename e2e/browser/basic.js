@@ -124,6 +124,102 @@ run('basic', async ({ openPage, check }) => {
     },
   );
 
+  const centerOf = async (text) => {
+    const box = await world()
+      .getByText(text, { exact: true })
+      .first()
+      .boundingBox();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+
+  await check(
+    'dragging a note moves it, and the new place survives a reload',
+    async () => {
+      // Where the second note is from the first, before and after the drag
+      const offset = async () => {
+        const [a, b] = [await centerOf(notes[0]), await centerOf(notes[1])];
+        return { x: b.x - a.x, y: b.y - a.y };
+      };
+
+      await world().getByText(notes[1], { exact: true }).first().click();
+      await page.waitForTimeout(400);
+
+      const before = await offset();
+      const from = await centerOf(notes[1]);
+      const sentBefore = page.saves.sent;
+
+      // Only sideways, so the vertical offset is left to read the zoom from
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x + 100, from.y, { steps: 10 });
+      await page.mouse.move(from.x + 200, from.y, { steps: 10 });
+      await page.mouse.up();
+      await waitUntilSaved(page, sentBefore);
+
+      const dragged = await offset();
+      if (Math.abs(dragged.x - before.x - 200) > 30) {
+        throw new Error(
+          `The note moved ${dragged.x - before.x}px instead of about 200px`,
+        );
+      }
+
+      // The page is fitted to the screen again on load, so the zoom may differ:
+      // what must hold is that both axes scaled by the same factor
+      await page.reload({ waitUntil: 'networkidle' });
+      await expectNotes(page, notes);
+      await page.waitForTimeout(1500);
+
+      const reloaded = await offset();
+      const ratioX = reloaded.x / dragged.x;
+      const ratioY = reloaded.y / dragged.y;
+
+      if (Math.abs(ratioX / ratioY - 1) > 0.1) {
+        throw new Error(
+          `The note went back after the reload: ${JSON.stringify({
+            before,
+            dragged,
+            reloaded,
+          })}`,
+        );
+      }
+    },
+  );
+
+  await check('duplicating a note with Ctrl+D survives a reload', async () => {
+    const copies = () => world().getByText(notes[1], { exact: true }).count();
+
+    await world().getByText(notes[1], { exact: true }).first().click();
+    await page.waitForTimeout(400);
+
+    const sentBefore = page.saves.sent;
+    await page.keyboard.press('Control+KeyD');
+    await waitUntilSaved(page, sentBefore);
+
+    if ((await copies()) !== 2) {
+      throw new Error(`Expected 2 notes saying "${notes[1]}"`);
+    }
+
+    await page.reload({ waitUntil: 'networkidle' });
+    await expectNotes(page, notes);
+    await page.waitForTimeout(1500);
+
+    if ((await copies()) !== 2) {
+      throw new Error('The copy did not survive the reload');
+    }
+
+    // Take the copy away again: the notes are read back from a second browser
+    // below, and a clone has the same text
+    const undoneBefore = page.saves.sent;
+    await world().getByText(notes[1], { exact: true }).last().click();
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Delete');
+    await waitUntilSaved(page, undoneBefore);
+
+    if ((await copies()) !== 1) {
+      throw new Error('Deleting the copy left a wrong number of notes');
+    }
+  });
+
   const pageUrl = page.url();
   await page.context().close();
   page = await openPage();
