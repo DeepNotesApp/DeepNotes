@@ -91,7 +91,7 @@ export class NoteResizing {
       active.oldResizeRect,
       this.side,
       this.page.pos.eventToWorld(event),
-      isCtrlDown(event) || internals.mobileAltKey,
+      isCtrlDown(event) || this.page.app.env.isMobileAltKeyDown(),
     );
 
     for (const selectedNote of this.page.selection.react.notes) {

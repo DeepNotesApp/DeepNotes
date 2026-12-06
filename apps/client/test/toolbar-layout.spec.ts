@@ -8,10 +8,7 @@ import {
 } from '../src/layouts/PagesLayout/MainToolbar/toolbar-layout';
 
 // Two groups: [[a, b], [c]] and [[d], [e, f]]
-const groups = [
-  { subgroups: [[1, 2], [3]] },
-  { subgroups: [[4], [5, 6]] },
-];
+const groups = [{ subgroups: [[1, 2], [3]] }, { subgroups: [[4], [5, 6]] }];
 
 describe('toolbar width', () => {
   it('counts buttons and dividers', () => {
@@ -45,7 +42,9 @@ describe('toolbar structure', () => {
 
       // The smallest toolbar (two menu buttons and a divider) may not fit at all
       if (width >= calculateToolbarWidth(groups, [0, 0])) {
-        expect(calculateToolbarWidth(groups, structure)).toBeLessThanOrEqual(width);
+        expect(calculateToolbarWidth(groups, structure)).toBeLessThanOrEqual(
+          width,
+        );
       }
     }
   });

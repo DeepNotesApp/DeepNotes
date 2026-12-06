@@ -117,7 +117,11 @@ export class PageBoxSelection {
           continue;
         }
 
-        if (note.react.selected && !event.shiftKey && !internals.mobileAltKey) {
+        if (
+          note.react.selected &&
+          !event.shiftKey &&
+          !this.page.app.env.isMobileAltKeyDown()
+        ) {
           this.page.selection.remove(note);
         } else {
           this.page.selection.add(note);
@@ -138,7 +142,7 @@ export class PageBoxSelection {
         if (
           arrow.react.selected &&
           !event.shiftKey &&
-          !internals.mobileAltKey
+          !this.page.app.env.isMobileAltKeyDown()
         ) {
           this.page.selection.remove(arrow);
         } else {

@@ -7,5 +7,10 @@ export async function initAppRuntime() {
 
   // Same instances however many times this runs
   internals.realtime ??= new (RealtimeClient())();
-  internals.pages ??= factories().Pages({});
+  internals.pages ??= factories().Pages({
+    env: {
+      tiptap: () => internals.tiptap(),
+      isMobileAltKeyDown: () => internals.mobileAltKey,
+    },
+  });
 }

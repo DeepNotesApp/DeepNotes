@@ -38,7 +38,7 @@ export class PageClickSelection {
       if (
         !isCtrlDown(event) &&
         !event.shiftKey &&
-        !internals.mobileAltKey &&
+        !this.page.app.env.isMobileAltKeyDown() &&
         !elem.react.selected
       ) {
         this.page.selection.clear(elem.react.region);
@@ -48,7 +48,7 @@ export class PageClickSelection {
       // Else, just change the active element
 
       if (
-        (isCtrlDown(event) || internals.mobileAltKey) &&
+        (isCtrlDown(event) || this.page.app.env.isMobileAltKeyDown()) &&
         elem.react.selected
       ) {
         this.page.selection.remove(elem);

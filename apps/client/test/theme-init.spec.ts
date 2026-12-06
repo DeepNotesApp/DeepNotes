@@ -77,9 +77,10 @@ describe('inline theme script in index.html', () => {
             systemDark,
           ) === 'dark';
 
-        expect(runInitScript(stored, systemDark), `${stored} ${systemDark}`).toBe(
-          expected,
-        );
+        expect(
+          runInitScript(stored, systemDark),
+          `${stored} ${systemDark}`,
+        ).toBe(expected);
       }
     }
   });

@@ -222,7 +222,7 @@ export class PageSelection {
     if (
       every(this.react.elems, (elem) =>
         every(elem.react.editors, (editor) =>
-          internals.tiptap().isMarkActive(editor.state, name),
+          this.page.app.env.tiptap().isMarkActive(editor.state, name),
         ),
       )
     ) {
@@ -235,7 +235,7 @@ export class PageSelection {
     if (
       every(this.react.elems, (elem) =>
         every(elem.react.editors, (editor) =>
-          internals.tiptap().isNodeActive(editor.state, name, attribs),
+          this.page.app.env.tiptap().isNodeActive(editor.state, name, attribs),
         ),
       )
     ) {

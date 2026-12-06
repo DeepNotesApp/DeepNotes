@@ -9,6 +9,7 @@ import { multiModePath } from '../utils/misc';
 import { scrollIntoView } from '../utils/scroll-into-view';
 import type { Page } from './page/page';
 import type { PageCache } from './page-cache';
+import type { PagesEnv } from './pages-env';
 import type { ISerialArrowInput, ISerialObjectInput } from './serialization';
 import type { Serialization } from './serialization';
 
@@ -50,8 +51,11 @@ export class Pages {
   recentPageIdsKeepOverride?: boolean;
   favoritePageIdsKeepOverride?: boolean;
 
-  constructor(input: { factories: Factories }) {
+  readonly env: PagesEnv;
+
+  constructor(input: { factories: Factories; env: PagesEnv }) {
     this.factories = input.factories;
+    this.env = input.env;
 
     this.serialization = input.factories.Serialization({ app: this });
     this.pageCache = input.factories.PageCache({ app: this });
