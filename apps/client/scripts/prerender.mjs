@@ -134,11 +134,37 @@ server = spawn('node', ['index.js'], {
 });
 
 let serverLog = '';
+let serverExit;
 server.stdout.on('data', (data) => (serverLog += data));
 server.stderr.on('data', (data) => (serverLog += data));
+server.on('exit', (code, signal) => (serverExit = { code, signal }));
+
+// The end of the server's output, with long lines cut: a crash prints the
+// minified source line it happened in, which would bury the error itself
+function serverLogTail() {
+  const lines = serverLog
+    .split('\n')
+    .map((line) =>
+      line.length > 400
+        ? `${line.slice(0, 200)} ... ${line.slice(-150)}`
+        : line,
+    );
+
+  return lines.slice(-60).join('\n');
+}
 
 async function waitForServer() {
-  for (let i = 0; i < 100; i++) {
+  // A busy machine (the Docker build runs several steps at once) can take a
+  // while to start it
+  for (let i = 0; i < 300; i++) {
+    if (serverExit != null) {
+      fail(
+        `the server stopped (${
+          serverExit.signal ?? `exit code ${serverExit.code}`
+        }) before it answered:\n${serverLogTail()}`,
+      );
+    }
+
     try {
       await fetch(`http://localhost:${port}/robots.txt`);
       return;
@@ -146,7 +172,7 @@ async function waitForServer() {
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
   }
-  fail(`the server did not start:\n${serverLog}`);
+  fail(`the server did not start in 60 s:\n${serverLogTail()}`);
 }
 
 async function render(path) {
@@ -154,7 +180,9 @@ async function render(path) {
   const response = await fetch(`http://localhost:${port}${path}`);
 
   if (response.status !== 200) {
-    fail(`${path} answered ${response.status}, expected 200\n${serverLog}`);
+    fail(
+      `${path} answered ${response.status}, expected 200\n${serverLogTail()}`,
+    );
   }
 
   return await response.text();
