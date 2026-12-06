@@ -2,7 +2,7 @@
   <NoteSection :section="section">
     <div
       style="flex: 1"
-      :style="{ width: note.react.width.targetCSS }"
+      :style="{ width: note.style.widthTarget }"
       @click.left="onLeftClick"
     >
       <NoteEditor :section="section" />

@@ -1,6 +1,6 @@
 <template>
   <polyline
-    :stroke="arrow.react.color.final"
+    :stroke="arrow.style.stroke"
     :points="`${pos.x - ARROW_SIZE},${pos.y - ARROW_SIZE} ${pos.x},${pos.y} ${
       pos.x - ARROW_SIZE
     },${pos.y + ARROW_SIZE}`"

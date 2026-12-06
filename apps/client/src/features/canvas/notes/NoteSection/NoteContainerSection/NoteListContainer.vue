@@ -6,7 +6,7 @@
       'hide-ui': hideUI,
     }"
     :style="{
-      width: note.react.width.targetCSS,
+      width: note.style.widthTarget,
 
       overflow: note.react.container.overflow ? 'auto' : 'visible',
     }"

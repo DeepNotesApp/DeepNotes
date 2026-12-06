@@ -10,7 +10,6 @@ import type { ComputedRef, ShallowRef, UnwrapNestedRefs } from 'vue';
 import { computed, shallowRef } from 'vue';
 import { z } from 'zod';
 
-import { arrowShade, arrowShades, colorNameToColorHex } from '../colors';
 import type { IElemReact } from '../elems/elem';
 import type { ElemEnv, ElemPage } from '../elems/elem';
 import { IElemCollab, PageElem } from '../elems/elem';
@@ -24,6 +23,7 @@ import {
   isArrowInterregional,
   isArrowValid,
 } from './arrow-geometry';
+import { ArrowStyle } from './arrow-style';
 
 export const IArrowCollab = once(() =>
   IElemCollab().extend({
@@ -103,13 +103,6 @@ export interface IArrowReact extends IElemReact {
   sourceAngle: ComputedRef<number>;
   targetAngle: ComputedRef<number>;
 
-  color: {
-    base: ComputedRef<string>;
-    light: ComputedRef<string>;
-    highlight: ComputedRef<string>;
-    final: ComputedRef<string>;
-  };
-
   editor: ShallowRef<Editor | null>;
   editors: ComputedRef<Editor[]>;
 
@@ -122,6 +115,9 @@ export { ARROW_OFFSET } from './arrow-geometry';
 
 export class PageArrow extends PageElem {
   readonly type = 'arrow';
+
+  /** How the arrow looks. */
+  readonly style: ArrowStyle;
 
   declare readonly react: UnwrapNestedRefs<IArrowReact>;
 
@@ -191,6 +187,8 @@ export class PageArrow extends PageElem {
     collab?: IArrowCollabOutput;
   }) {
     super(args);
+
+    this.style = new ArrowStyle(this);
 
     const react: Omit<IArrowReact, keyof IElemReact> = {
       interregional: computed(() =>
@@ -291,20 +289,6 @@ export class PageArrow extends PageElem {
 
       sourceAngle: computed(() => this._angles().source),
       targetAngle: computed(() => this._angles().target),
-
-      color: {
-        base: computed(() =>
-          colorNameToColorHex('arrows', this.react.collab.color),
-        ),
-        light: computed(() => arrowShades(this.react.color.base).light),
-        highlight: computed(() => arrowShades(this.react.color.base).highlight),
-        final: computed(() =>
-          arrowShade(arrowShades(this.react.color.base), {
-            active: this.react.active,
-            selected: this.react.selected,
-          }),
-        ),
-      },
 
       editor: shallowRef(null),
       editors: computed(() => (this.react.editor ? [this.react.editor] : [])),

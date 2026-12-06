@@ -2,7 +2,7 @@
   <line
     ref="bodyElem"
     class="arrow"
-    :stroke="arrow.react.color.final"
+    :stroke="arrow.style.stroke"
     :x1="arrow.react.sourceHeadPos.x"
     :y1="arrow.react.sourceHeadPos.y"
     :x2="arrow.react.targetHeadPos.x"

@@ -1,7 +1,7 @@
 <template>
   <a
     :href="note.react.selected ? undefined : note.react.link.url || undefined"
-    :style="{ cursor: note.react.cursor }"
+    :style="{ cursor: note.style.cursor }"
     tabindex="-1"
     target="_blank"
     rel="noopener noreferrer"
@@ -10,7 +10,7 @@
     <div
       class="note-content"
       :style="{
-        'background-color': note.react.color,
+        'background-color': note.style.color,
         color: 'var(--note-fg)',
 
         'border-color': note.react.selected ? 'var(--primary)' : undefined,

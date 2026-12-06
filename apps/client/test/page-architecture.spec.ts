@@ -42,7 +42,10 @@ for (const [prop, file] of parts) {
     continue;
   }
 
-  declared.set(prop, new Set([...decl[1].matchAll(/'(\w+)'/g)].map((m) => m[1])));
+  declared.set(
+    prop,
+    new Set([...decl[1].matchAll(/'(\w+)'/g)].map((m) => m[1])),
+  );
 
   const text = [source, ...(sharing[prop] ?? []).map(read)].join('\n');
 
@@ -121,6 +124,34 @@ function cycles(): string[][] {
   return found;
 }
 
+describe('the notes and arrows', () => {
+  it('declare in ElemPage exactly what they use of the page', () => {
+    const decl = read('elems/elem.ts').match(
+      /type ElemPage = Pick<\s*Page,\s*([^;]*?)>;/s,
+    );
+    const names = new Set([...decl![1].matchAll(/'(\w+)'/g)].map((m) => m[1]));
+
+    const text = [
+      'elems/elem.ts',
+      'notes/note.ts',
+      'notes/note-style.ts',
+      'arrows/arrow.ts',
+      'arrows/arrow-style.ts',
+      'notes/DisplayNote.vue',
+      'arrows/DisplayArrow.vue',
+    ]
+      .map(read)
+      .join('\n');
+
+    const uses = new Set(
+      [...text.matchAll(/\bpage\.([A-Za-z_]\w*)/g)].map((m) => m[1]),
+    );
+
+    expect(names.size).toBeGreaterThan(10);
+    expect([...names].filter((n) => !uses.has(n))).toEqual([]);
+  });
+});
+
 describe('the parts of a page', () => {
   it('finds them', () => {
     expect(parts.size).toBeGreaterThan(20);
@@ -129,7 +160,10 @@ describe('the parts of a page', () => {
 
   it('declare what they use, no more and no less', () => {
     for (const [prop, names] of declared) {
-      expect({ prop, extra: [...names].filter((n) => !used.get(prop)!.has(n)) }).toEqual({
+      expect({
+        prop,
+        extra: [...names].filter((n) => !used.get(prop)!.has(n)),
+      }).toEqual({
         prop,
         extra: [],
       });
