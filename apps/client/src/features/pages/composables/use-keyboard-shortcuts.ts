@@ -2,379 +2,430 @@ import { Vec2 } from '@stdlib/misc';
 import { useEventListener } from '@vueuse/core';
 import { mainLogger } from 'src/boot/logger.client';
 import { $quasar } from 'src/core/helpers';
+import type { Page } from 'src/features/canvas/page';
 import type { Pages } from 'src/features/pages/pages';
+import type { Scope, ShortcutId } from 'src/features/pages/shortcuts';
+import { matching } from 'src/features/pages/shortcuts';
 import { unsetNode } from 'src/features/text-editor/utils';
 import InsertImageDialog from 'src/features/toolbar/InsertImageDialog.vue';
 import InsertLinkDialog from 'src/features/toolbar/InsertLinkDialog.vue';
 import TakeScreenshotDialog from 'src/features/toolbar/TakeScreenshotDialog.vue';
 import { modsMatch } from 'src/shared/utils/misc';
 
+/** What a shortcut works with. */
+interface Context {
+  page: Page;
+  pages: Pages;
+
+  /** The cursor is in the text of a note or arrow being edited. */
+  isEditingElem: boolean;
+}
+
+/**
+ * Does what the shortcut is for. Returns true if it did, so that the browser's
+ * own handling is stopped; false or nothing leaves the key as it was (and lets
+ * another shortcut with the same binding, or in the next scope, try).
+ */
+type Handler = (context: Context) => unknown;
+
+type Handlers<S extends Scope> = { [Id in ShortcutId<S>]: Handler };
+
+const tiptap = ({ pages }: Context) => pages.env.tiptap();
+
+const handlers: { [S in Scope]: Handlers<S> } = {
+  text: {
+    stopEditing: ({ page }) => {
+      page.editing.stop();
+      return true;
+    },
+
+    clearFormatting: ({ page }) => {
+      page.editing.format((chain) => chain.clearNodes().unsetAllMarks());
+      return true;
+    },
+
+    heading1: ({ page }) => {
+      page.editing.format((chain) => chain.toggleHeading({ level: 1 }));
+      return true;
+    },
+    heading2: ({ page }) => {
+      page.editing.format((chain) => chain.toggleHeading({ level: 2 }));
+      return true;
+    },
+    heading3: ({ page }) => {
+      page.editing.format((chain) => chain.toggleHeading({ level: 3 }));
+      return true;
+    },
+    removeHeading: (context) => {
+      context.page.editing.format((chain, editor) =>
+        unsetNode(tiptap(context), editor, chain, 'heading'),
+      );
+      return true;
+    },
+
+    insertLink: () => {
+      $quasar().dialog({ component: InsertLinkDialog });
+      return true;
+    },
+    removeLink: ({ page }) => {
+      page.editing.format((chain) => chain.unsetMark('link'));
+      return true;
+    },
+
+    inlineMath: ({ page }) => {
+      page.editing.format((chain) => chain.addInlineMath());
+      return true;
+    },
+    mathBlock: ({ page }) => {
+      page.editing.format((chain) => chain.addMathBlock());
+      return true;
+    },
+
+    blockquote: ({ page }) => {
+      page.editing.format((chain) => chain.toggleBlockquote());
+      return true;
+    },
+    codeBlock: ({ page }) => {
+      page.editing.format((chain) => chain.toggleCodeBlock());
+      return true;
+    },
+    rule: ({ page }) => {
+      page.editing.format((chain) => chain.setHorizontalRule());
+      return true;
+    },
+    image: () => {
+      $quasar().dialog({ component: InsertImageDialog });
+      return true;
+    },
+    youtube: ({ page }) => {
+      $quasar()
+        .dialog({
+          title: 'Insert YouTube video',
+          message: 'Enter the video URL:',
+
+          prompt: {
+            type: 'url',
+            model: '',
+            filled: true,
+          },
+          color: 'primary',
+
+          cancel: { flat: true, color: 'negative' },
+
+          focus: 'cancel',
+        })
+        .onOk((url: string) =>
+          page.editing.format((chain) =>
+            chain.setYoutubeVideo({
+              src: url,
+            }),
+          ),
+        );
+      return true;
+    },
+    table: ({ page }) => {
+      page.editing.format((chain) =>
+        chain.insertTable({
+          rows: 3,
+          cols: 3,
+          withHeaderRow: false,
+        }),
+      );
+      return true;
+    },
+  },
+
+  page: {
+    closeFind: ({ page }) => {
+      if (!page.findAndReplace.active) {
+        return false;
+      }
+
+      page.findAndReplace.close();
+      return true;
+    },
+    findNext: async ({ page }) => {
+      if (!page.findAndReplace.active) {
+        return false;
+      }
+
+      await page.findAndReplace.findNext();
+      return true;
+    },
+    findPrevious: async ({ page }) => {
+      if (!page.findAndReplace.active) {
+        return false;
+      }
+
+      await page.findAndReplace.findPrev();
+      return true;
+    },
+
+    find: ({ page }) => {
+      page.findAndReplace.toggleMode(false);
+      return true;
+    },
+    // In a text, Ctrl+H is the browser's (history) and the editor's
+    replace: ({ page, isEditingElem }) => {
+      if (isEditingElem) {
+        return false;
+      }
+
+      page.findAndReplace.toggleMode(true);
+      return true;
+    },
+  },
+
+  canvas: {
+    cut: async ({ page }) => {
+      await page.clipboard.cut();
+      return true;
+    },
+    copy: async ({ page }) => {
+      await page.clipboard.copy();
+      return true;
+    },
+    // Only where the browser has no paste event of its own to give
+    paste: async ({ page }) => {
+      if (!window.clipboardData) {
+        return false;
+      }
+
+      await page.clipboard.paste();
+      return true;
+    },
+    duplicate: async ({ page }) => {
+      await page.cloning.perform();
+      return true;
+    },
+
+    undo: ({ page }) => {
+      page.undoRedo.undo();
+      return true;
+    },
+    redo: ({ page }) => {
+      page.undoRedo.redo();
+      return true;
+    },
+
+    selectAll: ({ page }) => {
+      page.selection.selectAll();
+      return true;
+    },
+    delete: ({ page }) => {
+      page.deleting.perform();
+      return true;
+    },
+
+    screenshot: () => {
+      $quasar().dialog({ component: TakeScreenshotDialog });
+      return true;
+    },
+
+    bold: ({ page }) => {
+      page.editing.toggleMark('bold');
+      return true;
+    },
+    italic: ({ page }) => {
+      page.editing.toggleMark('italic');
+      return true;
+    },
+    strike: ({ page }) => {
+      page.editing.toggleMark('strike');
+      return true;
+    },
+    underline: ({ page }) => {
+      page.editing.toggleMark('underline');
+      return true;
+    },
+    clearFormatting: ({ page }) => {
+      page.editing.format((chain) => chain.clearNodes().unsetAllMarks());
+      return true;
+    },
+
+    alignLeft: ({ page }) => {
+      page.editing.format((chain) => chain.setTextAlign('left'));
+      return true;
+    },
+    alignCenter: ({ page }) => {
+      page.editing.format((chain) => chain.setTextAlign('center'));
+      return true;
+    },
+    alignRight: ({ page }) => {
+      page.editing.format((chain) => chain.setTextAlign('right'));
+      return true;
+    },
+    justify: ({ page }) => {
+      page.editing.format((chain) => chain.setTextAlign('justify'));
+      return true;
+    },
+    highlight: ({ page }) => {
+      page.editing.format((chain) => chain.toggleHighlight());
+      return true;
+    },
+
+    subscript: ({ page }) => {
+      page.editing.toggleMark('subscript');
+      return true;
+    },
+    superscript: ({ page }) => {
+      page.editing.toggleMark('superscript');
+      return true;
+    },
+    insertLink: () => {
+      $quasar().dialog({ component: InsertLinkDialog });
+      return true;
+    },
+    removeLink: ({ page }) => {
+      page.editing.format((chain) => chain.unsetMark('link'));
+      return true;
+    },
+    code: ({ page }) => {
+      page.editing.toggleMark('code');
+      return true;
+    },
+
+    heading1: ({ page }) => {
+      page.editing.toggleNode('heading', { level: 1 });
+      return true;
+    },
+    heading2: ({ page }) => {
+      page.editing.toggleNode('heading', { level: 2 });
+      return true;
+    },
+    heading3: ({ page }) => {
+      page.editing.toggleNode('heading', { level: 3 });
+      return true;
+    },
+    removeHeading: (context) => {
+      context.page.editing.format((chain, editor) =>
+        unsetNode(tiptap(context), editor, chain, 'heading'),
+      );
+      return true;
+    },
+
+    orderedList: ({ page }) => {
+      page.editing.format((chain) => chain.toggleOrderedList());
+      return true;
+    },
+    bulletList: ({ page }) => {
+      page.editing.format((chain) => chain.toggleBulletList());
+      return true;
+    },
+    checklist: ({ page }) => {
+      page.editing.format((chain) => chain.toggleTaskList());
+      return true;
+    },
+
+    blockquote: ({ page }) => {
+      page.editing.format((chain) => chain.toggleBlockquote());
+      return true;
+    },
+    codeBlock: ({ page }) => {
+      page.editing.format((chain) => chain.toggleCodeBlock());
+      return true;
+    },
+
+    // What the toolbar offers, on the selection as well as in a text
+    inlineMath: (context) => handlers.text.inlineMath(context),
+    mathBlock: (context) => handlers.text.mathBlock(context),
+    rule: (context) => handlers.text.rule(context),
+    image: (context) => handlers.text.image(context),
+    youtube: (context) => handlers.text.youtube(context),
+    table: (context) => handlers.text.table(context),
+
+    edit: async ({ page }) => {
+      const activeElem = page.activeElem.value;
+
+      if (activeElem == null) {
+        return false;
+      }
+
+      await page.editing.start(activeElem);
+      return true;
+    },
+    backspace: async ({ page, pages }) => {
+      const activeElem = page.activeElem.value;
+
+      if (activeElem == null) {
+        await pages.goBackward();
+      } else {
+        await page.editing.start(activeElem);
+        page.editing.editor?.commands.deleteSelection();
+      }
+
+      return true;
+    },
+
+    nudgeLeft: ({ page }) => {
+      page.selection.shift(new Vec2(-(1 / page.camera.zoom), 0));
+      return true;
+    },
+    nudgeRight: ({ page }) => {
+      page.selection.shift(new Vec2(1 / page.camera.zoom, 0));
+      return true;
+    },
+    nudgeUp: ({ page }) => {
+      page.selection.shift(new Vec2(0, -(1 / page.camera.zoom)));
+      return true;
+    },
+    nudgeDown: ({ page }) => {
+      page.selection.shift(new Vec2(0, 1 / page.camera.zoom));
+      return true;
+    },
+  },
+};
+
 export function useKeyboardShortcuts(pages: Pages) {
   useEventListener('keydown', async (event) => {
-    if (await onKeyDown(event)) {
+    if (await handleKeyDown(event, pages)) {
       event.preventDefault();
       event.stopPropagation();
     }
   });
+}
 
-  async function onKeyDown(event: KeyboardEvent): Promise<any> {
-    mainLogger.info(`Keydown: ${event.code}`);
+/** Runs the shortcut the key is, if any; true if it did. */
+export async function handleKeyDown(
+  event: KeyboardEvent,
+  pages: Pages,
+): Promise<boolean> {
+  mainLogger.info(`Keydown: ${event.code}`);
 
-    const page = pages?.react?.page;
+  const page = pages?.react?.page;
 
-    if (page == null) {
-      return;
-    }
+  if (page == null) {
+    return false;
+  }
 
-    const target = event.target as HTMLElement;
+  const target = event.target as HTMLElement;
 
-    const isEditingElem = page.editing.active && target.isContentEditable;
+  const isEditingElem = page.editing.active && target.isContentEditable;
 
-    if (isEditingElem) {
-      if (modsMatch(event, []) && event.code === 'Escape') {
-        page.editing.stop();
-        return true;
-      }
+  const isEditingInput =
+    target.nodeName === 'INPUT' ||
+    target.nodeName === 'TEXTAREA' ||
+    target.isContentEditable;
 
-      if (modsMatch(event, ['Control']) && event.code === 'Space') {
-        page.editing.format((chain) => chain.clearNodes().unsetAllMarks());
-        return true;
-      }
+  const context: Context = { page, pages, isEditingElem };
 
-      if (modsMatch(event, ['Alt']) && event.code === 'Digit1') {
-        page.editing.format((chain) => chain.toggleHeading({ level: 1 }));
-        return true;
-      }
-      if (modsMatch(event, ['Alt']) && event.code === 'Digit2') {
-        page.editing.format((chain) => chain.toggleHeading({ level: 2 }));
-        return true;
-      }
-      if (modsMatch(event, ['Alt']) && event.code === 'Digit3') {
-        page.editing.format((chain) => chain.toggleHeading({ level: 3 }));
-        return true;
-      }
-      if (modsMatch(event, ['Alt']) && event.code === 'Digit3') {
-        page.editing.format((chain, editor) =>
-          unsetNode(pages.env.tiptap(), editor, chain, 'heading'),
-        );
-        return true;
-      }
+  const scopes: Scope[] = [
+    ...(isEditingElem ? (['text'] as const) : []),
+    'page',
+    ...(isEditingInput ? [] : (['canvas'] as const)),
+  ];
 
-      if (modsMatch(event, ['Control']) && event.code === 'KeyK') {
-        $quasar().dialog({ component: InsertLinkDialog });
-        return true;
-      }
-      if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyK') {
-        page.editing.format((chain) => chain.unsetMark('link'));
-        return true;
-      }
+  for (const scope of scopes) {
+    const ids = matching(scope, event, (mods) => modsMatch(event, mods));
 
-      if (modsMatch(event, ['Control']) && event.code === 'KeyM') {
-        page.editing.format((chain) => chain.addInlineMath());
-        return true;
-      }
-      if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyM') {
-        page.editing.format((chain) => chain.addMathBlock());
-        return true;
-      }
+    for (const id of ids) {
+      const handler = (handlers[scope] as Record<string, Handler>)[id];
 
-      if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyQ') {
-        page.editing.format((chain) => chain.toggleBlockquote());
-        return true;
-      }
-      if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyC') {
-        page.editing.format((chain) => chain.toggleCodeBlock());
-        return true;
-      }
-      if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyR') {
-        page.editing.format((chain) => chain.setHorizontalRule());
-        return true;
-      }
-      if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyI') {
-        $quasar().dialog({ component: InsertImageDialog });
-        return true;
-      }
-      if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyY') {
-        $quasar()
-          .dialog({
-            title: 'Insert YouTube video',
-            message: 'Enter the video URL:',
-
-            prompt: {
-              type: 'url',
-              model: '',
-              filled: true,
-            },
-            color: 'primary',
-
-            cancel: { flat: true, color: 'negative' },
-
-            focus: 'cancel',
-          })
-          .onOk((url: string) =>
-            page.editing.format((chain) =>
-              chain.setYoutubeVideo({
-                src: url,
-              }),
-            ),
-          );
-        return true;
-      }
-
-      if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyT') {
-        page.editing.format((chain) =>
-          chain.insertTable({
-            rows: 3,
-            cols: 3,
-            withHeaderRow: false,
-          }),
-        );
-        return true;
-      }
-    }
-
-    if (
-      modsMatch(event, []) &&
-      event.code === 'Escape' &&
-      page.findAndReplace.active
-    ) {
-      page.findAndReplace.close();
-      return true;
-    }
-
-    if (
-      modsMatch(event, []) &&
-      event.code === 'F3' &&
-      page.findAndReplace.active
-    ) {
-      await page.findAndReplace.findNext();
-      return true;
-    }
-
-    if (
-      modsMatch(event, ['Shift']) &&
-      event.code === 'F3' &&
-      page.findAndReplace.active
-    ) {
-      await page.findAndReplace.findPrev();
-      return true;
-    }
-
-    if (modsMatch(event, ['Control']) && event.code === 'KeyF') {
-      page.findAndReplace.toggleMode(false);
-      return true;
-    }
-
-    if (
-      !isEditingElem &&
-      modsMatch(event, ['Control']) &&
-      event.code === 'KeyH'
-    ) {
-      page.findAndReplace.toggleMode(true);
-      return true;
-    }
-
-    const isEditingInput =
-      target.nodeName === 'INPUT' ||
-      target.nodeName === 'TEXTAREA' ||
-      target.isContentEditable;
-
-    if (!isEditingInput) {
-      const activeElem = page.activeElem.value;
-
-      // Basic
-
-      if (modsMatch(event, ['Control']) && event.code === 'KeyX') {
-        await page.clipboard.cut();
-        return true;
-      }
-      if (modsMatch(event, ['Control']) && event.code === 'KeyC') {
-        await page.clipboard.copy();
-        return true;
-      }
-      if (
-        modsMatch(event, ['Control']) &&
-        event.code === 'KeyV' &&
-        window.clipboardData
-      ) {
-        await page.clipboard.paste();
-        return true;
-      }
-      if (modsMatch(event, ['Control']) && event.code === 'KeyD') {
-        await page.cloning.perform();
-        return true;
-      }
-
-      if (modsMatch(event, ['Control']) && event.code === 'KeyZ') {
-        page.undoRedo.undo();
-        return true;
-      }
-      if (modsMatch(event, ['Control']) && event.code === 'KeyY') {
-        page.undoRedo.redo();
-        return true;
-      }
-
-      if (modsMatch(event, ['Control']) && event.code === 'KeyA') {
-        page.selection.selectAll();
-        return true;
-      }
-      if (modsMatch(event, []) && event.code === 'Delete') {
-        page.deleting.perform();
-        return true;
-      }
-
-      if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyS') {
-        $quasar().dialog({ component: TakeScreenshotDialog });
-        return true;
-      }
-
-      // Formatting
-
-      if (modsMatch(event, ['Control']) && event.code === 'KeyB') {
-        page.editing.toggleMark('bold');
-        return true;
-      }
-      if (modsMatch(event, ['Control']) && event.code === 'KeyI') {
-        page.editing.toggleMark('italic');
-        return true;
-      }
-      if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyX') {
-        page.editing.toggleMark('strike');
-        return true;
-      }
-      if (modsMatch(event, ['Control']) && event.code === 'KeyU') {
-        page.editing.toggleMark('underline');
-        return true;
-      }
-      if (modsMatch(event, ['Control']) && event.code === 'Space') {
-        page.editing.format((chain) => chain.clearNodes().unsetAllMarks());
-        return true;
-      }
-
-      if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyL') {
-        page.editing.format((chain) => chain.setTextAlign('left'));
-        return true;
-      }
-      if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyE') {
-        page.editing.format((chain) => chain.setTextAlign('center'));
-        return true;
-      }
-      if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyR') {
-        page.editing.format((chain) => chain.setTextAlign('right'));
-        return true;
-      }
-      if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyJ') {
-        page.editing.format((chain) => chain.setTextAlign('justify'));
-        return true;
-      }
-      if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyH') {
-        page.editing.format((chain) => chain.toggleHighlight());
-        return true;
-      }
-
-      if (modsMatch(event, ['Control']) && event.code === 'Comma') {
-        page.editing.toggleMark('subscript');
-        return true;
-      }
-      if (modsMatch(event, ['Control']) && event.code === 'Period') {
-        page.editing.toggleMark('superscript');
-        return true;
-      }
-      if (modsMatch(event, ['Control']) && event.code === 'KeyK') {
-        $quasar().dialog({ component: InsertLinkDialog });
-        return true;
-      }
-      if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyK') {
-        page.editing.format((chain) => chain.unsetMark('link'));
-        return true;
-      }
-      if (modsMatch(event, ['Control']) && event.code === 'KeyE') {
-        page.editing.toggleMark('code');
-        return true;
-      }
-
-      if (modsMatch(event, ['Alt']) && event.code === 'Digit1') {
-        page.editing.toggleNode('heading', { level: 1 });
-        return true;
-      }
-      if (modsMatch(event, ['Alt']) && event.code === 'Digit2') {
-        page.editing.toggleNode('heading', { level: 2 });
-        return true;
-      }
-      if (modsMatch(event, ['Alt']) && event.code === 'Digit3') {
-        page.editing.toggleNode('heading', { level: 3 });
-        return true;
-      }
-      if (modsMatch(event, ['Alt']) && event.code === 'Digit0') {
-        page.editing.format((chain, editor) =>
-          unsetNode(pages.env.tiptap(), editor, chain, 'heading'),
-        );
-        return true;
-      }
-
-      if (modsMatch(event, ['Control', 'Shift']) && event.code === 'Digit7') {
-        page.editing.format((chain) => chain.toggleOrderedList());
-        return true;
-      }
-      if (modsMatch(event, ['Control', 'Shift']) && event.code === 'Digit8') {
-        page.editing.format((chain) => chain.toggleBulletList());
-        return true;
-      }
-      if (modsMatch(event, ['Control', 'Shift']) && event.code === 'Digit9') {
-        page.editing.format((chain) => chain.toggleTaskList());
-        return true;
-      }
-
-      if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyQ') {
-        page.editing.format((chain) => chain.toggleBlockquote());
-        return true;
-      }
-      if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyC') {
-        page.editing.format((chain) => chain.toggleCodeBlock());
-        return true;
-      }
-
-      // Others
-
-      if (modsMatch(event, []) && event.code === 'F2' && activeElem != null) {
-        await page.editing.start(activeElem);
-        return true;
-      }
-
-      if (
-        modsMatch(event, []) &&
-        event.code === 'Backspace' &&
-        activeElem == null
-      ) {
-        await pages.goBackward();
-        return true;
-      }
-      if (
-        modsMatch(event, []) &&
-        event.code === 'Backspace' &&
-        activeElem != null
-      ) {
-        await page.editing.start(activeElem);
-        page.editing.editor?.commands.deleteSelection();
-        return true;
-      }
-
-      if (modsMatch(event, []) && event.code === 'ArrowLeft') {
-        page.selection.shift(new Vec2(-(1 / page.camera.zoom), 0));
-        return true;
-      }
-      if (modsMatch(event, []) && event.code === 'ArrowRight') {
-        page.selection.shift(new Vec2(1 / page.camera.zoom, 0));
-        return true;
-      }
-      if (modsMatch(event, []) && event.code === 'ArrowUp') {
-        page.selection.shift(new Vec2(0, -(1 / page.camera.zoom)));
-        return true;
-      }
-      if (modsMatch(event, []) && event.code === 'ArrowDown') {
-        page.selection.shift(new Vec2(0, 1 / page.camera.zoom));
+      if (await handler(context)) {
         return true;
       }
     }
   }
+
+  return false;
 }
