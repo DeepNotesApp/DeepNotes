@@ -15,7 +15,7 @@ export class PageUndoRedo {
 
   undoManager!: Y.UndoManager;
 
-  readonly react = reactive({
+  private readonly react = reactive({
     key: 0,
 
     canUndo: computed(() => {
@@ -30,6 +30,13 @@ export class PageUndoRedo {
 
   constructor(input: { page: PageDeps }) {
     this.page = input.page;
+  }
+
+  get canUndo() {
+    return this.react.canUndo;
+  }
+  get canRedo() {
+    return this.react.canRedo;
   }
 
   setup() {

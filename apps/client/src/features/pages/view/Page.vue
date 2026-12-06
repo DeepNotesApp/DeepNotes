@@ -20,7 +20,7 @@ useMeta(() => {
     return { title: 'DeepNotes' };
   }
 
-  const groupName = groupNames()(page.react.groupId).get().text;
+  const groupName = groupNames()(page.groupId).get().text;
   const pageTitle = getPageTitle(page.id, { prefer: 'absolute' }).text;
 
   return { title: `${pageTitle} - ${groupName}` };

@@ -5,8 +5,8 @@
     v-if="
       uiStore().loggedIn &&
       !realtimeCtx.loading &&
-      !realtimeCtx.hget('group', page.react.groupId, 'is-personal') &&
-      realtimeCtx.hget('group', page.react.groupId, 'are-join-requests-allowed')
+      !realtimeCtx.hget('group', page.groupId, 'is-personal') &&
+      realtimeCtx.hget('group', page.groupId, 'are-join-requests-allowed')
     "
   >
     <Gap style="height: 12px" />
@@ -20,7 +20,7 @@
           component: RequestAccessDialog,
 
           componentProps: {
-            groupId: page.react.groupId,
+            groupId: page.groupId,
           },
         })
       "
@@ -83,7 +83,7 @@ const realtimeCtx = useRealtimeContext();
 const groupJoinRequestRejected = computed(() =>
   realtimeCtx.hget(
     'group-join-request',
-    `${page.react.groupId}:${authStore().userId}`,
+    `${page.groupId}:${authStore().userId}`,
     'rejected',
   ),
 );
@@ -101,7 +101,7 @@ async function _cancelJoinRequest() {
     });
 
     await cancelJoinRequest({
-      groupId: page.react.groupId,
+      groupId: page.groupId,
     });
   } catch (error: any) {
     handleError(error);

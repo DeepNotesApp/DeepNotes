@@ -67,7 +67,7 @@ export class PageZooming {
       this.page.selection.notes.length > 0 ||
       this.page.selection.arrows.length > 0
     ) {
-      regionElems = this.page.selection.react;
+      regionElems = this.page.selection;
     } else {
       regionElems = this.page.root.react;
     }

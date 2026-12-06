@@ -36,7 +36,7 @@ export class PageArrowCreation {
   readonly page: PageDeps;
   readonly env: Env;
 
-  readonly react = reactive({
+  private readonly react = reactive({
     active: false,
   });
 
@@ -57,6 +57,13 @@ export class PageArrowCreation {
       index: -1,
       collab: reactive(IArrowCollab().parse({})),
     });
+  }
+
+  get active() {
+    return this.react.active;
+  }
+  set active(value: PageArrowCreation['react']['active']) {
+    this.react.active = value;
   }
 
   start(input: {

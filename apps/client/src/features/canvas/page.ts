@@ -5,7 +5,7 @@ import type { RealtimeContext } from 'src/core/realtime/context';
 import type { PagesEnv } from 'src/features/pages/pages-env';
 import { scrollIntoView } from 'src/shared/utils/scroll-into-view';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
-import { computed, reactive } from 'vue';
+import { computed, reactive, toRaw } from 'vue';
 
 import { PageArrow } from './arrows/arrow';
 import { PageArrowCreation } from './arrows/arrow-creation';
@@ -76,7 +76,7 @@ export class Page {
 
   readonly realtimeCtx: InstanceType<ReturnType<typeof RealtimeContext>>;
 
-  readonly react: UnwrapNestedRefs<IAppPageReact>;
+  private readonly react: UnwrapNestedRefs<IAppPageReact>;
 
   /** The region at the top: the page's own notes and arrows. */
   readonly root: PageRoot;
@@ -216,6 +216,24 @@ export class Page {
       createArrow: (args) =>
         new PageArrow({ page: this, env: this.env, ...args }),
     });
+  }
+
+  get loading() {
+    return this.react.loading;
+  }
+  get status() {
+    return this.react.status;
+  }
+  get groupId() {
+    return this.react.groupId;
+  }
+  get errorMessage() {
+    return this.react.errorMessage;
+  }
+
+  /** The status, read without making the caller depend on it. */
+  peekStatus() {
+    return toRaw(this.react).status;
   }
 
   setStatus(status: PageStatus, loading = false) {

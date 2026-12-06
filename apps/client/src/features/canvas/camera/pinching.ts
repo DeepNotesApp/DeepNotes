@@ -27,7 +27,7 @@ export interface IPinchingReact {
 export class PagePinching {
   readonly page: PageDeps;
 
-  readonly react: UnwrapNestedRefs<IPinchingReact>;
+  private readonly react: UnwrapNestedRefs<IPinchingReact>;
 
   displayCenterPos!: Vec2;
   displayDistance!: number;
@@ -67,6 +67,10 @@ export class PagePinching {
         }
       },
     );
+  }
+
+  get active() {
+    return this.react.active;
   }
 
   destroy() {

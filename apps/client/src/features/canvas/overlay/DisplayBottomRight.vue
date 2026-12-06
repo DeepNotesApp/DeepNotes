@@ -22,7 +22,7 @@
     </div>
 
     <div
-      v-if="page.react.status === 'success' && page.readOnly"
+      v-if="page.status === 'success' && page.readOnly"
       style="margin-top: 3px"
     >
       Read-only page{{ subscriptionExpired ? ' (Subscription expired)' : '' }}
@@ -51,7 +51,7 @@ const subscriptionExpired = computed(
     rolesMap()[
       realtimeCtx.hget(
         'group-member',
-        `${page.value.react.groupId}:${authStore().userId}`,
+        `${page.value.groupId}:${authStore().userId}`,
         'role',
       )
     ]?.permissions.editGroupPages,

@@ -76,7 +76,7 @@
             component: GroupSettingsDialog,
 
             componentProps: {
-              groupId: page.react.groupId,
+              groupId: page.groupId,
             },
           })
         "
@@ -146,7 +146,7 @@ async function _movePage() {
       component: MovePageDialog,
 
       componentProps: {
-        groupId: page.value.react.groupId,
+        groupId: page.value.groupId,
       },
     });
 

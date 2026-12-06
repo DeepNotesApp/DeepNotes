@@ -3,23 +3,15 @@
     class="display-screens"
     :data-page-id="page.id"
   >
-    <DisplayErrorScreen v-if="page.react.status === 'error'" />
-    <DisplayNonExistentScreen
-      v-else-if="page.react.status === 'page-nonexistent'"
-    />
-    <DisplayPageDeletedScreen
-      v-else-if="page.react.status === 'page-deleted'"
-    />
-    <DisplayGroupDeletedScreen
-      v-else-if="page.react.status === 'group-deleted'"
-    />
-    <DisplayInvitedScreen v-else-if="page.react.status === 'invited'" />
-    <DisplayRejectedScreen v-else-if="page.react.status === 'rejected'" />
-    <DisplayUnauthorizedScreen
-      v-else-if="page.react.status === 'unauthorized'"
-    />
-    <DisplayPasswordScreen v-else-if="page.react.status === 'password'" />
-    <DisplayWorld v-else-if="page.react.status === 'success'" />
+    <DisplayErrorScreen v-if="page.status === 'error'" />
+    <DisplayNonExistentScreen v-else-if="page.status === 'page-nonexistent'" />
+    <DisplayPageDeletedScreen v-else-if="page.status === 'page-deleted'" />
+    <DisplayGroupDeletedScreen v-else-if="page.status === 'group-deleted'" />
+    <DisplayInvitedScreen v-else-if="page.status === 'invited'" />
+    <DisplayRejectedScreen v-else-if="page.status === 'rejected'" />
+    <DisplayUnauthorizedScreen v-else-if="page.status === 'unauthorized'" />
+    <DisplayPasswordScreen v-else-if="page.status === 'password'" />
+    <DisplayWorld v-else-if="page.status === 'success'" />
   </div>
 </template>
 

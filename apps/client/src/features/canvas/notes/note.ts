@@ -285,8 +285,8 @@ export class PageNote extends PageElem implements IPageRegion {
         }
       }),
 
-      dragging: computed(() => !!this.page.dragging.react.noteIds[this.id]),
-      resizing: computed(() => this.page.resizing.react.states[this.id]),
+      dragging: computed(() => !!this.page.dragging.noteIds[this.id]),
+      resizing: computed(() => this.page.resizing.states[this.id]),
 
       head: {
         editor: shallowRef(null),

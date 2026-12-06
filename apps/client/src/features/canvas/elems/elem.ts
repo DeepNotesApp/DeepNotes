@@ -93,7 +93,7 @@ export abstract class PageElem {
 
       active: computed(() => this.page.activeElem.is(this.id)),
       selected: computed(() => this.page.selection.has(this)),
-      editing: computed(() => this.page.editing.react.elemId === this.id),
+      editing: computed(() => this.page.editing.elemId === this.id),
     });
   }
 }

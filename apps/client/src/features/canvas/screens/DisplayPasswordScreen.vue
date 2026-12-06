@@ -1,6 +1,6 @@
 <template>
   <div style="font-weight: bold; font-size: 19px; max-width: 240px">
-    {{ groupNames()(page.react.groupId).get().text }}
+    {{ groupNames()(page.groupId).get().text }}
   </div>
 
   <Gap style="height: 8px" />
@@ -19,7 +19,7 @@
       tabindex="-1"
       aria-hidden="true"
       readonly
-      :value="`Group: ${groupNames()(page.react.groupId).get().text}`"
+      :value="`Group: ${groupNames()(page.groupId).get().text}`"
       style="
         position: absolute;
         opacity: 0;
@@ -72,7 +72,7 @@ const password = ref('');
 async function onEnterPassword() {
   try {
     let groupContentKeyring = await groupContentKeyrings()(
-      page.react.groupId,
+      page.groupId,
     ).getAsync();
 
     if (groupContentKeyring == null) {
@@ -81,7 +81,7 @@ async function onEnterPassword() {
 
     if (groupContentKeyring.topLayer === DataLayer.Symmetric) {
       const groupPasswordValues = await computeGroupPasswordValues(
-        page.react.groupId,
+        page.groupId,
         password.value,
       );
 
@@ -90,13 +90,13 @@ async function onEnterPassword() {
         {
           associatedData: {
             context: 'GroupContentKeyringPasswordProtection',
-            groupId: page.react.groupId,
+            groupId: page.groupId,
           },
         },
       );
     }
 
-    pagesStore().dict[`${GROUP_CONTENT_KEYRING}:${page.react.groupId}`] =
+    pagesStore().dict[`${GROUP_CONTENT_KEYRING}:${page.groupId}`] =
       groupContentKeyring;
   } catch (error) {
     $quasar().notify({

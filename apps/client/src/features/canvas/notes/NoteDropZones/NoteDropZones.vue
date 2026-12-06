@@ -1,5 +1,5 @@
 <template>
-  <div v-if="note.react.region.type === 'note' && page.dragging.react.active">
+  <div v-if="note.react.region.type === 'note' && page.dragging.active">
     <NoteDropZone
       :parent-note="note.react.region"
       :index="note.react.index"

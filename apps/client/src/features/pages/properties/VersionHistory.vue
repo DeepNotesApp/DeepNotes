@@ -40,7 +40,7 @@
               <div style="flex: 1">
                 {{
                   groupMemberNames()(
-                    `${page.react.groupId}:${snapshotInfo.authorId}`,
+                    `${page.groupId}:${snapshotInfo.authorId}`,
                   ).get().text
                 }}
               </div>
@@ -135,7 +135,7 @@ async function restoreSnapshot(snapshotId: string) {
     await restorePageSnapshot({
       pageId: page.value.id,
       snapshotId,
-      groupId: page.value.react.groupId,
+      groupId: page.value.groupId,
       doc: page.value.collab.doc,
     });
 
@@ -162,7 +162,7 @@ async function saveCurrentSnapshot() {
 
     await savePageSnapshot({
       pageId: page.value.id,
-      groupId: page.value.react.groupId,
+      groupId: page.value.groupId,
       doc: page.value.collab.doc,
     });
 

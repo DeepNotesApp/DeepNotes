@@ -30,7 +30,7 @@ export interface ISelectionReact {
 export class PageSelection {
   readonly page: PageDeps;
 
-  readonly react: UnwrapNestedRefs<ISelectionReact>;
+  private readonly react: UnwrapNestedRefs<ISelectionReact>;
 
   constructor(input: { page: PageDeps }) {
     this.page = input.page;
@@ -43,10 +43,7 @@ export class PageSelection {
       arrowIds: computed(() => Object.keys(this.react.arrowSet)),
 
       notes: computed(() =>
-        this.page.notes.fromIds(
-          this.react.noteIds,
-          this.page.activeRegion.react.id,
-        ),
+        this.page.notes.fromIds(this.react.noteIds, this.page.activeRegion.id),
       ),
       arrows: computed(() => this.page.arrows.fromIds(this.react.arrowIds)),
 
@@ -95,7 +92,7 @@ export class PageSelection {
       this.page.activeElem.clear();
 
       if (region !== undefined) {
-        this.page.activeRegion.react.id = region.id;
+        this.page.activeRegion.id = region.id;
       }
     });
   }
@@ -265,7 +262,7 @@ export class PageSelection {
       }
     });
 
-    this.page.activeRegion.react.id = region.id;
+    this.page.activeRegion.id = region.id;
 
     this.add(...notesArray, ...arrowsArray);
 

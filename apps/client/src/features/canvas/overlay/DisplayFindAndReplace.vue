@@ -1,6 +1,6 @@
 <template>
   <div
-    v-if="page.findAndReplace.react.active"
+    v-if="page.findAndReplace.active"
     class="find-and-replace"
   >
     <div class="fields">
@@ -12,7 +12,7 @@
       />
 
       <TextField
-        v-if="page.findAndReplace.react.replace"
+        v-if="page.findAndReplace.replacing"
         dense
         placeholder="Replace"
         v-model="replacement"
@@ -34,7 +34,7 @@
         />
       </div>
 
-      <div v-if="page.findAndReplace.react.replace">
+      <div v-if="page.findAndReplace.replacing">
         <ToolbarBtn
           tooltip="Replace"
           icon="mdi-file-find-outline"
@@ -49,7 +49,7 @@
       </div>
     </div>
 
-    <div class="count">{{ page.findAndReplace.react.resultCount }} results</div>
+    <div class="count">{{ page.findAndReplace.resultCount }} results</div>
   </div>
 </template>
 
@@ -67,13 +67,10 @@ import { computed, ref, watch } from 'vue';
 const pages = usePages();
 const page = computed(() => pages.page);
 
-watch(
-  [() => page.value.findAndReplace.react.active, find, replacement],
-  async () => {
-    page.value.findAndReplace.collectElems();
-    await page.value.findAndReplace.updateSearch(find.value);
-  },
-);
+watch([() => page.value.findAndReplace.active, find, replacement], async () => {
+  page.value.findAndReplace.collectElems();
+  await page.value.findAndReplace.updateSearch(find.value);
+});
 </script>
 
 <style lang="scss" scoped>

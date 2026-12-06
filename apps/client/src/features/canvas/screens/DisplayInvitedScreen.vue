@@ -1,10 +1,7 @@
 <template>
   <div style="max-width: 400px">
     You were invited to join the group
-    <b>
-      {{
-        groupName.status === 'success' ? groupName.text : page.react.groupId
-      }}</b
+    <b> {{ groupName.status === 'success' ? groupName.text : page.groupId }}</b
     >.
   </div>
 
@@ -40,14 +37,14 @@ import AcceptInvitationDialog from './AcceptInvitationDialog.vue';
 
 const page = inject<Page>('page')!;
 
-const groupName = computed(() => groupNames()(page.react.groupId).get());
+const groupName = computed(() => groupNames()(page.groupId).get());
 
 async function _acceptJoinInvitation() {
   $quasar().dialog({
     component: AcceptInvitationDialog,
 
     componentProps: {
-      groupIds: [page.react.groupId],
+      groupIds: [page.groupId],
     },
   });
 }
@@ -65,7 +62,7 @@ async function _rejectJoinInvitation() {
     });
 
     await rejectJoinInvitation({
-      groupId: page.react.groupId,
+      groupId: page.groupId,
     });
   } catch (error: any) {
     handleError(error);

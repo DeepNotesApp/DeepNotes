@@ -3,14 +3,14 @@
     <ToolbarBtn
       tooltip="Undo"
       icon="mdi-undo"
-      :disable="page.readOnly || !page.undoRedo.react.canUndo"
+      :disable="page.readOnly || !page.undoRedo.canUndo"
       @click="page.undoRedo.undo()"
     />
 
     <ToolbarBtn
       tooltip="Redo"
       icon="mdi-redo"
-      :disable="page.readOnly || !page.undoRedo.react.canRedo"
+      :disable="page.readOnly || !page.undoRedo.canRedo"
       @click="page.undoRedo.redo()"
     />
 
@@ -19,7 +19,7 @@
     <ToolbarBtn
       tooltip="Find and replace"
       icon="mdi-find-replace"
-      :active="page.findAndReplace.react.active"
+      :active="page.findAndReplace.active"
       @click="toggleFindAndReplace"
     />
 
@@ -66,9 +66,8 @@ const pages = usePages();
 const page = computed(() => pages.page);
 
 function toggleFindAndReplace() {
-  page.value.findAndReplace.react.active =
-    !page.value.findAndReplace.react.active;
-  page.value.findAndReplace.react.replace = true;
+  page.value.findAndReplace.active = !page.value.findAndReplace.active;
+  page.value.findAndReplace.replacing = true;
 }
 </script>
 

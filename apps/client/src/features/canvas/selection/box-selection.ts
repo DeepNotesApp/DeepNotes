@@ -33,7 +33,7 @@ export class PageBoxSelection {
   readonly page: PageDeps;
   readonly env: Env;
 
-  readonly react: UnwrapNestedRefs<IBoxSelectionReact>;
+  private readonly react: UnwrapNestedRefs<IBoxSelectionReact>;
 
   private _cancelPointerEvents?: () => void;
 
@@ -55,6 +55,13 @@ export class PageBoxSelection {
         ),
       ),
     });
+  }
+
+  get active() {
+    return this.react.active;
+  }
+  get displayRect() {
+    return this.react.displayRect;
   }
 
   start(event: PointerEvent, region: PageRegion) {

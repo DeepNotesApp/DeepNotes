@@ -35,11 +35,11 @@ export function useEditingOnTyping(pages: Pages) {
 
     await page.editing.start(activeElem);
 
-    if (page.editing.react.editor == null) {
+    if (page.editing.editor == null) {
       return;
     }
 
-    let chain = page.editing.react.editor.chain().deleteSelection();
+    let chain = page.editing.editor.chain().deleteSelection();
 
     if (event.key === 'Enter') {
       chain = chain.insertContent('<p></p><p></p>');

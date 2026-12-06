@@ -1,6 +1,6 @@
 <template>
   <svg
-    v-if="page.arrowCreation.react.active"
+    v-if="page.arrowCreation.active"
     class="arrow-link-zones"
     width="100%"
     height="100%"

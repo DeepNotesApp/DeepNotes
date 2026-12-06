@@ -43,7 +43,7 @@ export interface IDraggingReact {
 export class NoteDragging {
   readonly page: PageDeps;
 
-  react: UnwrapRef<IDraggingReact>;
+  private react: UnwrapRef<IDraggingReact>;
 
   initialRegionId?: string;
   finalRegionId?: string;
@@ -60,6 +60,25 @@ export class NoteDragging {
       active: false,
       noteIds: {},
     });
+  }
+
+  get active() {
+    return this.react.active;
+  }
+  get dropRegionId() {
+    return this.react.dropRegionId;
+  }
+  set dropRegionId(value: NoteDragging['react']['dropRegionId']) {
+    this.react.dropRegionId = value;
+  }
+  get dropIndex() {
+    return this.react.dropIndex;
+  }
+  set dropIndex(value: NoteDragging['react']['dropIndex']) {
+    this.react.dropIndex = value;
+  }
+  get noteIds() {
+    return this.react.noteIds;
   }
 
   start(params: { note: PageNote; event: PointerEvent }) {

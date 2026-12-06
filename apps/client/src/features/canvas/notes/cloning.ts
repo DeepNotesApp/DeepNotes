@@ -23,9 +23,7 @@ export class NoteCloning {
 
     // Serialize selection
 
-    const serialObject = this.page.serialization.serialize(
-      this.page.selection.react,
-    );
+    const serialObject = this.page.serialization.serialize(this.page.selection);
 
     // Shift notes before deserialization
 

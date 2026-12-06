@@ -170,7 +170,7 @@ export const PageWebsocket = once(
         updateIndex: number;
       }) {
         let pageKeyring = pageKeyrings()(
-          `${this.page.react.groupId}:${this.page.id}`,
+          `${this.page.groupId}:${this.page.id}`,
         ).get()!;
 
         if (pageKeyring == null) {
@@ -203,7 +203,7 @@ export const PageWebsocket = once(
           pageKeyring = newPageKeyring;
 
           const groupContentKeyring = groupContentKeyrings()(
-            this.page.react.groupId,
+            this.page.groupId,
           ).get()!;
 
           encoding.writeVarUint8Array(
@@ -358,7 +358,7 @@ export const PageWebsocket = once(
         this._unackedUpdates.set(this._updateId, mergedUpdate);
 
         const pageKeyring = pageKeyrings()(
-          `${this.page.react.groupId}:${this.page.id}`,
+          `${this.page.groupId}:${this.page.id}`,
         ).get()!;
 
         if (pageKeyring == null) {
@@ -412,7 +412,7 @@ export const PageWebsocket = once(
 
       private _sendAwarenessMessageImmediate = () => {
         const pageKeyring = pageKeyrings()(
-          `${this.page.react.groupId}:${this.page.id}`,
+          `${this.page.groupId}:${this.page.id}`,
         ).get()!;
 
         if (pageKeyring == null) {
@@ -471,7 +471,7 @@ export const PageWebsocket = once(
         this._logger.info('Awareness message received');
 
         const pageKeyring = pageKeyrings()(
-          `${this.page.react.groupId}:${this.page.id}`,
+          `${this.page.groupId}:${this.page.id}`,
         ).get()!;
 
         if (pageKeyring == null) {
@@ -524,7 +524,7 @@ export const PageWebsocket = once(
         this._logger.info('Doc all updates unmerged message received');
 
         const pageKeyring = pageKeyrings()(
-          `${this.page.react.groupId}:${this.page.id}`,
+          `${this.page.groupId}:${this.page.id}`,
         ).get()!;
 
         if (pageKeyring == null) {
@@ -611,7 +611,7 @@ export const PageWebsocket = once(
 
       private _handleDocSingleUpdateMessage(decoder: decoding.Decoder) {
         const pageKeyring = pageKeyrings()(
-          `${this.page.react.groupId}:${this.page.id}`,
+          `${this.page.groupId}:${this.page.id}`,
         ).get()!;
 
         if (pageKeyring == null) {

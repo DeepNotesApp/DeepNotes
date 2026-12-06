@@ -82,7 +82,7 @@ async function takeScreenshot() {
     page.value.selection.notes.length > 0 ||
     page.value.selection.arrows.length > 0
   ) {
-    regionElems = page.value.selection.react;
+    regionElems = page.value.selection;
   } else {
     regionElems = page.value.root.react;
   }

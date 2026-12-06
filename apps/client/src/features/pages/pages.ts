@@ -308,8 +308,8 @@ export class Pages {
 
     if (
       cachedPage != null &&
-      cachedPage.react.status === 'success' &&
-      !cachedPage.react.loading &&
+      cachedPage.status === 'success' &&
+      !cachedPage.loading &&
       isNanoID(params?.elemId ?? '')
     ) {
       const elem =

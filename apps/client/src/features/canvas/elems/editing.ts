@@ -34,7 +34,7 @@ export class PageEditing {
   readonly page: PageDeps;
   readonly env: Env;
 
-  readonly react: UnwrapNestedRefs<IEditingReact>;
+  private readonly react: UnwrapNestedRefs<IEditingReact>;
 
   constructor(input: { page: PageDeps; env: Env }) {
     this.page = input.page;
@@ -61,6 +61,22 @@ export class PageEditing {
         }
       }),
     });
+  }
+
+  get editor() {
+    return this.react.editor;
+  }
+  get elemId() {
+    return this.react.elemId;
+  }
+  get section() {
+    return this.react.section;
+  }
+  set section(value: PageEditing['react']['section']) {
+    this.react.section = value;
+  }
+  get active() {
+    return this.react.active;
   }
 
   async start(elem: PageNote | PageArrow, section?: NoteTextSection) {

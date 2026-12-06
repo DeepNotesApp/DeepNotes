@@ -13,7 +13,7 @@
       :data-page-id="page.id"
     />
 
-    <LoadingOverlay v-if="page.react.loading || page.react.status == null" />
+    <LoadingOverlay v-if="page.loading || page.status == null" />
   </div>
 </template>
 
@@ -28,7 +28,7 @@ import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import type { Page } from 'src/features/canvas/page';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
-import { provide, toRaw, watchEffect } from 'vue';
+import { provide, watchEffect } from 'vue';
 
 import DisplayScreens from './screens/DisplayScreens.vue';
 import DOMDisplay from './world/DOMDisplay.vue';
@@ -119,7 +119,7 @@ watchEffect(() => {
   componentLogger.info('Changed values: %o', realtimeCtx.changed);
 
   if (
-    toRaw(props.page.react).status === 'success' &&
+    props.page.peekStatus() === 'success' &&
     realtimeCtx.changed.size === 1 &&
     realtimeCtx.changed.has(`page:${props.page.id}>encrypted-symmetric-keyring`)
   ) {

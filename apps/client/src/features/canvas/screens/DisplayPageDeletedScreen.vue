@@ -68,7 +68,7 @@ const realtimeCtx = useRealtimeContext();
 const canRestore = computed(() => {
   const role = realtimeCtx.hget(
     'group-member',
-    `${page.react.groupId}:${authStore().userId}`,
+    `${page.groupId}:${authStore().userId}`,
     'role',
   );
 

@@ -38,7 +38,7 @@ export class NoteResizing {
   readonly env: Env;
 
   /** The resizes in progress, by note id. This is the one place they live. */
-  readonly react = reactive({
+  private readonly react = reactive({
     states: {} as Record<string, NoteResizeState>,
   });
 
@@ -48,6 +48,10 @@ export class NoteResizing {
   constructor(input: { page: PageDeps; env: Env }) {
     this.page = input.page;
     this.env = input.env;
+  }
+
+  get states() {
+    return this.react.states;
   }
 
   async start(
