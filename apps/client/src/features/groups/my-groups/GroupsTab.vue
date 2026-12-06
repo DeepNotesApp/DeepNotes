@@ -85,8 +85,6 @@
 
 <script setup lang="ts">
 import { rolesMap } from '@deeplib/misc';
-import { pluralS } from '@stdlib/misc';
-import type { QNotifyUpdateOptions } from 'quasar';
 import { groupNames } from 'src/core/computed/graph';
 import { $quasar } from 'src/core/helpers';
 import type { RealtimeContext } from 'src/core/realtime/context';
@@ -94,6 +92,7 @@ import { authStore } from 'src/core/stores';
 import { removeGroupUser } from 'src/features/groups/api/remove-user';
 import { usePages } from 'src/features/pages/use-pages';
 import type CustomDialog from 'src/shared/components/CustomDialog.vue';
+import { runBulkAction } from 'src/shared/utils/bulk-action';
 import { asyncDialog, handleError, isCtrlDown } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, inject, ref } from 'vue';
@@ -157,61 +156,24 @@ async function leaveSelectedGroups() {
       ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
-    const notif = $quasar().notify({
-      group: false,
-      timeout: 0,
-      message: 'Leaving groups...',
-    });
-
-    const selectedGroupIds = finalSelectedGroupIds.value.slice();
-
-    let numSuccess = 0;
-    let numFailed = 0;
-
-    for (const [index, groupId] of selectedGroupIds.entries()) {
-      try {
-        notif({
-          caption: `${index} of ${selectedGroupIds.length}`,
-        });
-
+    await runBulkAction(
+      finalSelectedGroupIds.value.slice(),
+      async (groupId) => {
         await removeGroupUser({
           groupId,
           patientId: authStore().userId,
         });
-
-        numSuccess++;
-      } catch (error) {
-        numFailed++;
-      }
-    }
+      },
+      {
+        noun: 'group',
+        verb: 'leave',
+        past: 'left',
+        progress: 'Leaving groups...',
+      },
+      $quasar().notify,
+    );
 
     baseSelectedGroupIds.value.clear();
-
-    let notifUpdateOptions: QNotifyUpdateOptions = {
-      timeout: undefined,
-      caption: undefined,
-    };
-
-    if (numFailed === 0) {
-      notifUpdateOptions = {
-        ...notifUpdateOptions,
-        message: `Group${pluralS(numSuccess)} left successfully.`,
-        color: 'positive',
-      };
-    } else {
-      notifUpdateOptions = {
-        ...notifUpdateOptions,
-        message: `${numSuccess > 0 ? numSuccess : 'No'} group${
-          numSuccess === 1 ? ' was' : 's were'
-        } left successfully.<br/>Failed to leave ${numFailed} group${pluralS(
-          numFailed,
-        )}.`,
-        color: 'negative',
-        html: true,
-      };
-    }
-
-    notif(notifUpdateOptions);
   } catch (error: any) {
     handleError(error);
   }

@@ -6,6 +6,8 @@ import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
 import { z } from 'zod';
 
+import { usingPageLocks } from '../page-locks';
+
 const baseProcedure = authProcedure.input(
   z.object({
     pageId: z.string().refine(isNanoID),
@@ -18,66 +20,51 @@ export async function restore({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await ctx.usingLocks(
-    [[`user-lock:${ctx.userId}`], [`page-lock:${input.pageId}`]],
-    async (signals) => {
-      const groupId = await ctx.dataAbstraction.hget(
+  return await usingPageLocks(ctx, input.pageId, async (groupId, signals) => {
+    return await ctx.dataAbstraction.transaction(async (dtrx) => {
+      // Check permissions
+
+      await ctx.assertSufficientGroupPermissions({
+        userId: ctx.userId,
+        groupId: groupId,
+        permission: 'editGroupPages',
+      });
+
+      // Check if page is deleted
+
+      const permanentDeletionDate = await ctx.dataAbstraction.hget(
         'page',
         input.pageId,
-        'group-id',
+        'permanent-deletion-date',
       );
 
-      return await ctx.usingLocks(
-        [[`group-lock:${groupId}`]],
-        async (signals) => {
-          return await ctx.dataAbstraction.transaction(async (dtrx) => {
-            // Check permissions
+      if (permanentDeletionDate == null) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Page is not deleted.',
+        });
+      }
 
-            await ctx.assertSufficientGroupPermissions({
-              userId: ctx.userId,
-              groupId: groupId,
-              permission: 'editGroupPages',
-            });
+      // Check if page is permanently deleted: a free page's slot may
+      // already be given back, so it cannot come back
 
-            // Check if page is deleted
+      if (new Date() > permanentDeletionDate) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Cannot restore a permanently deleted page.',
+        });
+      }
 
-            const permanentDeletionDate = await ctx.dataAbstraction.hget(
-              'page',
-              input.pageId,
-              'permanent-deletion-date',
-            );
+      // Restore page
 
-            if (permanentDeletionDate == null) {
-              throw new TRPCError({
-                code: 'BAD_REQUEST',
-                message: 'Page is not deleted.',
-              });
-            }
-
-            // Check if page is permanently deleted: a free page's slot may
-            // already be given back, so it cannot come back
-
-            if (new Date() > permanentDeletionDate) {
-              throw new TRPCError({
-                code: 'BAD_REQUEST',
-                message: 'Cannot restore a permanently deleted page.',
-              });
-            }
-
-            // Restore page
-
-            await ctx.dataAbstraction.patch(
-              'page',
-              input.pageId,
-              { permanent_deletion_date: null },
-              { dtrx },
-            );
-
-            checkRedlockSignalAborted(signals);
-          });
-        },
-        signals,
+      await ctx.dataAbstraction.patch(
+        'page',
+        input.pageId,
+        { permanent_deletion_date: null },
+        { dtrx },
       );
-    },
-  );
+
+      checkRedlockSignalAborted(signals);
+    });
+  });
 }

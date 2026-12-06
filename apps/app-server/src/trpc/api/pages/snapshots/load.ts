@@ -7,6 +7,8 @@ import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
 import { z } from 'zod';
 
+import { usingPageLocks } from '../page-locks';
+
 const baseProcedure = authProcedure.input(
   z.object({
     pageId: z.string().refine(isNanoID),
@@ -21,52 +23,37 @@ export async function load({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await ctx.usingLocks(
-    [[`user-lock:${ctx.userId}`], [`page-lock:${input.pageId}`]],
-    async (signals) => {
-      const groupId = await ctx.dataAbstraction.hget(
-        'page',
-        input.pageId,
-        'group-id',
-      );
+  return await usingPageLocks(ctx, input.pageId, async (groupId, signals) => {
+    // Assert agent is subscribed
 
-      return await ctx.usingLocks(
-        [[`group-lock:${groupId}`]],
-        async (signals) => {
-          // Assert agent is subscribed
+    await ctx.assertUserSubscribed({ userId: ctx.userId });
 
-          await ctx.assertUserSubscribed({ userId: ctx.userId });
+    // Check if user has sufficient permissions
 
-          // Check if user has sufficient permissions
+    await ctx.assertSufficientGroupPermissions({
+      userId: ctx.userId,
+      groupId: groupId,
+      permission: 'editGroupPages',
+    });
 
-          await ctx.assertSufficientGroupPermissions({
-            userId: ctx.userId,
-            groupId: groupId,
-            permission: 'editGroupPages',
-          });
+    // Load page snapshot infos
 
-          // Load page snapshot infos
+    const snapshot = await PageSnapshotModel.query()
+      .findById(input.snapshotId)
+      .select('encrypted_symmetric_key', 'encrypted_data');
 
-          const snapshot = await PageSnapshotModel.query()
-            .findById(input.snapshotId)
-            .select('encrypted_symmetric_key', 'encrypted_data');
+    if (snapshot == null) {
+      throw new TRPCError({
+        code: 'NOT_FOUND',
+        message: 'Snapshot not found.',
+      });
+    }
 
-          if (snapshot == null) {
-            throw new TRPCError({
-              code: 'NOT_FOUND',
-              message: 'Snapshot not found.',
-            });
-          }
+    checkRedlockSignalAborted(signals);
 
-          checkRedlockSignalAborted(signals);
-
-          return {
-            encryptedSymmetricKey: snapshot.encrypted_symmetric_key,
-            encryptedData: snapshot.encrypted_data,
-          };
-        },
-        signals,
-      );
-    },
-  );
+    return {
+      encryptedSymmetricKey: snapshot.encrypted_symmetric_key,
+      encryptedData: snapshot.encrypted_data,
+    };
+  });
 }

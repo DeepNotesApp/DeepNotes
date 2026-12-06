@@ -6,6 +6,8 @@ import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
 import { z } from 'zod';
 
+import { assertNotMainPage, usingPageLocks } from '../page-locks';
+
 const baseProcedure = authProcedure.input(
   z.object({
     pageId: z.string().refine(isNanoID),
@@ -18,72 +20,43 @@ export async function delete_({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await ctx.usingLocks(
-    [[`user-lock:${ctx.userId}`], [`page-lock:${input.pageId}`]],
-    async (signals) => {
-      const groupId = await ctx.dataAbstraction.hget(
+  return await usingPageLocks(ctx, input.pageId, async (groupId, signals) => {
+    return await ctx.dataAbstraction.transaction(async (dtrx) => {
+      // Check permissions
+
+      await ctx.assertSufficientGroupPermissions({
+        userId: ctx.userId,
+        groupId: groupId,
+        permission: 'editGroupPages',
+      });
+
+      // Check if page is deleted
+
+      if (
+        (await ctx.dataAbstraction.hget(
+          'page',
+          input.pageId,
+          'permanent-deletion-date',
+        )) != null
+      ) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Page is already deleted.',
+        });
+      }
+
+      await assertNotMainPage(ctx, groupId, input.pageId);
+
+      // Delete page
+
+      await ctx.dataAbstraction.patch(
         'page',
         input.pageId,
-        'group-id',
+        { permanent_deletion_date: addMonths(new Date(), 1) },
+        { dtrx },
       );
 
-      return await ctx.usingLocks(
-        [[`group-lock:${groupId}`]],
-        async (signals) => {
-          return await ctx.dataAbstraction.transaction(async (dtrx) => {
-            // Check permissions
-
-            await ctx.assertSufficientGroupPermissions({
-              userId: ctx.userId,
-              groupId: groupId,
-              permission: 'editGroupPages',
-            });
-
-            // Check if page is deleted
-
-            if (
-              (await ctx.dataAbstraction.hget(
-                'page',
-                input.pageId,
-                'permanent-deletion-date',
-              )) != null
-            ) {
-              throw new TRPCError({
-                code: 'BAD_REQUEST',
-                message: 'Page is already deleted.',
-              });
-            }
-
-            // Check if page is main page
-
-            const mainPageId = await ctx.dataAbstraction.hget(
-              'group',
-              groupId,
-              'main-page-id',
-            );
-
-            if (input.pageId === mainPageId) {
-              throw new TRPCError({
-                code: 'BAD_REQUEST',
-                message:
-                  "Cannot delete a group's main page, either replace the main page first or delete the whole group.",
-              });
-            }
-
-            // Delete page
-
-            await ctx.dataAbstraction.patch(
-              'page',
-              input.pageId,
-              { permanent_deletion_date: addMonths(new Date(), 1) },
-              { dtrx },
-            );
-
-            checkRedlockSignalAborted(signals);
-          });
-        },
-        signals,
-      );
-    },
-  );
+      checkRedlockSignalAborted(signals);
+    });
+  });
 }

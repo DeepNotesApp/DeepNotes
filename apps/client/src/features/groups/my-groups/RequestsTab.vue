@@ -73,8 +73,6 @@
 </template>
 
 <script setup lang="ts">
-import { pluralS } from '@stdlib/misc';
-import type { QNotifyUpdateOptions } from 'quasar';
 import { groupNames } from 'src/core/computed/graph';
 import { $quasar } from 'src/core/helpers';
 import type { RealtimeContext } from 'src/core/realtime/context';
@@ -82,6 +80,7 @@ import { authStore } from 'src/core/stores';
 import { cancelJoinRequest } from 'src/features/groups/api/join-requests/cancel';
 import { usePages } from 'src/features/pages/use-pages';
 import type CustomDialog from 'src/shared/components/CustomDialog.vue';
+import { runBulkAction } from 'src/shared/utils/bulk-action';
 import { asyncDialog, handleError, isCtrlDown } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, inject, ref } from 'vue';
@@ -145,60 +144,23 @@ async function cancelSelectedRequests() {
       ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
-    const notif = $quasar().notify({
-      group: false,
-      timeout: 0,
-      message: 'Canceling join requests...',
-    });
-
-    const selectedGroupIds = finalSelectedGroupIds.value.slice();
-
-    let numSuccess = 0;
-    let numFailed = 0;
-
-    for (const [index, groupId] of selectedGroupIds.entries()) {
-      try {
-        notif({
-          caption: `${index} of ${selectedGroupIds.length}`,
-        });
-
+    await runBulkAction(
+      finalSelectedGroupIds.value.slice(),
+      async (groupId) => {
         await cancelJoinRequest({
           groupId,
         });
-
-        numSuccess++;
-      } catch (error) {
-        numFailed++;
-      }
-    }
+      },
+      {
+        noun: 'join request',
+        verb: 'cancel',
+        past: 'canceled',
+        progress: 'Canceling join requests...',
+      },
+      $quasar().notify,
+    );
 
     baseSelectedGroupIds.value.clear();
-
-    let notifUpdateOptions: QNotifyUpdateOptions = {
-      timeout: undefined,
-      caption: undefined,
-    };
-
-    if (numFailed === 0) {
-      notifUpdateOptions = {
-        ...notifUpdateOptions,
-        message: `Join request${pluralS(numSuccess)} canceled successfully.`,
-        color: 'positive',
-      };
-    } else {
-      notifUpdateOptions = {
-        ...notifUpdateOptions,
-        message: `${numSuccess > 0 ? numSuccess : 'No'} join request${
-          numSuccess === 1 ? ' was' : 's were'
-        } canceled successfully.<br/>Failed to cancel ${numFailed} join request${pluralS(
-          numFailed,
-        )}.`,
-        color: 'negative',
-        html: true,
-      };
-    }
-
-    notif(notifUpdateOptions);
   } catch (error: any) {
     handleError(error);
   }

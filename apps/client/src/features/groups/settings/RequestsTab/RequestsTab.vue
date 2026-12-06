@@ -105,13 +105,12 @@
 
 <script setup lang="ts">
 import { rolesMap } from '@deeplib/misc';
-import { pluralS } from '@stdlib/misc';
-import type { QNotifyUpdateOptions } from 'quasar';
 import { groupRequestNames } from 'src/core/computed/graph';
 import { $quasar } from 'src/core/helpers';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore, pagesStore } from 'src/core/stores';
 import { rejectJoinRequest } from 'src/features/groups/api/join-requests/reject';
+import { runBulkAction } from 'src/shared/utils/bulk-action';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { computed, inject, ref } from 'vue';
 
@@ -178,61 +177,24 @@ async function rejectSelectedRequests() {
       ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
-    const notif = $quasar().notify({
-      group: false,
-      timeout: 0,
-      message: 'Rejecting join requests...',
-    });
-
-    const selectedUserIds = finalSelectedUserIds.value.slice();
-
-    let numSuccess = 0;
-    let numFailed = 0;
-
-    for (const [index, userId] of selectedUserIds.entries()) {
-      try {
-        notif({
-          caption: `${index} of ${selectedUserIds.length}`,
-        });
-
+    await runBulkAction(
+      finalSelectedUserIds.value.slice(),
+      async (userId) => {
         await rejectJoinRequest({
           groupId,
           patientId: userId,
         });
-
-        numSuccess++;
-      } catch (error) {
-        numFailed++;
-      }
-    }
+      },
+      {
+        noun: 'join request',
+        verb: 'reject',
+        past: 'rejected',
+        progress: 'Rejecting join requests...',
+      },
+      $quasar().notify,
+    );
 
     baseSelectedUserIds.value.clear();
-
-    let notifUpdateOptions: QNotifyUpdateOptions = {
-      timeout: undefined,
-      caption: undefined,
-    };
-
-    if (numFailed === 0) {
-      notifUpdateOptions = {
-        ...notifUpdateOptions,
-        message: `Join request${pluralS(numSuccess)} rejected successfully.`,
-        color: 'positive',
-      };
-    } else {
-      notifUpdateOptions = {
-        ...notifUpdateOptions,
-        message: `${numSuccess > 0 ? numSuccess : 'No'} join request${
-          numSuccess === 1 ? ' was' : 's were'
-        } rejected successfully.<br/>Failed to reject ${numFailed} join request${pluralS(
-          numFailed,
-        )}.`,
-        color: 'negative',
-        html: true,
-      };
-    }
-
-    notif(notifUpdateOptions);
   } catch (error: any) {
     handleError(error);
   }

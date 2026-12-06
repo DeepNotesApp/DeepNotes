@@ -122,13 +122,12 @@
 
 <script setup lang="ts">
 import { rolesMap } from '@deeplib/misc';
-import { pluralS } from '@stdlib/misc';
-import type { QNotifyUpdateOptions } from 'quasar';
 import { groupInvitationNames } from 'src/core/computed/graph';
 import { $quasar } from 'src/core/helpers';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore, pagesStore } from 'src/core/stores';
 import { cancelJoinInvitation } from 'src/features/groups/api/join-invitations/cancel';
+import { runBulkAction } from 'src/shared/utils/bulk-action';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { computed, inject, ref } from 'vue';
 
@@ -182,61 +181,24 @@ async function cancelSelectedInvitations() {
       ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
-    const notif = $quasar().notify({
-      group: false,
-      timeout: 0,
-      message: 'Canceling join invitations...',
-    });
-
-    const selectedUserIds = finalSelectedUserIds.value.slice();
-
-    let numSuccess = 0;
-    let numFailed = 0;
-
-    for (const [index, userId] of selectedUserIds.entries()) {
-      try {
-        notif({
-          caption: `${index} of ${selectedUserIds.length}`,
-        });
-
+    await runBulkAction(
+      finalSelectedUserIds.value.slice(),
+      async (userId) => {
         await cancelJoinInvitation({
           groupId,
           patientId: userId,
         });
-
-        numSuccess++;
-      } catch (error) {
-        numFailed++;
-      }
-    }
+      },
+      {
+        noun: 'join invitation',
+        verb: 'cancel',
+        past: 'canceled',
+        progress: 'Canceling join invitations...',
+      },
+      $quasar().notify,
+    );
 
     baseSelectedUserIds.value.clear();
-
-    let notifUpdateOptions: QNotifyUpdateOptions = {
-      timeout: undefined,
-      caption: undefined,
-    };
-
-    if (numFailed === 0) {
-      notifUpdateOptions = {
-        ...notifUpdateOptions,
-        message: `Join invitation${pluralS(numSuccess)} canceled successfully.`,
-        color: 'positive',
-      };
-    } else {
-      notifUpdateOptions = {
-        ...notifUpdateOptions,
-        message: `${numSuccess > 0 ? numSuccess : 'No'} join invitation${
-          numSuccess === 1 ? ' was' : 's were'
-        } canceled successfully.<br/>Failed to cancel ${numFailed} join invitations${pluralS(
-          numFailed,
-        )}.`,
-        color: 'negative',
-        html: true,
-      };
-    }
-
-    notif(notifUpdateOptions);
   } catch (error) {
     handleError(error);
   }

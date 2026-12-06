@@ -67,13 +67,12 @@
 import type { GroupRoleID } from '@deeplib/misc';
 import { canManageRole } from '@deeplib/misc';
 import { roles, rolesMap } from '@deeplib/misc';
-import { pluralS } from '@stdlib/misc';
-import type { QNotifyUpdateOptions } from 'quasar';
 import { $quasar } from 'src/core/helpers';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { changeUserRole } from 'src/features/groups/api/change-user-role';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
+import { runBulkAction } from 'src/shared/utils/bulk-action';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
@@ -113,60 +112,23 @@ async function changeRole() {
       throw new Error('Please select a role.');
     }
 
-    const notif = $quasar().notify({
-      group: false,
-      timeout: 0,
-      message: 'Changing user roles...',
-    });
-
-    const selectedUserIds = props.userIds.slice();
-
-    let numSuccess = 0;
-    let numFailed = 0;
-
-    for (const [index, userId] of selectedUserIds.entries()) {
-      try {
-        notif({
-          caption: `${index} of ${selectedUserIds.length}`,
-        });
-
+    await runBulkAction(
+      props.userIds.slice(),
+      async (userId) => {
         await changeUserRole({
           groupId: props.groupId,
           patientId: userId,
           role: role.value,
         });
-
-        numSuccess++;
-      } catch (error) {
-        numFailed++;
-      }
-    }
-
-    let notifUpdateOptions: QNotifyUpdateOptions = {
-      timeout: undefined,
-      caption: undefined,
-    };
-
-    if (numFailed === 0) {
-      notifUpdateOptions = {
-        ...notifUpdateOptions,
-        message: `User role${pluralS(numSuccess)} changed successfully.`,
-        color: 'positive',
-      };
-    } else {
-      notifUpdateOptions = {
-        ...notifUpdateOptions,
-        message: `${numSuccess > 0 ? numSuccess : 'No'} user role${
-          numSuccess === 1 ? ' was' : 's were'
-        } changed successfully.<br/>Failed to change ${numFailed} user role${pluralS(
-          numFailed,
-        )}.`,
-        color: 'negative',
-        html: true,
-      };
-    }
-
-    notif(notifUpdateOptions);
+      },
+      {
+        noun: 'user role',
+        verb: 'change',
+        past: 'changed',
+        progress: 'Changing user roles...',
+      },
+      $quasar().notify,
+    );
 
     dialogRef.value.onDialogOK();
   } catch (error: any) {
