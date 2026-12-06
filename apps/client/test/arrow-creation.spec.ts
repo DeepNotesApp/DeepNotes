@@ -6,7 +6,7 @@ import { PageArrowCreation } from '../src/features/canvas/arrows/arrow-creation'
 import type { PageNote } from '../src/features/canvas/notes/note';
 import type { PageRegion } from '../src/features/canvas/regions/region';
 
-function setup(created: PageNote | undefined) {
+function setup(created: PageNote | undefined, looseEndpoint = 'target') {
   const page = {
     creation: { create: vi.fn(async () => created) },
     selection: { set: vi.fn() },
@@ -15,7 +15,8 @@ function setup(created: PageNote | undefined) {
   const creation = new PageArrowCreation({
     page: page as any,
     env: {} as any,
-    createArrow: () => ({ react: { collab: {} } }) as unknown as PageArrow,
+    createArrow: () =>
+      ({ react: { collab: {}, looseEndpoint } }) as unknown as PageArrow,
   });
 
   const finish = vi
@@ -59,5 +60,53 @@ describe('ending an arrow on a new note', () => {
     creation.cancel();
 
     expect(creation.active).toBe(false);
+  });
+});
+
+describe('aiming the loose end at a note', () => {
+  const note = (id: string) => ({ id }) as PageNote;
+
+  it('attaches the loose end to the zone the pointer is over, and lets go when it leaves', () => {
+    const { creation } = setup(undefined, 'target');
+    const zone = { note: note('n1'), anchor: { x: 0.5, y: 0 } };
+    const collab = creation.fakeArrow.react.collab as any;
+
+    creation.aim(zone);
+
+    expect(collab.target).toBe('n1');
+    expect(collab.targetAnchor).toEqual({ x: 0.5, y: 0 });
+
+    creation.release(zone);
+
+    expect(collab.target).toBe('');
+    expect(collab.targetAnchor).toBeNull();
+  });
+
+  it('uses the end that is loose', () => {
+    const { creation } = setup(undefined, 'source');
+
+    creation.aim({ note: note('n1'), anchor: null });
+
+    expect((creation.fakeArrow.react.collab as any).source).toBe('n1');
+  });
+
+  it('a zone the pointer already left does not undo the one it entered', () => {
+    const { creation } = setup(undefined, 'target');
+    const first = { note: note('a'), anchor: null };
+    const second = { note: note('b'), anchor: null };
+    const collab = creation.fakeArrow.react.collab as any;
+
+    creation.aim(first);
+    creation.aim(second);
+    creation.release(first);
+
+    expect(collab.target).toBe('b');
+  });
+
+  it('does nothing while no arrow is being made', () => {
+    const { creation } = setup(undefined, null as never);
+
+    expect(() => creation.aim({ note: note('a'), anchor: null })).not.toThrow();
+    expect(creation.fakeArrow.react.collab).toEqual({});
   });
 });

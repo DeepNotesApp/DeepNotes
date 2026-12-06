@@ -135,6 +135,41 @@ export class PageArrowCreation {
     this.fakeArrow.react.fakePos = this.page.pos.eventToWorld(event);
   };
 
+  /** What the loose end is over now: a note's link zone, or nothing. */
+  private aimedAt?: object;
+
+  /** The loose end follows the pointer onto a link zone of a note. */
+  aim(target: { note: PageNote; anchor: IVec2 | null }) {
+    this.aimedAt = target;
+
+    this._setLooseEnd(target.note.id, target.anchor);
+  }
+
+  /**
+   * The pointer left a link zone. Only if the loose end is still on that zone
+   * does it come loose again: the pointer may already be over the next one.
+   */
+  release(target: object) {
+    if (this.aimedAt !== target) {
+      return;
+    }
+
+    this.aimedAt = undefined;
+
+    this._setLooseEnd('', null);
+  }
+
+  private _setLooseEnd(noteId: string, anchor: IVec2 | null) {
+    const end = this.fakeArrow.react.looseEndpoint;
+
+    if (end == null) {
+      return;
+    }
+
+    this.fakeArrow.react.collab[`${end}Anchor`] = anchor;
+    this.fakeArrow.react.collab[end] = noteId;
+  }
+
   finish(input: { note: PageNote; anchor: IVec2 | null }) {
     this.fakeArrow.react.collab[this.fakeArrow.react.looseEndpoint!] =
       input.note.id;
