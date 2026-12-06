@@ -4,6 +4,7 @@ const {
   BASE,
   createArrow,
   createNote,
+  dragArrowTo,
   expectNotes,
   logIn,
   run,
@@ -223,6 +224,57 @@ run('basic', async ({ openPage, check }) => {
   const pageUrl = page.url();
   await page.context().close();
   page = await openPage();
+
+  await check(
+    'an arrow let go on the empty canvas with Ctrl makes a new note joined to it',
+    async () => {
+      const text = 'Ctrl note ' + Date.now();
+      const count = (selector) => countOf(world().locator(selector));
+      const before = {
+        arrows: await count('.display-arrow'),
+        notes: await count('.note-frame'),
+      };
+
+      // Below both notes, where nothing is
+      const box = await world()
+        .getByText(notes[1], { exact: true })
+        .first()
+        .boundingBox();
+      const viewport = page.viewportSize();
+      const empty = {
+        x: box.x + box.width / 2,
+        y: Math.min(box.y + box.height + 220, (viewport?.height ?? 800) - 80),
+      };
+
+      const sentBefore = page.saves.sent;
+      await dragArrowTo(page, notes[1], empty, { ctrl: true });
+      await page.waitForTimeout(800);
+
+      // The new note is being edited
+      await page.keyboard.type(text, { delay: 20 });
+      await waitUntilSaved(page, sentBefore);
+
+      if ((await count('.note-frame')) !== before.notes + 1) {
+        throw new Error('Letting go with Ctrl did not make exactly one note');
+      }
+      if ((await count('.display-arrow')) !== before.arrows + 1) {
+        throw new Error('The new note was not joined by an arrow');
+      }
+
+      await page.reload({ waitUntil: 'networkidle' });
+      await expectNotes(page, [...notes, text]);
+      if ((await count('.display-arrow')) !== before.arrows + 1) {
+        throw new Error('The arrow to the new note did not survive a reload');
+      }
+
+      // Take it away again: the next checks read the page as it was
+      await world().getByText(text, { exact: true }).first().click();
+      await page.waitForTimeout(400);
+      const deleteSent = page.saves.sent;
+      await page.keyboard.press('Delete');
+      await waitUntilSaved(page, deleteSent);
+    },
+  );
 
   await check('a second browser logs in and reads both notes', async () => {
     await logIn(page, account);

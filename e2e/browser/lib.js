@@ -180,10 +180,10 @@ async function createNote(page, x, y, text) {
   await waitUntilSaved(page, sentBefore);
 }
 
-// Drags from the arrow handle of the note showing `from` toward the note showing
-// `to`. Texts are looked up inside the canvas, so the sidebar's page titles
-// cannot be mistaken for notes.
-async function createArrow(page, from, to) {
+// Drags from the arrow handle of the note showing `from` toward a point of the
+// screen, and lets go there (with Ctrl held if `ctrl`). Texts are looked up
+// inside the canvas, so the sidebar's page titles cannot be mistaken for notes.
+async function dragArrowTo(page, from, target, { ctrl = false } = {}) {
   const world = page.locator('.display-world');
   const fromNote = world.getByText(from, { exact: true }).first();
 
@@ -191,11 +191,8 @@ async function createArrow(page, from, to) {
   await page.waitForTimeout(400);
 
   const a = await fromNote.boundingBox();
-  const b = await world.getByText(to, { exact: true }).first().boundingBox();
   const ax = a.x + a.width / 2;
   const ay = a.y + a.height / 2;
-  const bx = b.x + b.width / 2;
-  const by = b.y + b.height / 2;
 
   // The four handles sit around the note: use the one facing the target
   const handles = await page.locator('.note-arrow-handle').evaluateAll((els) =>
@@ -204,7 +201,8 @@ async function createArrow(page, from, to) {
       return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
     }),
   );
-  const facing = (h) => (h.x - ax) * (bx - ax) + (h.y - ay) * (by - ay);
+  const facing = (h) =>
+    (h.x - ax) * (target.x - ax) + (h.y - ay) * (target.y - ay);
   const handle = handles.sort((h1, h2) => facing(h2) - facing(h1))[0];
 
   if (handle == null) {
@@ -215,19 +213,40 @@ async function createArrow(page, from, to) {
   await page.mouse.down();
   for (let step = 1; step <= 12; step++) {
     await page.mouse.move(
-      handle.x + ((bx - handle.x) * step) / 12,
-      handle.y + ((by - handle.y) * step) / 12,
+      handle.x + ((target.x - handle.x) * step) / 12,
+      handle.y + ((target.y - handle.y) * step) / 12,
     );
     await page.waitForTimeout(30);
   }
+  if (ctrl) {
+    await page.keyboard.down('Control');
+  }
   await page.mouse.up();
+  if (ctrl) {
+    await page.keyboard.up('Control');
+  }
   await page.waitForTimeout(700);
+}
+
+// An arrow from the note showing `from` to the one showing `to`
+async function createArrow(page, from, to) {
+  const b = await page
+    .locator('.display-world')
+    .getByText(to, { exact: true })
+    .first()
+    .boundingBox();
+
+  await dragArrowTo(page, from, {
+    x: b.x + b.width / 2,
+    y: b.y + b.height / 2,
+  });
 }
 
 module.exports = {
   BASE,
   createArrow,
   createNote,
+  dragArrowTo,
   expectNotes,
   logIn,
   readState,
