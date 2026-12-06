@@ -1,11 +1,20 @@
 import { listenPointerEvents } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
 import { refProp, watchUntilTrue } from '@stdlib/vue';
+import type { Y } from '@syncedstore/core';
 import { isCtrlDown } from 'src/shared/utils/misc';
 import type { UnwrapRef } from 'vue';
 import { nextTick } from 'vue';
 
-import type { Page } from '../page';
+import type { PagePanning } from '../camera/panning';
+import type { IAppCollabStore } from '../collab/collab';
+import type { PageRegions } from '../regions/regions';
+import type { PageActiveElem } from '../selection/active-elem';
+import type { PageActiveRegion } from '../selection/active-region';
+import type { PageSelection } from '../selection/selection';
+import type { PagePos } from '../space/pos';
+import type { PageSizes } from '../space/sizes';
+import type { NoteCloning } from './cloning';
 import { roundTimeToMinutes } from './date';
 import {
   dragOutOfListPosition,
@@ -14,21 +23,29 @@ import {
 } from './dragging-math';
 import type { PageNote } from './note';
 
-/** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<
-  Page,
-  | 'activeElem'
-  | 'activeRegion'
-  | 'cloning'
-  | 'collab'
-  | 'id'
-  | 'panning'
-  | 'pos'
-  | 'readOnly'
-  | 'regions'
-  | 'selection'
-  | 'sizes'
->;
+/**
+ * What dragging needs from the page, down to the members it calls: a spec can
+ * pass a handful of fakes, and `Page` satisfies it as it is.
+ */
+export interface DraggingPage {
+  readonly id: string;
+  readonly readOnly: boolean;
+  readonly activeElem: Pick<PageActiveElem, 'value'>;
+  readonly activeRegion: Pick<PageActiveRegion, 'value'>;
+  readonly cloning: Pick<NoteCloning, 'perform'>;
+  readonly collab: {
+    readonly doc: Pick<Y.Doc, 'transact'>;
+    readonly store: Pick<IAppCollabStore, 'notes'>;
+  };
+  readonly panning: Pick<PagePanning, 'start'>;
+  readonly pos: Pick<PagePos, 'eventToClient' | 'clientToWorld'>;
+  readonly regions: Pick<PageRegions, 'root'>;
+  readonly selection: Pick<
+    PageSelection,
+    'add' | 'moveToRegion' | 'notes' | 'remove'
+  >;
+  readonly sizes: Pick<PageSizes, 'screenToWorld2D'>;
+}
 
 export interface IDraggingReact {
   active: boolean;
@@ -41,7 +58,7 @@ export interface IDraggingReact {
 }
 
 export class NoteDragging {
-  readonly page: PageDeps;
+  readonly page: DraggingPage;
 
   private react: UnwrapRef<IDraggingReact>;
 
@@ -53,7 +70,7 @@ export class NoteDragging {
 
   private _cancelPointerEvents?: () => void;
 
-  constructor(input: { page: PageDeps }) {
+  constructor(input: { page: DraggingPage }) {
     this.page = input.page;
 
     this.react = refProp<IDraggingReact>(this, 'react', {
@@ -282,8 +299,11 @@ export class NoteDragging {
 
       this.page.collab.doc.transact(() => {
         for (const selectedNote of this.page.selection.notes) {
-          if (date !== this.page.collab.store.notes[selectedNote.id]?.movedAt) {
-            this.page.collab.store.notes[selectedNote.id].movedAt = date;
+          // A collaborator may have deleted the note during the drag
+          const stored = this.page.collab.store.notes[selectedNote.id];
+
+          if (stored != null && stored.movedAt !== date) {
+            stored.movedAt = date;
           }
         }
       });
