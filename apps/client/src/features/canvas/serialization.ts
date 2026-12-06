@@ -365,14 +365,18 @@ export class Serialization {
     destRegionId: string,
     destRegionCollab: IRegionCollabOutput,
   ) {
+    // An end is the index of a copied note; anything else has no note here
+    const copiedNoteId = (end: ISerialArrowOutput['source']) =>
+      typeof end === 'number' ? noteMap.get(end) : undefined;
+
     const arrowCollab = makeSlim(
       IArrowCollab().parse({
         ...serialArrow,
 
         regionId: destRegionId,
 
-        source: noteMap.get(serialArrow.source as any),
-        target: noteMap.get(serialArrow.target as any),
+        source: copiedNoteId(serialArrow.source),
+        target: copiedNoteId(serialArrow.target),
 
         label: prosemirrorJSONToYXmlFragment(
           this.env.tiptap().schema,
