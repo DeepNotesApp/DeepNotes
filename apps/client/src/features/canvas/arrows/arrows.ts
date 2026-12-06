@@ -17,6 +17,28 @@ export class PageArrows {
     map: shallowReactive({} as Record<string, PageArrow>),
 
     collab: computed(() => this.page.collab.store.arrows),
+
+    /**
+     * The arrows that leave and enter each note, by note id. Worked out from
+     * the arrows' data, so it is right whether or not their views exist.
+     */
+    byNote: computed(() => {
+      const outgoing: Record<string, string[]> = {};
+      const incoming: Record<string, string[]> = {};
+
+      for (const arrow of Object.values(this.react.map)) {
+        const { source, target } = arrow.react.collab ?? {};
+
+        if (isString(source) && source !== '') {
+          (outgoing[source] ??= []).push(arrow.id);
+        }
+        if (isString(target) && target !== '') {
+          (incoming[target] ??= []).push(arrow.id);
+        }
+      }
+
+      return { outgoing, incoming };
+    }),
   });
 
   constructor(input: { factories: Factories; page: Page }) {
@@ -101,30 +123,6 @@ export class PageArrows {
         for (const [arrowId, change] of event.changes.keys) {
           if (change.action !== 'delete') {
             continue;
-          }
-
-          // Remove arrow from outgoing arrows
-
-          const source = change.oldValue._map.get('source')?.content.arr?.[0];
-
-          if (isString(source)) {
-            const note = this.page.notes.fromId(source);
-
-            if (note != null) {
-              note.outgoingArrowIds.delete(arrowId);
-            }
-          }
-
-          // Remove arrow from incoming arrows
-
-          const target = change.oldValue._map.get('target')?.content.arr?.[0];
-
-          if (isString(target)) {
-            const note = this.page.notes.fromId(target);
-
-            if (note != null) {
-              note.incomingArrowIds.delete(arrowId);
-            }
           }
 
           // Remove arrow from map

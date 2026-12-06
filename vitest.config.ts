@@ -3,6 +3,9 @@ import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
   resolve: {
+    // One Vue: the shared packages' sources may sit beside another copy of it,
+    // and a computed from one copy does not track the data of the other
+    dedupe: ['vue'],
     alias: [
       {
         // Test the sources of the shared packages, not their compiled output

@@ -144,8 +144,14 @@ export class PageNote extends PageElem implements IPageRegion {
     return collab == null ? undefined : wrapSlim(collab, INoteCollabDefault());
   }
 
-  readonly incomingArrowIds = new Set<string>();
-  readonly outgoingArrowIds = new Set<string>();
+  /** The ids of the arrows that end at this note. */
+  get incomingArrowIds(): readonly string[] {
+    return this.page.arrows.react.byNote.incoming[this.id] ?? [];
+  }
+  /** The ids of the arrows that start at this note. */
+  get outgoingArrowIds(): readonly string[] {
+    return this.page.arrows.react.byNote.outgoing[this.id] ?? [];
+  }
 
   getContainerClientRect() {
     const frameElem = document.querySelector(

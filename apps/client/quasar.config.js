@@ -152,6 +152,14 @@ export default defineConfig((ctx) => {
       // distDir
 
       extendViteConf(viteConf, { isServer }) {
+        // One Vue, even when a workspace package resolves its own copy: a
+        // computed from one copy does not track the data of the other
+        viteConf.resolve ??= {};
+        viteConf.resolve.dedupe = [
+          ...(viteConf.resolve.dedupe ?? []),
+          'vue',
+        ];
+
         if (isServer) {
           // The server bundle is an ES module, and Node cannot import named
           // exports from CommonJS packages (`import { once } from 'lodash'`).
