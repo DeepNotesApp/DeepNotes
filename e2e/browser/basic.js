@@ -221,10 +221,6 @@ run('basic', async ({ openPage, check }) => {
     }
   });
 
-  const pageUrl = page.url();
-  await page.context().close();
-  page = await openPage();
-
   await check(
     'an arrow let go on the empty canvas with Ctrl makes a new note joined to it',
     async () => {
@@ -275,6 +271,10 @@ run('basic', async ({ openPage, check }) => {
       await waitUntilSaved(page, deleteSent);
     },
   );
+
+  const pageUrl = page.url();
+  await page.context().close();
+  page = await openPage();
 
   await check('a second browser logs in and reads both notes', async () => {
     await logIn(page, account);
