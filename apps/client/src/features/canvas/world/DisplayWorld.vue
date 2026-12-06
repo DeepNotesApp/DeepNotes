@@ -72,21 +72,10 @@ async function onLeftPointerUp(event: PointerEvent) {
   ) {
     event.stopPropagation();
 
-    page.arrowCreation.active = false;
-
-    const clientPos = page.pos.eventToClient(event);
-    const worldPos = page.pos.clientToWorld(clientPos);
-
-    const note = await page.creation.create({
+    await page.arrowCreation.finishInNewNote({
       region: page.root,
-      worldPos,
+      worldPos: page.pos.eventToWorld(event),
     });
-
-    if (note != null) {
-      page.arrowCreation.finish({ note, anchor: null });
-
-      page.selection.set(note);
-    }
   }
 }
 

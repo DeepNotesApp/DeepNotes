@@ -57,14 +57,22 @@ export class PageFindAndReplace {
   get active() {
     return this.react.active;
   }
-  set active(value: PageFindAndReplace['react']['active']) {
-    this.react.active = value;
-  }
   get replacing() {
     return this.react.replacing;
   }
-  set replacing(value: PageFindAndReplace['react']['replacing']) {
-    this.react.replacing = value;
+
+  /**
+   * What the find and replace shortcuts and the toolbar button do: show the
+   * panel in that mode, or close it if it is already showing in that mode.
+   */
+  toggleMode(replacing: boolean) {
+    this.react.active =
+      !this.react.active || this.react.replacing !== replacing;
+    this.react.replacing = replacing;
+  }
+
+  close() {
+    this.react.active = false;
   }
   get resultCount() {
     return this.react.resultCount;

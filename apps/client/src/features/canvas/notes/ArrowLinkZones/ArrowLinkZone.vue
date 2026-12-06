@@ -28,23 +28,19 @@ const note = inject<PageNote>('note')!;
 
 const pointerOver = ref(false);
 
+// What the loose end of the arrow being made is aimed at while the pointer is here
+const target = {
+  note,
+  get anchor() {
+    return props.anchor;
+  },
+};
+
 watchEffect(() => {
   if (pointerOver.value && !keyDown['Control']) {
-    page.arrowCreation.fakeArrow.react.collab[
-      `${page.arrowCreation.fakeArrow.react.looseEndpoint!}Anchor`
-    ] = props.anchor;
-
-    page.arrowCreation.fakeArrow.react.collab[
-      page.arrowCreation.fakeArrow.react.looseEndpoint!
-    ] = note.id;
+    page.arrowCreation.aim(target);
   } else {
-    page.arrowCreation.fakeArrow.react.collab[
-      `${page.arrowCreation.fakeArrow.react.looseEndpoint!}Anchor`
-    ] = null;
-
-    page.arrowCreation.fakeArrow.react.collab[
-      page.arrowCreation.fakeArrow.react.looseEndpoint!
-    ] = '';
+    page.arrowCreation.release(target);
   }
 });
 

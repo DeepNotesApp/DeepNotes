@@ -93,7 +93,7 @@ function onLeftPointerDown(event: PointerEvent) {
   if (!editor.value?.isEditable) {
     page.editing.stop();
 
-    props.arrow.grab(event);
+    page.arrowGrabbing.grab(props.arrow, event);
   }
 }
 

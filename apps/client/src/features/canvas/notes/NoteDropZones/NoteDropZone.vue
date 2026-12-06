@@ -39,8 +39,7 @@ function onPointerOver() {
     return;
   }
 
-  page.dragging.dropRegionId = props.parentNote.id;
-  page.dragging.dropIndex = targetIndex.value;
+  page.dragging.hoverDrop(props.parentNote.id, targetIndex.value);
 }
 
 function onPointerOut() {
@@ -48,8 +47,7 @@ function onPointerOut() {
     return;
   }
 
-  page.dragging.dropRegionId = undefined;
-  page.dragging.dropIndex = undefined;
+  page.dragging.leaveDrop();
 }
 
 async function onLeftPointerUp() {
@@ -57,7 +55,7 @@ async function onLeftPointerUp() {
     return;
   }
 
-  await page.dropping.perform(props.parentNote, targetIndex.value);
+  await page.dragging.drop(props.parentNote, targetIndex.value);
 }
 </script>
 

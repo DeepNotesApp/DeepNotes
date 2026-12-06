@@ -138,7 +138,7 @@ export function useKeyboardShortcuts(pages: Pages) {
       event.code === 'Escape' &&
       page.findAndReplace.active
     ) {
-      page.findAndReplace.active = false;
+      page.findAndReplace.close();
       return true;
     }
 
@@ -161,9 +161,7 @@ export function useKeyboardShortcuts(pages: Pages) {
     }
 
     if (modsMatch(event, ['Control']) && event.code === 'KeyF') {
-      page.findAndReplace.active =
-        !page.findAndReplace.active || page.findAndReplace.replacing;
-      page.findAndReplace.replacing = false;
+      page.findAndReplace.toggleMode(false);
       return true;
     }
 
@@ -172,9 +170,7 @@ export function useKeyboardShortcuts(pages: Pages) {
       modsMatch(event, ['Control']) &&
       event.code === 'KeyH'
     ) {
-      page.findAndReplace.active =
-        !page.findAndReplace.active || !page.findAndReplace.replacing;
-      page.findAndReplace.replacing = true;
+      page.findAndReplace.toggleMode(true);
       return true;
     }
 

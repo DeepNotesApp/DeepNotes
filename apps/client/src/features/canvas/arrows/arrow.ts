@@ -1,5 +1,4 @@
 import type { Rect } from '@stdlib/misc';
-import { getClosestPathPointPercent, listenPointerEvents } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
 import { Y } from '@syncedstore/core';
 import type { Editor } from '@tiptap/vue-3';
@@ -388,65 +387,5 @@ export class PageArrow extends PageElem {
         ),
       ) ?? false
     );
-  }
-
-  grab(event: PointerEvent) {
-    this.page.clickSelection.perform(this, event);
-
-    if (this.page.readOnly) {
-      return;
-    }
-
-    const path = this.env.dom.query<SVGPathElement>(`#arrow-${this.id} .arrow`);
-
-    if (path == null) {
-      return;
-    }
-
-    const absoluteWorldPos = this.page.pos.clientToWorld(
-      new Vec2(event.clientX, event.clientY),
-    );
-
-    const originWorldPos = this.react.interregional
-      ? this.react.region.react.islandRoot.getOriginWorldPos()
-      : this.react.region.getOriginWorldPos();
-
-    if (originWorldPos == null) {
-      return;
-    }
-
-    const relativeWorldPos = absoluteWorldPos.sub(originWorldPos);
-
-    if (getClosestPathPointPercent(path, relativeWorldPos) < 0.5) {
-      listenPointerEvents(event, {
-        dragStartDistance: 5,
-
-        dragStart: () => {
-          this.page.arrowCreation.start({
-            anchorNote: this.react.targetNote,
-            looseEndpoint: 'source',
-            baseArrow: this,
-            event,
-          });
-
-          this.delete();
-        },
-      });
-    } else {
-      listenPointerEvents(event, {
-        dragStartDistance: 5,
-
-        dragStart: () => {
-          this.page.arrowCreation.start({
-            anchorNote: this.react.sourceNote,
-            looseEndpoint: 'target',
-            baseArrow: this,
-            event,
-          });
-
-          this.delete();
-        },
-      });
-    }
   }
 }

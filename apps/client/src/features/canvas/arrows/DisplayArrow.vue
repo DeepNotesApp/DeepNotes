@@ -60,7 +60,7 @@ watchEffect(() => {
 function onLeftPointerDown(event: PointerEvent) {
   page.editing.stop();
 
-  props.arrow.grab(event);
+  page.arrowGrabbing.grab(props.arrow, event);
 }
 
 async function onLeftPointerUp(event: PointerEvent) {
@@ -70,7 +70,7 @@ async function onLeftPointerUp(event: PointerEvent) {
     page.selection.elems[0].type === 'note'
   ) {
     if (props.arrow.react.region instanceof PageNote) {
-      await page.dropping.perform(props.arrow.react.region);
+      await page.dragging.drop(props.arrow.react.region);
     } else {
       page.dragging.cancel();
     }

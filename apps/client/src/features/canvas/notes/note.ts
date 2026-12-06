@@ -42,7 +42,7 @@ import {
   widthSelf,
 } from './note-layout';
 import { NoteStyle } from './note-style';
-import type { NoteResizeState } from './resizing';
+import type { NoteResizeState } from './resize-state';
 
 export type { NoteSection, NoteSide, NoteSizeProp } from './note-layout';
 
@@ -262,8 +262,8 @@ export class PageNote extends PageElem implements IPageRegion {
         }
       }),
 
-      dragging: computed(() => !!this.page.dragging.noteIds[this.id]),
-      resizing: computed(() => this.page.resizing.states[this.id]),
+      dragging: computed(() => this.page.elemState.isDragging(this.id)),
+      resizing: computed(() => this.page.elemState.resizeOf(this.id)),
 
       head: {
         editor: shallowRef(null),

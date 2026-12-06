@@ -4,6 +4,7 @@ import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
 import { z } from 'zod';
 
+import type { NoteResizeState } from '../notes/resize-state';
 import type { Page } from '../page';
 import type { PageRegion } from '../regions/region';
 
@@ -35,23 +36,31 @@ export interface IElemReact {
 }
 
 /** What a note or an arrow needs from the page: its coupling, in one line. */
+/**
+ * What a note and an arrow ask the editor about themselves. They declare the
+ * questions and know nothing of who answers (selection, dragging, resizing...):
+ * those sit above them, and `Page` answers.
+ */
+export interface ElemState {
+  isActive(id: string): boolean;
+  isSelected(elem: PageElem): boolean;
+  isEditing(id: string): boolean;
+  isDragging(id: string): boolean;
+  /** The resize in progress of a note, if any. */
+  resizeOf(id: string): NoteResizeState | undefined;
+}
+
+/** What a note and an arrow need from the page. */
 export type ElemPage = Pick<
   Page,
-  | 'activeElem'
-  | 'arrowCreation'
   | 'arrows'
-  | 'clickSelection'
   | 'collab'
-  | 'dragging'
-  | 'editing'
+  | 'elemState'
   | 'id'
   | 'notes'
-  | 'pos'
   | 'readOnly'
   | 'rects'
   | 'regions'
-  | 'resizing'
-  | 'selection'
 >;
 
 /**
@@ -111,9 +120,9 @@ export abstract class PageElem {
 
       index: input.index,
 
-      active: computed(() => this.page.activeElem.is(this.id)),
-      selected: computed(() => this.page.selection.has(this)),
-      editing: computed(() => this.page.editing.elemId === this.id),
+      active: computed(() => this.page.elemState.isActive(this.id)),
+      selected: computed(() => this.page.elemState.isSelected(this)),
+      editing: computed(() => this.page.elemState.isEditing(this.id)),
     });
   }
 }
