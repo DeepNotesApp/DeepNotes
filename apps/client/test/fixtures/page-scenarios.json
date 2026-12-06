@@ -1,0 +1,2907 @@
+{
+  "select, clone, delete, undo and redo": [
+    {
+      "step": "three notes",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 100,
+              "y": 50
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 300,
+              "y": 10
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "select a, b",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 100,
+              "y": 50
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 300,
+              "y": 10
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0",
+          "n1"
+        ],
+        "selectedArrows": 0,
+        "active": "n1",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "clone",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 8,
+              "y": 8
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 108,
+              "y": 58
+            },
+            "children": []
+          },
+          {
+            "label": "n3",
+            "pos": {
+              "x": 100,
+              "y": 50
+            },
+            "children": []
+          },
+          {
+            "label": "n4",
+            "pos": {
+              "x": 300,
+              "y": 10
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 5,
+        "selectedNotes": [
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 0,
+        "active": "n2",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "delete c",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 8,
+              "y": 8
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 108,
+              "y": 58
+            },
+            "children": []
+          },
+          {
+            "label": "n3",
+            "pos": {
+              "x": 100,
+              "y": 50
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 4,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "undo delete",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 8,
+              "y": 8
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 108,
+              "y": 58
+            },
+            "children": []
+          },
+          {
+            "label": "n3",
+            "pos": {
+              "x": 100,
+              "y": 50
+            },
+            "children": []
+          },
+          {
+            "label": "n4",
+            "pos": {
+              "x": 300,
+              "y": 10
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 5,
+        "selectedNotes": [
+          "n4"
+        ],
+        "selectedArrows": 0,
+        "active": "n4",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": true
+      }
+    },
+    {
+      "step": "undo clone",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 100,
+              "y": 50
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 300,
+              "y": 10
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": true
+      }
+    },
+    {
+      "step": "redo clone",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 8,
+              "y": 8
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 108,
+              "y": 58
+            },
+            "children": []
+          },
+          {
+            "label": "n3",
+            "pos": {
+              "x": 100,
+              "y": 50
+            },
+            "children": []
+          },
+          {
+            "label": "n4",
+            "pos": {
+              "x": 300,
+              "y": 10
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 5,
+        "selectedNotes": [
+          "n4"
+        ],
+        "selectedArrows": 0,
+        "active": "n4",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": true
+      }
+    },
+    {
+      "step": "select all",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 8,
+              "y": 8
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 108,
+              "y": 58
+            },
+            "children": []
+          },
+          {
+            "label": "n3",
+            "pos": {
+              "x": 100,
+              "y": 50
+            },
+            "children": []
+          },
+          {
+            "label": "n4",
+            "pos": {
+              "x": 300,
+              "y": 10
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 5,
+        "selectedNotes": [
+          "n0",
+          "n1",
+          "n2",
+          "n3",
+          "n4"
+        ],
+        "selectedArrows": 0,
+        "active": "n4",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "delete all",
+      "state": {
+        "tree": [],
+        "arrows": [],
+        "noteCount": 0,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "delete with nothing selected",
+      "state": {
+        "tree": [],
+        "arrows": [],
+        "noteCount": 0,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    }
+  ],
+  "arrows: connect, clone with arrow, delete a note": [
+    {
+      "step": "two notes and an arrow",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [
+          {
+            "source": "n0",
+            "target": "n1"
+          }
+        ],
+        "noteCount": 2,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "clone both",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 8,
+              "y": 8
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 8,
+              "y": 8
+            },
+            "children": []
+          },
+          {
+            "label": "n3",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [
+          {
+            "source": "n0",
+            "target": "n3"
+          },
+          {
+            "source": "n1",
+            "target": "n2"
+          }
+        ],
+        "noteCount": 4,
+        "selectedNotes": [
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 1,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "after clone",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 8,
+              "y": 8
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 8,
+              "y": 8
+            },
+            "children": []
+          },
+          {
+            "label": "n3",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [
+          {
+            "source": "n0",
+            "target": "n3"
+          },
+          {
+            "source": "n1",
+            "target": "n2"
+          }
+        ],
+        "noteCount": 4,
+        "selectedNotes": [
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 1,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "delete the arrow",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 8,
+              "y": 8
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 8,
+              "y": 8
+            },
+            "children": []
+          },
+          {
+            "label": "n3",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [
+          {
+            "source": "n1",
+            "target": "n2"
+          }
+        ],
+        "noteCount": 4,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "undo",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [
+          {
+            "source": "n0",
+            "target": "n1"
+          }
+        ],
+        "noteCount": 2,
+        "selectedNotes": [],
+        "selectedArrows": 1,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": true
+      }
+    },
+    {
+      "step": "delete a target",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 1,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    }
+  ],
+  "alignment": [
+    {
+      "step": "alignLeft",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 10,
+              "y": 5
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 35,
+              "y": 90
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 0,
+              "y": 40
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0",
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 0,
+        "active": "n2",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "alignRight",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 60,
+              "y": 5
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 35,
+              "y": 90
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 70,
+              "y": 40
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0",
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 0,
+        "active": "n2",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "alignTop",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 60,
+              "y": -5
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 35,
+              "y": 15
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 70,
+              "y": 40
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0",
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 0,
+        "active": "n2",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "alignBottom",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 60,
+              "y": 85
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 35,
+              "y": 65
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 70,
+              "y": 40
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0",
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 0,
+        "active": "n2",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "alignCenterHorizontal",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 55,
+              "y": 85
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 55,
+              "y": 65
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 55,
+              "y": 40
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0",
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 0,
+        "active": "n2",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "alignCenterVertical",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 55,
+              "y": 63.333333333333336
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 55,
+              "y": 63.333333333333336
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 55,
+              "y": 63.333333333333336
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0",
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 0,
+        "active": "n2",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    }
+  ],
+  "regions: nesting and moving between regions": [
+    {
+      "step": "move b into a",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 50,
+                  "y": 50
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 100,
+              "y": 100
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0.0"
+        ],
+        "selectedArrows": 0,
+        "active": "n0.0",
+        "activeRegion": "n0",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "move c into a after b",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 50,
+                  "y": 50
+                },
+                "children": []
+              },
+              {
+                "label": "n0.1",
+                "pos": {
+                  "x": 100,
+                  "y": 100
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0.1"
+        ],
+        "selectedArrows": 0,
+        "active": "n0.1",
+        "activeRegion": "n0",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "move a into itself",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 50,
+                  "y": 50
+                },
+                "children": []
+              },
+              {
+                "label": "n0.1",
+                "pos": {
+                  "x": 100,
+                  "y": 100
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0"
+        ],
+        "selectedArrows": 0,
+        "active": "n0",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "move a into its child",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 50,
+                  "y": 50
+                },
+                "children": []
+              },
+              {
+                "label": "n0.1",
+                "pos": {
+                  "x": 100,
+                  "y": 100
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0"
+        ],
+        "selectedArrows": 0,
+        "active": "n0",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "move back to the page",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 50,
+              "y": 50
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n1.0",
+                "pos": {
+                  "x": 100,
+                  "y": 100
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0"
+        ],
+        "selectedArrows": 0,
+        "active": "n0",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "select all inside a",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 50,
+              "y": 50
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n1.0",
+                "pos": {
+                  "x": 100,
+                  "y": 100
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n1.0"
+        ],
+        "selectedArrows": 0,
+        "active": "n1.0",
+        "activeRegion": "n1",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "clone inside a (threw: Length exceeded!)",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 50,
+              "y": 50
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n1.0",
+                "pos": {
+                  "x": 100,
+                  "y": 100
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 4,
+        "selectedNotes": [
+          "n1.0"
+        ],
+        "selectedArrows": 0,
+        "active": "n1.0",
+        "activeRegion": "n1",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "delete a with its children",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 50,
+              "y": 50
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 2,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "undo",
+      "state": {
+        "tree": [],
+        "arrows": [],
+        "noteCount": 0,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": false,
+        "canRedo": true
+      }
+    }
+  ],
+  "selection: add, remove, shift, activate": [
+    {
+      "step": "add a, b",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 50,
+              "y": 50
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 100,
+              "y": 100
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0",
+          "n1"
+        ],
+        "selectedArrows": 0,
+        "active": "n1",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "add b, c again",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 50,
+              "y": 50
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 100,
+              "y": 100
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0",
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 0,
+        "active": "n2",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "remove a",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 50,
+              "y": 50
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 100,
+              "y": 100
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 0,
+        "active": "n2",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "remove a again",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 50,
+              "y": 50
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 100,
+              "y": 100
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 0,
+        "active": "n2",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "activate c",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 50,
+              "y": 50
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 100,
+              "y": 100
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 0,
+        "active": "n2",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "shift",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 57,
+              "y": 47
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 107,
+              "y": 97
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 0,
+        "active": "n2",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "clear",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 57,
+              "y": 47
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 107,
+              "y": 97
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "activate null",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 57,
+              "y": 47
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 107,
+              "y": 97
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    }
+  ],
+  "a read-only page refuses changes": [
+    {
+      "step": "readOnly=true",
+      "state": {
+        "tree": [],
+        "arrows": [],
+        "noteCount": 0,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": false,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "clone",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 1,
+        "selectedNotes": [
+          "n0"
+        ],
+        "selectedArrows": 0,
+        "active": "n0",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "delete",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 1,
+        "selectedNotes": [
+          "n0"
+        ],
+        "selectedArrows": 0,
+        "active": "n0",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "align",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 1,
+        "selectedNotes": [
+          "n0"
+        ],
+        "selectedArrows": 0,
+        "active": "n0",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "create a note",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 1,
+        "selectedNotes": [
+          "n0"
+        ],
+        "selectedArrows": 0,
+        "active": "n0",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    }
+  ],
+  "creation": [
+    {
+      "step": "create at 10,20",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 10,
+              "y": 20
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 1,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "create in a note",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 10,
+              "y": 20
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "undo",
+      "state": {
+        "tree": [],
+        "arrows": [],
+        "noteCount": 0,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": false,
+        "canRedo": true
+      }
+    }
+  ],
+  "serialization round trip": [
+    {
+      "step": "serialized",
+      "state": {
+        "root": {
+          "noteIdxs": [
+            0,
+            1
+          ],
+          "arrowIdxs": [
+            0
+          ]
+        },
+        "notes": [
+          {
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "head": {
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph"
+                  }
+                ]
+              }
+            },
+            "body": {
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph"
+                  }
+                ]
+              }
+            },
+            "noteIdxs": [],
+            "arrowIdxs": []
+          },
+          {
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "head": {
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph"
+                  }
+                ]
+              }
+            },
+            "body": {
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph"
+                  }
+                ]
+              }
+            },
+            "noteIdxs": [],
+            "arrowIdxs": []
+          }
+        ],
+        "arrows": [
+          {
+            "source": 0,
+            "target": 1,
+            "label": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "step": "deserialized",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [
+          {
+            "source": "n0",
+            "target": "n1"
+          }
+        ],
+        "noteCount": 2,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "garbage (threw: Invalid note index: 3)",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [
+          {
+            "source": "n0",
+            "target": "n1"
+          }
+        ],
+        "noteCount": 2,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    }
+  ],
+  "dragging into a container and out of it": [
+    {
+      "step": "dragged a and b by 30,40",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 330,
+              "y": 240
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 350,
+              "y": 260
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 0,
+        "active": "n2",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "dragging",
+      "state": {
+        "active": true,
+        "dropRegionId": null,
+        "dropIndex": null
+      }
+    },
+    {
+      "step": "drop into the holder",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 250,
+                  "y": 260
+                },
+                "children": []
+              },
+              {
+                "label": "n0.1",
+                "pos": {
+                  "x": 230,
+                  "y": 240
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0.0",
+          "n0.1"
+        ],
+        "selectedArrows": 0,
+        "active": "n0.0",
+        "activeRegion": "n0",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "a stamped as moved",
+      "state": true
+    },
+    {
+      "step": "dragging after the drop",
+      "state": {
+        "active": false,
+        "dropRegionId": null,
+        "dropIndex": null
+      }
+    },
+    {
+      "step": "undo the drop",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 300,
+              "y": 200
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 320,
+              "y": 220
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 0,
+        "active": "n2",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": true
+      }
+    },
+    {
+      "step": "redo the drop",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 300,
+              "y": 200
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 320,
+              "y": 220
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n1",
+          "n2"
+        ],
+        "selectedArrows": 0,
+        "active": "n2",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": true
+      }
+    },
+    {
+      "step": "drag start inside the holder",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 400,
+              "y": 200
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 320,
+              "y": 220
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n1"
+        ],
+        "selectedArrows": 0,
+        "active": "n1",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "dragged out",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 380,
+              "y": 205
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 320,
+              "y": 220
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n1"
+        ],
+        "selectedArrows": 0,
+        "active": "n1",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "dragging after the end",
+      "state": {
+        "active": false,
+        "dropRegionId": null,
+        "dropIndex": null
+      }
+    }
+  ],
+  "dragging: edge cases": [
+    {
+      "step": "drop on a container that is not drawn",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 100,
+                  "y": 100
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 150,
+              "y": 120
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [
+          "n0.0"
+        ],
+        "selectedArrows": 0,
+        "active": "n0.0",
+        "activeRegion": "n0",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "drop with nothing selected",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 100,
+                  "y": 100
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 150,
+              "y": 120
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 3,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "n0",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "b deleted mid-drag",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 100,
+                  "y": 100
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 2,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "drop after that",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 100,
+                  "y": 100
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 2,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "n0",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "move c into the holder",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 1,
+                  "y": 1
+                },
+                "children": []
+              },
+              {
+                "label": "n0.1",
+                "pos": {
+                  "x": 100,
+                  "y": 100
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 2,
+              "y": 2
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 4,
+        "selectedNotes": [
+          "n0.0"
+        ],
+        "selectedArrows": 0,
+        "active": "n0.0",
+        "activeRegion": "n0",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "drop at index 0",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 2,
+                  "y": 2
+                },
+                "children": []
+              },
+              {
+                "label": "n0.1",
+                "pos": {
+                  "x": 1,
+                  "y": 1
+                },
+                "children": []
+              },
+              {
+                "label": "n0.2",
+                "pos": {
+                  "x": 100,
+                  "y": 100
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 4,
+        "selectedNotes": [
+          "n0.0"
+        ],
+        "selectedArrows": 0,
+        "active": "n0.0",
+        "activeRegion": "n0",
+        "canUndo": true,
+        "canRedo": false
+      }
+    }
+  ],
+  "dragging with Ctrl clones; a read-only page does not drag": [
+    {
+      "step": "ctrl-dragged a",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 10,
+              "y": 10
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 60,
+              "y": 60
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 2,
+        "selectedNotes": [
+          "n1"
+        ],
+        "selectedArrows": 0,
+        "active": "n1",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "ended",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 10,
+              "y": 10
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 60,
+              "y": 60
+            },
+            "children": []
+          }
+        ],
+        "arrows": [],
+        "noteCount": 2,
+        "selectedNotes": [
+          "n1"
+        ],
+        "selectedArrows": 0,
+        "active": "n1",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "read-only drag listened",
+      "state": false
+    }
+  ],
+  "arrow creation": [
+    {
+      "step": "started",
+      "state": {
+        "active": true,
+        "source": "a note",
+        "target": "",
+        "sourceAnchor": null,
+        "targetAnchor": null
+      }
+    },
+    {
+      "step": "ended on b",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 200,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 400,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [
+          {
+            "source": "n0",
+            "target": "n1",
+            "targetAnchor": {
+              "x": 0.5,
+              "y": 0
+            }
+          }
+        ],
+        "noteCount": 3,
+        "selectedNotes": [],
+        "selectedArrows": 1,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "arrows",
+      "state": 1
+    },
+    {
+      "step": "ended on its own note: arrows",
+      "state": 2
+    },
+    {
+      "step": "started from the target",
+      "state": {
+        "active": true,
+        "source": "",
+        "target": "a note",
+        "sourceAnchor": null,
+        "targetAnchor": {
+          "x": 0,
+          "y": 0.5
+        }
+      }
+    },
+    {
+      "step": "ended",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 200,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 400,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [
+          {
+            "source": "n0",
+            "target": "n0",
+            "targetAnchor": null
+          },
+          {
+            "source": "n0",
+            "target": "n1",
+            "sourceAnchor": null,
+            "targetAnchor": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          {
+            "source": "n0",
+            "target": "n1",
+            "targetAnchor": {
+              "x": 0.5,
+              "y": 0
+            }
+          }
+        ],
+        "noteCount": 3,
+        "selectedNotes": [],
+        "selectedArrows": 1,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "released on nothing",
+      "state": {
+        "active": false,
+        "source": "a note",
+        "target": "",
+        "sourceAnchor": null,
+        "targetAnchor": null
+      }
+    },
+    {
+      "step": "ctrl on the page",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 200,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 400,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n3",
+            "pos": {
+              "x": 77,
+              "y": 88
+            },
+            "children": []
+          }
+        ],
+        "arrows": [
+          {
+            "source": "n0",
+            "target": "n0",
+            "targetAnchor": null
+          },
+          {
+            "source": "n0",
+            "target": "n1",
+            "sourceAnchor": null,
+            "targetAnchor": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          {
+            "source": "n0",
+            "target": "n1",
+            "targetAnchor": {
+              "x": 0.5,
+              "y": 0
+            }
+          },
+          {
+            "source": "n0",
+            "target": "n3",
+            "targetAnchor": null
+          }
+        ],
+        "noteCount": 4,
+        "selectedNotes": [
+          "n3"
+        ],
+        "selectedArrows": 0,
+        "active": "n3",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "after",
+      "state": {
+        "active": false,
+        "source": "a note",
+        "target": "a note",
+        "sourceAnchor": null,
+        "targetAnchor": null
+      }
+    },
+    {
+      "step": "ctrl in a drawn container",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 200,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 400,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n2.0",
+                "pos": {
+                  "x": 5,
+                  "y": 6
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "label": "n3",
+            "pos": {
+              "x": 77,
+              "y": 88
+            },
+            "children": []
+          }
+        ],
+        "arrows": [
+          {
+            "source": "n0",
+            "target": "n0",
+            "targetAnchor": null
+          },
+          {
+            "source": "n0",
+            "target": "n1",
+            "sourceAnchor": null,
+            "targetAnchor": {
+              "x": 0,
+              "y": 0.5
+            }
+          },
+          {
+            "source": "n0",
+            "target": "n1",
+            "targetAnchor": {
+              "x": 0.5,
+              "y": 0
+            }
+          },
+          {
+            "source": "n0",
+            "target": "n2.0",
+            "targetAnchor": null
+          },
+          {
+            "source": "n0",
+            "target": "n3",
+            "targetAnchor": null
+          }
+        ],
+        "noteCount": 5,
+        "selectedNotes": [
+          "n2.0"
+        ],
+        "selectedArrows": 0,
+        "active": "n2.0",
+        "activeRegion": "n2",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "read-only start",
+      "state": false
+    }
+  ]
+}

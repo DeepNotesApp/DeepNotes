@@ -222,7 +222,22 @@ export class PageSelection {
     });
   }
 
+  /**
+   * Moves the selected notes (and the arrows that would cross) to a region.
+   * A note cannot go into itself or into what it holds: that would cut it,
+   * with everything inside, from the page, so nothing is moved then.
+   */
   moveToRegion(region: PageRegion, afterId?: string) {
+    for (
+      let holder: PageRegion | undefined = region;
+      holder?.type === 'note';
+      holder = holder.react.region
+    ) {
+      if (this.react.notes.includes(holder)) {
+        return;
+      }
+    }
+
     const oldActiveElem = this.page.activeElem.value;
 
     const notesSet = new Set(this.react.notes);
