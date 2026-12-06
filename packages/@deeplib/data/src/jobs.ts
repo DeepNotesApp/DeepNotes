@@ -104,8 +104,17 @@ export async function cleanDeletedObjects(
 
         await Promise.all(
           pages.flatMap((page) => [
-            dataAbstraction.delete('page-backlinks', page.id, { dtrx }),
-            dataAbstraction.delete('page-snapshots', page.id, { dtrx }),
+            // Their rows go with the page (ON DELETE CASCADE); only the cache
+            // is left. These hashes are keyed by page id, not by their own
+            // row id, so a database delete by that key cannot work.
+            dataAbstraction.delete('page-backlinks', page.id, {
+              dtrx,
+              cacheOnly: true,
+            }),
+            dataAbstraction.delete('page-snapshots', page.id, {
+              dtrx,
+              cacheOnly: true,
+            }),
             dataAbstraction.delete('page', page.id, { dtrx }),
           ]),
         );
