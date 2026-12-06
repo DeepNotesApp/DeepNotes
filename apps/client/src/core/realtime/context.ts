@@ -1,7 +1,7 @@
-import type { dataHashes, DataPrefix } from '@deeplib/data';
+import type { DataFieldName, DataKey, DataPrefix } from '@deeplib/data';
 import { RealtimeCommandType } from '@deeplib/misc';
 import { getFullKey } from '@stdlib/misc';
-import { Resolvable, splitStr } from '@stdlib/misc';
+import { Resolvable } from '@stdlib/misc';
 import { once } from 'lodash';
 import { mainLogger } from 'src/boot/logger.client';
 import { appRuntime } from 'src/core/app-runtime-state';
@@ -12,7 +12,8 @@ export const RealtimeContext = once(
     class {
       private readonly _logger = mainLogger.sub('RealtimeContext');
 
-      readonly subscriptions = new Set<string>();
+      /** What this context is subscribed to, by full key. */
+      readonly subscriptions = new Map<string, [DataPrefix, string, string]>();
       readonly pending = reactive(new Set<string>());
       readonly changed = new Set<string>();
 
@@ -20,49 +21,51 @@ export const RealtimeContext = once(
         return this.pending.size > 0;
       }
 
-      async mhgetCoalesceAsync(items: [DataPrefix, string, string][]) {
+      async mhgetCoalesceAsync(items: DataKey[]) {
         appRuntime.realtime.markAsDependencies(
-          items.map((item) => getFullKey(...item)),
+          items.map(([prefix, suffix, field]) =>
+            getFullKey(prefix, suffix, field),
+          ),
         );
 
         for (const item of items) {
-          const value = await this.hgetAsync(item[0] as any, item[1], item[2]);
+          const [prefix, suffix, field] = item;
+          const value = await this.hgetAsync(prefix, suffix, field);
 
           if (value != null) {
             return value;
           }
         }
       }
-      async mhgetAsync(items: [DataPrefix, string, string][]) {
+      async mhgetAsync(items: DataKey[]) {
         return await Promise.all(
           items.map(([prefix, suffix, field]) =>
-            this.hgetAsync(prefix as any, suffix, field),
+            this.hgetAsync(prefix, suffix, field),
           ),
         );
       }
       async hgetAsync<
         DataPrefix_ extends DataPrefix,
-        DataField extends Extract<
-          keyof (typeof dataHashes)[DataPrefix_]['fields'],
-          string
-        > = Extract<keyof (typeof dataHashes)[DataPrefix_]['fields'], string>,
+        DataField extends
+          DataFieldName<DataPrefix_> = DataFieldName<DataPrefix_>,
       >(prefix: DataPrefix_, suffix: string, field: DataField) {
         this._subscribe(prefix, suffix, field);
 
         const fullKey = getFullKey(prefix, suffix, field);
 
-        if (appRuntime.realtime.isSynced(prefix as any, suffix, field)) {
+        if (appRuntime.realtime.isSynced(prefix, suffix, field)) {
           return appRuntime.realtime.values[fullKey];
         }
 
         return await appRuntime.realtime.pending.get(fullKey);
       }
 
-      mhgetCoalesce(items: [DataPrefix, string, string][]) {
+      mhgetCoalesce(items: DataKey[]) {
         for (const item of items) {
-          const value = this.hget(item[0] as any, item[1], item[2]);
+          const [prefix, suffix, field] = item;
+          const value = this.hget(prefix, suffix, field);
 
-          if (!appRuntime.realtime.isSynced(item[0] as any, item[1], item[2])) {
+          if (!appRuntime.realtime.isSynced(prefix, suffix, field)) {
             return;
           }
 
@@ -71,26 +74,22 @@ export const RealtimeContext = once(
           }
         }
       }
-      mhget(items: [DataPrefix, string, string][]) {
+      mhget(items: DataKey[]) {
         return items.map(([prefix, suffix, field]) =>
-          this.hget(prefix as any, suffix, field),
+          this.hget(prefix, suffix, field),
         );
       }
       hmget<
         DataPrefix_ extends DataPrefix,
-        DataField extends Extract<
-          keyof (typeof dataHashes)[DataPrefix_]['fields'],
-          string
-        > = Extract<keyof (typeof dataHashes)[DataPrefix_]['fields'], string>,
+        DataField extends
+          DataFieldName<DataPrefix_> = DataFieldName<DataPrefix_>,
       >(prefix: DataPrefix_, suffix: string, fields: DataField[]) {
         return fields.map((field) => this.hget(prefix, suffix, field));
       }
       hget<
         DataPrefix_ extends DataPrefix,
-        DataField extends Extract<
-          keyof (typeof dataHashes)[DataPrefix_]['fields'],
-          string
-        > = Extract<keyof (typeof dataHashes)[DataPrefix_]['fields'], string>,
+        DataField extends
+          DataFieldName<DataPrefix_> = DataFieldName<DataPrefix_>,
       >(prefix: DataPrefix_, suffix: string, field: DataField) {
         if (process.env.SERVER) {
           return;
@@ -110,9 +109,9 @@ export const RealtimeContext = once(
 
         this._logger.sub('subscribe').info(fullKey);
 
-        this.subscriptions.add(fullKey);
+        this.subscriptions.set(fullKey, [prefix, suffix, field]);
 
-        if (!appRuntime.realtime.isSynced(prefix as any, suffix, field)) {
+        if (!appRuntime.realtime.isSynced(prefix, suffix, field)) {
           appRuntime.realtime.pending.set(fullKey, new Resolvable());
           this.pending.add(fullKey);
         }
@@ -158,11 +157,10 @@ export const RealtimeContext = once(
       }
 
       destroy() {
-        for (const channel of this.subscriptions) {
-          const [key, field] = splitStr(channel, '>', 2);
-          const [prefix, suffix] = splitStr(key, ':', 2);
-
-          this.unsubscribe(prefix as any, suffix, field);
+        for (const [prefix, suffix, field] of [
+          ...this.subscriptions.values(),
+        ]) {
+          this.unsubscribe(prefix, suffix, field);
         }
       }
     },

@@ -1,5 +1,5 @@
-import type { DataPrefix } from '@deeplib/data';
-import { dataHashes, userMayGet } from '@deeplib/data';
+import type { DataKey } from '@deeplib/data';
+import { dataHashes, parseDataKey, userMayGet } from '@deeplib/data';
 import {
   RealtimeClientMessageType,
   RealtimeCommandType,
@@ -11,7 +11,6 @@ import {
   allAsyncProps,
   objectifyPromiseResults,
   Resolvable,
-  splitStr,
 } from '@stdlib/misc';
 import { mainLogger } from '@stdlib/misc';
 import * as decoding from 'lib0/decoding';
@@ -28,7 +27,16 @@ const moduleLogger = mainLogger.sub('connection.ts');
 interface RealtimeCommand {
   id: number;
   type: number;
-  args: any;
+
+  /** As the client sent it: not checked yet. */
+  args: unknown;
+}
+
+/** The values to read from or write to one hash, gathered into one query. */
+interface HashBatch<Value> {
+  prefix: DataKey[0];
+  suffix: string;
+  values: Record<string, Value>;
 }
 /**
  * One browser connected to the hub. This is the protocol of the Node realtime
@@ -47,15 +55,10 @@ export class RealtimeConnection {
 
   private readonly _listeners = new Map<string, DataUpdateListener>();
 
-  private _hGetBuffer: [string, string, string, Resolvable<any>][] = [];
-  private _hSetBuffer: [DataPrefix, string, string, any, Resolvable<void>][] =
+  private _hGetBuffer: [...DataKey, Resolvable<any>][] = [];
+  private _hSetBuffer: [...DataKey, any, Resolvable<void>][] = [];
+  private readonly _dataNotificationBuffer: [string, string, string, any][] =
     [];
-  private readonly _dataNotificationBuffer: [
-    DataPrefix,
-    string,
-    string,
-    any,
-  ][] = [];
 
   constructor(
     private readonly _hub: RealtimeHub,
@@ -246,24 +249,37 @@ export class RealtimeConnection {
 
       encoding.writeVarUint(encoder, command.id);
 
+      const result = results[commandIndex];
+
       encoding.writeVarUint8Array(
         encoder,
-        pack((results[commandIndex] as any).value),
+        pack(result.status === 'fulfilled' ? result.value : undefined),
       );
     }
 
     this._send(encoding.toUint8Array(encoder));
   }
   private async _handleCommand({ type, args }: RealtimeCommand) {
+    if (!Array.isArray(args)) {
+      return;
+    }
+
+    const key = parseDataKey(args[0], args[1], args[2]);
+
+    // A key naming nothing real is answered like a value nobody may read
+    if (key == null) {
+      return;
+    }
+
     switch (type) {
       case RealtimeCommandType.HGET:
-        return await this._handleHGet(args);
+        return await this._handleHGet(key);
       case RealtimeCommandType.HSET:
-        return await this._handleHSet(args);
+        return await this._handleHSet(key, args[3]);
       case RealtimeCommandType.SUBSCRIBE:
-        return await this._handleSubscribe(args);
+        return await this._handleSubscribe(key);
       case RealtimeCommandType.UNSUBSCRIBE:
-        return await this._handleUnsubscribe(args);
+        return await this._handleUnsubscribe(key);
       default:
         throw new Error('Unknown command type');
     }
@@ -281,13 +297,13 @@ export class RealtimeConnection {
     );
   }
 
-  private async _handleHGet(args: [DataPrefix, string, string]) {
-    const [prefix, suffix, field] = args;
+  private async _handleHGet(key: DataKey) {
+    const [prefix, suffix, field] = key;
 
     // Check if user can access value
 
     if (
-      !(await userMayGet((dataHashes[prefix] as DataHash)?.fields[field], {
+      !(await userMayGet((dataHashes[prefix] as DataHash).fields[field], {
         dataAbstraction: this._dataAbstraction,
         userId: this.userId,
         suffix,
@@ -302,7 +318,7 @@ export class RealtimeConnection {
 
     const resolvable = new Resolvable<any>();
 
-    this._hGetBuffer.push([...args, resolvable]);
+    this._hGetBuffer.push([...key, resolvable]);
 
     if (this._hGetBuffer.length === 1) {
       setTimeout(() => this._hub.run(() => this._flushHGetBuffer()));
@@ -320,30 +336,31 @@ export class RealtimeConnection {
 
     // Reduce
 
-    const hashValues: Record<string, Record<string, any>> = {};
+    const batches = new Map<string, HashBatch<undefined>>();
 
     for (const [prefix, suffix, field] of hGetBuffer) {
-      const key = `${prefix}:${suffix}`;
+      const hashKey = `${prefix}:${suffix}`;
 
-      if (hashValues[key] == null) {
-        hashValues[key] = {};
+      let batch = batches.get(hashKey);
+
+      if (batch == null) {
+        batch = { prefix, suffix, values: {} };
+        batches.set(hashKey, batch);
       }
 
-      hashValues[key][field] = undefined;
+      batch.values[field] = undefined;
     }
 
     // Flush
 
     const objPromises: Record<string, Promise<Record<string, any>>> = {};
 
-    for (const [key, obj] of Object.entries(hashValues)) {
-      const [prefix, suffix] = splitStr(key, ':', 2);
+    for (const [hashKey, { prefix, suffix, values }] of batches) {
+      const fields = Object.keys(values) as DataKey[2][];
 
-      const fields = Object.keys(obj);
-
-      objPromises[key] = objectifyPromiseResults(
+      objPromises[hashKey] = objectifyPromiseResults(
         fields,
-        this._dataAbstraction.hmget(prefix as any, suffix, fields),
+        this._dataAbstraction.hmget(prefix, suffix, fields),
       );
     }
 
@@ -358,11 +375,11 @@ export class RealtimeConnection {
     moduleLogger.sub('flushHGetBuffer').info('Results: %o', results);
   }
 
-  private async _handleHSet(args: [DataPrefix, string, string, any]) {
-    const [prefix, suffix, field] = args;
+  private async _handleHSet(key: DataKey, value: unknown) {
+    const [prefix, suffix, field] = key;
 
     if (
-      !(await (dataHashes[prefix] as DataHash)?.fields[field]?.userSettable?.({
+      !(await (dataHashes[prefix] as DataHash).fields[field]?.userSettable?.({
         dataAbstraction: this._dataAbstraction,
         userId: this.userId,
         suffix,
@@ -371,7 +388,7 @@ export class RealtimeConnection {
       return;
     }
 
-    if (!isSettableValueSizeAllowed(args[3])) {
+    if (!isSettableValueSizeAllowed(value)) {
       moduleLogger.warn(
         `Refused an oversized value for ${prefix}:${suffix}>${field}`,
       );
@@ -381,7 +398,7 @@ export class RealtimeConnection {
 
     const resolvable = new Resolvable();
 
-    this._hSetBuffer.push([...args, resolvable]);
+    this._hSetBuffer.push([...key, value, resolvable]);
 
     if (this._hSetBuffer.length === 1) {
       setTimeout(() => this._hub.run(() => this._flushHSetBuffer()));
@@ -399,29 +416,32 @@ export class RealtimeConnection {
 
     // Reduce
 
-    const hashValues: Record<string, Record<string, any>> = {};
+    const batches = new Map<string, HashBatch<any>>();
 
     for (const [prefix, suffix, field, value] of hSetBuffer) {
-      const key = `${prefix}:${suffix}`;
+      const hashKey = `${prefix}:${suffix}`;
 
-      if (hashValues[key] == null) {
-        hashValues[key] = {};
+      let batch = batches.get(hashKey);
+
+      if (batch == null) {
+        batch = { prefix, suffix, values: {} };
+        batches.set(hashKey, batch);
       }
 
-      hashValues[key][field] = value;
+      batch.values[field] = value;
     }
 
-    moduleLogger.sub('flushHSetBuffer').info('Hash values: %o', hashValues);
+    moduleLogger
+      .sub('flushHSetBuffer')
+      .info('Batches: %o', [...batches.values()]);
 
     // Flush
 
     const promises: PromiseLike<any>[] = [];
 
-    for (const [key, obj] of Object.entries(hashValues)) {
-      const [prefix, suffix] = splitStr(key, ':', 2);
-
+    for (const { prefix, suffix, values } of batches.values()) {
       promises.push(
-        this._dataAbstraction.hmset(prefix as any, suffix, obj, {
+        this._dataAbstraction.hmset(prefix, suffix, values, {
           origin: this.socket,
         }),
       );
@@ -436,18 +456,18 @@ export class RealtimeConnection {
     }
   }
 
-  private async _handleSubscribe(args: [DataPrefix, string, string]) {
+  private async _handleSubscribe(key: DataKey) {
     // Setup update listener
 
-    moduleLogger.sub('handleSubscribe').info('%o', args);
+    moduleLogger.sub('handleSubscribe').info('%o', key);
 
-    const [prefix, suffix, field] = args;
+    const [prefix, suffix, field] = key;
 
     const fullKey = getFullKey(prefix, suffix, field);
 
     // Check if user can access value
 
-    const fieldInfo = (dataHashes[prefix] as DataHash)?.fields[field];
+    const fieldInfo = (dataHashes[prefix] as DataHash).fields[field];
 
     // Subscribe to value
 
@@ -477,7 +497,7 @@ export class RealtimeConnection {
       };
 
       await this._dataAbstraction.addUpdateListener(
-        prefix as any,
+        prefix,
         suffix,
         field,
         updateListener,
@@ -494,27 +514,27 @@ export class RealtimeConnection {
       })) &&
       (await this._isLookupAllowed(prefix, field))
     ) {
-      const value = await this._dataAbstraction.hget(
-        prefix as any,
-        suffix,
-        field,
-      );
+      const value = await this._dataAbstraction.hget(prefix, suffix, field);
 
       this._dataNotificationBuffer.push([prefix, suffix, field, value]);
     } else {
       this._dataNotificationBuffer.push([prefix, suffix, field, undefined]);
     }
   }
-  private async _handleUnsubscribe(args: [DataPrefix, string, string]) {
-    moduleLogger.sub('handleUnsubscribe').info('%o', args);
+  private async _handleUnsubscribe(key: DataKey) {
+    moduleLogger.sub('handleUnsubscribe').info('%o', key);
 
-    const [prefix, suffix, field] = args;
+    const [prefix, suffix, field] = key;
 
-    const updateListener = this._listeners.get(`${prefix}:${suffix}:${field}`);
+    const fullKey = getFullKey(prefix, suffix, field);
+
+    const updateListener = this._listeners.get(fullKey);
 
     if (updateListener == null) {
       return;
     }
+
+    this._listeners.delete(fullKey);
 
     await this._dataAbstraction.removeUpdateListener(updateListener);
   }

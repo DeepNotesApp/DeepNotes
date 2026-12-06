@@ -7,9 +7,9 @@ import {
   SessionModel,
   UserModel,
 } from '@deeplib/db';
-import type { DataAbstraction } from '@stdlib/data';
 
 import { deleteUser } from './delete-user';
+import type { AppDataAbstraction } from './utils';
 
 /**
  * Housekeeping jobs. They run from the Node scheduler (`--once` or on timers)
@@ -29,7 +29,7 @@ const MAX_BATCHES_PER_RUN = 50;
  * Returns false if the job failed.
  */
 export async function cleanDeletedObjects(
-  dataAbstraction: DataAbstraction,
+  dataAbstraction: AppDataAbstraction,
   options?: { now?: Date; batchSize?: number },
 ) {
   // One instant for the whole run, so that every query agrees on what is due
@@ -212,7 +212,7 @@ export const DEMO_MAX_IDLE_MS = 7 * 24 * 60 * 60 * 1000;
  * recently, so one that someone is still working in is never touched.
  */
 export async function purgeDemoUsers(
-  dataAbstraction: DataAbstraction,
+  dataAbstraction: AppDataAbstraction,
   options?: { now?: Date; limit?: number },
 ) {
   const cutoff = new Date(
@@ -251,7 +251,7 @@ export async function purgeDemoUsers(
 }
 
 /** Returns false if the job failed */
-export async function cleanDemoUsers(dataAbstraction: DataAbstraction) {
+export async function cleanDemoUsers(dataAbstraction: AppDataAbstraction) {
   try {
     const result = await purgeDemoUsers(dataAbstraction);
 

@@ -1,6 +1,7 @@
 import 'objection'; // Necessary for type inference
 
 export * from './data-hashes';
+export * from './data-key';
 export * from './delete-user';
 export * from './emails';
 export * from './feedback';

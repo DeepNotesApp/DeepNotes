@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { afterRender } from '../src/shared/utils/after-render';
+import { afterRender, nextRender } from '../src/shared/utils/after-render';
 
 describe('afterRender', () => {
   beforeEach(() => vi.useFakeTimers());
@@ -16,5 +16,13 @@ describe('afterRender', () => {
 
     vi.runAllTimers();
     expect(callback).toHaveBeenCalledTimes(1);
+  });
+
+  it('can be awaited', async () => {
+    let done = false;
+    void nextRender().then(() => (done = true));
+
+    await vi.runAllTimersAsync();
+    expect(done).toBe(true);
   });
 });

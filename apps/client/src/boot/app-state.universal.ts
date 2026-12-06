@@ -10,6 +10,10 @@ import { appRuntime } from 'src/core/app-runtime-state';
 import { appStorages } from 'src/core/app-storages';
 import { appStore, authStore, pagesStore, uiStore } from 'src/core/stores';
 import { userSession } from 'src/core/user-session';
+
+/** What a developer can reach from the browser console, as `deepnotes`. */
+const devConsole: Record<string, unknown> = {};
+
 moduleLogger.info('Initializing app state');
 
 if (process.env.CLIENT) {
@@ -29,11 +33,8 @@ if (process.env.CLIENT) {
 
   if (process.env.DEV) {
     // For poking around in the browser console
-    (globalThis as any).deepnotes = {
-      appRuntime,
-      userSession,
-      appStorages,
-    };
+    Object.assign(devConsole, { appRuntime, userSession, appStorages });
+    Object.assign(globalThis, { deepnotes: devConsole });
   }
 }
 
@@ -46,9 +47,11 @@ export default defineBoot(async ({ store }) => {
   }
 
   if (process.env.DEV) {
-    (globalThis as any).deepnotes.appStore = appStore(store);
-    (globalThis as any).deepnotes.authStore = authStore(store);
-    (globalThis as any).deepnotes.uiStore = uiStore(store);
-    (globalThis as any).deepnotes.pagesStore = pagesStore(store);
+    Object.assign(devConsole, {
+      appStore: appStore(store),
+      authStore: authStore(store),
+      uiStore: uiStore(store),
+      pagesStore: pagesStore(store),
+    });
   }
 });

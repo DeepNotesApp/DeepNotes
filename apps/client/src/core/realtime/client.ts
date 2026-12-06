@@ -1,4 +1,4 @@
-import type { dataHashes, DataPrefix } from '@deeplib/data';
+import type { DataFieldName, DataKey, DataPrefix } from '@deeplib/data';
 import type { DeepNotesNotification } from '@deeplib/misc';
 import {
   cipherContext,
@@ -93,23 +93,21 @@ export const RealtimeClient = once(
       // Get commands
 
       async mhgetCoalesce(
-        items: [DataPrefix, string, string][],
+        items: DataKey[],
         params?: { subscribe?: boolean; ctx?: RealtimeContext },
       ) {
         if (params?.subscribe) {
           return await (params.ctx ?? this.globalCtx).mhgetCoalesceAsync(items);
         } else {
           appRuntime.realtime.markAsDependencies(
-            items.map((item) => getFullKey(...item)),
+            items.map(([prefix, suffix, field]) =>
+              getFullKey(prefix, suffix, field),
+            ),
           );
 
           for (const item of items) {
-            const value = await this.hget(
-              item[0] as any,
-              item[1],
-              item[2],
-              params,
-            );
+            const [prefix, suffix, field] = item;
+            const value = await this.hget(prefix, suffix, field, params);
 
             if (value != null) {
               return value;
@@ -118,21 +116,19 @@ export const RealtimeClient = once(
         }
       }
       async mhget(
-        items: [DataPrefix, string, string][],
+        items: DataKey[],
         params?: { subscribe?: boolean; ctx?: RealtimeContext },
       ) {
         return await Promise.all(
           items.map(([prefix, suffix, field]) =>
-            this.hget(prefix as any, suffix, field, params),
+            this.hget(prefix, suffix, field, params),
           ),
         );
       }
       async hmget<
         DataPrefix_ extends DataPrefix,
-        DataField extends Extract<
-          keyof (typeof dataHashes)[DataPrefix_]['fields'],
-          string
-        > = Extract<keyof (typeof dataHashes)[DataPrefix_]['fields'], string>,
+        DataField extends
+          DataFieldName<DataPrefix_> = DataFieldName<DataPrefix_>,
       >(
         prefix: DataPrefix_,
         suffix: string,
@@ -145,10 +141,8 @@ export const RealtimeClient = once(
       }
       async hget<
         DataPrefix_ extends DataPrefix,
-        DataField extends Extract<
-          keyof (typeof dataHashes)[DataPrefix_]['fields'],
-          string
-        > = Extract<keyof (typeof dataHashes)[DataPrefix_]['fields'], string>,
+        DataField extends
+          DataFieldName<DataPrefix_> = DataFieldName<DataPrefix_>,
       >(
         prefix: DataPrefix_,
         suffix: string,
@@ -196,10 +190,8 @@ export const RealtimeClient = once(
 
       hset<
         DataPrefix_ extends DataPrefix,
-        DataField extends Extract<
-          keyof (typeof dataHashes)[DataPrefix_]['fields'],
-          string
-        > = Extract<keyof (typeof dataHashes)[DataPrefix_]['fields'], string>,
+        DataField extends
+          DataFieldName<DataPrefix_> = DataFieldName<DataPrefix_>,
       >(prefix: DataPrefix_, suffix: string, field: DataField, value: any) {
         const fullKey = getFullKey(prefix, suffix, field);
 
@@ -221,10 +213,8 @@ export const RealtimeClient = once(
       }
       hmset<
         DataPrefix_ extends DataPrefix,
-        DataField extends Extract<
-          keyof (typeof dataHashes)[DataPrefix_]['fields'],
-          string
-        > = Extract<keyof (typeof dataHashes)[DataPrefix_]['fields'], string>,
+        DataField extends
+          DataFieldName<DataPrefix_> = DataFieldName<DataPrefix_>,
       >(prefix: DataPrefix_, suffix: string, values: Record<DataField, any>) {
         for (const [field, value] of Object.entries<any>(values)) {
           this.hset(prefix, suffix, field as DataField, value);
@@ -263,10 +253,8 @@ export const RealtimeClient = once(
 
       _resubscribe<
         DataPrefix_ extends DataPrefix,
-        DataField extends Extract<
-          keyof (typeof dataHashes)[DataPrefix_]['fields'],
-          string
-        > = Extract<keyof (typeof dataHashes)[DataPrefix_]['fields'], string>,
+        DataField extends
+          DataFieldName<DataPrefix_> = DataFieldName<DataPrefix_>,
       >(prefix: DataPrefix_, suffix: string, field: DataField) {
         if (`${prefix}:${suffix}>${field}` in this.subscriptions) {
           this.pushCommand({
@@ -479,13 +467,7 @@ export const RealtimeClient = once(
         });
       }
 
-      isSynced<
-        DataPrefix_ extends DataPrefix,
-        DataField extends Extract<
-          keyof (typeof dataHashes)[DataPrefix_]['fields'],
-          string
-        > = Extract<keyof (typeof dataHashes)[DataPrefix_]['fields'], string>,
-      >(prefix: DataPrefix_, suffix: string, field: DataField) {
+      isSynced(prefix: string, suffix: string, field: string) {
         const fullKey = getFullKey(prefix, suffix, field);
 
         this.markAsDependencies([fullKey]);

@@ -1,7 +1,7 @@
 import type { DataAbstraction } from './data-abstraction';
 
 export interface DataAuthParams {
-  dataAbstraction: DataAbstraction;
+  dataAbstraction: DataAbstraction<any, any>;
   userId: string | undefined;
   suffix: string;
 }
@@ -21,7 +21,7 @@ export interface DataField<T = any> {
 
     suffix: string;
 
-    dataAbstraction: DataAbstraction;
+    dataAbstraction: DataAbstraction<any, any>;
   }) => any | Promise<any>;
   set?: (params: {
     model: T;

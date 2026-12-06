@@ -1,9 +1,10 @@
 import type { IGroupRole } from '@deeplib/misc';
 import { rolesMap } from '@deeplib/misc';
-import type { DataAbstraction } from '@stdlib/data';
+
+import type { AppDataAbstraction } from './utils';
 
 export async function userHasPermission(
-  dataAbstraction: DataAbstraction,
+  dataAbstraction: AppDataAbstraction,
   userId: any,
   groupId: any,
   permission: keyof IGroupRole['permissions'],

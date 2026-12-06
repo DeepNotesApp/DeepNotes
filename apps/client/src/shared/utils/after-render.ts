@@ -11,3 +11,8 @@ export function afterRender(callback: () => void) {
     setTimeout(callback);
   });
 }
+
+/** `afterRender` as something to `await`. */
+export function nextRender(): Promise<void> {
+  return new Promise((resolve) => afterRender(resolve));
+}

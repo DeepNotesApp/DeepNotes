@@ -95,6 +95,29 @@ export interface DataUpdateParams {
 }
 export type DataUpdateListener = (params: DataUpdateParams) => void;
 
+/**
+ * The fields of the hash behind a prefix. Given a union of prefixes, any field
+ * of any of them: a key checked at run time can be passed on, while a literal
+ * prefix still allows only its own fields.
+ */
+export type FieldNameOf<
+  DataHashes_ extends DataHashes,
+  DataPrefix_ extends keyof DataHashes_,
+> = Extract<KeysOfUnion<DataHashes_[DataPrefix_]['fields']>, string>;
+
+type KeysOfUnion<T> = T extends unknown ? keyof T : never;
+
+/** A prefix, the id of a hash and one of that prefix's fields. */
+export type DataKeyOf<
+  DataHashes_ extends DataHashes,
+  DataPrefix_ extends Extract<keyof DataHashes_, string> = Extract<
+    keyof DataHashes_,
+    string
+  >,
+> = DataPrefix_ extends unknown
+  ? [DataPrefix_, string, FieldNameOf<DataHashes_, DataPrefix_>]
+  : never;
+
 export class DataAbstraction<
   DataHashes_ extends DataHashes = any,
   DataPrefix extends Extract<keyof DataHashes_, string> = Extract<
@@ -183,26 +206,29 @@ export class DataAbstraction<
   // Get
 
   async mhgetCoalesce(
-    items: [DataPrefix, string, string][],
+    items: [DataPrefix, string, FieldNameOf<DataHashes_, DataPrefix>][],
     params?: HMGetParams,
   ) {
     const results = await this.mhget(items, params);
 
     return coalesce(...results);
   }
-  mhget(items: [DataPrefix, string, string][], params?: HMGetParams) {
+  mhget(
+    items: [DataPrefix, string, FieldNameOf<DataHashes_, DataPrefix>][],
+    params?: HMGetParams,
+  ) {
     return allSettledResults(
-      items.map(([prefix, suffix, key]) =>
-        this.hget(prefix, suffix, key as any, params),
+      items.map(([prefix, suffix, field]) =>
+        this.hget(prefix, suffix, field, params),
       ),
     );
   }
   async hget<
     DataPrefix_ extends DataPrefix,
-    DataField_ extends Extract<
-      keyof DataHashes_[DataPrefix_]['fields'],
-      string
-    > = Extract<keyof DataHashes_[DataPrefix_]['fields'], string>,
+    DataField_ extends FieldNameOf<DataHashes_, DataPrefix_> = FieldNameOf<
+      DataHashes_,
+      DataPrefix_
+    >,
   >(
     prefix: DataPrefix_,
     suffix: string,
@@ -213,10 +239,10 @@ export class DataAbstraction<
   }
   async hmget<
     DataPrefix_ extends DataPrefix,
-    DataField_ extends Extract<
-      keyof DataHashes_[DataPrefix_]['fields'],
-      string
-    > = Extract<keyof DataHashes_[DataPrefix_]['fields'], string>,
+    DataField_ extends FieldNameOf<DataHashes_, DataPrefix_> = FieldNameOf<
+      DataHashes_,
+      DataPrefix_
+    >,
   >(
     prefix: DataPrefix_,
     suffix: string,
@@ -251,10 +277,10 @@ export class DataAbstraction<
   }
   private async _hmgetNow<
     DataPrefix_ extends DataPrefix,
-    DataField_ extends Extract<
-      keyof DataHashes_[DataPrefix_]['fields'],
-      string
-    > = Extract<keyof DataHashes_[DataPrefix_]['fields'], string>,
+    DataField_ extends FieldNameOf<DataHashes_, DataPrefix_> = FieldNameOf<
+      DataHashes_,
+      DataPrefix_
+    >,
   >(
     prefix: DataPrefix_,
     suffix: string,
@@ -713,10 +739,10 @@ export class DataAbstraction<
 
   async hmset<
     DataPrefix_ extends DataPrefix,
-    DataField_ extends Extract<
-      keyof DataHashes_[DataPrefix_]['fields'],
-      string
-    > = Extract<keyof DataHashes_[DataPrefix_]['fields'], string>,
+    DataField_ extends FieldNameOf<DataHashes_, DataPrefix_> = FieldNameOf<
+      DataHashes_,
+      DataPrefix_
+    >,
   >(
     prefix: DataPrefix_,
     suffix: string,
@@ -935,10 +961,10 @@ export class DataAbstraction<
 
   async addUpdateListener<
     DataPrefix_ extends DataPrefix,
-    DataField_ extends Extract<
-      keyof DataHashes_[DataPrefix_]['fields'],
-      string
-    > = Extract<keyof DataHashes_[DataPrefix_]['fields'], string>,
+    DataField_ extends FieldNameOf<DataHashes_, DataPrefix_> = FieldNameOf<
+      DataHashes_,
+      DataPrefix_
+    >,
   >(
     prefix: DataPrefix_,
     suffix: string,

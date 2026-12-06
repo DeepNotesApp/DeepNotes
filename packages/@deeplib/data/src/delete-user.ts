@@ -7,10 +7,10 @@ import {
   UserModel,
   UserPageModel,
 } from '@deeplib/db';
-import type { DataAbstraction } from '@stdlib/data';
 import { raw } from 'objection';
 
 import { decryptUserEmail } from './emails';
+import type { AppDataAbstraction } from './utils';
 
 /** Why an account cannot be deleted: the code is a tRPC error code. */
 export class DeleteUserError extends Error {
@@ -30,7 +30,7 @@ export class DeleteUserError extends Error {
  * deleted.
  */
 export async function deleteUser(
-  dataAbstraction: DataAbstraction,
+  dataAbstraction: AppDataAbstraction,
   userId: string,
   options?: {
     deleteCustomer?: (customerId: string) => Promise<unknown>;
@@ -76,14 +76,16 @@ export async function deleteUser(
       )
       .select(
         'group_members.group_id',
-        raw('COALESCE(member_counts.member_count, 0) as member_count'),
-        raw('COALESCE(owner_counts.owner_count, 0) as owner_count'),
-      );
+        raw('COALESCE(member_counts.member_count, 0)::int as member_count'),
+        raw('COALESCE(owner_counts.owner_count, 0)::int as owner_count'),
+      )
+      .castTo<
+        { group_id: string; member_count: number; owner_count: number }[]
+      >();
 
     if (
       memberships.some(
-        (count) =>
-          (count as any).member_count > 1 && (count as any).owner_count <= 1,
+        (count) => count.member_count > 1 && count.owner_count <= 1,
       )
     ) {
       throw new DeleteUserError(
@@ -93,7 +95,7 @@ export async function deleteUser(
     }
 
     const idsOfGroupsToDelete = memberships
-      .filter((membership) => (membership as any).member_count <= 1)
+      .filter((membership) => membership.member_count <= 1)
       .map((membership) => membership.group_id);
 
     // Get all user data

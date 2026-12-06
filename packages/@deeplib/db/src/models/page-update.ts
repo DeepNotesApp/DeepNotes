@@ -7,7 +7,8 @@ export class PageUpdateModel extends Model {
 
   declare page_id: string;
 
-  declare index: number;
+  /** A bigint: written as a number, read back as text. */
+  declare index: number | string;
 
   declare encrypted_data: Uint8Array;
 }
