@@ -3,8 +3,8 @@ import type {
   rejectProcedureStep2,
 } from '@deepnotes/app-server/src/websocket/groups/join-invitations/reject';
 import { groupInvitationNames } from 'src/core/computed/graph';
+import { createNotifications } from 'src/core/notification-crypto';
 import { authStore } from 'src/core/stores';
-import { createNotifications } from 'src/features/notifications/create-notifications';
 import { createWebsocketRequest } from 'src/shared/utils/websocket-requests';
 
 export async function rejectJoinInvitation(input: { groupId: string }) {

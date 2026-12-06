@@ -110,7 +110,7 @@ module.exports = {
         'src/core/computed/**/*.ts',
         'src/features/pages/composables/**/*.ts',
         'src/features/pages/pages.ts',
-        'src/features/notifications/create-notifications.ts',
+        'src/core/notification-crypto.ts',
         'src/features/*/api/**/*.ts',
         'src/features/text-editor/utils.ts',
         'src/core/self-user-name.ts',

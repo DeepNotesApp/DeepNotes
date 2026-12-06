@@ -5,8 +5,8 @@ import type {
 import { groupMemberNames } from 'src/core/computed/graph';
 import { groupNames } from 'src/core/computed/graph';
 import { groupRequestNames } from 'src/core/computed/graph';
+import { createNotifications } from 'src/core/notification-crypto';
 import { authStore } from 'src/core/stores';
-import { createNotifications } from 'src/features/notifications/create-notifications';
 import { createWebsocketRequest } from 'src/shared/utils/websocket-requests';
 
 export async function rejectJoinRequest(input: {
