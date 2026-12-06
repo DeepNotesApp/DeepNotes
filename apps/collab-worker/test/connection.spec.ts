@@ -30,7 +30,6 @@ function createConnection(options: { signedIn?: boolean } = {}) {
   };
 
   const room = {
-    pageId: 'page-1',
     run: (fn: () => unknown) => fn(),
     removeConnection: vi.fn(),
     broadcastExcept: vi.fn(),
@@ -40,6 +39,7 @@ function createConnection(options: { signedIn?: boolean } = {}) {
   const connection = new CollabConnection(
     room as any,
     socket as any,
+    'page-1',
     options.signedIn === false ? undefined : 'session-1',
   );
 

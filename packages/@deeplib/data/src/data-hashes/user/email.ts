@@ -1,6 +1,5 @@
 import type { UserModel } from '@deeplib/db';
 import type { DataField } from '@stdlib/data';
-import { required } from '@stdlib/misc';
 
 import { decryptUserEmail, encryptUserEmail } from '../../emails';
 
@@ -11,9 +10,10 @@ export const email: DataField<UserModel> = {
 
   columns: ['encrypted_email'],
 
+  // No user, no address
   get: ({ model }) =>
-    decryptUserEmail(
-      required(model?.encrypted_email, 'the encrypted email of the user'),
-    ),
+    model?.encrypted_email == null
+      ? undefined
+      : decryptUserEmail(model.encrypted_email),
   set: ({ model, value }) => (model.encrypted_email = encryptUserEmail(value)),
 };

@@ -1,5 +1,5 @@
 import simpleLRUCache from '@deepnotes/simple-lru-cache';
-import { objFromEntries, required } from '@stdlib/misc';
+import { objFromEntries } from '@stdlib/misc';
 import { allSettledResults } from '@stdlib/misc';
 import {
   bytesToText,
@@ -29,6 +29,9 @@ import type { PubSub } from './pubsub';
 import { defineRedisCommands } from './redis-commands';
 
 export const classLogger: Logger = mainLogger.sub('DataAbstraction');
+
+/** A field about to be written: its value is already packed */
+type PackedFieldInfo = FieldInfo & { valueBuffer: Uint8Array };
 
 interface FieldInfo {
   name: string;
@@ -728,7 +731,7 @@ export class DataAbstraction<
 
     const key = `${prefix}:${suffix}`;
 
-    const fields: FieldInfo[] = Object.entries<any>(values).map(
+    const fields: PackedFieldInfo[] = Object.entries<any>(values).map(
       ([field, value]) => ({
         name: field,
         fullKey: `${key}>${field}`,
@@ -783,10 +786,7 @@ export class DataAbstraction<
 
           return this.sub.publish(
             `data-update|${field.fullKey}`,
-            Buffer.concat([
-              getSelfPublisherIdBytes(),
-              required(field.valueBuffer, 'the packed value'),
-            ]),
+            Buffer.concat([getSelfPublisherIdBytes(), field.valueBuffer]),
           );
         }),
       ),

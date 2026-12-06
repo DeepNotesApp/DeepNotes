@@ -1,4 +1,3 @@
-import { required } from '@stdlib/misc';
 import { nanoid } from 'nanoid';
 import type { PagesEnv } from 'src/features/pages/pages-env';
 import {
@@ -341,7 +340,14 @@ export class Serialization {
     }
 
     for (const noteIndex of serialRegion.noteIdxs) {
-      const noteId = required(noteMap.get(noteIndex), 'a pasted note');
+      const noteId = noteMap.get(noteIndex);
+
+      if (noteId == null) {
+        throw new Error(
+          `The pasted data refers to a missing note (${noteIndex})`,
+        );
+      }
+
       const noteCollab = this.page.notes.react.collab[noteId];
 
       this._deserializeRegionArrows(

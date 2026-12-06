@@ -44,7 +44,8 @@ export class PageArrowCreation {
     active: false,
   });
 
-  anchorNote!: PageNote;
+  /** The note the arrow being made is held from */
+  private _anchorNote?: PageNote;
 
   readonly fakeArrow: PageArrow;
 
@@ -86,7 +87,7 @@ export class PageArrowCreation {
 
     this.react.active = true;
 
-    this.anchorNote = input.anchorNote;
+    this._anchorNote = input.anchorNote;
 
     const serialArrow =
       input.baseArrow?.react.collab != null
@@ -176,8 +177,10 @@ export class PageArrowCreation {
 
   finish(input: { note: PageNote; anchor: IVec2 | null }) {
     const end = this.fakeArrow.react.looseEndpoint;
+    const anchorNote = this._anchorNote;
 
-    if (end == null) {
+    // No arrow is being made
+    if (end == null || anchorNote == null) {
       return;
     }
 
@@ -211,7 +214,7 @@ export class PageArrowCreation {
     this.page.collab.doc.transact(() => {
       this.page.arrows.react.collab[arrowId] = newCollab;
 
-      this.anchorNote.react.region.react.collab.arrowIds.push(arrowId);
+      anchorNote.react.region.react.collab.arrowIds.push(arrowId);
     });
 
     // Select arrow

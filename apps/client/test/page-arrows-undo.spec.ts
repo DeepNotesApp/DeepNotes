@@ -88,8 +88,8 @@ describe('undo and redo, on a real page: restoring the selection', () => {
     page.selection.moveToRegion(holder);
 
     const stacks = () => ({
-      undo: page.undoRedo.undoManager.undoStack.length,
-      redo: page.undoRedo.undoManager.redoStack.length,
+      undo: page.undoRedo.undoManager?.undoStack.length,
+      redo: page.undoRedo.undoManager?.redoStack.length,
     });
     const before = stacks();
 

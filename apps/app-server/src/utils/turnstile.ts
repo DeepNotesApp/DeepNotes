@@ -1,4 +1,3 @@
-import { required } from '@stdlib/misc';
 // Cloudflare Turnstile tells people from bots without a puzzle. The browser
 // gets a one-use token from the widget, and only Cloudflare can say whether it
 // is genuine, so the server asks it.
@@ -14,23 +13,24 @@ export type TurnstileResult =
   /** Cloudflare could not be asked, so nothing is known */
   | 'unavailable';
 
-/** Off unless the secret key is set, as in development, tests and self-hosting */
-export function isTurnstileEnabled() {
-  return (process.env.TURNSTILE_SECRET_KEY ?? '') !== '';
+/**
+ * The secret key, which is what turns the check on: without it (development,
+ * tests, self-hosting) there is no check, and nothing to verify with.
+ */
+export function turnstileSecret(): string | undefined {
+  return process.env.TURNSTILE_SECRET_KEY || undefined;
 }
 
-export async function verifyTurnstile(
-  token: string | undefined,
-  clientIp: string,
-): Promise<TurnstileResult> {
+export async function verifyTurnstile(input: {
+  secret: string;
+  token: string | undefined;
+  clientIp: string;
+}): Promise<TurnstileResult> {
+  const { secret, token, clientIp } = input;
+
   if (token == null || token === '') {
     return 'failed';
   }
-
-  const secret = required(
-    process.env.TURNSTILE_SECRET_KEY,
-    'the TURNSTILE_SECRET_KEY variable',
-  );
 
   try {
     const response = await fetch(VERIFY_URL, {

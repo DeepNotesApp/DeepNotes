@@ -61,7 +61,6 @@ describe.skipIf(!enabled)('collab storage', () => {
     const listeners = new Map<string, (event: any) => unknown>();
 
     const room = {
-      pageId,
       run: (fn: () => unknown) => withKnex(fn),
       locker: () => locker,
       removeConnection: vi.fn(),
@@ -81,6 +80,7 @@ describe.skipIf(!enabled)('collab storage', () => {
     const connection = new CollabConnection(
       room as any,
       socket as any,
+      pageId,
       sessionId,
     );
 

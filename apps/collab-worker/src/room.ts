@@ -1,5 +1,5 @@
 import { createWorkerKnex, withKnex } from '@deeplib/workers/knex';
-import { mainLogger, required } from '@stdlib/misc';
+import { mainLogger } from '@stdlib/misc';
 import type { Locker } from '@stdlib/redlock';
 import { knexRunner, PostgresLocker } from '@stdlib/redlock';
 import { DurableObject } from 'cloudflare:workers';
@@ -20,7 +20,7 @@ const IDLE_DATABASE_MS = 30 * 1000;
  * one Durable Object, which Cloudflare guarantees by name.
  */
 export class CollabRoom extends DurableObject {
-  pageId!: string;
+  private _pageId = '';
 
   readonly awareness = new AwarenessStore();
 
@@ -36,6 +36,10 @@ export class CollabRoom extends DurableObject {
    * demand, and never shared with another room: Workers don't allow it.
    */
   run<T>(fn: () => T) {
+    return withKnex(this._open().knex, fn);
+  }
+
+  private _open() {
     clearTimeout(this._idleTimer);
 
     this._knex ??= createWorkerKnex({
@@ -43,11 +47,11 @@ export class CollabRoom extends DurableObject {
     });
     this._locker ??= new PostgresLocker(knexRunner(this._knex));
 
-    return withKnex(this._knex, fn);
+    return { knex: this._knex, locker: this._locker };
   }
 
   locker() {
-    return required(this._locker, 'the locker: run() opens it first');
+    return this._open().locker;
   }
 
   async fetch(request: Request) {
@@ -56,10 +60,13 @@ export class CollabRoom extends DurableObject {
     }
 
     // Set by the Worker in front, after it verified the session cookie
-    this.pageId = required(
-      request.headers.get('x-collab-page-id'),
-      'the page header the Worker in front sets',
-    );
+    const pageId = request.headers.get('x-collab-page-id');
+
+    if (pageId == null) {
+      return new Response('Missing page.', { status: 400 });
+    }
+
+    this._pageId = pageId;
     const sessionId = request.headers.get('x-collab-session-id') ?? undefined;
 
     const { 0: client, 1: server } = new WebSocketPair();
@@ -67,7 +74,7 @@ export class CollabRoom extends DurableObject {
     server.accept();
 
     // Failures are logged inside, and close the connection
-    void new CollabConnection(this, server, sessionId)
+    void new CollabConnection(this, server, pageId, sessionId)
       .setup()
       .catch(() => undefined);
 
@@ -78,7 +85,7 @@ export class CollabRoom extends DurableObject {
     this._connections.add(connection);
 
     moduleLogger.info(
-      `[page:${this.pageId}] ${this._connections.size} connection(s)`,
+      `[page:${this._pageId}] ${this._connections.size} connection(s)`,
     );
   }
 

@@ -35,10 +35,7 @@ export class PageNotes {
     this._onReinserted = input.onReinserted;
   }
 
-  fromId(
-    noteId: string | null | undefined,
-    regionId?: string | null,
-  ): PageNote | null {
+  fromId(noteId: string | null, regionId?: string | null): PageNote | null {
     const note = noteId == null ? undefined : this.react.map[noteId];
 
     if (

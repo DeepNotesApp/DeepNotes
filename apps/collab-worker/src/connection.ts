@@ -15,7 +15,7 @@ import {
 } from '@deeplib/misc';
 import { bytesToBase64 } from '@stdlib/base64';
 import { patchMultiple } from '@stdlib/db';
-import { addDays, addMinutes, mainLogger, required } from '@stdlib/misc';
+import { addDays, addMinutes, mainLogger } from '@stdlib/misc';
 import { checkRedlockSignalAborted, usingLocks } from '@stdlib/redlock';
 import { randomBytes } from 'crypto';
 
@@ -57,6 +57,7 @@ export class CollabConnection {
   constructor(
     private readonly _room: CollabRoom,
     readonly socket: WebSocket,
+    readonly pageId: string,
     sessionId: string | undefined,
   ) {
     this.sessionId = sessionId;
@@ -121,7 +122,7 @@ export class CollabConnection {
   private async _setup() {
     // Check user permissions
 
-    const pageId = this._room.pageId;
+    const pageId = this.pageId;
 
     const groupId = await dataAbstraction().hget('page', pageId, 'group-id');
 
@@ -171,7 +172,7 @@ export class CollabConnection {
   }
 
   private async _sendDocAllUpdatesUnmergedMessage() {
-    const pageId = this._room.pageId;
+    const pageId = this.pageId;
 
     const [
       pageUpdates,
@@ -255,7 +256,7 @@ export class CollabConnection {
   }
 
   private async _getKeyRotationValues() {
-    const pageId = this._room.pageId;
+    const pageId = this.pageId;
 
     let values: Uint8Array | undefined;
 
@@ -336,7 +337,7 @@ export class CollabConnection {
     this.send(encodeAwarenessMessage(this._room.awareness.list()));
 
     moduleLogger.info(
-      `[page:${this._room.pageId}] Awareness synchronization message sent`,
+      `[page:${this.pageId}] Awareness synchronization message sent`,
     );
   }
 
@@ -348,7 +349,7 @@ export class CollabConnection {
       return this._permissions;
     }
 
-    const pageId = this._room.pageId;
+    const pageId = this.pageId;
 
     const [sessionInvalidated, userPlan, pageGroupId, pageIsFree] =
       await Promise.all([
@@ -381,7 +382,9 @@ export class CollabConnection {
 
   private async _handleMessage(messageBuffer: ArrayBuffer) {
     // Visitors who are not signed in only read
-    if (this.sessionId == null || this.userId == null) {
+    const userId = this.userId;
+
+    if (this.sessionId == null || userId == null) {
       return;
     }
 
@@ -410,7 +413,7 @@ export class CollabConnection {
     const message = decodeClientMessage(bytes);
 
     moduleLogger.info(
-      `[page:${this._room.pageId}] Message of type ${message.type} (${bytes.length} bytes)`,
+      `[page:${this.pageId}] Message of type ${message.type} (${bytes.length} bytes)`,
     );
 
     switch (message.type) {
@@ -420,20 +423,18 @@ export class CollabConnection {
         // Peers get the bytes as received
         this._room.broadcastExcept(bytes, this);
 
-        moduleLogger.info(
-          `[page:${this._room.pageId}] Awareness message received`,
-        );
+        moduleLogger.info(`[page:${this.pageId}] Awareness message received`);
         break;
       case CollabMessageType.DOC:
-        await this._handleDocMessage(message.doc);
+        await this._handleDocMessage(message.doc, userId);
         break;
     }
   }
 
-  private async _handleDocMessage(message: ClientDocMessage) {
+  private async _handleDocMessage(message: ClientDocMessage, userId: string) {
     switch (message.type) {
       case CollabClientDocMessageType.ALL_UPDATES_UNMERGED_RESPONSE:
-        await this._handleDocAllUpdatesUnmergedResponseMessage(message);
+        await this._handleDocAllUpdatesUnmergedResponseMessage(message, userId);
         break;
       case CollabClientDocMessageType.SINGLE_UPDATE:
         await this._handleDocSingleUpdateMessage(message);
@@ -443,8 +444,9 @@ export class CollabConnection {
 
   private async _handleDocAllUpdatesUnmergedResponseMessage(
     response: AllUpdatesUnmergedResponse,
+    userId: string,
   ) {
-    const pageId = this._room.pageId;
+    const pageId = this.pageId;
 
     // Check if there's a pending request
 
@@ -511,7 +513,7 @@ export class CollabConnection {
                 await insertPageSnapshot({
                   dataAbstraction: dataAbstraction(),
                   pageId,
-                  authorId: required(this.userId, 'the user saving a snapshot'),
+                  authorId: userId,
                   encryptedSymmetricKey:
                     response.snapshot.encryptedSymmetricKey,
                   encryptedData: response.snapshot.encryptedData,
@@ -557,7 +559,7 @@ export class CollabConnection {
       { type: CollabClientDocMessageType.SINGLE_UPDATE }
     >,
   ) {
-    const pageId = this._room.pageId;
+    const pageId = this.pageId;
 
     const { updateId, encryptedData } = message;
 

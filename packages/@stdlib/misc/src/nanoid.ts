@@ -1,5 +1,3 @@
-import { required } from './required';
-
 const alphabet =
   'useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict';
 
@@ -12,7 +10,13 @@ for (let i = 0; i < alphabet.length; i++) {
 export const nanoidLength = 21;
 
 function charValue(input: string, index: number) {
-  return required(charMap.get(input[index]), `a nanoid character at ${index}`);
+  const value = charMap.get(input[index]);
+
+  if (value == null) {
+    throw new Error(`Not a nanoid: invalid character at ${index}`);
+  }
+
+  return value;
 }
 
 export function nanoidToBytes(input: string): Uint8Array {

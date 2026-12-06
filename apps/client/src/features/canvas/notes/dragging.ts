@@ -1,4 +1,4 @@
-import { listenPointerEvents, required } from '@stdlib/misc';
+import { listenPointerEvents } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
 import { refProp, watchUntilTrue } from '@stdlib/vue';
 import type { Y } from '@syncedstore/core';
@@ -210,7 +210,8 @@ export class NoteDragging {
   private async _dragOut(): Promise<void> {
     // Store note positions
 
-    const prevCenters = new Map<string, Vec2>();
+    // By id: the same note may be reached as a raw object or a reactive proxy
+    const prevCenters = new Map<string, { note: PageNote; center: Vec2 }>();
 
     for (const selectedNote of this.page.selection.notes) {
       const worldRect = selectedNote.getWorldRect('note-frame');
@@ -219,7 +220,10 @@ export class NoteDragging {
         continue;
       }
 
-      prevCenters.set(selectedNote.id, worldRect.center);
+      prevCenters.set(selectedNote.id, {
+        note: selectedNote,
+        center: worldRect.center,
+      });
     }
 
     // Move notes to page region
@@ -267,6 +271,13 @@ export class NoteDragging {
         return;
       }
 
+      // Without where the dragged note was, there is no offset to keep
+      const activeCenter = prevCenters.get(activeElem.id)?.center;
+
+      if (activeCenter == null) {
+        return;
+      }
+
       await Promise.all(
         this.page.selection.notes.map((note) =>
           watchUntilTrue(() => note.react.loaded),
@@ -274,17 +285,13 @@ export class NoteDragging {
       );
 
       this.page.collab.doc.transact(() => {
-        for (const selectedNote of this.page.selection.notes) {
-          const worldPos = this.page.pos.clientToWorld(this.initialPointerPos);
-          const mouseOffset = worldPos.sub(
-            required(prevCenters.get(activeElem.id), 'the active note'),
-          );
+        const worldPos = this.page.pos.clientToWorld(this.initialPointerPos);
+        const mouseOffset = worldPos.sub(activeCenter);
 
-          const prevCenter = required(
-            prevCenters.get(selectedNote.id),
-            'a selected note',
-          );
-
+        for (const {
+          note: selectedNote,
+          center: prevCenter,
+        } of prevCenters.values()) {
           const worldRect = selectedNote.getWorldRect('note-frame');
 
           if (worldRect == null) {
