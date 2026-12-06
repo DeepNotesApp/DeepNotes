@@ -86,14 +86,20 @@ export class NoteDragging {
   get dropRegionId() {
     return this.react.dropRegionId;
   }
-  set dropRegionId(value: NoteDragging['react']['dropRegionId']) {
-    this.react.dropRegionId = value;
-  }
   get dropIndex() {
     return this.react.dropIndex;
   }
-  set dropIndex(value: NoteDragging['react']['dropIndex']) {
-    this.react.dropIndex = value;
+
+  /** The pointer is over a place where the dragged notes could be dropped. */
+  hoverDrop(regionId: string, index: number) {
+    this.react.dropRegionId = regionId;
+    this.react.dropIndex = index;
+  }
+
+  /** The pointer left it. */
+  leaveDrop() {
+    this.react.dropRegionId = undefined;
+    this.react.dropIndex = undefined;
   }
   get noteIds() {
     return this.react.noteIds;
@@ -302,6 +308,7 @@ export class NoteDragging {
     this.react.active = false;
 
     this.react.noteIds = {};
+    this.leaveDrop();
   };
 
   /** Records, on the selected notes, when they changed region. */

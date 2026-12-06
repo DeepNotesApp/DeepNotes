@@ -66,8 +66,7 @@ const pages = usePages();
 const page = computed(() => pages.page);
 
 function toggleFindAndReplace() {
-  page.value.findAndReplace.active = !page.value.findAndReplace.active;
-  page.value.findAndReplace.replacing = true;
+  page.value.findAndReplace.toggleMode(true);
 }
 </script>
 
