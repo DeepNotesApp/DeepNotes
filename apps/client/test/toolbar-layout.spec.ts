@@ -5,7 +5,7 @@ import {
   calculateToolbarWidth,
   computeToolbarStructure,
   DIVIDER_WIDTH,
-} from '../src/layouts/PagesLayout/MainToolbar/toolbar-layout';
+} from '../src/features/toolbar/toolbar-layout';
 
 // Two groups: [[a, b], [c]] and [[d], [e, f]]
 const groups = [{ subgroups: [[1, 2], [3]] }, { subgroups: [[4], [5, 6]] }];

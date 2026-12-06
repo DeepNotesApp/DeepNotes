@@ -24,4 +24,4 @@ Retention: the newest 10 snapshots are always kept; older ones are removed once 
 - **Delete permanently adds 1 to the free-page counter instead of subtracting it** (`pages/deletion/delete-permanently.ts`), and the daily purge never frees a slot. See [plans.md](plans.md).
 
 ## Source
-`apps/app-server/src/trpc/api/pages/**`, `packages/@deeplib/data/src/snapshots.ts`, `jobs.ts`, `apps/collab-worker/src/connection.ts`, `apps/client/src/layouts/PagesLayout/**`
+`apps/app-server/src/trpc/api/pages/**`, `packages/@deeplib/data/src/snapshots.ts`, `jobs.ts`, `apps/collab-worker/src/connection.ts`, `apps/client/src/features/{pages,toolbar,canvas}/**`

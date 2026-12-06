@@ -23,7 +23,7 @@ function vueFiles(dir: string): string[] {
 }
 
 // Components that really use the resolved props (tiptap passes them one by one)
-const ALLOWED = ['code/areas/tiptap/'];
+const ALLOWED = ['features/text-editor/'];
 
 describe('components that extend a props type', () => {
   it('mark the base with @vue-ignore so props keep falling through', () => {

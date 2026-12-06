@@ -6,11 +6,11 @@
 
 <script setup lang="ts">
 import { useEventListener } from '@vueuse/core';
-import { appStore, authStore, uiStore } from 'src/code/stores';
-import { useMeta } from 'src/code/utils/use-meta';
+import { appStore, authStore, uiStore } from 'src/core/stores';
+import { useMeta } from 'src/shared/utils/use-meta';
 import { onMounted, watchPostEffect } from 'vue';
 
-import { isCtrlDown } from './code/utils/misc';
+import { isCtrlDown } from './shared/utils/misc';
 
 useMeta(() => ({
   title: 'DeepNotes - Deeply-Nested Infinite Canvases',

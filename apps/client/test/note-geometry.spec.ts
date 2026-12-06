@@ -1,12 +1,12 @@
 import { Rect, Vec2 } from '@stdlib/misc';
 import { describe, expect, it } from 'vitest';
 
-import { alignmentOffsets } from '../src/code/pages/page/notes/alignment';
+import { alignmentOffsets } from '../src/features/canvas/notes/alignment';
 import {
   resizeOutcome,
   resizeRectToPointer,
   resizeSelectedNote,
-} from '../src/code/pages/page/notes/resize-math';
+} from '../src/features/canvas/notes/resize-math';
 
 const rect = (x1: number, y1: number, x2: number, y2: number) =>
   new Rect(new Vec2(x1, y1), new Vec2(x2, y2));

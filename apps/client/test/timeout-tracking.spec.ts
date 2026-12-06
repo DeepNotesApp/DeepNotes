@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   isWithinTimeout,
   trackTimeouts,
-} from '../src/code/utils/timeout-tracking';
+} from '../src/shared/utils/timeout-tracking';
 
 /** A timer that runs what it is given when `flush` is called. */
 function fakeTimers() {

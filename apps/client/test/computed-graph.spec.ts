@@ -3,7 +3,7 @@ import { textToBytes } from '@stdlib/misc';
 import sodium from 'libsodium-wrappers-sumo';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import type { ClientServices } from '../src/code/services';
+import type { ClientServices } from '../src/core/services';
 
 type Row = Record<string, Uint8Array | string | boolean | undefined>;
 
@@ -43,13 +43,13 @@ const services = (tables: Record<string, Record<string, Row>>) =>
   }) as unknown as ClientServices;
 
 describe('the computed graph over a fake realtime client', () => {
-  let createComputedGraph: typeof import('../src/code/pages/computed/graph').createComputedGraph;
+  let createComputedGraph: typeof import('../src/core/computed/graph').createComputedGraph;
 
   beforeAll(async () => {
     await sodium.ready;
 
     ({ createComputedGraph } = await import(
-      '../src/code/pages/computed/graph'
+      '../src/core/computed/graph'
     ));
   });
 

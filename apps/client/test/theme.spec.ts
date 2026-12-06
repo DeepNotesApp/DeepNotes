@@ -8,7 +8,7 @@ import {
   resolveTheme,
   storePreference,
   THEME_STORAGE_KEY,
-} from '../src/code/theme/theme';
+} from '../src/shared/theme/theme';
 
 describe('theme preference', () => {
   it('accepts only known values', () => {

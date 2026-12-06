@@ -1,7 +1,7 @@
 import { Rect, Vec2 } from '@stdlib/misc';
 import { describe, expect, it } from 'vitest';
 
-import { boundingRect } from '../src/code/pages/page/regions/bounding-rect';
+import { boundingRect } from '../src/features/canvas/regions/bounding-rect';
 
 const rect = (x1: number, y1: number, x2: number, y2: number) =>
   new Rect(new Vec2(x1, y1), new Vec2(x2, y2));

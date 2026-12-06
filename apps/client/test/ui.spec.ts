@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { buttonVariants } from '../src/ui/button/variants';
-import { cn } from '../src/ui/utils';
+import { buttonVariants } from '../src/shared/ui/button/variants';
+import { cn } from '../src/shared/ui/utils';
 
 describe('cn', () => {
   it('lets the later Tailwind utility win', () => {

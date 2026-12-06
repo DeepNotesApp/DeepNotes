@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   bulkResultMessage,
   runBulkAction,
-} from '../src/code/utils/bulk-action';
+} from '../src/shared/utils/bulk-action';
 
 const labels = { noun: 'page', verb: 'move', past: 'moved' };
 

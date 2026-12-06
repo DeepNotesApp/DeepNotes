@@ -22,4 +22,4 @@ No recovery, by design. The only option is a new account; support can delete the
 Amazon SES is the only provider. Mails: registration, email change, feedback digest, feedback read, test.
 
 ## Source
-`apps/app-server/src/trpc/api/{sessions,users}/**`, `websocket/users/**`, `packages/@deeplib/misc/src/tokens.ts`, `packages/@deeplib/mail/src/**`, `apps/client/src/pages/home/{Login,Register.vue,Account}`
+`apps/app-server/src/trpc/api/{sessions,users}/**`, `websocket/users/**`, `packages/@deeplib/misc/src/tokens.ts`, `packages/@deeplib/mail/src/**`, `apps/client/src/features/{auth,account}/**`

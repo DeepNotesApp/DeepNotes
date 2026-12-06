@@ -3,8 +3,8 @@
 //
 // Why this exists: building a scene by typing and dragging took minutes (every
 // note waited for the database), and said nothing the browser test does not
-// already say. The app can paste a serialized selection (apps/client/src/code/
-// pages/serialization.ts), and that is a real feature that the product ships,
+// already say. The app can paste a serialized selection (apps/client/src/features/
+// canvas/serialization.ts), and that is a real feature that the product ships,
 // so a scene is pasted: the real code creates the notes, containers and arrows,
 // and the pictures stay honest.
 //

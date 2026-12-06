@@ -39,7 +39,7 @@ const schema = getSchema([
 // Same key as PageClipboard.encryptionKey, read from the source so that a
 // change there fails here
 const source = require('fs').readFileSync(
-  path.join(root, 'apps/client/src/code/pages/page/elems/clipboard.ts'),
+  path.join(root, 'apps/client/src/features/canvas/elems/clipboard.ts'),
   'utf8',
 );
 const keyBytes = JSON.parse(

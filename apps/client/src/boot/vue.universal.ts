@@ -1,4 +1,4 @@
-import { appStore, authStore, pagesStore, uiStore } from 'src/code/stores';
+import { appStore, authStore, pagesStore, uiStore } from 'src/core/stores';
 
 import { defineBoot } from '#q-app/wrappers';
 

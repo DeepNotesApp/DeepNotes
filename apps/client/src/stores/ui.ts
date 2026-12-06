@@ -1,6 +1,6 @@
 import { negateProp } from '@stdlib/misc';
 import { defineStore } from 'pinia';
-import { appStorages } from 'src/code/app-storages';
+import { appStorages } from 'src/core/app-storages';
 import { reactive, toRefs, watch } from 'vue';
 
 function trackProp<State>(state: State, prop: Extract<keyof State, string>) {

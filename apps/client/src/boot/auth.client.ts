@@ -1,8 +1,8 @@
 import { sleep } from '@stdlib/misc';
 import { mainLogger } from 'src/boot/logger.client';
-import { isLoggedInHint } from 'src/code/app-modules';
-import { appStorages } from 'src/code/app-storages';
-import { authStore } from 'src/code/stores';
+import { isLoggedInHint } from 'src/core/app-modules';
+import { appStorages } from 'src/core/app-storages';
+import { authStore } from 'src/core/stores';
 
 import { defineBoot } from '#q-app/wrappers';
 
@@ -28,7 +28,7 @@ export default defineBoot(async ({ store }) => {
   // are logged in, or become so, need it
   await (async function refreshLoop() {
     if (authStore(store).loggedIn) {
-      await (await import('src/code/areas/auth/refresh')).tryRefreshTokens();
+      await (await import('src/features/auth/refresh')).tryRefreshTokens();
     }
 
     setTimeout(refreshLoop, 60000);

@@ -9,8 +9,8 @@ import {
   decodeClipboard,
   encodeClipboard,
   shiftRootNotes,
-} from '../src/code/pages/page/elems/clipboard-codec';
-import { ISerialObject } from '../src/code/pages/serialization';
+} from '../src/features/canvas/elems/clipboard-codec';
+import { ISerialObject } from '../src/features/canvas/serialization';
 
 const doc = (text: string) => ({
   type: 'doc',

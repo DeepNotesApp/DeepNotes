@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { resolveNoteLinkUrl } from '../src/code/utils/link-url';
+import { resolveNoteLinkUrl } from '../src/shared/utils/link-url';
 
 describe('resolveNoteLinkUrl', () => {
   it('keeps the existing behavior for empty values, paths and web addresses', () => {

@@ -39,4 +39,4 @@ No password reset: a forgotten password means the data is unrecoverable. No serv
 - The Whitepaper and `README` are the only places key rotation is described to users; the 24 h overlap and the client-driven group rotation are not stated there.
 
 ## Source
-`packages/@stdlib/crypto/src/**`, `apps/client/src/code/crypto.ts`, `apps/app-server/src/utils/{crypto,users,group-key-rotation}.ts`, `data-hashes/*/` (`userGettable`), `apps/collab-worker/src/connection.ts`, `MembersTab.vue`
+`packages/@stdlib/crypto/src/**`, `apps/client/src/core/crypto.ts`, `apps/app-server/src/utils/{crypto,users,group-key-rotation}.ts`, `data-hashes/*/` (`userGettable`), `apps/collab-worker/src/connection.ts`, `MembersTab.vue`
