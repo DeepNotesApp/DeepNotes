@@ -121,6 +121,7 @@ describe.skipIf(!enabled)('demo account purge', () => {
   });
 
   beforeEach(async () => {
+    await knex('feedback').delete();
     await knex('sessions').delete();
     await knex('devices').delete();
     await knex('group_members').delete();
@@ -216,5 +217,22 @@ describe.skipIf(!enabled)('demo account purge', () => {
     expect(await exists('users', stuck.id)).toBe(true);
     expect(await exists('users', other.id)).toBe(false);
     expect(await exists('users', guestId)).toBe(true);
+  });
+
+  it('deletes the feedback of a purged account with it', async () => {
+    const old = await createUser({ demo: true, ageDays: 30 });
+
+    await knex('feedback').insert({
+      user_id: old.id,
+      message: 'my words',
+      reply_email: 'me@example.test',
+    });
+    await knex('feedback').insert({ message: 'anonymous' });
+
+    expect((await purge.purgeDemoUsers()).deleted).toBe(1);
+
+    const left = await knex('feedback').select('message', 'reply_email');
+
+    expect(left).toEqual([{ message: 'anonymous', reply_email: null }]);
   });
 });

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   getIslandRegions,
   getIslandRoot,
-} from '../src/code/pages/page/regions/region';
+} from '../src/features/canvas/regions/region';
 
 /**
  * A region as the island rules see it (a page, or a note with a container).

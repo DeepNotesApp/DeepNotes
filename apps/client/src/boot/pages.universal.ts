@@ -1,5 +1,5 @@
-import { appRuntime } from 'src/code/app-runtime-state';
-import { PAGES_KEY } from 'src/code/pages/use-pages';
+import { appRuntime } from 'src/core/app-runtime-state';
+import { PAGES_KEY } from 'src/features/pages/use-pages';
 
 import { defineBoot } from '#q-app/wrappers';
 

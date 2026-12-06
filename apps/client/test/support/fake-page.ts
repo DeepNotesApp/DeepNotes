@@ -9,15 +9,15 @@ import { getSchema } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import { nanoid } from 'nanoid';
 
-import { createPageStore } from '../../src/code/pages/page-doc';
-import { Serialization } from '../../src/code/pages/serialization';
-import { INoteCollab } from '../../src/code/pages/page/notes/note-collab';
+import { createPageStore } from '../../src/features/canvas/page-doc';
+import { Serialization } from '../../src/features/canvas/serialization';
+import { INoteCollab } from '../../src/features/canvas/notes/note-collab';
 import {
   IArrowCollab,
   IArrowCollabDefault,
-} from '../../src/code/pages/page/arrows/arrow';
-import { INoteCollabDefault } from '../../src/code/pages/page/notes/note-collab';
-import { makeSlim, wrapSlim } from '../../src/code/pages/slim';
+} from '../../src/features/canvas/arrows/arrow';
+import { INoteCollabDefault } from '../../src/features/canvas/notes/note-collab';
+import { makeSlim, wrapSlim } from '../../src/features/pages/slim';
 import { prosemirrorJSONToYXmlFragment } from 'y-prosemirror';
 
 const schema = getSchema([StarterKit]);
@@ -127,6 +127,7 @@ export function createFakePage() {
 
   const app = {
     react: { page },
+    page,
     env: {
       // Page logic that needs the session fails loudly here
       services: {} as any,

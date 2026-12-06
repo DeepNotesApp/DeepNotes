@@ -19,8 +19,8 @@ import {
   widthTargetCSS,
   type NoteSectionsEnabled,
   type NoteWidthInput,
-} from '../src/code/pages/page/notes/note-layout';
-import { INoteCollab } from '../src/code/pages/page/notes/note-collab';
+} from '../src/features/canvas/notes/note-layout';
+import { INoteCollab } from '../src/features/canvas/notes/note-collab';
 
 const sections = (
   head: boolean,

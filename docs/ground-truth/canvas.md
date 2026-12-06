@@ -33,4 +33,4 @@ Inserted from a local file (max 5 MB) or an external URL. Local and "embedded" i
 - Marketing says "Spatial note-taking"; the code's unit is the note on a page. Prefer "notes" and "pages" over "documents".
 
 ## Source
-`apps/client/src/code/pages/page/**` (`notes/note-collab.ts`, `arrows/arrow.ts`), `serialization.ts`, `code/areas/tiptap/`, `layouts/PagesLayout/MainToolbar/toolbar-groups.ts`, `RightSidebar/*Properties*`, `InsertImageDialog.vue`, `NoteExport.vue`, `code/pages/colors.ts`
+`apps/client/src/features/canvas/**` (`notes/note-collab.ts`, `arrows/arrow.ts`), `features/canvas/serialization.ts`, `features/text-editor/`, `features/toolbar/toolbar-groups.ts`, `features/canvas/properties/`, `features/toolbar/InsertImageDialog.vue`, `features/canvas/colors.ts`

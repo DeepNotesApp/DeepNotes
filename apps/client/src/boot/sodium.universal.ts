@@ -2,7 +2,7 @@ import {
   isLoggedInHint,
   needsAppModules,
   readySodium,
-} from 'src/code/app-modules';
+} from 'src/core/app-modules';
 
 import { defineBoot } from '#q-app/wrappers';
 

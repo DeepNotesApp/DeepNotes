@@ -11,7 +11,7 @@ import {
   type Point,
   type Size,
   type View,
-} from '../src/code/zoom/zoom-math';
+} from '../src/features/canvas/zoom/zoom-math';
 
 const image: Size = { width: 1440, height: 900 };
 const phone: Size = { width: 390, height: 760 };

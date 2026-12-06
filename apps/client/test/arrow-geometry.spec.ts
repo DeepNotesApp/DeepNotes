@@ -10,7 +10,7 @@ import {
   isArrowValid,
   type ArrowFacts,
   type ArrowNoteFacts,
-} from '../src/code/pages/page/arrows/arrow-geometry';
+} from '../src/features/canvas/arrows/arrow-geometry';
 
 const page = { name: 'page' };
 const island = { name: 'island' };

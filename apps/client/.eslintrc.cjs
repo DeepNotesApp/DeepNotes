@@ -95,20 +95,22 @@ module.exports = {
     {
       // Logic never reaches for the app's global state (appRuntime,
       // userSession, appStorages). It takes what it needs: the page code from
-      // its Pages (app.env), data code `services` (src/code/services.ts), the
+      // its Pages (app.env), data code `services` (src/core/services.ts), the
       // rest as arguments. Only components, boot files and the code that
       // creates that state may import it.
       files: [
-        'src/code/pages/page/**/*.ts',
-        'src/code/pages/computed/**/*.ts',
-        'src/code/pages/composables/**/*.ts',
-        'src/code/pages/pages.ts',
-        'src/code/pages/notifications/create-notifications.ts',
-        'src/code/areas/api-interface/**/*.ts',
-        'src/code/areas/tiptap/utils.ts',
-        'src/code/self-user-name.ts',
-        'src/code/crypto.ts',
-        'src/code/utils/**/*.ts',
+        // The page editor's model (its views and properties are components)
+        'src/features/canvas/*.ts',
+        'src/features/canvas/{notes,arrows,regions,selection,camera,space,elems,collab}/**/*.ts',
+        'src/core/computed/**/*.ts',
+        'src/features/pages/composables/**/*.ts',
+        'src/features/pages/pages.ts',
+        'src/features/notifications/create-notifications.ts',
+        'src/features/*/api/**/*.ts',
+        'src/features/text-editor/utils.ts',
+        'src/core/self-user-name.ts',
+        'src/core/crypto.ts',
+        'src/shared/utils/**/*.ts',
       ],
       rules: {
         '@typescript-eslint/no-restricted-imports': [
@@ -118,13 +120,13 @@ module.exports = {
               serverPattern,
               {
                 group: [
-                  'src/code/app-runtime-state',
-                  'src/code/user-session',
-                  'src/code/app-storages',
+                  'src/core/app-runtime-state',
+                  'src/core/user-session',
+                  'src/core/app-storages',
                 ],
                 allowTypeImports: true,
                 message:
-                  'Take it as an argument: `app.env` (page code), `services: ClientServices` (src/code/services.ts).',
+                  'Take it as an argument: `app.env` (page code), `services: ClientServices` (src/core/services.ts).',
               },
             ],
           },

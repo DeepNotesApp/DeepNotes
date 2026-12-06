@@ -1,5 +1,5 @@
 // The page sets its theme with a small inline script before anything paints.
-// It cannot import the module in src/code/theme, so this runs the real script
+// It cannot import the module in src/shared/theme, so this runs the real script
 // from index.html and checks it agrees with that module.
 import { readFileSync } from 'fs';
 import path from 'path';
@@ -9,7 +9,7 @@ import {
   parseThemePreference,
   resolveTheme,
   THEME_STORAGE_KEY,
-} from '../src/code/theme/theme';
+} from '../src/shared/theme/theme';
 
 const html = readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
 const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]

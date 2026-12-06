@@ -21,7 +21,7 @@ const scenes = require('./scenes');
 
 const OUTPUT = (process.env.E2E_OUTPUT_DIR ?? '/output') + '/screenshots';
 
-// Same key as THEME_STORAGE_KEY in apps/client/src/code/theme/theme.ts
+// Same key as THEME_STORAGE_KEY in apps/client/src/shared/theme/theme.ts
 const THEME_KEY = 'deepnotes-theme';
 const THEMES = (process.env.E2E_THEMES ?? 'dark,light').split(',');
 

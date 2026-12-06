@@ -42,4 +42,4 @@ What marketing, ads, help and the README may say. Every "may say" traces to a gr
 Strongest differentiators, all verifiable: nested containers and collapse, arrows, page navigation by links, E2E by default on the free plan, open source. Weakest: collaboration needs a paid plan for everyone; no offline; no cross-page search.
 
 ## Source
-`apps/client/src/pages/home/**`, `README.md`, and every file linked above
+`apps/client/src/features/{marketing,auth,account}/**`, `README.md`, and every file linked above

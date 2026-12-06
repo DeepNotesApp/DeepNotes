@@ -1,5 +1,5 @@
 import { objEntries } from '@stdlib/misc';
-import { appStorages } from 'src/code/app-storages';
+import { appStorages } from 'src/core/app-storages';
 
 import { defineBoot } from '#q-app/wrappers';
 

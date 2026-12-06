@@ -12,6 +12,16 @@ import { raw } from 'objection';
 
 import { decryptUserEmail } from './emails';
 
+/** Why an account cannot be deleted: the code is a tRPC error code. */
+export class DeleteUserError extends Error {
+  constructor(
+    message: string,
+    readonly code: 'BAD_REQUEST' | 'NOT_FOUND',
+  ) {
+    super(message);
+  }
+}
+
 /**
  * Deletes a user, the groups where they are the only member, and every cached
  * value that refers to them. The database removes the rest by cascade.
@@ -22,7 +32,12 @@ import { decryptUserEmail } from './emails';
 export async function deleteUser(
   dataAbstraction: DataAbstraction,
   userId: string,
-  options?: { deleteCustomer?: (customerId: string) => Promise<unknown> },
+  options?: {
+    deleteCustomer?: (customerId: string) => Promise<unknown>;
+
+    /** Runs inside the transaction before it commits: throw to cancel it. */
+    beforeCommit?: () => void;
+  },
 ) {
   await dataAbstraction.transaction(async (dtrx) => {
     // The feedback they sent may hold personal text and a reply email, and
@@ -71,11 +86,10 @@ export async function deleteUser(
           (count as any).member_count > 1 && (count as any).owner_count <= 1,
       )
     ) {
-      throw {
-        message:
-          'Some groups would be left without an owner. Transfer ownership before deleting your account.',
-        code: 'BAD_REQUEST',
-      };
+      throw new DeleteUserError(
+        'Some groups would be left without an owner. Transfer ownership before deleting your account.',
+        'BAD_REQUEST',
+      );
     }
 
     const idsOfGroupsToDelete = memberships
@@ -116,10 +130,7 @@ export async function deleteUser(
     ]);
 
     if (user == null) {
-      throw {
-        message: 'User not found',
-        code: 'NOT_FOUND',
-      };
+      throw new DeleteUserError('User not found', 'NOT_FOUND');
     }
 
     // Delete all user data
@@ -191,6 +202,8 @@ export async function deleteUser(
 
       dataAbstraction.delete('user', userId, { dtrx }),
     ]);
+
+    options?.beforeCommit?.();
 
     // Delete the payment customer
 

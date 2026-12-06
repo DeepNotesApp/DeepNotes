@@ -1,4 +1,4 @@
-import { trackTimeouts } from 'src/code/utils/timeout-tracking';
+import { trackTimeouts } from 'src/shared/utils/timeout-tracking';
 
 import { defineBoot } from '#q-app/wrappers';
 

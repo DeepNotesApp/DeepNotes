@@ -7,7 +7,7 @@ import {
   nextResult,
   prevResult,
   type FindCursor,
-} from '../src/code/pages/page/elems/find-navigation';
+} from '../src/features/canvas/elems/find-navigation';
 
 const at = (elem: number, editor: number, result: number): FindCursor => ({
   elem,

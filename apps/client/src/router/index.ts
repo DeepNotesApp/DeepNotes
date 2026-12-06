@@ -5,12 +5,12 @@ import {
   loadAppModules,
   loadStripeNear,
   needsAppModules,
-} from 'src/code/app-modules';
-import { clearCookie } from 'src/code/cookies';
-import { router } from 'src/code/helpers';
-import { getRedirectDest } from 'src/code/routing';
-import { authStore, uiStore } from 'src/code/stores';
-import { trpcClient } from 'src/code/trpc';
+} from 'src/core/app-modules';
+import { clearCookie } from 'src/core/cookies';
+import { router } from 'src/core/helpers';
+import { getRedirectDest } from 'src/core/routing';
+import { authStore, uiStore } from 'src/core/stores';
+import { trpcClient } from 'src/core/trpc';
 import type { RouteLocationRaw } from 'vue-router';
 import {
   createMemoryHistory,

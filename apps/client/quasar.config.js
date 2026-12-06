@@ -183,6 +183,8 @@ export default defineConfig((ctx) => {
         ],
 
         VueComponents({
+          // Only these are registered without an import
+          dirs: ['src/shared/components'],
           dts: true,
         }),
       ],

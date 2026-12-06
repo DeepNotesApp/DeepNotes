@@ -1,6 +1,6 @@
 # Plans and billing
 
-The only file that holds prices, limits and durations for plans. Public pricing copy: `apps/client/src/pages/home/Pricing/plans.ts`.
+The only file that holds prices, limits and durations for plans. Public pricing copy: `apps/client/src/features/marketing/Pricing/plans.ts`.
 
 ## Basic (free)
 - Personal use: pages in your **personal group** only. No shared groups, public groups, passwords, roles or history.
