@@ -1,7 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import type { RedlockAbortSignal } from 'redlock';
 import type { InferProcedureContext } from 'src/trpc/helpers';
-import { authProcedure } from 'src/trpc/helpers';
+import type { authProcedure } from 'src/trpc/helpers';
 
 type Context = InferProcedureContext<typeof authProcedure>;
 

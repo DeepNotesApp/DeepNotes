@@ -12,9 +12,9 @@ import { TRPCError } from '@trpc/server';
 import sodium from 'libsodium-wrappers-sumo';
 import { once } from 'lodash';
 import { nanoid } from 'nanoid';
-import { authenticator } from 'otplib';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { publicProcedure } from 'src/trpc/helpers';
+import { checkAuthenticatorToken } from 'src/utils/authenticator';
 import { getClientIp } from 'src/utils/client-ip';
 import {
   decryptRecoveryCodes,
@@ -285,7 +285,7 @@ async function _checkTwoFactorAuth(input: {
     // Check authenticator token
 
     if (
-      authenticator.check(
+      checkAuthenticatorToken(
         input.authenticatorToken,
         decryptUserAuthenticatorSecret(
           input.user.encrypted_authenticator_secret!,
