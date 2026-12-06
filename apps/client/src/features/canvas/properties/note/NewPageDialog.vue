@@ -185,7 +185,7 @@ const groupOptions = computed(() => [
       }
 
       if (
-        groupId !== page.value.groupId &&
+        groupId !== page.value.knownGroupId &&
         !rolesMap()[groupMemberRoles.value[groupIndex]]?.permissions
           .editGroupPages
       ) {
@@ -218,8 +218,8 @@ const groupMemberName = ref('');
 onMounted(async () => {
   // Initialize group IDs
 
-  destGroupId.value = page.value.groupId;
-  groupIds.value = [page.value.groupId];
+  destGroupId.value = page.value.knownGroupId;
+  groupIds.value = [page.value.knownGroupId];
 
   // Focus page title
 
@@ -235,7 +235,7 @@ onMounted(async () => {
         'user',
         authStore().userId,
         'recent-group-ids',
-      )) ?? [page.value.groupId];
+      )) ?? [page.value.knownGroupId];
 
       groupMemberRoles.value = await Promise.all(
         groupIds.value.map((groupId) =>

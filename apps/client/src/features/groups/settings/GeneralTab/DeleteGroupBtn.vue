@@ -13,13 +13,13 @@ import { deleteGroupPermanently } from 'src/features/groups/api/deletion/delete-
 import type CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import DeletionDialog from 'src/shared/components/DeletionDialog.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
-import { inject } from 'vue';
 
-const groupId = inject<string>('groupId')!;
+const groupId = injectStrict<string>('groupId');
 
-const dialog = inject<Ref<InstanceType<typeof CustomDialog>>>('dialog')!;
+const dialog = injectStrict<Ref<InstanceType<typeof CustomDialog>>>('dialog');
 
 async function _deleteGroup() {
   try {

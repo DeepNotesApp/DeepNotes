@@ -101,8 +101,8 @@ export abstract class PageElem {
         () => (this._collab ?? this._readCollab()) as IElemCollab,
       ),
 
-      region: computed(
-        () => this.page.regions.fromId(this.react.collab?.regionId!)!,
+      region: computed(() =>
+        this.page.regions.fromId(this.react.collab?.regionId),
       ),
 
       visible: computed(() => {

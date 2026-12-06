@@ -20,7 +20,8 @@
 <script setup lang="ts">
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
-import { computed, inject } from 'vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
+import { computed } from 'vue';
 
 const props = defineProps<{
   parentNote: PageNote;
@@ -32,7 +33,7 @@ const targetIndex = computed(
   () => props.index ?? props.parentNote.react.notes.length,
 );
 
-const page = inject<Page>('page')!;
+const page = injectStrict<Page>('page');
 
 function onPointerOver() {
   if (!page.dragging.active) {

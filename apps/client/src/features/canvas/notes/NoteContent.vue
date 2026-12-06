@@ -32,11 +32,11 @@ import {
 import { appRuntime } from 'src/core/app-runtime-state';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { isCtrlDown } from 'src/shared/utils/misc';
-import { inject } from 'vue';
 
-const page = inject<Page>('page')!;
-const note = inject<PageNote>('note')!;
+const page = injectStrict<Page>('page');
+const note = injectStrict<PageNote>('note');
 
 function onTouchStart(event: TouchEvent) {
   const possiblyScrolling = hasScrollbar(event.target as HTMLElement);

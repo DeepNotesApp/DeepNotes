@@ -62,13 +62,14 @@ import PanelSection from 'src/features/canvas/properties/PanelSection.vue';
 import PageItem from 'src/features/pages/ui/PageItem.vue';
 import PagePopupOptions from 'src/features/pages/ui/PagePopupOptions.vue';
 import { usePages } from 'src/features/pages/use-pages';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
-import { computed, inject } from 'vue';
+import { computed } from 'vue';
 
 const pages = usePages();
 
-const page = inject<Ref<Page>>('page')!;
+const page = injectStrict<Ref<Page>>('page');
 
 const backlinks = computed(
   (): string[] =>

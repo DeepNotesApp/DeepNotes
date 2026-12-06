@@ -36,8 +36,9 @@
 import type { PageArrow } from 'src/features/canvas/arrows/arrow';
 import { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { createDoubleClickChecker } from 'src/shared/utils/misc';
-import { inject, provide } from 'vue';
+import { provide } from 'vue';
 
 import CurveArrow from './Bodies/CurveArrow.vue';
 import LineArrow from './Bodies/LineArrow.vue';
@@ -47,7 +48,7 @@ const props = defineProps<{
   arrow: PageArrow;
 }>();
 
-const page = inject<Page>('page')!;
+const page = injectStrict<Page>('page');
 
 provide('arrow', props.arrow);
 

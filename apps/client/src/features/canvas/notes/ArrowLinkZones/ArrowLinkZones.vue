@@ -40,11 +40,11 @@
 <script setup lang="ts">
 import type { Page } from 'src/features/canvas/page';
 import { keyDown } from 'src/features/pages/composables/use-key-state-tracking';
-import { inject } from 'vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 
 import ArrowLinkZone from './ArrowLinkZone.vue';
 
-const page = inject<Page>('page')!;
+const page = injectStrict<Page>('page');
 </script>
 
 <style scoped lang="scss">

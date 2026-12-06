@@ -45,6 +45,7 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
 import { handleError } from 'src/shared/utils/misc';
+import { required } from 'src/shared/utils/required';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { ref } from 'vue';
 
@@ -61,7 +62,7 @@ useIntervalFn(() => {
 async function resendVerificationEmail() {
   try {
     await trpcClient.users.account.resendVerificationEmail.mutate({
-      email: appStorages.session?.getItem('email')!,
+      email: required(appStorages.session?.getItem('email'), 'the email'),
     });
 
     $quasar().notify({

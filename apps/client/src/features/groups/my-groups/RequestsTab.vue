@@ -84,17 +84,18 @@ import type CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError, isCtrlDown } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
-import { computed, inject, ref } from 'vue';
+import { computed, ref } from 'vue';
 
 const pages = usePages();
 
-const dialog = inject<Ref<InstanceType<typeof CustomDialog>>>('dialog')!;
+const dialog = injectStrict<Ref<InstanceType<typeof CustomDialog>>>('dialog');
 
-const groupIds = inject<Ref<string[]>>('groupIds')!;
+const groupIds = injectStrict<Ref<string[]>>('groupIds');
 
-const realtimeCtx = inject<RealtimeContext>('realtimeCtx')!;
+const realtimeCtx = injectStrict<RealtimeContext>('realtimeCtx');
 
 const requestGroupsIds = computed(() =>
   groupIds.value.filter(
@@ -170,7 +171,13 @@ async function cancelSelectedRequests() {
 }
 
 async function goToMainPage(event: MouseEvent) {
-  await pages.goToGroup(activeGroupId.value!, {
+  const groupId = activeGroupId.value;
+
+  if (groupId == null) {
+    return;
+  }
+
+  await pages.goToGroup(groupId, {
     openInNewTab: isCtrlDown(event),
   });
 

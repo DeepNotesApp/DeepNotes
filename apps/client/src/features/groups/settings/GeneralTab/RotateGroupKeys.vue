@@ -9,10 +9,10 @@
 <script setup lang="ts">
 import { rotateGroupKeys } from 'src/features/groups/api/key-rotation';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
-import { inject } from 'vue';
 
-const groupId = inject<string>('groupId')!;
+const groupId = injectStrict<string>('groupId');
 
 async function _rotateGroupKeys() {
   try {

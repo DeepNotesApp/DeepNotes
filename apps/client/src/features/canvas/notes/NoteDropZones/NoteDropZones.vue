@@ -27,12 +27,13 @@
 <script setup lang="ts">
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
-import { computed, inject } from 'vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
+import { computed } from 'vue';
 
 import NoteDropZone from './NoteDropZone.vue';
 
-const note = inject<PageNote>('note')!;
-const page = inject<Page>('page')!;
+const note = injectStrict<PageNote>('note');
+const page = injectStrict<Page>('page');
 
 // Which way the parent container lays its notes out
 const horizontal = computed(

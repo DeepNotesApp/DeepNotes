@@ -3,6 +3,7 @@ import { Vec2 } from '@stdlib/misc';
 import { refProp, watchUntilTrue } from '@stdlib/vue';
 import type { Y } from '@syncedstore/core';
 import { isCtrlDown } from 'src/shared/utils/misc';
+import { required } from 'src/shared/utils/required';
 import type { UnwrapRef } from 'vue';
 import { nextTick } from 'vue';
 
@@ -276,9 +277,14 @@ export class NoteDragging {
       this.page.collab.doc.transact(() => {
         for (const selectedNote of this.page.selection.notes) {
           const worldPos = this.page.pos.clientToWorld(this.initialPointerPos);
-          const mouseOffset = worldPos.sub(prevCenters.get(activeElem.id)!);
+          const mouseOffset = worldPos.sub(
+            required(prevCenters.get(activeElem.id), 'the active note'),
+          );
 
-          const prevCenter = prevCenters.get(selectedNote.id)!;
+          const prevCenter = required(
+            prevCenters.get(selectedNote.id),
+            'a selected note',
+          );
 
           const worldRect = selectedNote.getWorldRect('note-frame');
 

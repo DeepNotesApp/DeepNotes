@@ -22,6 +22,10 @@ module.exports = {
     'prettier',
   ],
 
+  // A suppression comment that suppresses nothing is dead weight that hides
+  // what it once explained
+  reportUnusedDisableDirectives: true,
+
   rules: {
     '@typescript-eslint/no-unused-vars': 'off',
     'unused-imports/no-unused-imports': 'error',
@@ -37,7 +41,12 @@ module.exports = {
 
     '@typescript-eslint/no-explicit-any': 'off',
     '@typescript-eslint/no-non-null-assertion': 'off',
-    '@typescript-eslint/ban-ts-comment': 'off',
+    // `@ts-ignore` stays silent once the error is gone; `@ts-expect-error`
+    // fails then, so a stale suppression cannot outlive its reason
+    '@typescript-eslint/ban-ts-comment': [
+      'error',
+      { 'ts-ignore': true, 'ts-expect-error': 'allow-with-description' },
+    ],
     '@typescript-eslint/ban-types': 'off',
 
     'simple-import-sort/imports': 'error',

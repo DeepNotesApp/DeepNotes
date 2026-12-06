@@ -33,12 +33,12 @@
 import { appRuntime } from 'src/core/app-runtime-state';
 import { uiStore } from 'src/core/stores';
 import type { Page } from 'src/features/canvas/page';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { createDoubleClickChecker, isCtrlDown } from 'src/shared/utils/misc';
-import { inject } from 'vue';
 
 import DisplayGrid from './DisplayGrid.vue';
 
-const page = inject<Page>('page')!;
+const page = injectStrict<Page>('page');
 
 function onLeftPointerDown(event: PointerEvent) {
   page.editing.stop();

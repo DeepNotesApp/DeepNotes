@@ -35,8 +35,8 @@
 import { isMouseOverScrollbar } from '@stdlib/misc';
 import { appRuntime } from 'src/core/app-runtime-state';
 import type { Page } from 'src/features/canvas/page';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { isCtrlDown } from 'src/shared/utils/misc';
-import { inject } from 'vue';
 
 import DisplayNote from '../notes/DisplayNote.vue';
 import ArrowCreation from './ArrowCreation.vue';
@@ -47,7 +47,7 @@ import DisplayPanningBoard from './DisplayPanningBoard.vue';
 import DOMDisplay from './DOMDisplay.vue';
 import InterregionalArrows from './InterregionalArrows.vue';
 
-const page = inject<Page>('page')!;
+const page = injectStrict<Page>('page');
 
 function onWheel(event: WheelEvent) {
   page.zooming.perform(event);

@@ -39,14 +39,14 @@
 
 <script setup lang="ts">
 import type { Page } from 'src/features/canvas/page';
-import { inject } from 'vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 
 import SVGDisplay from './SVGDisplay.vue';
 
 const insetPct = 10000;
 const gridSize = 10000000;
 
-const page = inject<Page>('page')!;
+const page = injectStrict<Page>('page');
 </script>
 
 <style scoped>

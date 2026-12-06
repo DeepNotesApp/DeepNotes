@@ -31,12 +31,11 @@ export function makeSlim<T extends object>(root: T, defaults: T): T {
   return root as any;
 }
 
-type WrapSlimAux = {
-  prev?: WrapSlimAux;
-
-  key?: string;
-  value: any;
-};
+// Where a wrapped object sits in the root: the root has no parent, every other
+// one has its parent and the key it is stored under
+type RootAux = { prev?: undefined; key?: undefined; value: any };
+type ChildAux = { prev: WrapSlimAux; key: string; value: any };
+type WrapSlimAux = RootAux | ChildAux;
 
 export function wrapSlim<T extends object>(
   root: T,
@@ -74,7 +73,7 @@ export function wrapSlim<T extends object>(
         while (curr.prev != null && Object.keys(curr.value).length === 0) {
           curr.value = null;
 
-          delete curr.prev.value[curr.key!];
+          delete curr.prev.value[curr.key];
 
           curr = curr.prev;
         }
@@ -82,33 +81,30 @@ export function wrapSlim<T extends object>(
         if (aux.value == null) {
           // Backward loop
 
-          const path = [aux];
+          // The wrapped objects that do not exist yet, the nearest one first
+          const missing: ChildAux[] = [];
 
-          let curr: WrapSlimAux = aux!;
+          let curr: WrapSlimAux = aux;
 
-          while (true) {
-            const prev = curr?.prev;
+          while (curr.prev != null) {
+            const prev: WrapSlimAux = curr.prev;
 
-            if (
-              prev == null ||
-              (prev.value != null && curr.key! in prev.value)
-            ) {
+            if (prev.value != null && curr.key in prev.value) {
               break;
             }
 
-            path.push(prev);
+            missing.push(curr);
 
             curr = prev;
           }
 
-          // Forward loop
+          // Forward loop: create them from the farthest one
 
-          for (let i = path.length - 2; i >= 0; i--) {
-            const prev = path[i + 1];
-            const curr = path[i];
+          for (let i = missing.length - 1; i >= 0; i--) {
+            const { prev, key } = missing[i];
 
-            prev.value[curr.key!] = {};
-            curr.value = prev.value[curr.key!];
+            prev.value[key] = {};
+            missing[i].value = prev.value[key];
           }
         }
 

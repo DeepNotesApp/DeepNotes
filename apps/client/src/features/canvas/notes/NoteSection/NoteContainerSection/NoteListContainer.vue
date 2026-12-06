@@ -121,15 +121,16 @@ import NoteDropZone from 'src/features/canvas/notes/NoteDropZones/NoteDropZone.v
 import type { Page } from 'src/features/canvas/page';
 import DisplayArrows from 'src/features/canvas/world/DisplayArrows.vue';
 import InterregionalArrows from 'src/features/canvas/world/InterregionalArrows.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import {
   createDoubleClickChecker,
   debounceTick,
   useResizeObserver,
 } from 'src/shared/utils/misc';
-import { inject, nextTick, ref } from 'vue';
+import { nextTick, ref } from 'vue';
 
-const page = inject<Page>('page')!;
-const note = inject<PageNote>('note')!;
+const page = injectStrict<Page>('page');
+const note = injectStrict<PageNote>('note');
 
 const logger = mainLogger.sub('NoteListContainer');
 
@@ -210,7 +211,7 @@ const onResize = debounceTick(async function () {
 });
 
 useResizeObserver(
-  () => containerElem.value!,
+  () => containerElem.value,
   () => {
     logger.info('containerElem resize %o', note.id);
 
@@ -219,7 +220,7 @@ useResizeObserver(
 );
 
 useResizeObserver(
-  () => frameElem.value!,
+  () => frameElem.value,
   () => {
     logger.info('frameElem resize %o', note.id);
 

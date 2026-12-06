@@ -40,7 +40,7 @@
               <div style="flex: 1">
                 {{
                   groupMemberNames()(
-                    `${page.groupId}:${snapshotInfo.authorId}`,
+                    `${page.knownGroupId}:${snapshotInfo.authorId}`,
                   ).get().text
                 }}
               </div>
@@ -99,11 +99,12 @@ import { savePageSnapshot } from 'src/features/pages/api/snapshots/save';
 import Checklist from 'src/shared/components/Checklist.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
-import { computed, inject, ref } from 'vue';
+import { computed, ref } from 'vue';
 
-const page = inject<Ref<Page>>('page')!;
+const page = injectStrict<Ref<Page>>('page');
 
 const snapshotInfos = computed(
   (): PageSnapshotInfo[] =>
@@ -135,7 +136,7 @@ async function restoreSnapshot(snapshotId: string) {
     await restorePageSnapshot({
       pageId: page.value.id,
       snapshotId,
-      groupId: page.value.groupId,
+      groupId: page.value.knownGroupId,
       doc: page.value.collab.doc,
     });
 
@@ -162,7 +163,7 @@ async function saveCurrentSnapshot() {
 
     await savePageSnapshot({
       pageId: page.value.id,
-      groupId: page.value.groupId,
+      groupId: page.value.knownGroupId,
       doc: page.value.collab.doc,
     });
 

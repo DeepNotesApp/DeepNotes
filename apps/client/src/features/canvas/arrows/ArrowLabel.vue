@@ -32,14 +32,15 @@ import { roundTimeToMinutes } from 'src/features/canvas/notes/date';
 import type { Page } from 'src/features/canvas/page';
 import TextEditor from 'src/features/text-editor/TextEditor.vue';
 import { isTiptapEditorEmpty } from 'src/features/text-editor/utils';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { createDoubleClickChecker } from 'src/shared/utils/misc';
-import { computed, inject } from 'vue';
+import { computed } from 'vue';
 
 const props = defineProps<{
   arrow: PageArrow;
 }>();
 
-const page = inject<Page>('page')!;
+const page = injectStrict<Page>('page');
 
 const editor = appRuntime.tiptap().useEditor({
   content:
@@ -65,13 +66,13 @@ const editor = appRuntime.tiptap().useEditor({
   ],
 
   onBeforeCreate({ editor }: any) {
-    props.arrow!.react.editor = editor;
+    props.arrow.reportEditor(editor);
   },
   onCreate() {
     mainLogger.info(`Arrow Editor loaded (${props.arrow.id})`);
   },
   onDestroy() {
-    props.arrow!.react.editor = null;
+    props.arrow.reportEditor(null);
   },
 
   onUpdate({ editor, transaction }) {

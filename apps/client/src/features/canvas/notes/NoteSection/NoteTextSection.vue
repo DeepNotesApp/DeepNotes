@@ -13,8 +13,8 @@
 <script setup lang="ts">
 import type { NoteTextSection, PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { createDoubleClickChecker } from 'src/shared/utils/misc';
-import { inject } from 'vue';
 
 import NoteEditor from './NoteEditor.vue';
 import NoteSection from './NoteSection.vue';
@@ -23,8 +23,8 @@ const props = defineProps<{
   section: NoteTextSection;
 }>();
 
-const page = inject<Page>('page')!;
-const note = inject<PageNote>('note')!;
+const page = injectStrict<Page>('page');
+const note = injectStrict<PageNote>('note');
 
 const checkDoubleClick = createDoubleClickChecker();
 

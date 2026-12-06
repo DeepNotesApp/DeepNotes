@@ -91,11 +91,10 @@ export class PagePresence {
 
   setup() {
     this.unwatchUserName = watchEffect(() => {
-      const groupIsPublic = this.collab.env.isGroupPublic(
-        this.collab.page.groupId,
-      );
+      const groupId = this.page.groupId;
 
-      if (groupIsPublic !== false) {
+      // Until the group is known, the user is shown as anonymous
+      if (groupId == null || this.collab.env.isGroupPublic(groupId) !== false) {
         this.mergeLocalState({
           user: {
             id: nanoid(),
@@ -112,7 +111,7 @@ export class PagePresence {
       } else {
         const userId = this.collab.env.userId();
         const groupMemberName = this.collab.env.groupMemberName(
-          this.page.groupId,
+          groupId,
           userId,
         );
 

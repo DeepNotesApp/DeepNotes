@@ -34,7 +34,7 @@
 
 <script setup lang="ts">
 import type { NoteSection, PageNote } from 'src/features/canvas/notes/note';
-import { inject } from 'vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 
 import NoteResizeBar from './NoteResizeHandles/NoteResizeBar.vue';
 import NoteResizeHandle from './NoteResizeHandles/NoteResizeHandle.vue';
@@ -43,5 +43,5 @@ defineProps<{
   section: NoteSection;
 }>();
 
-const note = inject<PageNote>('note')!;
+const note = injectStrict<PageNote>('note');
 </script>

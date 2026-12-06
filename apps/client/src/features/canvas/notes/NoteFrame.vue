@@ -22,17 +22,18 @@
 <script setup lang="ts">
 import { Vec2 } from '@stdlib/misc';
 import type { PageNote } from 'src/features/canvas/notes/note';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { useResizeObserver } from 'src/shared/utils/misc';
-import { inject, nextTick, ref } from 'vue';
+import { nextTick, ref } from 'vue';
 
 const emit = defineEmits(['resize']);
 
-const note = inject<PageNote>('note')!;
+const note = injectStrict<PageNote>('note');
 
 const frameElem = ref<Element>();
 
 useResizeObserver(
-  () => frameElem.value!,
+  () => frameElem.value,
   async (entry: ResizeObserverEntry) => {
     if (entry.contentRect.width === 0 || entry.contentRect.height === 0) {
       return;

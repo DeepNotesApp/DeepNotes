@@ -188,7 +188,11 @@ function local(event: { clientX: number; clientY: number }): Point {
 let cleanup: (() => void) | undefined;
 
 onMounted(() => {
-  const node = surface.value!;
+  const node = surface.value;
+
+  if (node == null) {
+    return;
+  }
 
   const measure = () => {
     const rect = node.getBoundingClientRect();

@@ -70,7 +70,11 @@ onMounted(async () => {
     return;
   }
 
-  widgetId = api.render(container.value!, {
+  if (container.value == null) {
+    return;
+  }
+
+  widgetId = api.render(container.value, {
     sitekey: props.siteKey,
     theme: 'auto',
     callback: (token) => emit('token', token),

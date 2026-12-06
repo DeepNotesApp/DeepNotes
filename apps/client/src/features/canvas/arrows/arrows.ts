@@ -56,8 +56,8 @@ export class PageArrows {
     this._createArrow = input.createArrow;
   }
 
-  fromId(arrowId: string | null): PageArrow | null {
-    const arrow = this.react.map[arrowId!];
+  fromId(arrowId: string | null | undefined): PageArrow | null {
+    const arrow = arrowId == null ? undefined : this.react.map[arrowId];
 
     if (arrow != null) {
       return arrow;

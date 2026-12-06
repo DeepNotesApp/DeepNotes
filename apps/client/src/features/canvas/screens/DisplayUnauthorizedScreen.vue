@@ -5,8 +5,8 @@
     v-if="
       uiStore().loggedIn &&
       !realtimeCtx.loading &&
-      !realtimeCtx.hget('group', page.groupId, 'is-personal') &&
-      realtimeCtx.hget('group', page.groupId, 'are-join-requests-allowed')
+      !realtimeCtx.hget('group', page.knownGroupId, 'is-personal') &&
+      realtimeCtx.hget('group', page.knownGroupId, 'are-join-requests-allowed')
     "
   >
     <Gap style="height: 12px" />
@@ -20,7 +20,7 @@
           component: RequestAccessDialog,
 
           componentProps: {
-            groupId: page.groupId,
+            groupId: page.knownGroupId,
           },
         })
       "
@@ -70,20 +70,21 @@ import type { Page } from 'src/features/canvas/page';
 import { cancelJoinRequest } from 'src/features/groups/api/join-requests/cancel';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { multiModePath } from 'src/shared/utils/misc';
-import { computed, inject } from 'vue';
+import { computed } from 'vue';
 
 import RequestAccessDialog from './RequestAccessDialog.vue';
 
-const page = inject<Page>('page')!;
+const page = injectStrict<Page>('page');
 
 const realtimeCtx = useRealtimeContext();
 
 const groupJoinRequestRejected = computed(() =>
   realtimeCtx.hget(
     'group-join-request',
-    `${page.groupId}:${authStore().userId}`,
+    `${page.knownGroupId}:${authStore().userId}`,
     'rejected',
   ),
 );
@@ -101,7 +102,7 @@ async function _cancelJoinRequest() {
     });
 
     await cancelJoinRequest({
-      groupId: page.groupId,
+      groupId: page.knownGroupId,
     });
   } catch (error: any) {
     handleError(error);

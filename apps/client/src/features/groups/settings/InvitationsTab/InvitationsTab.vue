@@ -131,15 +131,16 @@ import Checklist from 'src/shared/components/Checklist.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
-import { computed, inject, ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import GroupMemberDetailsDialog from '../GroupMemberDetailsDialog.vue';
 import InviteUserDialog from './InviteUserDialog.vue';
 
-const groupId = inject<string>('groupId')!;
+const groupId = injectStrict<string>('groupId');
 
-const realtimeCtx = inject<RealtimeContext>('realtimeCtx')!;
+const realtimeCtx = injectStrict<RealtimeContext>('realtimeCtx');
 
 const invitationsUserIds = computed(() =>
   Array.from(pagesStore().groups[groupId]?.userIds ?? []).filter(

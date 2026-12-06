@@ -47,7 +47,7 @@ export const createGroupNames = (
       }
 
       const [accessKeyring, groupEncryptedName] = await Promise.all([
-        deps.groupAccessKeyrings(groupId!).getAsync(),
+        deps.groupAccessKeyrings(groupId).getAsync(),
 
         services.realtime.globalCtx.hgetAsync(
           'group',
@@ -91,7 +91,7 @@ export const createGroupNames = (
         return;
       }
 
-      const accessKeyring = await deps.groupAccessKeyrings(groupId!).getAsync();
+      const accessKeyring = await deps.groupAccessKeyrings(groupId).getAsync();
 
       if (accessKeyring == null) {
         _setLogger.info(`${groupId}: No valid keyring found`);

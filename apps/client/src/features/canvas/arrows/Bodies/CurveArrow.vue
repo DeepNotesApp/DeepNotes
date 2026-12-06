@@ -25,9 +25,10 @@ export default {
 <script setup lang="ts">
 import { lerp, Vec2 } from '@stdlib/misc';
 import type { PageArrow } from 'src/features/canvas/arrows/arrow';
-import { inject, nextTick, ref, watchEffect } from 'vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
+import { nextTick, ref, watchEffect } from 'vue';
 
-const arrow = inject<PageArrow>('arrow')!;
+const arrow = injectStrict<PageArrow>('arrow');
 
 const bodyElem = ref<SVGPathElement>();
 

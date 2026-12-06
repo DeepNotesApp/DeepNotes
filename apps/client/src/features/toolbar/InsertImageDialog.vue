@@ -117,7 +117,11 @@ async function insertImage() {
     let imageBlob;
 
     if (fileType.value === 'local') {
-      imageBlob = localFile.value!;
+      if (localFile.value == null) {
+        return;
+      }
+
+      imageBlob = localFile.value;
     } else {
       const response = await fetch(imageURL.value);
 
@@ -134,10 +138,10 @@ async function insertImage() {
 
     const reader = new FileReader();
 
-    reader.addEventListener('loadend', (event) => {
+    reader.addEventListener('loadend', () => {
       page.value.editing.format((chain) =>
         chain.setImage({
-          src: event.target!.result as string,
+          src: reader.result as string,
         }),
       );
     });

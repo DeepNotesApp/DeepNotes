@@ -10,10 +10,10 @@
 import { $quasar } from 'src/core/helpers';
 import { makeGroupPublic } from 'src/features/groups/api/privacy/make-public';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
-import { inject } from 'vue';
 
-const groupId = inject<string>('groupId')!;
+const groupId = injectStrict<string>('groupId');
 
 async function makePublic() {
   try {

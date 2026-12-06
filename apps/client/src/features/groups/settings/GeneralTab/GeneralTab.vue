@@ -285,9 +285,10 @@ import type CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { isCtrlDown } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
-import { computed, inject } from 'vue';
+import { computed } from 'vue';
 
 import AllowJoinRequestsCheckbox from './AllowJoinRequestsCheckbox.vue';
 import DeleteGroupBtn from './DeleteGroupBtn.vue';
@@ -300,11 +301,11 @@ import RotateGroupKeys from './RotateGroupKeys.vue';
 
 const pages = usePages();
 
-const dialog = inject<Ref<InstanceType<typeof CustomDialog>>>('dialog')!;
+const dialog = injectStrict<Ref<InstanceType<typeof CustomDialog>>>('dialog');
 
-const groupId = inject<string>('groupId')!;
+const groupId = injectStrict<string>('groupId');
 
-const realtimeCtx = inject<RealtimeContext>('realtimeCtx')!;
+const realtimeCtx = injectStrict<RealtimeContext>('realtimeCtx');
 
 const distributorsPublicKeyring = computed(() => {
   const encryptedAccessKeyringBytes = realtimeCtx.hget(

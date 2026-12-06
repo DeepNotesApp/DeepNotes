@@ -1,9 +1,5 @@
 import { cipherContext } from '@deeplib/misc';
-import {
-  base64ToBytes,
-  base64ToBytesSafe,
-  bytesToBase64,
-} from '@stdlib/base64';
+import { base64ToBytes, bytesToBase64 } from '@stdlib/base64';
 import type { SymmetricKey } from '@stdlib/crypto';
 import {
   createKeyring,
@@ -19,6 +15,7 @@ import { redirectIfNecessary } from 'src/core/routing';
 import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { userSession } from 'src/core/user-session';
+import { required } from 'src/shared/utils/required';
 
 import { logout } from './logout';
 import { isSessionRejected } from './refresh-failure';
@@ -128,15 +125,15 @@ async function tryRefreshTokensUnlocked(): Promise<void> {
 
     moduleLogger.info('Reencrypting keys');
 
-    userSession.personalGroupId =
-      appStorages.current.getItem('personalGroupId')!;
+    const stored = (name: string) =>
+      required(appStorages.current.getItem(name), `the stored ${name}`);
 
-    const publicKeyring = createKeyring(
-      base64ToBytesSafe(appStorages.current.getItem('publicKeyring'))!,
-    );
+    userSession.personalGroupId = stored('personalGroupId');
+
+    const publicKeyring = createKeyring(base64ToBytes(stored('publicKeyring')));
 
     const privateKeyring = createPrivateKeyring(
-      base64ToBytes(appStorages.current.getItem('encryptedPrivateKeyring')!),
+      base64ToBytes(stored('encryptedPrivateKeyring')),
     ).unwrapSymmetric(oldSessionKey, {
       associatedData: cipherContext('SessionUserPrivateKeyring', {
         userId: authStore().userId,
@@ -146,7 +143,7 @@ async function tryRefreshTokensUnlocked(): Promise<void> {
     userSession.keyPair = wrapKeyPair(publicKeyring, privateKeyring);
 
     userSession.symmetricKeyring = createSymmetricKeyring(
-      base64ToBytes(appStorages.current.getItem('encryptedSymmetricKeyring')!),
+      base64ToBytes(stored('encryptedSymmetricKeyring')),
     ).unwrapSymmetric(oldSessionKey, {
       associatedData: cipherContext('SessionUserSymmetricKeyring', {
         userId: authStore().userId,
