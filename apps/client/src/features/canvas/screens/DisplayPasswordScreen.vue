@@ -53,7 +53,6 @@
 <script setup lang="ts">
 import { cipherContext } from '@deeplib/misc';
 import { DataLayer } from '@stdlib/crypto';
-import { mainLogger } from 'src/boot/logger.client';
 import { groupContentKeyrings } from 'src/core/computed/graph';
 import { groupNames } from 'src/core/computed/graph';
 import { computeGroupPasswordValues } from 'src/core/crypto';
@@ -62,6 +61,7 @@ import { pagesStore } from 'src/core/stores';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import PasswordField from 'src/shared/components/PasswordField.vue';
+import { mainLogger } from 'src/shared/utils/logger';
 import { GROUP_CONTENT_KEYRING } from 'src/stores/pages';
 import { ref } from 'vue';
 

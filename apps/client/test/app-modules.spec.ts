@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'fs';
 import path from 'path';
 import { describe, expect, it } from 'vitest';
 
-import { isPublicPath, needsAppModules } from '../src/core/app-modules';
+import { isPublicPath, needsAppModules } from '../src/boot/app-modules';
 
 describe('which pages skip the editor stack', () => {
   it('lets the public pages skip it', () => {

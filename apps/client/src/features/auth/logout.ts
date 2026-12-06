@@ -1,8 +1,8 @@
-import { mainLogger } from 'src/boot/logger.client';
 import { appStorages } from 'src/core/app-storages';
 import { clearCookie } from 'src/core/cookies';
 import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
+import { mainLogger } from 'src/shared/utils/logger';
 import { multiModePath } from 'src/shared/utils/misc';
 
 import { clearClientTokenExpirations } from './tokens';

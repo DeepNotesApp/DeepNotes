@@ -1,6 +1,6 @@
 import { useEventListener } from '@vueuse/core';
-import { mainLogger } from 'src/boot/logger.client';
 import { uiStore } from 'src/core/stores';
+import { mainLogger } from 'src/shared/utils/logger';
 
 export function useTableContextMenu() {
   useEventListener('contextmenu', (event) => {

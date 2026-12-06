@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@vueuse/core', () => ({ useEventListener: vi.fn() }));
-vi.mock('src/boot/logger.client', () => ({
+vi.mock('src/shared/utils/logger', () => ({
   mainLogger: { info: vi.fn(), sub: () => ({ info: vi.fn() }) },
 }));
 vi.mock('src/core/helpers', () => ({

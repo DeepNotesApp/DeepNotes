@@ -1,7 +1,7 @@
 import type { Fragment, Slice } from 'prosemirror-model';
 import { Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
-import { mainLogger } from 'src/boot/logger.client';
+import { mainLogger } from 'src/shared/utils/logger';
 
 export const ProsemirrorPasteHandlerPlugin = new Plugin({
   props: {

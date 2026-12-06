@@ -2,8 +2,8 @@ import type { DeepNotesNotification } from '@deeplib/misc';
 import { cipherContext } from '@deeplib/misc';
 import { wrapSymmetricKey } from '@stdlib/crypto';
 import { unpack } from 'msgpackr';
-import { mainLogger } from 'src/boot/logger.client';
 import type { Pages } from 'src/features/pages/pages';
+import { mainLogger } from 'src/shared/utils/logger';
 
 import type { NotificationInfo } from './notifications';
 import { getNotificationInfo } from './notifications';

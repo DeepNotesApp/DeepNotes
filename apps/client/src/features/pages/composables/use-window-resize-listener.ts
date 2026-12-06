@@ -1,5 +1,5 @@
-import { mainLogger } from 'src/boot/logger.client';
 import { uiStore } from 'src/core/stores';
+import { mainLogger } from 'src/shared/utils/logger';
 import { onBeforeUnmount, onMounted } from 'vue';
 export function useWindowResizeListener() {
   onMounted(() => {

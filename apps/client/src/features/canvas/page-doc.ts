@@ -1,5 +1,5 @@
 import syncedStore, { getYjsDoc, Y } from '@syncedstore/core';
-import { mainLogger } from 'src/boot/logger.client';
+import { mainLogger } from 'src/shared/utils/logger';
 
 import type { IAppCollabStore } from './collab/collab';
 

@@ -46,13 +46,13 @@
 </template>
 
 <script setup lang="ts">
-import { mainLogger } from 'src/boot/logger.client';
 import { route } from 'src/core/helpers';
 import { trpcClient } from 'src/core/trpc';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
+import { mainLogger } from 'src/shared/utils/logger';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { onMounted, ref } from 'vue';
 useMeta(() => ({

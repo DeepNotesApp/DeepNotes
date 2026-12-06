@@ -19,7 +19,6 @@
 
 <script setup lang="ts">
 import { DataLayer } from '@stdlib/crypto';
-import { mainLogger } from 'src/boot/logger.client';
 import { groupContentKeyrings } from 'src/core/computed/graph';
 import { pageGroupIds } from 'src/core/computed/graph';
 import { pageKeyrings } from 'src/core/computed/graph';
@@ -27,6 +26,7 @@ import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import type { Page } from 'src/features/canvas/page';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
+import { mainLogger } from 'src/shared/utils/logger';
 import { provide, watchEffect } from 'vue';
 
 import DisplayScreens from './screens/DisplayScreens.vue';

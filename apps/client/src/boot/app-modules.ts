@@ -50,13 +50,13 @@ export function isLoggedInHint(): boolean {
 let loading: Promise<unknown> | undefined;
 
 export function loadAppModules(): Promise<unknown> {
-  // Order matters: tiptap.client reads what syncedstore/prosemirror patch
+  // Order matters: the tiptap module reads what syncedstore/prosemirror patch
   loading ??= Promise.all([
     initAppRuntime(),
     readySodium(),
-    import('src/boot/syncedstore.client'),
-    import('src/boot/prosemirror.client'),
-    import('src/boot/tiptap.client'),
+    import('src/features/text-editor/syncedstore'),
+    import('src/features/text-editor/prosemirror-fix'),
+    import('src/features/text-editor/tiptap'),
   ]).then(() => {
     // Nothing sends realtime commands before this: a command sent while the
     // client was never connected would be dropped

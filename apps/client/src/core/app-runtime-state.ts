@@ -1,7 +1,6 @@
 import type { RealtimeClient } from 'src/core/realtime/client';
 import type { Pages } from 'src/features/pages/pages';
-
-import type { tiptap } from '../boot/tiptap.client';
+import type { tiptap } from 'src/features/text-editor/tiptap';
 
 /**
  * The long-lived objects of the running app. They are created at startup (see

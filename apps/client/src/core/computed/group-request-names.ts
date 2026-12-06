@@ -1,8 +1,8 @@
 import { cipherContext } from '@deeplib/misc';
 import { bytesToText, splitStr } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
-import { mainLogger } from 'src/boot/logger.client';
 import type { ClientServices } from 'src/core/services';
+import { mainLogger } from 'src/shared/utils/logger';
 
 import type { createGroupPrivateKeyrings } from './group-private-keyrings';
 

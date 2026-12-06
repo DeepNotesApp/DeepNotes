@@ -1,9 +1,9 @@
-import type { tiptap } from 'src/boot/tiptap.client';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import type { ClientServices } from 'src/core/services';
 import type { PageCollab } from 'src/features/canvas/collab/collab';
 import type { PageWebsocket } from 'src/features/canvas/collab/websocket';
 import type { CanvasDom } from 'src/features/canvas/dom';
+import type { tiptap } from 'src/features/text-editor/tiptap';
 
 /**
  * What the page and note code needs from the app around it. `Pages` receives

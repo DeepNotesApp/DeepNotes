@@ -9,13 +9,13 @@ import {
   wrapSymmetricKey,
 } from '@stdlib/crypto';
 import { required } from '@stdlib/misc';
-import { mainLogger } from 'src/boot/logger.client';
 import { appStorages } from 'src/core/app-storages';
 import { route, router } from 'src/core/helpers';
 import { redirectIfNecessary } from 'src/core/routing';
 import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { userSession } from 'src/core/user-session';
+import { mainLogger } from 'src/shared/utils/logger';
 
 import { logout } from './logout';
 import { isSessionRejected } from './refresh-failure';

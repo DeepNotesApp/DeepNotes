@@ -11,8 +11,8 @@ import * as decoding from 'lib0/decoding';
 import * as encoding from 'lib0/encoding';
 import { once, throttle } from 'lodash';
 import { pack, unpack } from 'msgpackr';
-import { mainLogger } from 'src/boot/logger.client';
 import { appRuntime } from 'src/core/app-runtime-state';
+import { mainLogger } from 'src/shared/utils/logger';
 import { reactive } from 'vue';
 
 import { RealtimeContext } from './context';

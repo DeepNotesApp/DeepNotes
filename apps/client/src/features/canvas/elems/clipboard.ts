@@ -2,8 +2,8 @@ import { Vec2 } from '@stdlib/misc';
 import { getClipboardText, setClipboardText } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { every } from 'lodash';
-import { mainLogger } from 'src/boot/logger.client';
 import type { PagesEnv } from 'src/features/pages/pages-env';
+import { mainLogger } from 'src/shared/utils/logger';
 import { nextTick } from 'vue';
 
 import type { Page } from '../page';

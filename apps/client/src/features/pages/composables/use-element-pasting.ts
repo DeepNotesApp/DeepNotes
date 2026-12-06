@@ -1,7 +1,7 @@
 import { isDetachedDOM } from '@stdlib/misc';
 import { useEventListener } from '@vueuse/core';
-import { mainLogger } from 'src/boot/logger.client';
 import type { Pages } from 'src/features/pages/pages';
+import { mainLogger } from 'src/shared/utils/logger';
 
 export function useElementPasting(pages: Pages) {
   useEventListener(

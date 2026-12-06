@@ -1,7 +1,7 @@
 import { once } from 'lodash';
-import { mainLogger } from 'src/boot/logger.client';
 import type { PagesEnv } from 'src/features/pages/pages-env';
 import { afterRender } from 'src/shared/utils/after-render';
+import { mainLogger } from 'src/shared/utils/logger';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
 import { z } from 'zod';

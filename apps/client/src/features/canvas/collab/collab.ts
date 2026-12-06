@@ -1,8 +1,8 @@
 import type { Y } from '@syncedstore/core';
 import { getYjsDoc } from '@syncedstore/core';
-import { mainLogger } from 'src/boot/logger.client';
 import type { PageWebsocket } from 'src/features/canvas/collab/websocket';
 import type { PagesEnv } from 'src/features/pages/pages-env';
+import { mainLogger } from 'src/shared/utils/logger';
 
 import type { IArrowCollabOutput } from '../arrows/arrow-collab';
 import type { INoteCollabComplete } from '../notes/note-collab';

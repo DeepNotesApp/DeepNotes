@@ -18,13 +18,13 @@
 
 <script setup lang="ts">
 import { Y } from '@syncedstore/core';
-import { mainLogger } from 'src/boot/logger.client';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { roundTimeToMinutes } from 'src/features/canvas/notes/date';
 import type { NoteTextSection, PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import TextEditor from 'src/features/text-editor/TextEditor.vue';
 import { injectStrict } from 'src/shared/utils/inject-strict';
+import { mainLogger } from 'src/shared/utils/logger';
 import { useResizeObserver } from 'src/shared/utils/misc';
 import type { ComponentPublicInstance } from 'vue';
 import { computed, nextTick, ref } from 'vue';
