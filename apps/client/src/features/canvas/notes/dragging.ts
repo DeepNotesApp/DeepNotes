@@ -62,8 +62,9 @@ export class NoteDragging {
 
   private react: UnwrapRef<IDraggingReact>;
 
-  initialRegionId?: string;
-  finalRegionId?: string;
+  /** Where the notes came from, and where they will end up. */
+  private initialRegionId?: string;
+  private finalRegionId?: string;
 
   initialPointerPos: Vec2 = new Vec2();
   originalNotePositions: Record<string, Vec2> = {};
@@ -295,24 +296,67 @@ export class NoteDragging {
 
   private _dragFinish = () => {
     if (this.react.active && this.finalRegionId !== this.initialRegionId) {
-      const date = roundTimeToMinutes(Date.now());
-
-      this.page.collab.doc.transact(() => {
-        for (const selectedNote of this.page.selection.notes) {
-          // A collaborator may have deleted the note during the drag
-          const stored = this.page.collab.store.notes[selectedNote.id];
-
-          if (stored != null && stored.movedAt !== date) {
-            stored.movedAt = date;
-          }
-        }
-      });
+      this._stampMoved();
     }
 
     this.react.active = false;
 
     this.react.noteIds = {};
   };
+
+  /** Records, on the selected notes, when they changed region. */
+  private _stampMoved() {
+    const date = roundTimeToMinutes(Date.now());
+
+    this.page.collab.doc.transact(() => {
+      for (const selectedNote of this.page.selection.notes) {
+        // A collaborator may have deleted the note during the drag
+        const stored = this.page.collab.store.notes[selectedNote.id];
+
+        if (stored != null && stored.movedAt !== date) {
+          stored.movedAt = date;
+        }
+      }
+    });
+  }
+
+  /**
+   * Ends the drag by putting the dragged notes into a note that holds others
+   * (at `dropIndex`, or last), keeping where they are on screen.
+   */
+  async drop(parentNote: PageNote, dropIndex?: number) {
+    this.finalRegionId = parentNote.id;
+
+    this.page.collab.doc.transact(() => {
+      const containerWorldPos = parentNote.getContainerWorldRect()?.topLeft;
+
+      if (containerWorldPos == null) {
+        return;
+      }
+
+      for (const selectedNote of this.page.selection.notes) {
+        const newPos = new Vec2(selectedNote.react.collab.pos).sub(
+          containerWorldPos,
+        );
+
+        selectedNote.react.collab.pos.x = newPos.x;
+        selectedNote.react.collab.pos.y = newPos.y;
+      }
+    });
+
+    dropIndex ??= parentNote.react.notes.length;
+
+    this.page.selection.moveToRegion(
+      parentNote,
+      parentNote.react.notes[dropIndex - 1]?.id,
+    );
+
+    this.cancel();
+
+    await nextTick();
+
+    this.page.selection.notes.at(-1)?.scrollIntoView();
+  }
 
   cancel = () => {
     this._cancelPointerEvents?.();

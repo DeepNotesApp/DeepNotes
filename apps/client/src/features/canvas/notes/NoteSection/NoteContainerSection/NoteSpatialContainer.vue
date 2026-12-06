@@ -96,7 +96,7 @@ function onLeftPointerDown(event: PointerEvent) {
 }
 async function onLeftPointerUp(event: PointerEvent) {
   if (page.dragging.active) {
-    await page.dropping.perform(note);
+    await page.dragging.drop(note);
   }
 
   if (page.arrowCreation.active && isCtrlDown(event)) {

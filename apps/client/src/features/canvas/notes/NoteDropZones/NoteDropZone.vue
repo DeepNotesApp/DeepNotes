@@ -57,7 +57,7 @@ async function onLeftPointerUp() {
     return;
   }
 
-  await page.dropping.perform(props.parentNote, targetIndex.value);
+  await page.dragging.drop(props.parentNote, targetIndex.value);
 }
 </script>
 

@@ -123,7 +123,6 @@ const layers: Record<string, string[]> = {
     'findAndReplace',
     'creation',
     'dragging',
-    'dropping',
     'cloning',
     'resizing',
     'aligning',
@@ -142,6 +141,12 @@ describe('the layers of the page', () => {
   it('place every part', () => {
     expect([...parts.keys()].filter((p) => !rank.has(p)).sort()).toEqual([]);
     expect([...rank.keys()].filter((p) => !parts.has(p)).sort()).toEqual([]);
+  });
+
+  it('are built in the page from the bottom up', () => {
+    const order = [...parts.keys()].map((p) => rank.get(p)!);
+
+    expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
   it('depend only downwards', () => {

@@ -26,7 +26,6 @@ import { NoteAligning } from './notes/aligning';
 import { NoteCloning } from './notes/cloning';
 import { NoteCreation } from './notes/creation';
 import { NoteDragging } from './notes/dragging';
-import { NoteDropping } from './notes/dropping';
 import { PageNote } from './notes/note';
 import { PageNotes } from './notes/notes';
 import { NoteResizing } from './notes/resizing';
@@ -117,7 +116,6 @@ export class Page {
   readonly notes: PageNotes;
   readonly creation: NoteCreation;
   readonly dragging: NoteDragging;
-  readonly dropping: NoteDropping;
   readonly cloning: NoteCloning;
   readonly resizing: NoteResizing;
   readonly aligning: NoteAligning;
@@ -177,32 +175,24 @@ export class Page {
       loading: true,
     });
 
+    // Built from the bottom up (see `layers` in `test/page-architecture.spec.ts`)
+
+    // The document
+
     this.collab = new PageCollab({ page: this, env: this.env });
-    this.root = new PageRoot({ page: this, env: this.env });
-    this.undoRedo = new PageUndoRedo({ page: this });
+
+    // Space
 
     this.pos = new PagePos({ page: this, env: this.env });
     this.rects = new PageRects({ page: this, env: this.env });
     this.sizes = new PageSizes({ page: this });
-
     this.camera = new PageCamera({ page: this });
-    this.panning = new PagePanning({ page: this });
-    this.zooming = new PageZooming({ page: this });
-    this.pinching = new PagePinching({ page: this });
 
-    this.selection = new PageSelection({ page: this });
-    this.activeElem = new PageActiveElem({ page: this });
-    this.activeRegion = new PageActiveRegion({ page: this });
-    this.clickSelection = new PageClickSelection({ page: this, env: this.env });
-    this.boxSelection = new PageBoxSelection({ page: this, env: this.env });
+    // Entities
 
+    this.root = new PageRoot({ page: this, env: this.env });
     this.regions = new PageRegions({ page: this, root: this.root });
-
     this.elems = new PageElems({ page: this });
-    this.deleting = new PageDeleting({ page: this });
-    this.clipboard = new PageClipboard({ page: this, env: this.env });
-    this.editing = new PageEditing({ page: this, env: this.env });
-    this.findAndReplace = new PageFindAndReplace({ page: this });
 
     this.notes = new PageNotes({
       page: this,
@@ -210,19 +200,40 @@ export class Page {
         new PageNote({ page: this, env: this.env, ...args }),
       onReinserted: (note) => this.selection.remove(note),
     });
-    this.creation = new NoteCreation({ page: this });
-    this.dragging = new NoteDragging({ page: this });
-    this.dropping = new NoteDropping({ page: this });
-    this.cloning = new NoteCloning({ page: this });
-    this.resizing = new NoteResizing({ page: this, env: this.env });
-    this.aligning = new NoteAligning({ page: this });
-
     this.arrows = new PageArrows({
       page: this,
       createArrow: (args) =>
         new PageArrow({ page: this, env: this.env, ...args }),
     });
+
+    // Editor state
+
+    this.selection = new PageSelection({ page: this });
+    this.activeElem = new PageActiveElem({ page: this });
+    this.activeRegion = new PageActiveRegion({ page: this });
+    this.editing = new PageEditing({ page: this, env: this.env });
+    this.undoRedo = new PageUndoRedo({ page: this });
+
+    // Controllers
+
     this.serialization = new Serialization({ page: this, env: this.env });
+
+    this.panning = new PagePanning({ page: this });
+    this.zooming = new PageZooming({ page: this });
+    this.pinching = new PagePinching({ page: this });
+
+    this.clickSelection = new PageClickSelection({ page: this, env: this.env });
+    this.boxSelection = new PageBoxSelection({ page: this, env: this.env });
+
+    this.deleting = new PageDeleting({ page: this });
+    this.clipboard = new PageClipboard({ page: this, env: this.env });
+    this.findAndReplace = new PageFindAndReplace({ page: this });
+
+    this.creation = new NoteCreation({ page: this });
+    this.dragging = new NoteDragging({ page: this });
+    this.cloning = new NoteCloning({ page: this });
+    this.resizing = new NoteResizing({ page: this, env: this.env });
+    this.aligning = new NoteAligning({ page: this });
 
     this.arrowGrabbing = new ArrowGrabbing({ page: this, env: this.env });
     this.arrowCreation = new PageArrowCreation({

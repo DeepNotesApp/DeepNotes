@@ -44,7 +44,7 @@ function setup(
 
   const container = { spatial: true };
   const oldRegion = {
-    id: 'region-1',
+    id: options.regionType === 'note' ? 'region-1' : 'page-1',
     type: options.regionType ?? 'page',
     react: { collab: { container } },
     getContainerWorldRect: () => ({ topLeft: new Vec2(100, 50) }),
@@ -84,6 +84,15 @@ function setup(
   return { page, dragging: new NoteDragging({ page }), store, listened };
 }
 
+/** A note that holds `children`, its container's top left at (100, 50). */
+function noteHolder(children: { id: string }[]) {
+  return {
+    id: 'holder',
+    getContainerWorldRect: () => ({ topLeft: new Vec2(100, 50) }),
+    react: { notes: children },
+  } as unknown as PageNote;
+}
+
 function note(id: string, x: number, y: number, movable = true) {
   return {
     id,
@@ -93,6 +102,7 @@ function note(id: string, x: number, y: number, movable = true) {
       loaded: true,
     },
     getWorldRect: () => undefined,
+    scrollIntoView: vi.fn(),
   } as unknown as PageNote;
 }
 
@@ -209,20 +219,47 @@ describe('note dragging', () => {
     same.store.notes.a = {};
     same.dragging.start({ note: a, event: event(0, 0) });
     await pointer.options.dragStart();
-    same.dragging.finalRegionId = same.dragging.initialRegionId;
     pointer.options.dragEnd();
 
     expect(same.store.notes.a.movedAt).toBeUndefined();
 
     const moved = setup({ selected: [a] });
+    const parent = noteHolder([]);
 
     moved.store.notes.a = {};
     moved.dragging.start({ note: a, event: event(0, 0) });
     await pointer.options.dragStart();
-    moved.dragging.finalRegionId = 'other-region';
-    pointer.options.dragEnd();
+    await moved.dragging.drop(parent);
 
     expect(moved.store.notes.a.movedAt).toEqual(expect.any(Number));
+  });
+
+  it('dropping into a note keeps the notes where they are on screen and puts them in it', async () => {
+    const a = note('a', 150, 70);
+    const { dragging, page } = setup({ selected: [a] });
+    const existing = [{ id: 'x' }, { id: 'y' }];
+    const parent = noteHolder(existing);
+
+    dragging.start({ note: a, event: event(0, 0) });
+    await pointer.options.dragStart();
+    await dragging.drop(parent, 1);
+
+    expect(a.react.collab.pos).toEqual({ x: 50, y: 20 });
+    expect(page.selection.moveToRegion).toHaveBeenCalledWith(parent, 'x');
+    expect(dragging.active).toBe(false);
+    expect(a.scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  it('dropping with no index puts the notes last', async () => {
+    const a = note('a', 0, 0);
+    const { dragging, page } = setup({ selected: [a] });
+    const parent = noteHolder([{ id: 'x' }, { id: 'y' }]);
+
+    dragging.start({ note: a, event: event(0, 0) });
+    await pointer.options.dragStart();
+    await dragging.drop(parent);
+
+    expect(page.selection.moveToRegion).toHaveBeenCalledWith(parent, 'y');
   });
 
   it('ends the drag even if a collaborator deleted the note meanwhile', async () => {
