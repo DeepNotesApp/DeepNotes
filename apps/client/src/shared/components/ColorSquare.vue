@@ -16,8 +16,8 @@
 </template>
 
 <script setup lang="ts">
-import type { ColorName } from 'src/features/canvas/colors';
-import { colorMap } from 'src/features/canvas/colors';
+import type { ColorName } from 'src/shared/utils/colors';
+import { colorMap } from 'src/shared/utils/colors';
 
 defineEmits(['select']);
 

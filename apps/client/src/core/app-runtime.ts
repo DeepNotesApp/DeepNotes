@@ -4,11 +4,15 @@
 import { appRuntime } from 'src/core/app-runtime-state';
 import { $quasar, route } from 'src/core/helpers';
 import { clientServices } from 'src/core/services';
-import { authStore } from 'src/core/stores';
+import { authStore, pagesStore } from 'src/core/stores';
+import { userSession } from 'src/core/user-session';
 import { browserDom } from 'src/features/canvas/dom';
 
 export async function initAppRuntime() {
   const { RealtimeClient } = await import('src/core/realtime/client');
+  const { receiveNotification } = await import(
+    'src/features/notifications/receive'
+  );
   const { Pages } = await import('src/features/pages/pages');
   const { PageWebsocket } = await import(
     'src/features/canvas/collab/websocket'
@@ -19,7 +23,16 @@ export async function initAppRuntime() {
   );
 
   // Same instances however many times this runs
-  appRuntime.realtime ??= new (RealtimeClient())();
+  appRuntime.realtime ??= new (RealtimeClient())((notification) =>
+    receiveNotification(notification, {
+      decryptKey: (sealed) => userSession.keyPair.decrypt(sealed),
+      addToList: (item) => pagesStore().notifications.items.unshift(item),
+      addGroupUser: (groupId, userId) =>
+        pagesStore().groups[groupId]?.userIds.add(userId),
+      pages: () => appRuntime.pages,
+      show: (info) => $quasar().notify(info),
+    }),
+  );
   appRuntime.pages ??= new Pages({
     env: {
       services: clientServices(),

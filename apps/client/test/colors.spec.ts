@@ -4,7 +4,7 @@ import {
   colorNames,
   colorNameToColorHex,
   toColorName,
-} from 'src/features/canvas/colors';
+} from 'src/shared/utils/colors';
 import { describe, expect, it } from 'vitest';
 
 describe('colors', () => {

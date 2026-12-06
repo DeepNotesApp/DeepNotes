@@ -2,8 +2,8 @@ import { isNanoID, sleep } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { mainLogger } from 'src/boot/logger.client';
 import type { RealtimeContext } from 'src/core/realtime/context';
+import { scrollIntoView } from 'src/features/canvas/camera/scroll-into-view';
 import type { PagesEnv } from 'src/features/pages/pages-env';
-import { scrollIntoView } from 'src/shared/utils/scroll-into-view';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive, toRaw } from 'vue';
 

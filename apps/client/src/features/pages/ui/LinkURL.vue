@@ -18,12 +18,12 @@
 
 <script setup lang="ts">
 import { useRealtimeContext } from 'src/core/realtime/context';
-import PageItemContent from 'src/features/pages/ui/PageItemContent.vue';
 import { usePages } from 'src/features/pages/use-pages';
+import type { ComboboxProps } from 'src/shared/components/Combobox.vue';
 import Combobox from 'src/shared/components/Combobox.vue';
 import { computed } from 'vue';
 
-import type { ComboboxProps } from './Combobox.vue';
+import PageItemContent from './PageItemContent.vue';
 
 const pages = usePages();
 

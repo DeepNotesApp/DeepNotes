@@ -1,7 +1,7 @@
 import type { Rect } from '@stdlib/misc';
 import type { Editor, Range } from '@tiptap/vue-3';
+import { scrollIntoView } from 'src/features/canvas/camera/scroll-into-view';
 import { findResultsOf } from 'src/features/text-editor/find-results';
-import { scrollIntoView } from 'src/shared/utils/scroll-into-view';
 import type { UnwrapNestedRefs } from 'vue';
 import { reactive } from 'vue';
 

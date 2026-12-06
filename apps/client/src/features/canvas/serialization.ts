@@ -5,7 +5,6 @@ import {
   yXmlFragmentToProsemirrorJSON,
 } from 'y-prosemirror';
 
-import { makeSlim } from '../pages/slim';
 import type { PageArrow } from './arrows/arrow';
 import type { IArrowCollabInput } from './arrows/arrow-collab';
 import { IArrowCollabDefault } from './arrows/arrow-collab';
@@ -36,6 +35,7 @@ import {
   ISerialObject,
   validateSerialObject,
 } from './serial-format';
+import { makeSlim } from './slim';
 
 export interface SerializationAux {
   serialObj: ISerialObjectOutput;

@@ -1,12 +1,10 @@
 import type { dataHashes, DataPrefix } from '@deeplib/data';
 import type { DeepNotesNotification } from '@deeplib/misc';
 import {
-  cipherContext,
   RealtimeClientMessageType,
   RealtimeCommandType,
   RealtimeServerMessageType,
 } from '@deeplib/misc';
-import { wrapSymmetricKey } from '@stdlib/crypto';
 import { getFullKey } from '@stdlib/misc';
 import { ClientSocket, Resolvable, splitStr } from '@stdlib/misc';
 import * as decoding from 'lib0/decoding';
@@ -15,10 +13,6 @@ import { once, throttle } from 'lodash';
 import { pack, unpack } from 'msgpackr';
 import { mainLogger } from 'src/boot/logger.client';
 import { appRuntime } from 'src/core/app-runtime-state';
-import { $quasar } from 'src/core/helpers';
-import { pagesStore } from 'src/core/stores';
-import { userSession } from 'src/core/user-session';
-import { getNotificationInfo } from 'src/features/notifications/notifications';
 import { reactive } from 'vue';
 
 import { RealtimeContext } from './context';
@@ -54,7 +48,11 @@ export const RealtimeClient = once(
 
       private _isFirstConnection = true;
 
-      constructor() {
+      constructor(
+        private readonly _onUserNotification: (
+          notification: DeepNotesNotification,
+        ) => Promise<void>,
+      ) {
         super(process.env.REALTIME_SERVER_URL);
       }
 
@@ -429,54 +427,12 @@ export const RealtimeClient = once(
             .info(`${fullKey}: %o`, value);
         }
       }
-      private async _handleUserNotification(decoder: decoding.Decoder) {
-        const notifObj: DeepNotesNotification = unpack(
+      private _handleUserNotification(decoder: decoding.Decoder) {
+        const notification: DeepNotesNotification = unpack(
           decoding.readVarUint8Array(decoder),
         );
 
-        pagesStore().notifications.items.unshift(notifObj);
-
-        const symmetricKey = wrapSymmetricKey(
-          userSession.keyPair.decrypt(notifObj.encryptedSymmetricKey),
-        );
-
-        const notifContent = unpack(
-          symmetricKey.decrypt(notifObj.encryptedContent, {
-            padding: true,
-            associatedData: cipherContext('UserNotificationContent'),
-          }),
-        );
-
-        this._logger
-          .sub('_handleUserNotification')
-          .info('notifObj: %o', notifObj);
-        this._logger
-          .sub('_handleUserNotification')
-          .info('content: %o', notifContent);
-
-        if (notifContent.agentId != null) {
-          pagesStore().groups[notifContent.groupId]?.userIds.add(
-            notifContent.agentId,
-          );
-        }
-
-        if (notifContent.patientId != null) {
-          pagesStore().groups[notifContent.groupId]?.userIds.add(
-            notifContent.patientId,
-          );
-        }
-
-        const notifInfo = await getNotificationInfo(
-          notifObj,
-          notifContent,
-          appRuntime.pages,
-        );
-
-        $quasar().notify({
-          ...notifInfo,
-
-          actions: notifInfo.actions,
-        });
+        return this._onUserNotification(notification);
       }
 
       isSynced<

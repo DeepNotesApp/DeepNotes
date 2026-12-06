@@ -26,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-import { colorNames } from 'src/features/canvas/colors';
+import { colorNames } from 'src/shared/utils/colors';
 
 import ColorSquare from './ColorSquare.vue';
 

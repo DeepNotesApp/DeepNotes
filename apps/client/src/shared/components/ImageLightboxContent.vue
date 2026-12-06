@@ -102,7 +102,7 @@
 // pinched, dragged, wheel-zoomed, or driven from the buttons and the keyboard
 // (a pinch is not something everyone can do, so every gesture has a plain
 // control). The gesture code is Pointer Events by hand: two pointers are a
-// pinch, one is a drag. The geometry is in code/zoom/zoom-math.ts.
+// pinch, one is a drag. The geometry is in zoom-math.ts.
 import { Maximize, X, ZoomIn, ZoomOut } from '@lucide/vue';
 import {
   centeredView,
@@ -117,7 +117,7 @@ import {
   type View,
   wheelFactor,
   zoomAt,
-} from 'src/features/canvas/zoom/zoom-math';
+} from 'src/shared/utils/zoom-math';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 const props = defineProps<{

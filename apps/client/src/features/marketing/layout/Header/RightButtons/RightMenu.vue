@@ -135,8 +135,8 @@ import { BREAKPOINT_LG_MIN, BREAKPOINT_MD_MIN } from '@stdlib/misc';
 import { selfUserEmail } from 'src/core/self-user-name';
 import { uiStore } from 'src/core/stores';
 import { logout } from 'src/features/auth/logout';
+import { openFeedbackDialog } from 'src/features/feedback/open-feedback-dialog';
 import Gap from 'src/shared/components/Gap.vue';
 import ThemeSegments from 'src/shared/components/ThemeSegments.vue';
 import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
-import { openFeedbackDialog } from 'src/shared/utils/open-feedback-dialog';
 </script>

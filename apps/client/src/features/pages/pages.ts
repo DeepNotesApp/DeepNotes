@@ -6,9 +6,9 @@ import { router } from 'src/core/helpers';
 import { pagesStore } from 'src/core/stores';
 import { authStore, tutorialStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
+import { scrollIntoView } from 'src/features/canvas/camera/scroll-into-view';
 import { bumpPage } from 'src/features/pages/api/bump';
 import { multiModePath } from 'src/shared/utils/misc';
-import { scrollIntoView } from 'src/shared/utils/scroll-into-view';
 import type { ComputedRef, ShallowRef, UnwrapNestedRefs } from 'vue';
 import { computed, nextTick, reactive, shallowRef } from 'vue';
 

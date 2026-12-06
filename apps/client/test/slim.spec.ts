@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { reactive } from 'vue';
 
-import { makeSlim, wrapSlim } from '../src/features/pages/slim';
+import { makeSlim, wrapSlim } from '../src/features/canvas/slim';
 
 const defaults = {
   x: 1,

@@ -17,7 +17,7 @@ import {
   IArrowCollabDefault,
 } from '../../src/features/canvas/arrows/arrow-collab';
 import { INoteCollabDefault } from '../../src/features/canvas/notes/note-collab';
-import { makeSlim, wrapSlim } from '../../src/features/pages/slim';
+import { makeSlim, wrapSlim } from '../../src/features/canvas/slim';
 import { prosemirrorJSONToYXmlFragment } from 'y-prosemirror';
 
 const schema = getSchema([StarterKit]);
