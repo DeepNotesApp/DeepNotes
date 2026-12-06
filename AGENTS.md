@@ -9,7 +9,7 @@
 - Before merging code changes, run `bash scripts/test-integration.sh`.
 - After changing dependencies, verify from nothing: `pnpm run clean`, delete every `node_modules`, `pnpm install --frozen-lockfile`, then build, lint, type-check and `pnpm --filter @deepnotes/client run build:static`. Leftovers hide a missing package, and `tsc --build` skips what looks up to date.
 - Browser E2E tests (`e2e/run.sh`) run in CI only, never locally (CI is free and spares local resources): to test a change, push its branch (not `dev` or `main`) and open a draft PR (CI runs only on pushes to `dev`/`main` and on PRs), then check the CI result there.
-- CI cancels only an older run of the same branch or PR (concurrency group per ref): pushing another branch never disturbs a run in progress, so don't hold pushes back for it.
+- CI cancels only an older run of the same branch or PR (concurrency group per ref): pushing another branch never disturbs a run in progress, so don't hold pushes back for it. Never leave a commit unpushed (or wait for CI) because a push to the same branch would cancel its run: put the new work on its own branch from `dev` (cherry-pick it), push that and open its own draft PR.
 - Once the required local tests pass, merge into `dev` and delete the branch without asking: that is the standing workflow. Ask only about pushing `dev` or `main`, or what these rules do not cover.
 - Pushing `main` deploys production: never push unless asked.
 - Docker disk: a full C: once hung WSL. `e2e/run.sh` checks free space and prunes after itself; never bypass it, never loop rebuilds, and check `docker system df` after heavy Docker work.
