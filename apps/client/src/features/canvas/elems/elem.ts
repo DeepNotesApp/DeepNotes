@@ -34,12 +34,32 @@ export interface IElemReact {
   index: number;
 }
 
+/** What a note or an arrow needs from the page: its coupling, in one line. */
+export type ElemPage = Pick<
+  Page,
+  | 'activeElem'
+  | 'arrowCreation'
+  | 'arrows'
+  | 'clickSelection'
+  | 'collab'
+  | 'dragging'
+  | 'editing'
+  | 'id'
+  | 'notes'
+  | 'pos'
+  | 'readOnly'
+  | 'rects'
+  | 'regions'
+  | 'resizing'
+  | 'selection'
+>;
+
 /**
  * What a note and an arrow share. Each subclass says where its data lives
  * (`_readCollab`), so this class knows neither of them.
  */
 export abstract class PageElem {
-  readonly page: Page;
+  readonly page: ElemPage;
 
   /** What it needs from the app around the page. */
   readonly env: ElemEnv;
@@ -55,7 +75,7 @@ export abstract class PageElem {
   protected abstract _readCollab(): IElemCollab | undefined;
 
   constructor(input: {
-    page: Page;
+    page: ElemPage;
     env: ElemEnv;
     id: string;
     index: number;
