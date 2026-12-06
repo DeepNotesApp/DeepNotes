@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import type {
   rotateKeysProcedureStep1,
   rotateKeysProcedureStep2,
@@ -11,6 +12,7 @@ import {
 import { objEntries, objFromEntries } from '@stdlib/misc';
 import sodium from 'libsodium-wrappers-sumo';
 import { computeGroupPasswordValues } from 'src/core/crypto';
+import { rewrapPageKeyring } from 'src/core/page-crypto';
 import { clientServices } from 'src/core/services';
 import { asyncDialog } from 'src/shared/utils/misc';
 import { createWebsocketRequest } from 'src/shared/utils/websocket-requests';
@@ -77,19 +79,17 @@ export async function processGroupKeyRotationValues(
   const oldGroupPrivateKeyring = createPrivateKeyring(
     input.groupEncryptedPrivateKeyring,
   ).unwrapSymmetric(oldGroupInternalKeyring, {
-    associatedData: {
-      context: 'GroupPrivateKeyring',
+    associatedData: cipherContext('GroupPrivateKeyring', {
       groupId: input.groupId,
-    },
+    }),
   });
 
   let oldGroupContentKeyring = createSymmetricKeyring(
     input.groupEncryptedContentKeyring,
   ).unwrapSymmetric(oldGroupAccessKeyring, {
-    associatedData: {
-      context: 'GroupContentKeyring',
+    associatedData: cipherContext('GroupContentKeyring', {
       groupId: input.groupId,
-    },
+    }),
   });
 
   let groupPasswordValues: Awaited<
@@ -125,10 +125,10 @@ export async function processGroupKeyRotationValues(
       oldGroupContentKeyring = oldGroupContentKeyring.unwrapSymmetric(
         groupPasswordValues.passwordKey,
         {
-          associatedData: {
-            context: 'GroupContentKeyringPasswordProtection',
-            groupId: input.groupId,
-          },
+          associatedData: cipherContext(
+            'GroupContentKeyringPasswordProtection',
+            { groupId: input.groupId },
+          ),
         },
       );
     } catch (error) {
@@ -160,41 +160,37 @@ export async function processGroupKeyRotationValues(
         : newGroupAccessKeyring.encrypt(
             oldGroupAccessKeyring.decrypt(input.groupEncryptedName, {
               padding: true,
-              associatedData: {
-                context: 'GroupName',
+              associatedData: cipherContext('GroupName', {
                 groupId: input.groupId,
-              },
+              }),
             }),
             {
               padding: true,
-              associatedData: {
-                context: 'GroupName',
+              associatedData: cipherContext('GroupName', {
                 groupId: input.groupId,
-              },
+              }),
             },
           ),
     groupEncryptedContentKeyring: (passwordProtected
       ? newGroupContentKeyring.wrapSymmetric(groupPasswordValues!.passwordKey, {
-          associatedData: {
-            context: 'GroupContentKeyringPasswordProtection',
-            groupId: input.groupId,
-          },
+          associatedData: cipherContext(
+            'GroupContentKeyringPasswordProtection',
+            { groupId: input.groupId },
+          ),
         })
       : newGroupContentKeyring
     ).wrapSymmetric(newGroupAccessKeyring, {
-      associatedData: {
-        context: 'GroupContentKeyring',
+      associatedData: cipherContext('GroupContentKeyring', {
         groupId: input.groupId,
-      },
+      }),
     }).wrappedValue,
     groupPublicKeyring: newGroupPublicKeyring.wrappedValue,
     groupEncryptedPrivateKeyring: newGroupPrivateKeyring.wrapSymmetric(
       newGroupInternalKeyring,
       {
-        associatedData: {
-          context: 'GroupPrivateKeyring',
+        associatedData: cipherContext('GroupPrivateKeyring', {
           groupId: input.groupId,
-        },
+        }),
       },
     ).wrappedValue,
 
@@ -280,21 +276,14 @@ export async function processGroupKeyRotationValues(
       objEntries(input.groupPages).map(([pageId, groupPage]) => [
         pageId,
         {
-          encryptedSymmetricKeyring: createSymmetricKeyring(
-            groupPage.encryptedSymmetricKeyring,
-          )
-            .unwrapSymmetric(oldGroupContentKeyring, {
-              associatedData: {
-                context: 'PageKeyring',
-                pageId,
-              },
-            })
-            .wrapSymmetric(newGroupContentKeyring, {
-              associatedData: {
-                context: 'PageKeyring',
-                pageId,
-              },
-            }).wrappedValue,
+          encryptedSymmetricKeyring: rewrapPageKeyring({
+            encrypted: createSymmetricKeyring(
+              groupPage.encryptedSymmetricKeyring,
+            ),
+            oldGroupContentKeyring,
+            newGroupContentKeyring,
+            pageId,
+          }).wrappedValue,
         },
       ]),
     ),

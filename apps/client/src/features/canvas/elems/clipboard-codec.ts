@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 /**
  * What copying puts on the clipboard, and how it is read back.
  *
@@ -11,8 +12,8 @@ import { base64ToBytes, bytesToBase64 } from '@stdlib/base64';
 import { wrapSymmetricKey } from '@stdlib/crypto';
 import { pack, unpack } from 'msgpackr';
 
-import type { ISerialObjectInput, ISerialObjectOutput } from '../serialization';
-import { ISerialObject } from '../serialization';
+import type { ISerialObjectInput, ISerialObjectOutput } from '../serial-format';
+import { ISerialObject } from '../serial-format';
 
 export const CLIPBOARD_KEY = new Uint8Array([
   69, 81, 22, 76, 49, 33, 121, 37, 173, 129, 122, 252, 249, 34, 8, 159, 139,
@@ -21,7 +22,7 @@ export const CLIPBOARD_KEY = new Uint8Array([
 
 const ENCRYPTION_OPTIONS = {
   padding: true,
-  associatedData: { context: 'Clipboard' },
+  associatedData: cipherContext('Clipboard'),
 } as const;
 
 export function encodeClipboard(serialObj: ISerialObjectInput): string {

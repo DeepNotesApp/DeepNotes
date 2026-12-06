@@ -72,8 +72,10 @@ export class PageEditing {
   get section() {
     return this.react.section;
   }
-  set section(value: PageEditing['react']['section']) {
-    this.react.section = value;
+
+  /** The text section that has the cursor (what the toolbar formats). */
+  focusSection(section: NonNullable<PageEditing['react']['section']>) {
+    this.react.section = section;
   }
   get active() {
     return this.react.active;

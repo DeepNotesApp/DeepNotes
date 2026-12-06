@@ -23,7 +23,6 @@
 </template>
 
 <script setup lang="ts">
-/* eslint-disable vue/no-mutating-props */
 import { groupNames } from 'src/core/computed/graph';
 import { $quasar } from 'src/core/helpers';
 import type { Page } from 'src/features/canvas/page';

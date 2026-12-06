@@ -18,7 +18,6 @@
 </template>
 
 <script setup lang="ts">
-/* eslint-disable vue/no-mutating-props */
 import { DataLayer } from '@stdlib/crypto';
 import { mainLogger } from 'src/boot/logger.client';
 import { groupContentKeyrings } from 'src/core/computed/graph';

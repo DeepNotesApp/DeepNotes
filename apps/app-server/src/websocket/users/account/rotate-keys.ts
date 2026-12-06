@@ -5,6 +5,7 @@ import {
   GroupMemberModel,
   UserModel,
 } from '@deeplib/db';
+import { cipherContext } from '@deeplib/misc';
 import {
   createPrivateKeyring,
   createSymmetricKeyring,
@@ -166,18 +167,16 @@ export async function rotateKeysStep1({
     userEncryptedSymmetricKeyring: createSymmetricKeyring(
       user.encrypted_symmetric_keyring,
     ).unwrapSymmetric(passwordValues.key, {
-      associatedData: {
-        context: 'UserEncryptedSymmetricKeyring',
+      associatedData: cipherContext('UserEncryptedSymmetricKeyring', {
         userId: ctx.userId,
-      },
+      }),
     }).wrappedValue,
     userEncryptedPrivateKeyring: createPrivateKeyring(
       user.encrypted_private_keyring,
     ).unwrapSymmetric(passwordValues.key, {
-      associatedData: {
-        context: 'UserEncryptedPrivateKeyring',
+      associatedData: cipherContext('UserEncryptedPrivateKeyring', {
         userId: ctx.userId,
-      },
+      }),
     }).wrappedValue,
     userPublicKeyring: user.public_keyring,
 
@@ -248,18 +247,16 @@ export async function rotateKeysStep2({
           encrypted_symmetric_keyring: createSymmetricKeyring(
             input.userEncryptedSymmetricKeyring,
           ).wrapSymmetric(passwordValues.key, {
-            associatedData: {
-              context: 'UserEncryptedSymmetricKeyring',
+            associatedData: cipherContext('UserEncryptedSymmetricKeyring', {
               userId: ctx.userId,
-            },
+            }),
           }).wrappedValue,
           encrypted_private_keyring: createSymmetricKeyring(
             input.userEncryptedPrivateKeyring,
           ).wrapSymmetric(passwordValues.key, {
-            associatedData: {
-              context: 'UserEncryptedPrivateKeyring',
+            associatedData: cipherContext('UserEncryptedPrivateKeyring', {
               userId: ctx.userId,
-            },
+            }),
           }).wrappedValue,
           public_keyring: input.userPublicKeyring,
 

@@ -1,5 +1,6 @@
 import { encryptUserEmail, hashUserEmail } from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
+import { cipherContext } from '@deeplib/misc';
 import { getPasswordHashValues } from '@stdlib/crypto';
 import {
   createPrivateKeyring,
@@ -106,18 +107,16 @@ export async function registerUser(
     encrypted_private_keyring: createPrivateKeyring(
       input.userEncryptedPrivateKeyring,
     ).wrapSymmetric(input.passwordValues.key, {
-      associatedData: {
-        context: 'UserEncryptedPrivateKeyring',
+      associatedData: cipherContext('UserEncryptedPrivateKeyring', {
         userId: input.userId,
-      },
+      }),
     }).wrappedValue,
     encrypted_symmetric_keyring: createSymmetricKeyring(
       input.userEncryptedSymmetricKeyring,
     ).wrapSymmetric(input.passwordValues.key, {
-      associatedData: {
-        context: 'UserEncryptedSymmetricKeyring',
+      associatedData: cipherContext('UserEncryptedSymmetricKeyring', {
         userId: input.userId,
-      },
+      }),
     }).wrappedValue,
 
     encrypted_name: input.userEncryptedName,

@@ -96,24 +96,24 @@
           {
             "label": "n1",
             "pos": {
-              "x": 8,
-              "y": 8
+              "x": 100,
+              "y": 50
             },
             "children": []
           },
           {
             "label": "n2",
             "pos": {
-              "x": 108,
-              "y": 58
+              "x": 8,
+              "y": 8
             },
             "children": []
           },
           {
             "label": "n3",
             "pos": {
-              "x": 100,
-              "y": 50
+              "x": 108,
+              "y": 58
             },
             "children": []
           },
@@ -129,11 +129,11 @@
         "arrows": [],
         "noteCount": 5,
         "selectedNotes": [
-          "n1",
-          "n2"
+          "n2",
+          "n3"
         ],
         "selectedArrows": 0,
-        "active": "n2",
+        "active": "n3",
         "activeRegion": "unplaced",
         "canUndo": true,
         "canRedo": false
@@ -154,24 +154,24 @@
           {
             "label": "n1",
             "pos": {
-              "x": 8,
-              "y": 8
+              "x": 100,
+              "y": 50
             },
             "children": []
           },
           {
             "label": "n2",
             "pos": {
-              "x": 108,
-              "y": 58
+              "x": 8,
+              "y": 8
             },
             "children": []
           },
           {
             "label": "n3",
             "pos": {
-              "x": 100,
-              "y": 50
+              "x": 108,
+              "y": 58
             },
             "children": []
           }
@@ -201,24 +201,24 @@
           {
             "label": "n1",
             "pos": {
-              "x": 8,
-              "y": 8
+              "x": 100,
+              "y": 50
             },
             "children": []
           },
           {
             "label": "n2",
             "pos": {
-              "x": 108,
-              "y": 58
+              "x": 8,
+              "y": 8
             },
             "children": []
           },
           {
             "label": "n3",
             "pos": {
-              "x": 100,
-              "y": 50
+              "x": 108,
+              "y": 58
             },
             "children": []
           },
@@ -297,24 +297,24 @@
           {
             "label": "n1",
             "pos": {
-              "x": 8,
-              "y": 8
+              "x": 100,
+              "y": 50
             },
             "children": []
           },
           {
             "label": "n2",
             "pos": {
-              "x": 108,
-              "y": 58
+              "x": 8,
+              "y": 8
             },
             "children": []
           },
           {
             "label": "n3",
             "pos": {
-              "x": 100,
-              "y": 50
+              "x": 108,
+              "y": 58
             },
             "children": []
           },
@@ -354,24 +354,24 @@
           {
             "label": "n1",
             "pos": {
-              "x": 8,
-              "y": 8
+              "x": 100,
+              "y": 50
             },
             "children": []
           },
           {
             "label": "n2",
             "pos": {
-              "x": 108,
-              "y": 58
+              "x": 8,
+              "y": 8
             },
             "children": []
           },
           {
             "label": "n3",
             "pos": {
-              "x": 100,
-              "y": 50
+              "x": 108,
+              "y": 58
             },
             "children": []
           },
@@ -481,8 +481,8 @@
           {
             "label": "n1",
             "pos": {
-              "x": 8,
-              "y": 8
+              "x": 0,
+              "y": 0
             },
             "children": []
           },
@@ -497,8 +497,8 @@
           {
             "label": "n3",
             "pos": {
-              "x": 0,
-              "y": 0
+              "x": 8,
+              "y": 8
             },
             "children": []
           }
@@ -506,17 +506,17 @@
         "arrows": [
           {
             "source": "n0",
-            "target": "n3"
+            "target": "n1"
           },
           {
-            "source": "n1",
-            "target": "n2"
+            "source": "n2",
+            "target": "n3"
           }
         ],
         "noteCount": 4,
         "selectedNotes": [
-          "n1",
-          "n2"
+          "n2",
+          "n3"
         ],
         "selectedArrows": 1,
         "active": null,
@@ -540,8 +540,8 @@
           {
             "label": "n1",
             "pos": {
-              "x": 8,
-              "y": 8
+              "x": 0,
+              "y": 0
             },
             "children": []
           },
@@ -556,8 +556,8 @@
           {
             "label": "n3",
             "pos": {
-              "x": 0,
-              "y": 0
+              "x": 8,
+              "y": 8
             },
             "children": []
           }
@@ -565,17 +565,17 @@
         "arrows": [
           {
             "source": "n0",
-            "target": "n3"
+            "target": "n1"
           },
           {
-            "source": "n1",
-            "target": "n2"
+            "source": "n2",
+            "target": "n3"
           }
         ],
         "noteCount": 4,
         "selectedNotes": [
-          "n1",
-          "n2"
+          "n2",
+          "n3"
         ],
         "selectedArrows": 1,
         "active": null,
@@ -599,8 +599,8 @@
           {
             "label": "n1",
             "pos": {
-              "x": 8,
-              "y": 8
+              "x": 0,
+              "y": 0
             },
             "children": []
           },
@@ -615,16 +615,16 @@
           {
             "label": "n3",
             "pos": {
-              "x": 0,
-              "y": 0
+              "x": 8,
+              "y": 8
             },
             "children": []
           }
         ],
         "arrows": [
           {
-            "source": "n1",
-            "target": "n2"
+            "source": "n2",
+            "target": "n3"
           }
         ],
         "noteCount": 4,
@@ -1210,7 +1210,7 @@
       }
     },
     {
-      "step": "clone inside a (threw: Length exceeded!)",
+      "step": "clone inside a",
       "state": {
         "tree": [
           {
@@ -1235,6 +1235,14 @@
                   "y": 100
                 },
                 "children": []
+              },
+              {
+                "label": "n1.1",
+                "pos": {
+                  "x": 108,
+                  "y": 108
+                },
+                "children": []
               }
             ]
           }
@@ -1242,10 +1250,10 @@
         "arrows": [],
         "noteCount": 4,
         "selectedNotes": [
-          "n1.0"
+          "n1.1"
         ],
         "selectedArrows": 0,
-        "active": "n1.0",
+        "active": "n1.1",
         "activeRegion": "n1",
         "canUndo": true,
         "canRedo": false
@@ -1265,7 +1273,7 @@
           }
         ],
         "arrows": [],
-        "noteCount": 2,
+        "noteCount": 1,
         "selectedNotes": [],
         "selectedArrows": 0,
         "active": null,
@@ -1620,6 +1628,676 @@
         "canUndo": true,
         "canRedo": false
       }
+    }
+  ],
+  "clicking: plain, Ctrl and Shift": [
+    {
+      "step": "click n0",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 10,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.1",
+                "pos": {
+                  "x": 20,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.2",
+                "pos": {
+                  "x": 30,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.3",
+                "pos": {
+                  "x": 40,
+                  "y": 0
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 5,
+        "selectedNotes": [
+          "n0.0"
+        ],
+        "selectedArrows": 0,
+        "active": "n0.0",
+        "activeRegion": "n0",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "ctrl-click n2",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 10,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.1",
+                "pos": {
+                  "x": 20,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.2",
+                "pos": {
+                  "x": 30,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.3",
+                "pos": {
+                  "x": 40,
+                  "y": 0
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 5,
+        "selectedNotes": [
+          "n0.0",
+          "n0.2"
+        ],
+        "selectedArrows": 0,
+        "active": "n0.2",
+        "activeRegion": "n0",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "ctrl-click n2 again",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 10,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.1",
+                "pos": {
+                  "x": 20,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.2",
+                "pos": {
+                  "x": 30,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.3",
+                "pos": {
+                  "x": 40,
+                  "y": 0
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 5,
+        "selectedNotes": [
+          "n0.0"
+        ],
+        "selectedArrows": 0,
+        "active": "n0.0",
+        "activeRegion": "n0",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "click n1 clears the rest",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 10,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.1",
+                "pos": {
+                  "x": 20,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.2",
+                "pos": {
+                  "x": 30,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.3",
+                "pos": {
+                  "x": 40,
+                  "y": 0
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 5,
+        "selectedNotes": [
+          "n0.1"
+        ],
+        "selectedArrows": 0,
+        "active": "n0.1",
+        "activeRegion": "n0",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "shift-click n3 selects n1..n3",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 10,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.1",
+                "pos": {
+                  "x": 20,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.2",
+                "pos": {
+                  "x": 30,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.3",
+                "pos": {
+                  "x": 40,
+                  "y": 0
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 5,
+        "selectedNotes": [
+          "n0.1",
+          "n0.2",
+          "n0.3"
+        ],
+        "selectedArrows": 0,
+        "active": "n0.3",
+        "activeRegion": "n0",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "shift-click the active one",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 10,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.1",
+                "pos": {
+                  "x": 20,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.2",
+                "pos": {
+                  "x": 30,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.3",
+                "pos": {
+                  "x": 40,
+                  "y": 0
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 5,
+        "selectedNotes": [
+          "n0.1",
+          "n0.2",
+          "n0.3"
+        ],
+        "selectedArrows": 0,
+        "active": "n0.1",
+        "activeRegion": "n0",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "click the holder (another region)",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 10,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.1",
+                "pos": {
+                  "x": 20,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.2",
+                "pos": {
+                  "x": 30,
+                  "y": 0
+                },
+                "children": []
+              },
+              {
+                "label": "n0.3",
+                "pos": {
+                  "x": 40,
+                  "y": 0
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "arrows": [],
+        "noteCount": 5,
+        "selectedNotes": [
+          "n0"
+        ],
+        "selectedArrows": 0,
+        "active": "n0",
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    }
+  ],
+  "pasting": [
+    {
+      "step": "paste a copied pair",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n3",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [
+          {
+            "source": "n0",
+            "target": "n1"
+          },
+          {
+            "source": "n2",
+            "target": "n3"
+          }
+        ],
+        "noteCount": 4,
+        "selectedNotes": [
+          "n2",
+          "n3"
+        ],
+        "selectedArrows": 1,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "paste on top of the selection",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n3",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n4",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n5",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [
+          {
+            "source": "n0",
+            "target": "n1"
+          },
+          {
+            "source": "n2",
+            "target": "n3"
+          },
+          {
+            "source": "n4",
+            "target": "n5"
+          }
+        ],
+        "noteCount": 6,
+        "selectedNotes": [
+          "n4",
+          "n5"
+        ],
+        "selectedArrows": 1,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "paste garbage",
+      "state": {
+        "tree": [
+          {
+            "label": "n0",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n1",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n2",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n3",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n4",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          },
+          {
+            "label": "n5",
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "children": []
+          }
+        ],
+        "arrows": [
+          {
+            "source": "n0",
+            "target": "n1"
+          },
+          {
+            "source": "n2",
+            "target": "n3"
+          },
+          {
+            "source": "n4",
+            "target": "n5"
+          }
+        ],
+        "noteCount": 6,
+        "selectedNotes": [
+          "n4",
+          "n5"
+        ],
+        "selectedArrows": 1,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": true,
+        "canRedo": false
+      }
+    },
+    {
+      "step": "errors shown",
+      "state": [
+        "Failed to paste from clipboard."
+      ]
+    },
+    {
+      "step": "undo the last paste",
+      "state": {
+        "tree": [],
+        "arrows": [],
+        "noteCount": 0,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": false,
+        "canRedo": true
+      }
+    },
+    {
+      "step": "paste on a read-only page",
+      "state": {
+        "tree": [],
+        "arrows": [],
+        "noteCount": 0,
+        "selectedNotes": [],
+        "selectedArrows": 0,
+        "active": null,
+        "activeRegion": "unplaced",
+        "canUndo": false,
+        "canRedo": true
+      }
+    },
+    {
+      "step": "read-only notes",
+      "state": 0
     }
   ],
   "a read-only page refuses changes": [
@@ -2033,16 +2711,16 @@
               {
                 "label": "n0.0",
                 "pos": {
-                  "x": 250,
-                  "y": 260
+                  "x": 230,
+                  "y": 240
                 },
                 "children": []
               },
               {
                 "label": "n0.1",
                 "pos": {
-                  "x": 230,
-                  "y": 240
+                  "x": 250,
+                  "y": 260
                 },
                 "children": []
               }
@@ -2056,7 +2734,7 @@
           "n0.1"
         ],
         "selectedArrows": 0,
-        "active": "n0.0",
+        "active": "n0.1",
         "activeRegion": "n0",
         "canUndo": true,
         "canRedo": false
@@ -2110,7 +2788,7 @@
           "n2"
         ],
         "selectedArrows": 0,
-        "active": "n2",
+        "active": "n1",
         "activeRegion": "unplaced",
         "canUndo": true,
         "canRedo": true
@@ -2126,36 +2804,34 @@
               "x": 0,
               "y": 0
             },
-            "children": []
-          },
-          {
-            "label": "n1",
-            "pos": {
-              "x": 300,
-              "y": 200
-            },
-            "children": []
-          },
-          {
-            "label": "n2",
-            "pos": {
-              "x": 320,
-              "y": 220
-            },
-            "children": []
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 230,
+                  "y": 240
+                },
+                "children": []
+              },
+              {
+                "label": "n0.1",
+                "pos": {
+                  "x": 250,
+                  "y": 260
+                },
+                "children": []
+              }
+            ]
           }
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": [],
         "selectedArrows": 0,
-        "active": "n2",
+        "active": null,
         "activeRegion": "unplaced",
         "canUndo": true,
-        "canRedo": true
+        "canRedo": false
       }
     },
     {
@@ -2165,35 +2841,36 @@
           {
             "label": "n0",
             "pos": {
-              "x": 0,
-              "y": 0
+              "x": 330,
+              "y": 240
             },
             "children": []
           },
           {
             "label": "n1",
             "pos": {
-              "x": 400,
-              "y": 200
+              "x": 0,
+              "y": 0
             },
-            "children": []
-          },
-          {
-            "label": "n2",
-            "pos": {
-              "x": 320,
-              "y": 220
-            },
-            "children": []
+            "children": [
+              {
+                "label": "n1.0",
+                "pos": {
+                  "x": 250,
+                  "y": 260
+                },
+                "children": []
+              }
+            ]
           }
         ],
         "arrows": [],
         "noteCount": 3,
         "selectedNotes": [
-          "n1"
+          "n0"
         ],
         "selectedArrows": 0,
-        "active": "n1",
+        "active": "n0",
         "activeRegion": "unplaced",
         "canUndo": true,
         "canRedo": false
@@ -2206,35 +2883,36 @@
           {
             "label": "n0",
             "pos": {
-              "x": 0,
-              "y": 0
+              "x": 310,
+              "y": 245
             },
             "children": []
           },
           {
             "label": "n1",
             "pos": {
-              "x": 380,
-              "y": 205
+              "x": 0,
+              "y": 0
             },
-            "children": []
-          },
-          {
-            "label": "n2",
-            "pos": {
-              "x": 320,
-              "y": 220
-            },
-            "children": []
+            "children": [
+              {
+                "label": "n1.0",
+                "pos": {
+                  "x": 250,
+                  "y": 260
+                },
+                "children": []
+              }
+            ]
           }
         ],
         "arrows": [],
         "noteCount": 3,
         "selectedNotes": [
-          "n1"
+          "n0"
         ],
         "selectedArrows": 0,
-        "active": "n1",
+        "active": "n0",
         "activeRegion": "unplaced",
         "canUndo": true,
         "canRedo": false

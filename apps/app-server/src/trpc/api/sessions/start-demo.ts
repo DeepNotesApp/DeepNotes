@@ -1,4 +1,5 @@
 import { consumeRateLimit } from '@deeplib/data';
+import { cipherContext } from '@deeplib/misc';
 import {
   createPrivateKeyring,
   createSymmetricKeyring,
@@ -100,18 +101,16 @@ export async function startDemo({
     encryptedPrivateKeyring: createPrivateKeyring(
       user.encrypted_private_keyring,
     ).unwrapSymmetric(passwordValues.key, {
-      associatedData: {
-        context: 'UserEncryptedPrivateKeyring',
+      associatedData: cipherContext('UserEncryptedPrivateKeyring', {
         userId: user.id,
-      },
+      }),
     }).wrappedValue,
     encryptedSymmetricKeyring: createSymmetricKeyring(
       user.encrypted_symmetric_keyring,
     ).unwrapSymmetric(passwordValues.key, {
-      associatedData: {
-        context: 'UserEncryptedSymmetricKeyring',
+      associatedData: cipherContext('UserEncryptedSymmetricKeyring', {
         userId: user.id,
-      },
+      }),
     }).wrappedValue,
   };
 }

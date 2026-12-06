@@ -80,7 +80,12 @@ module.exports = {
     chrome: 'readonly',
   },
 
+  // A disable comment that no longer silences anything is a leftover: fail
+  reportUnusedDisableDirectives: true,
+
   ignorePatterns: [
+    // Declarations (some generated), not code
+    '*.d.ts',
     'dist',
     'node_modules',
     '.eslintrc.js',

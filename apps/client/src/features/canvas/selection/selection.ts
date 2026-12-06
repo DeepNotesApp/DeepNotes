@@ -92,7 +92,7 @@ export class PageSelection {
       this.page.activeElem.clear();
 
       if (region !== undefined) {
-        this.page.activeRegion.id = region.id;
+        this.page.activeRegion.set(region);
       }
     });
   }
@@ -277,7 +277,7 @@ export class PageSelection {
       }
     });
 
-    this.page.activeRegion.id = region.id;
+    this.page.activeRegion.set(region);
 
     this.add(...notesArray, ...arrowsArray);
 

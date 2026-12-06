@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import type { KeyPair, SymmetricKey } from '@stdlib/crypto';
 import { createKeyring } from '@stdlib/crypto';
 import { createPrivateKeyring } from '@stdlib/crypto';
@@ -87,20 +88,14 @@ export function generateRandomUserKeys(
 
     keyPair,
     encryptedPrivateKeyring: privateKeyring.wrapSymmetric(masterKey, {
-      associatedData: {
-        context: 'UserPrivateKeyring',
-        userId,
-      },
+      associatedData: cipherContext('UserPrivateKeyring', { userId }),
     }),
 
     // Symmetric key
 
     symmetricKeyring,
     encryptedSymmetricKeyring: symmetricKeyring.wrapSymmetric(masterKey, {
-      associatedData: {
-        context: 'UserSymmetricKeyring',
-        userId,
-      },
+      associatedData: cipherContext('UserSymmetricKeyring', { userId }),
     }),
   };
 }
@@ -153,10 +148,9 @@ export async function generateGroupValues(input: {
     encryptedContentKeyring = encryptedContentKeyring.wrapSymmetric(
       passwordValues.passwordKey,
       {
-        associatedData: {
-          context: 'GroupContentKeyringPasswordProtection',
+        associatedData: cipherContext('GroupContentKeyringPasswordProtection', {
           groupId,
-        },
+        }),
       },
     );
   }
@@ -164,10 +158,7 @@ export async function generateGroupValues(input: {
   encryptedContentKeyring = encryptedContentKeyring.wrapSymmetric(
     accessKeyring,
     {
-      associatedData: {
-        context: 'GroupContentKeyring',
-        groupId,
-      },
+      associatedData: cipherContext('GroupContentKeyring', { groupId }),
     },
   );
 
@@ -184,10 +175,7 @@ export async function generateGroupValues(input: {
 
     keyPair,
     encryptedPrivateKeyring: privateKeyring.wrapSymmetric(internalKeyring, {
-      associatedData: {
-        context: 'GroupPrivateKeyring',
-        groupId,
-      },
+      associatedData: cipherContext('GroupPrivateKeyring', { groupId }),
     }),
 
     passwordValues,
@@ -230,10 +218,10 @@ export async function unlockGroupContentKeyring(
       groupContentKeyring = groupContentKeyring.unwrapSymmetric(
         groupPasswordValues.passwordKey,
         {
-          associatedData: {
-            context: 'GroupContentKeyringPasswordProtection',
-            groupId,
-          },
+          associatedData: cipherContext(
+            'GroupContentKeyringPasswordProtection',
+            { groupId },
+          ),
         },
       );
     } catch (error) {

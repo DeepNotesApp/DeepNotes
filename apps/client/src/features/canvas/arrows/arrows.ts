@@ -4,8 +4,8 @@ import { isString } from 'lodash';
 import { computed, reactive, shallowReactive } from 'vue';
 
 import type { Page } from '../page';
-import type { IArrowCollabOutput } from './arrow';
 import type { PageArrow } from './arrow';
+import type { IArrowCollabOutput } from './arrow-collab';
 
 type ArrowArgs = Omit<
   ConstructorParameters<typeof PageArrow>[0],
@@ -87,35 +87,29 @@ export class PageArrows {
     return arrowsArray;
   }
 
-  create(arrowId: string, index: number) {
+  create(arrowId: string) {
     let arrow = this.react.map[arrowId];
 
     if (arrow != null) {
       return arrow;
     }
 
-    arrow = this._createArrow({ id: arrowId, index });
+    arrow = this._createArrow({ id: arrowId });
 
     this.react.map[arrow.id] = arrow;
 
     return arrow;
   }
   createAndObserveIds(arrowIds: string[]) {
-    for (let index = 0; index < arrowIds.length; index++) {
-      this.create(arrowIds[index], index);
+    for (const arrowId of arrowIds) {
+      this.create(arrowId);
     }
 
     (getYjsValue(arrowIds) as Y.Array<string>).observe((event) => {
-      let index = 0;
-
       for (const delta of event.changes.delta) {
-        if (delta.retain != null) {
-          index += delta.retain;
-        }
-
         if (delta.insert != null) {
           for (const arrowId of delta.insert) {
-            this.create(arrowId, index);
+            this.create(arrowId);
           }
         }
       }

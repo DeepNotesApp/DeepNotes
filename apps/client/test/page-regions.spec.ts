@@ -164,3 +164,70 @@ describe('moving the selection to a region, on a real page', () => {
     expect(page.root.react.notes.map((n) => n.id)).toContain(kids[0].id);
   });
 });
+
+describe('where a note is in its region, on a real page', () => {
+  it('follows the list, however notes come and go, with no view to tell it', () => {
+    const { page, addNotes } = createRealPage();
+    const [a, b, c] = addNotes(3);
+    const indexes = () => [a, b, c].map((n) => n.react.index);
+
+    expect(indexes()).toEqual([0, 1, 2]);
+
+    // Taken out of the middle, and put at the front
+    page.selection.set(b);
+    page.selection.moveToRegion(page.root);
+
+    expect(page.root.react.notes.map((n) => n.id)).toEqual([b.id, a.id, c.id]);
+    expect(indexes()).toEqual([1, 0, 2]);
+
+    // Deleted: the ones after it come forward
+    page.selection.set(a);
+    page.deleting.perform();
+
+    expect(b.react.index).toBe(0);
+    expect(c.react.index).toBe(1);
+  });
+
+  it('is counted in the region the note is in', () => {
+    const { page, parent, kids } = pageWithContainer(3);
+
+    expect(kids.map((k) => k.react.index)).toEqual([0, 1, 2]);
+
+    page.selection.set(kids[0]);
+    page.selection.moveToRegion(page.root);
+
+    expect(kids[0].react.index).toBeGreaterThanOrEqual(0);
+    expect(kids.slice(1).map((k) => k.react.index)).toEqual([0, 1]);
+    expect(parent.react.index).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("using a note's place, on a real page", () => {
+  it('puts clones right after the notes they copy', async () => {
+    const { page, addNotes } = createRealPage();
+    const [a, b, c] = addNotes(3);
+
+    page.selection.set(a, b);
+    await page.cloning.perform();
+
+    const ids = page.root.react.notes.map((n) => n.id);
+
+    expect(ids.slice(0, 2)).toEqual([a.id, b.id]);
+    expect(ids[4]).toBe(c.id);
+    expect(page.selection.notes.map((n) => n.react.index)).toEqual([2, 3]);
+  });
+
+  it('selects a range of a container with Shift', () => {
+    const { page, kids } = pageWithContainer(5);
+
+    page.clickSelection.perform(kids[1], {} as PointerEvent);
+    page.clickSelection.perform(kids[3], { shiftKey: true } as PointerEvent);
+
+    expect(page.selection.notes.map((n) => n.id).sort()).toEqual(
+      kids
+        .slice(1, 4)
+        .map((k) => k.id)
+        .sort(),
+    );
+  });
+});

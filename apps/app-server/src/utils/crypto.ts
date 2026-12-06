@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import { base64ToBytes } from '@stdlib/base64';
 import { sha256, wrapSymmetricKey } from '@stdlib/crypto';
 import {
@@ -70,7 +71,7 @@ const _userRehashedLoginHashEncryptionKey = wrapSymmetricKey(
 export function encryptUserRehashedLoginHash(userRehashedLoginHash: string) {
   return _userRehashedLoginHashEncryptionKey.encrypt(
     textToBytes(userRehashedLoginHash),
-    { associatedData: { context: 'UserRehashedLoginHash' } },
+    { associatedData: cipherContext('UserRehashedLoginHash') },
   );
 }
 export function decryptUserRehashedLoginHash(
@@ -79,7 +80,7 @@ export function decryptUserRehashedLoginHash(
   return bytesToText(
     _userRehashedLoginHashEncryptionKey.decrypt(
       userEncryptedRehashedLoginHash,
-      { associatedData: { context: 'UserRehashedLoginHash' } },
+      { associatedData: cipherContext('UserRehashedLoginHash') },
     ),
   );
 }
@@ -94,7 +95,7 @@ export function encryptGroupRehashedPasswordHash(
 ) {
   return _groupRehashedPasswordHashEncryptionKey.encrypt(
     textToBytes(groupRehashedPasswordHash),
-    { associatedData: { context: 'GroupRehashedPasswordHash' } },
+    { associatedData: cipherContext('GroupRehashedPasswordHash') },
   );
 }
 export function decryptGroupRehashedPasswordHash(
@@ -103,7 +104,7 @@ export function decryptGroupRehashedPasswordHash(
   return bytesToText(
     _groupRehashedPasswordHashEncryptionKey.decrypt(
       groupEncryptedRehashedPasswordHash,
-      { associatedData: { context: 'GroupRehashedPasswordHash' } },
+      { associatedData: cipherContext('GroupRehashedPasswordHash') },
     ),
   );
 }
@@ -118,7 +119,7 @@ export function encryptUserAuthenticatorSecret(
 ) {
   return _userAuthenticatorSecretEncryptionKey.encrypt(
     textToBytes(userAuthenticatorSecret),
-    { associatedData: { context: 'UserAuthenticatorSecret' } },
+    { associatedData: cipherContext('UserAuthenticatorSecret') },
   );
 }
 export function decryptUserAuthenticatorSecret(
@@ -127,7 +128,7 @@ export function decryptUserAuthenticatorSecret(
   return bytesToText(
     _userAuthenticatorSecretEncryptionKey.decrypt(
       userEncryptedAuthenticatorSecret,
-      { associatedData: { context: 'UserAuthenticatorSecret' } },
+      { associatedData: cipherContext('UserAuthenticatorSecret') },
     ),
   );
 }
@@ -139,7 +140,7 @@ const _userRecoveryCodesEncryptionKey = wrapSymmetricKey(
 );
 export function encryptRecoveryCodes(userRecoveryCodes: Uint8Array[]) {
   return _userRecoveryCodesEncryptionKey.encrypt(pack(userRecoveryCodes), {
-    associatedData: { context: 'UserRecoveryCodes' },
+    associatedData: cipherContext('UserRecoveryCodes'),
   });
 }
 export function decryptRecoveryCodes(
@@ -147,7 +148,7 @@ export function decryptRecoveryCodes(
 ): Uint8Array[] {
   return unpack(
     _userRecoveryCodesEncryptionKey.decrypt(userEncryptedRecoveryCodes, {
-      associatedData: { context: 'UserRecoveryCodes' },
+      associatedData: cipherContext('UserRecoveryCodes'),
     }),
   );
 }

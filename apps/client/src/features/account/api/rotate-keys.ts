@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import type {
   rotateKeysProcedureStep1,
   rotateKeysProcedureStep2,
@@ -55,18 +56,16 @@ export async function rotateUserKeys(input: { password: string }) {
     const oldSymmetricKeyring = createSymmetricKeyring(
       input.userEncryptedSymmetricKeyring,
     ).unwrapSymmetric(derivedUserValues.masterKey, {
-      associatedData: {
-        context: 'UserSymmetricKeyring',
+      associatedData: cipherContext('UserSymmetricKeyring', {
         userId: authStore().userId,
-      },
+      }),
     });
     const oldPrivateKeyring = createPrivateKeyring(
       input.userEncryptedPrivateKeyring,
     ).unwrapSymmetric(derivedUserValues.masterKey, {
-      associatedData: {
-        context: 'UserPrivateKeyring',
+      associatedData: cipherContext('UserPrivateKeyring', {
         userId: authStore().userId,
-      },
+      }),
     });
     const oldPublicKeyring = createKeyring(input.userPublicKeyring);
 
@@ -83,49 +82,43 @@ export async function rotateUserKeys(input: { password: string }) {
       userEncryptedSymmetricKeyring: newSymmetricKeyring.wrapSymmetric(
         derivedUserValues.masterKey,
         {
-          associatedData: {
-            context: 'UserSymmetricKeyring',
+          associatedData: cipherContext('UserSymmetricKeyring', {
             userId: authStore().userId,
-          },
+          }),
         },
       ).wrappedValue,
       userEncryptedPrivateKeyring: newPrivateKeyring.wrapSymmetric(
         derivedUserValues.masterKey,
         {
-          associatedData: {
-            context: 'UserPrivateKeyring',
+          associatedData: cipherContext('UserPrivateKeyring', {
             userId: authStore().userId,
-          },
+          }),
         },
       ).wrappedValue,
       userPublicKeyring: newPublicKeyring.wrappedValue,
 
       userEncryptedDefaultNote: newSymmetricKeyring.encrypt(
         oldSymmetricKeyring.decrypt(input.userEncryptedDefaultNote, {
-          associatedData: {
-            context: 'UserDefaultNote',
+          associatedData: cipherContext('UserDefaultNote', {
             userId: authStore().userId,
-          },
+          }),
         }),
         {
-          associatedData: {
-            context: 'UserDefaultNote',
+          associatedData: cipherContext('UserDefaultNote', {
             userId: authStore().userId,
-          },
+          }),
         },
       ),
       userEncryptedDefaultArrow: newSymmetricKeyring.encrypt(
         oldSymmetricKeyring.decrypt(input.userEncryptedDefaultArrow, {
-          associatedData: {
-            context: 'UserDefaultArrow',
+          associatedData: cipherContext('UserDefaultArrow', {
             userId: authStore().userId,
-          },
+          }),
         }),
         {
-          associatedData: {
-            context: 'UserDefaultArrow',
+          associatedData: cipherContext('UserDefaultArrow', {
             userId: authStore().userId,
-          },
+          }),
         },
       ),
       // The display name is optional: it may not have been set yet.
@@ -134,16 +127,14 @@ export async function rotateUserKeys(input: { password: string }) {
           ? null
           : newSymmetricKeyring.encrypt(
               oldSymmetricKeyring.decrypt(input.userEncryptedName, {
-                associatedData: {
-                  context: 'UserName',
+                associatedData: cipherContext('UserName', {
                   userId: authStore().userId,
-                },
+                }),
               }),
               {
-                associatedData: {
-                  context: 'UserName',
+                associatedData: cipherContext('UserName', {
                   userId: authStore().userId,
-                },
+                }),
               },
             ),
 
@@ -155,19 +146,17 @@ export async function rotateUserKeys(input: { password: string }) {
               encryptedNameForUser: newSymmetricKeyring.encrypt(
                 oldSymmetricKeyring.decrypt(encryptedNameForUser, {
                   padding: true,
-                  associatedData: {
-                    context: 'GroupJoinRequestUserNameForUser',
-                    groupId,
-                    userId: authStore().userId,
-                  },
+                  associatedData: cipherContext(
+                    'GroupJoinRequestUserNameForUser',
+                    { groupId, userId: authStore().userId },
+                  ),
                 }),
                 {
                   padding: true,
-                  associatedData: {
-                    context: 'GroupJoinRequestUserNameForUser',
-                    groupId,
-                    userId: authStore().userId,
-                  },
+                  associatedData: cipherContext(
+                    'GroupJoinRequestUserNameForUser',
+                    { groupId, userId: authStore().userId },
+                  ),
                 },
               ),
             },

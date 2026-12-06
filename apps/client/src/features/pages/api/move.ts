@@ -1,12 +1,11 @@
+import { cipherContext } from '@deeplib/misc';
 import type {
   moveProcedureStep1,
   moveProcedureStep2,
 } from '@deepnotes/app-server/src/websocket/pages/move';
 import type { Keyring, SymmetricKeyring } from '@stdlib/crypto';
-import { wrapSymmetricKey } from '@stdlib/crypto';
-import { createSymmetricKeyring } from '@stdlib/crypto';
 import { DataLayer } from '@stdlib/crypto';
-import { objEntries, objFromEntries, textToBytes } from '@stdlib/misc';
+import { textToBytes } from '@stdlib/misc';
 import { Y } from '@syncedstore/core';
 import { mainLogger } from 'src/boot/logger.client';
 import { groupContentKeyrings } from 'src/core/computed/graph';
@@ -15,6 +14,7 @@ import {
   generateGroupValues,
   unlockGroupContentKeyring,
 } from 'src/core/crypto';
+import { movePageCrypto } from 'src/core/page-crypto';
 import {
   assertGroupDisplayName,
   rememberSelfUserName,
@@ -107,10 +107,9 @@ export async function movePage(input: {
         textToBytes(input.groupCreation.groupName),
         {
           padding: true,
-          associatedData: {
-            context: 'GroupName',
+          associatedData: cipherContext('GroupName', {
             groupId: groupValues.groupId,
-          },
+          }),
         },
       );
 
@@ -207,138 +206,37 @@ export async function movePage(input: {
       throw new Error('Invalid page keyring');
     }
 
-    const newPageKeyring = createSymmetricKeyring();
-
-    const pageEncryptedSymmetricKeyring = newPageKeyring.wrapSymmetric(
-      destGroupContentKeyring!,
-      {
-        associatedData: {
-          context: 'PageKeyring',
-          pageId: input.pageId,
-        },
+    const moved = movePageCrypto({
+      pageId: input.pageId,
+      oldKeyring: oldPageKeyring,
+      destGroupContentKeyring: destGroupContentKeyring!,
+      page: {
+        encryptedRelativeTitle: input_.pageEncryptedRelativeTitle,
+        encryptedAbsoluteTitle: input_.pageEncryptedAbsoluteTitle,
+        encryptedUpdates: input_.pageEncryptedUpdates,
+        encryptedSnapshots: input_.pageEncryptedSnapshots,
       },
-    ).wrappedValue;
+      mergeUpdates: (updates) => {
+        const auxDoc = createPageDoc();
 
-    const pageEncryptedRelativeTitle = newPageKeyring.encrypt(
-      oldPageKeyring.decrypt(input_.pageEncryptedRelativeTitle, {
-        padding: true,
-        associatedData: {
-          context: 'PageRelativeTitle',
-          pageId: input.pageId,
-        },
-      }),
-      {
-        padding: true,
-        associatedData: {
-          context: 'PageRelativeTitle',
-          pageId: input.pageId,
-        },
+        auxDoc.transact(() => {
+          for (const update of updates) {
+            Y.applyUpdateV2(auxDoc, update);
+          }
+        });
+
+        return Y.encodeStateAsUpdateV2(auxDoc);
       },
-    );
-
-    const pageEncryptedAbsoluteTitle = newPageKeyring.encrypt(
-      oldPageKeyring.decrypt(input_.pageEncryptedAbsoluteTitle, {
-        padding: true,
-        associatedData: {
-          context: 'PageAbsoluteTitle',
-          pageId: input.pageId,
-        },
-      }),
-      {
-        padding: true,
-        associatedData: {
-          context: 'PageAbsoluteTitle',
-          pageId: input.pageId,
-        },
-      },
-    );
-
-    const auxDoc = createPageDoc();
-
-    auxDoc.transact(() => {
-      for (const pageEncryptedUpdate of input_.pageEncryptedUpdates) {
-        try {
-          Y.applyUpdateV2(
-            auxDoc,
-            oldPageKeyring.decrypt(pageEncryptedUpdate, {
-              padding: true,
-              associatedData: {
-                context: 'PageDocUpdate',
-                pageId: input.pageId,
-              },
-            }),
-          );
-        } catch (error) {
-          mainLogger.error(error);
-        }
-      }
+      onUpdateError: (error) => mainLogger.error(error),
     });
 
-    const pageEncryptedUpdate = newPageKeyring.encrypt(
-      Y.encodeStateAsUpdateV2(auxDoc),
-      {
-        padding: true,
-        associatedData: {
-          context: 'PageDocUpdate',
-          pageId: input.pageId,
-        },
-      },
-    );
-
-    const pageEncryptedSnapshots = objFromEntries(
-      objEntries(input_.pageEncryptedSnapshots).map(
-        ([snapshotId, { encryptedSymmetricKey, encryptedData }]) => {
-          const oldSnapshotSymmetricKey = wrapSymmetricKey(
-            oldPageKeyring.decrypt(encryptedSymmetricKey, {
-              associatedData: {
-                context: 'PageSnapshotSymmetricKey',
-                pageId: input.pageId,
-              },
-            }),
-          );
-          const newSnapshotSymmetricKey = wrapSymmetricKey();
-
-          return [
-            snapshotId,
-            {
-              encryptedSymmetricKey: newPageKeyring.encrypt(
-                newSnapshotSymmetricKey.value,
-                {
-                  associatedData: {
-                    context: 'PageSnapshotSymmetricKey',
-                    pageId: input.pageId,
-                  },
-                },
-              ),
-              encryptedData: newSnapshotSymmetricKey.encrypt(
-                oldSnapshotSymmetricKey.decrypt(encryptedData, {
-                  padding: true,
-                  associatedData: {
-                    context: 'PageSnapshotData',
-                    pageId: input.pageId,
-                  },
-                }),
-                {
-                  padding: true,
-                  associatedData: {
-                    context: 'PageSnapshotData',
-                    pageId: input.pageId,
-                  },
-                },
-              ),
-            },
-          ];
-        },
-      ),
-    );
-
     return {
-      pageEncryptedSymmetricKeyring,
-      pageEncryptedAbsoluteTitle,
-      pageEncryptedRelativeTitle,
+      pageEncryptedSymmetricKeyring: moved.encryptedKeyring,
+      pageEncryptedAbsoluteTitle: moved.encryptedAbsoluteTitle,
+      pageEncryptedRelativeTitle: moved.encryptedRelativeTitle,
 
-      pageEncryptedUpdate,
-      pageEncryptedSnapshots,
+      pageEncryptedUpdate: moved.encryptedUpdate,
+      pageEncryptedSnapshots: moved.encryptedSnapshots,
     };
   }
 

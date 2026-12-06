@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync, statSync } from 'fs';
 import path from 'path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
@@ -192,5 +192,38 @@ describe('the layers of the page', () => {
     );
 
     expect(above).toEqual([]);
+  });
+});
+
+describe('the views', () => {
+  it('change what the document holds through the page, and never set the state of a note, arrow or region themselves', () => {
+    // `x.react.collab...` is the document's data (the properties panels edit
+    // it); anything else under `react` belongs to the model, which offers
+    // methods for what a view may report (a size, a place in a list)
+    const assignment =
+      /\b(?:note|arrow|elem|region|page|props\.\w+)\.react\.(?!collab\b)[\w.]+\s*=[^=>]/;
+    const found: string[] = [];
+
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const file = path.join(dir, name);
+
+        if (statSync(file).isDirectory()) {
+          walk(file);
+        } else if (name.endsWith('.vue')) {
+          readFileSync(file, 'utf8')
+            .split('\n')
+            .forEach((line, index) => {
+              if (assignment.test(line)) {
+                found.push(`${path.relative(canvas, file)}:${index + 1}`);
+              }
+            });
+        }
+      }
+    };
+
+    walk(canvas);
+
+    expect(found).toEqual([]);
   });
 });

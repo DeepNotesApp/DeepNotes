@@ -1,4 +1,10 @@
-import { createSymmetricKeyring, wrapSymmetricKey } from '@stdlib/crypto';
+import { readFileSync, readdirSync, statSync } from 'fs';
+import path from 'path';
+import {
+  createSymmetricKeyring,
+  DataLayer,
+  wrapSymmetricKey,
+} from '@stdlib/crypto';
 import sodium from 'libsodium-wrappers-sumo';
 import { beforeAll, describe, expect, it } from 'vitest';
 
@@ -6,10 +12,17 @@ import {
   createSnapshot,
   decryptAwareness,
   decryptDocUpdate,
+  decryptPageTitle,
   encryptAwareness,
   encryptDocUpdate,
+  encryptPageTitle,
+  movePageCrypto,
+  openSnapshot,
+  rewrapPageKeyring,
   rotatePageKey,
-} from '../src/features/canvas/collab/page-crypto';
+  sealNewPage,
+  unwrapPageKeyring,
+} from '../src/core/page-crypto';
 
 const bytes = (...values: number[]) => new Uint8Array(values);
 
@@ -175,5 +188,231 @@ describe('a snapshot', () => {
         associatedData: { context: 'PageSnapshotData', pageId: 'p1' },
       }),
     ).toEqual(bytes(5, 6, 7));
+  });
+});
+
+describe('a new page', () => {
+  it('has a keyring only the group can open, and titles bound to their kind and page', () => {
+    const group = createSymmetricKeyring();
+
+    const sealed = sealNewPage({
+      pageId: 'p1',
+      groupContentKeyring: group,
+      relativeTitle: bytes(1),
+      absoluteTitle: bytes(2),
+    });
+
+    const stored = createSymmetricKeyring(sealed.encryptedKeyring);
+
+    // Wrapped: the server, which has no group key, cannot read it
+    expect(stored.topLayer).toBe(DataLayer.Symmetric);
+    expect(() =>
+      unwrapPageKeyring(stored, createSymmetricKeyring(), 'p1'),
+    ).toThrow();
+    expect(() => unwrapPageKeyring(stored, group, 'p2')).toThrow();
+
+    const keyring = unwrapPageKeyring(stored, group, 'p1');
+
+    expect(
+      decryptPageTitle(
+        keyring,
+        'p1',
+        'relative',
+        sealed.encryptedRelativeTitle,
+      ),
+    ).toEqual(bytes(1));
+    expect(
+      decryptPageTitle(
+        keyring,
+        'p1',
+        'absolute',
+        sealed.encryptedAbsoluteTitle,
+      ),
+    ).toEqual(bytes(2));
+    expect(() =>
+      decryptPageTitle(
+        keyring,
+        'p1',
+        'absolute',
+        sealed.encryptedRelativeTitle,
+      ),
+    ).toThrow();
+  });
+
+  it('keeps a title that was set later', () => {
+    const keyring = createSymmetricKeyring();
+
+    expect(
+      decryptPageTitle(
+        keyring,
+        'p1',
+        'relative',
+        encryptPageTitle(keyring, 'p1', 'relative', bytes(9)),
+      ),
+    ).toEqual(bytes(9));
+  });
+});
+
+describe('the page keyring when the group rotates its content key', () => {
+  it('is wrapped again by the new key, and the old one no longer opens it', () => {
+    const oldGroup = createSymmetricKeyring();
+    const newGroup = createSymmetricKeyring();
+    const page = createSymmetricKeyring();
+    const encrypted = page.wrapSymmetric(oldGroup, {
+      associatedData: { context: 'PageKeyring', pageId: 'p1' },
+    });
+
+    const rewrapped = rewrapPageKeyring({
+      encrypted,
+      oldGroupContentKeyring: oldGroup,
+      newGroupContentKeyring: newGroup,
+      pageId: 'p1',
+    });
+
+    const opened = unwrapPageKeyring(rewrapped, newGroup, 'p1');
+
+    expect(opened.decrypt(page.encrypt(bytes(4)))).toEqual(bytes(4));
+    expect(() => unwrapPageKeyring(rewrapped, oldGroup, 'p1')).toThrow();
+  });
+});
+
+describe('moving a page to another group', () => {
+  const merge = (updates: Uint8Array[]) =>
+    Uint8Array.from(updates.flatMap((u) => [...u]));
+
+  function setup() {
+    const oldKeyring = createSymmetricKeyring();
+    const snapshot = createSnapshot({
+      pageId: 'p1',
+      pageKeyring: oldKeyring,
+      document: bytes(7, 7),
+    });
+
+    const page = {
+      encryptedRelativeTitle: encryptPageTitle(
+        oldKeyring,
+        'p1',
+        'relative',
+        bytes(1),
+      ),
+      encryptedAbsoluteTitle: encryptPageTitle(
+        oldKeyring,
+        'p1',
+        'absolute',
+        bytes(2),
+      ),
+      encryptedUpdates: [
+        encryptDocUpdate(oldKeyring, 'p1', bytes(3)),
+        encryptDocUpdate(oldKeyring, 'p1', bytes(4)),
+      ],
+      encryptedSnapshots: { s1: snapshot },
+    };
+
+    return { oldKeyring, page, destGroup: createSymmetricKeyring() };
+  }
+
+  it('re-encrypts everything under a new keyring that only the new group opens', () => {
+    const { oldKeyring, page, destGroup } = setup();
+
+    const moved = movePageCrypto({
+      pageId: 'p1',
+      oldKeyring,
+      destGroupContentKeyring: destGroup,
+      page,
+      mergeUpdates: merge,
+    });
+
+    const keyring = unwrapPageKeyring(
+      createSymmetricKeyring(moved.encryptedKeyring),
+      destGroup,
+      'p1',
+    );
+
+    expect(
+      decryptPageTitle(keyring, 'p1', 'relative', moved.encryptedRelativeTitle),
+    ).toEqual(bytes(1));
+    expect(
+      decryptPageTitle(keyring, 'p1', 'absolute', moved.encryptedAbsoluteTitle),
+    ).toEqual(bytes(2));
+    expect(decryptDocUpdate(keyring, 'p1', moved.encryptedUpdate)).toEqual(
+      bytes(3, 4),
+    );
+    expect(
+      openSnapshot({
+        pageId: 'p1',
+        pageKeyring: keyring,
+        snapshot: moved.encryptedSnapshots.s1,
+      }),
+    ).toEqual(bytes(7, 7));
+
+    // Nothing is left under the old keyring
+    expect(() =>
+      decryptDocUpdate(oldKeyring, 'p1', moved.encryptedUpdate),
+    ).toThrow();
+    expect(() =>
+      decryptPageTitle(
+        oldKeyring,
+        'p1',
+        'relative',
+        moved.encryptedRelativeTitle,
+      ),
+    ).toThrow();
+  });
+
+  it('leaves out an update that cannot be opened, and says so, instead of losing the page', () => {
+    const { oldKeyring, page, destGroup } = setup();
+    const errors: unknown[] = [];
+
+    page.encryptedUpdates.push(bytes(0, 0, 0));
+
+    const moved = movePageCrypto({
+      pageId: 'p1',
+      oldKeyring,
+      destGroupContentKeyring: destGroup,
+      page,
+      mergeUpdates: merge,
+      onUpdateError: (error) => errors.push(error),
+    });
+
+    expect(errors).toHaveLength(1);
+
+    const keyring = unwrapPageKeyring(
+      createSymmetricKeyring(moved.encryptedKeyring),
+      destGroup,
+      'p1',
+    );
+
+    expect(decryptDocUpdate(keyring, 'p1', moved.encryptedUpdate)).toEqual(
+      bytes(3, 4),
+    );
+  });
+});
+
+describe('where the contexts of a page are written', () => {
+  it('only in page-crypto: the contexts are stored data, so there is one place for them', () => {
+    const contexts =
+      /'Page(DocUpdate|AwarenessUpdate|Keyring|RelativeTitle|AbsoluteTitle|SnapshotSymmetricKey|SnapshotData)'/;
+    const src = path.join(__dirname, '../src');
+    const found: string[] = [];
+
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const file = path.join(dir, name);
+
+        if (statSync(file).isDirectory()) {
+          walk(file);
+        } else if (
+          /\.(ts|vue)$/.test(name) &&
+          path.relative(src, file) !== path.join('core', 'page-crypto.ts') &&
+          contexts.test(readFileSync(file, 'utf8'))
+        ) {
+          found.push(path.relative(src, file));
+        }
+      }
+    };
+
+    walk(src);
+
+    expect(found).toEqual([]);
   });
 });

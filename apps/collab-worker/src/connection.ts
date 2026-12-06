@@ -179,7 +179,10 @@ export class CollabConnection {
       // Every update is stored at once, so there is no Redis to read from
       getStoredPageUpdates(pageId),
 
-      dataAbstraction().hget('user', this.userId!, 'plan'),
+      // Only a signed-in user has a plan; a visitor of a public page has none
+      this.userId == null
+        ? undefined
+        : dataAbstraction().hget('user', this.userId, 'plan'),
 
       dataAbstraction().hmget('page', pageId, [
         'next-snapshot-date',
@@ -346,7 +349,10 @@ export class CollabConnection {
     const [sessionInvalidated, userPlan, pageGroupId, pageIsFree] =
       await Promise.all([
         dataAbstraction().hget('session', this.sessionId!, 'invalidated'),
-        dataAbstraction().hget('user', this.userId!, 'plan'),
+        // Only a signed-in user has a plan; a visitor of a public page has none
+        this.userId == null
+          ? undefined
+          : dataAbstraction().hget('user', this.userId, 'plan'),
         dataAbstraction().hget('page', pageId, 'group-id'),
         dataAbstraction().hget('page', pageId, 'free'),
       ]);

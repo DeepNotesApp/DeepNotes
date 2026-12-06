@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import { DataLayer } from '@stdlib/crypto';
 import { groupAccessKeyrings } from 'src/core/computed/graph';
 import { groupContentKeyrings } from 'src/core/computed/graph';
@@ -31,10 +32,9 @@ export async function disableGroupPasswordProtection(input: {
     groupContentKeyring = groupContentKeyring.unwrapSymmetric(
       groupPasswordValues.passwordKey,
       {
-        associatedData: {
-          context: 'GroupContentKeyringPasswordProtection',
+        associatedData: cipherContext('GroupContentKeyringPasswordProtection', {
           groupId: input.groupId,
-        },
+        }),
       },
     );
   } else if (groupContentKeyring.topLayer !== DataLayer.Raw) {
@@ -50,10 +50,9 @@ export async function disableGroupPasswordProtection(input: {
   }
 
   groupContentKeyring = groupContentKeyring.wrapSymmetric(accessKeyring, {
-    associatedData: {
-      context: 'GroupContentKeyring',
+    associatedData: cipherContext('GroupContentKeyring', {
       groupId: input.groupId,
-    },
+    }),
   });
 
   // Send password disable request

@@ -1,3 +1,4 @@
+export * from './cipher-contexts';
 export * from './collab';
 export * from './collab-protocol';
 export * from './constants';

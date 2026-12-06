@@ -44,7 +44,7 @@
 
 <script setup lang="ts">
 import type { DeepNotesNotification } from '@deeplib/misc';
-import { canManageRole } from '@deeplib/misc';
+import { canManageRole, cipherContext } from '@deeplib/misc';
 import { wrapSymmetricKey } from '@stdlib/crypto';
 import { createSmartComputed } from '@stdlib/vue';
 import { unpack } from 'msgpackr';
@@ -109,7 +109,7 @@ const notificationContent = computed(() => {
   return unpack(
     symmetricKey.decrypt(props.notification.encryptedContent, {
       padding: true,
-      associatedData: { context: 'UserNotificationContent' },
+      associatedData: cipherContext('UserNotificationContent'),
     }),
   );
 });

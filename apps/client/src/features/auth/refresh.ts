@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import {
   base64ToBytes,
   base64ToBytesSafe,
@@ -137,10 +138,9 @@ async function tryRefreshTokensUnlocked(): Promise<void> {
     const privateKeyring = createPrivateKeyring(
       base64ToBytes(appStorages.current.getItem('encryptedPrivateKeyring')!),
     ).unwrapSymmetric(oldSessionKey, {
-      associatedData: {
-        context: 'SessionUserPrivateKeyring',
+      associatedData: cipherContext('SessionUserPrivateKeyring', {
         userId: authStore().userId,
-      },
+      }),
     });
 
     userSession.keyPair = wrapKeyPair(publicKeyring, privateKeyring);
@@ -148,10 +148,9 @@ async function tryRefreshTokensUnlocked(): Promise<void> {
     userSession.symmetricKeyring = createSymmetricKeyring(
       base64ToBytes(appStorages.current.getItem('encryptedSymmetricKeyring')!),
     ).unwrapSymmetric(oldSessionKey, {
-      associatedData: {
-        context: 'SessionUserSymmetricKeyring',
+      associatedData: cipherContext('SessionUserSymmetricKeyring', {
         userId: authStore().userId,
-      },
+      }),
     });
 
     // Update storage
@@ -160,10 +159,9 @@ async function tryRefreshTokensUnlocked(): Promise<void> {
       'encryptedPrivateKeyring',
       bytesToBase64(
         privateKeyring.wrapSymmetric(newSessionKey, {
-          associatedData: {
-            context: 'SessionUserPrivateKeyring',
+          associatedData: cipherContext('SessionUserPrivateKeyring', {
             userId: authStore().userId,
-          },
+          }),
         }).wrappedValue,
       ),
     );
@@ -172,10 +170,9 @@ async function tryRefreshTokensUnlocked(): Promise<void> {
       'encryptedSymmetricKeyring',
       bytesToBase64(
         userSession.symmetricKeyring.wrapSymmetric(newSessionKey, {
-          associatedData: {
-            context: 'SessionUserSymmetricKeyring',
+          associatedData: cipherContext('SessionUserSymmetricKeyring', {
             userId: authStore().userId,
-          },
+          }),
         }).wrappedValue,
       ),
     );

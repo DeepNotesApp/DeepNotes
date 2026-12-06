@@ -1,6 +1,7 @@
 import type { dataHashes, DataPrefix } from '@deeplib/data';
 import type { DeepNotesNotification } from '@deeplib/misc';
 import {
+  cipherContext,
   RealtimeClientMessageType,
   RealtimeCommandType,
   RealtimeServerMessageType,
@@ -442,7 +443,7 @@ export const RealtimeClient = once(
         const notifContent = unpack(
           symmetricKey.decrypt(notifObj.encryptedContent, {
             padding: true,
-            associatedData: { context: 'UserNotificationContent' },
+            associatedData: cipherContext('UserNotificationContent'),
           }),
         );
 

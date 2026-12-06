@@ -1,15 +1,16 @@
+import { cipherContext } from '@deeplib/misc';
 import type { UserRegistrationSchema } from '@deepnotes/app-server/src/utils/users';
 import type { Keyring } from '@stdlib/crypto';
-import { createSymmetricKeyring } from '@stdlib/crypto';
 import { textToBytes } from '@stdlib/misc';
 import { pack } from 'msgpackr';
 import { nanoid } from 'nanoid';
 import type { deriveUserValues } from 'src/core/crypto';
 import { generateGroupValues, generateRandomUserKeys } from 'src/core/crypto';
+import { sealNewPage } from 'src/core/page-crypto';
 import type {
   ISerialArrowInput,
   ISerialObjectInput,
-} from 'src/features/canvas/serialization';
+} from 'src/features/canvas/serial-format';
 
 export async function getRegistrationValues(input: {
   derivedUserValues: Awaited<ReturnType<typeof deriveUserValues>>;
@@ -25,7 +26,15 @@ export async function getRegistrationValues(input: {
     userKeyPair: randomUserKeys.keyPair,
     isPublic: false,
   });
-  const pageKeyring = createSymmetricKeyring();
+
+  // The first page, like any other, has its keyring wrapped by the group's:
+  // the server must not be able to read it
+  const page = sealNewPage({
+    pageId,
+    groupContentKeyring: groupValues.contentKeyring,
+    relativeTitle: textToBytes('Main page'),
+    absoluteTitle: textToBytes(''),
+  });
 
   return {
     userId,
@@ -57,10 +66,7 @@ export async function getRegistrationValues(input: {
       } as ISerialObjectInput),
       {
         padding: true,
-        associatedData: {
-          context: 'UserDefaultNote',
-          userId,
-        },
+        associatedData: cipherContext('UserDefaultNote', { userId }),
       },
     ),
     userEncryptedDefaultArrow: randomUserKeys.symmetricKeyring.encrypt(
@@ -69,10 +75,7 @@ export async function getRegistrationValues(input: {
       } as ISerialArrowInput),
       {
         padding: true,
-        associatedData: {
-          context: 'UserDefaultArrow',
-          userId,
-        },
+        associatedData: cipherContext('UserDefaultArrow', { userId }),
       },
     ),
 
@@ -95,25 +98,9 @@ export async function getRegistrationValues(input: {
     },
 
     pageCreation: {
-      pageEncryptedSymmetricKeyring: pageKeyring.wrappedValue,
-      pageEncryptedRelativeTitle: pageKeyring.encrypt(
-        textToBytes('Main page'),
-        {
-          padding: true,
-          associatedData: {
-            context: 'PageRelativeTitle',
-            pageId,
-          },
-        },
-      ),
-
-      pageEncryptedAbsoluteTitle: pageKeyring.encrypt(textToBytes(''), {
-        padding: true,
-        associatedData: {
-          context: 'PageAbsoluteTitle',
-          pageId,
-        },
-      }),
+      pageEncryptedSymmetricKeyring: page.encryptedKeyring,
+      pageEncryptedRelativeTitle: page.encryptedRelativeTitle,
+      pageEncryptedAbsoluteTitle: page.encryptedAbsoluteTitle,
     },
   };
 }

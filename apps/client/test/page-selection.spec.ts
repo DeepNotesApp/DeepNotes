@@ -131,7 +131,10 @@ describe('deleting, on a real page', () => {
     page.deleting.perform();
 
     expect(page.collab.store.arrows[arrow.id]).toBeUndefined();
-    expect(page.root.react.notes.map((n) => n.id)).toEqual([source.id, target.id]);
+    expect(page.root.react.notes.map((n) => n.id)).toEqual([
+      source.id,
+      target.id,
+    ]);
   });
 
   it('does nothing on a read-only page', () => {

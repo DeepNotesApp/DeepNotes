@@ -59,7 +59,7 @@ useResizeObserver(
         return;
       }
 
-      note.react.container.originOffset = originWorldPos.sub(worldRect.topLeft);
+      note.reportContainerOrigin(originWorldPos.sub(worldRect.topLeft));
     }
   },
 );

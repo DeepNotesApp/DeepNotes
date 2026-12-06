@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import type {
   sendProcedureStep1,
   sendProcedureStep2,
@@ -49,11 +50,10 @@ export async function sendJoinRequest(input: {
         textToBytes(input.userName),
         {
           padding: true,
-          associatedData: {
-            context: 'GroupJoinRequestUserNameForUser',
+          associatedData: cipherContext('GroupJoinRequestUserNameForUser', {
             groupId: input.groupId,
             userId: authStore().userId,
-          },
+          }),
         },
       ),
     };

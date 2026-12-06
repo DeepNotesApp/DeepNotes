@@ -49,7 +49,10 @@ describe('slim data', () => {
 
   it('makeSlim removes the values equal to the defaults', () => {
     expect(
-      makeSlim({ x: 1, container: { enabled: true, spatial: false } }, defaults),
+      makeSlim(
+        { x: 1, container: { enabled: true, spatial: false } },
+        defaults,
+      ),
     ).toEqual({ container: { enabled: true } });
   });
 });

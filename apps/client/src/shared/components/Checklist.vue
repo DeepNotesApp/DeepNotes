@@ -53,7 +53,6 @@ const emit = defineEmits<{
   unselect: [itemId: string];
 }>();
 
-// eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface Props extends /* @vue-ignore */ QListProps {
   itemIds: string[];
   selectedItemIds: Set<string>;

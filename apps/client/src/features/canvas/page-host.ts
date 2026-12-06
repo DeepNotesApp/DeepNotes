@@ -1,6 +1,6 @@
 import type { PagesEnv } from '../pages/pages-env';
 import type { Page } from './page';
-import type { ISerialArrowInput, ISerialObjectInput } from './serialization';
+import type { ISerialArrowInput, ISerialObjectInput } from './serial-format';
 
 /**
  * What a page needs from the set of pages it lives in. `Pages` is one, and a

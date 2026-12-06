@@ -43,6 +43,17 @@ export const IRegionElems = once(() =>
 export type IRegionElemsInput = z.input<ReturnType<typeof IRegionElems>>;
 export type IRegionElemsOutput = z.output<ReturnType<typeof IRegionElems>>;
 
+/** Where each elem is in its list: what an elem's `index` is. */
+export function indexById(elems: readonly { id: string }[]) {
+  const indexes: Record<string, number> = {};
+
+  elems.forEach((elem, index) => {
+    indexes[elem.id] = index;
+  });
+
+  return indexes;
+}
+
 export interface IRegionReact {
   collab: ComputedRef<IRegionCollabOutput>;
 
@@ -52,6 +63,9 @@ export interface IRegionReact {
   notes: ComputedRef<PageNote[]>;
   arrows: ComputedRef<PageArrow[]>;
   elems: ComputedRef<PageElem[]>;
+
+  noteIndexes: ComputedRef<Record<string, number>>;
+  arrowIndexes: ComputedRef<Record<string, number>>;
 
   islandRoot: ComputedRef<PageRegion>;
   islandRegions: ComputedRef<Set<PageRegion>>;

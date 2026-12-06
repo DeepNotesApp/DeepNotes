@@ -15,10 +15,6 @@ import { cloneDeep, once, throttle } from 'lodash';
 import { mainLogger } from 'src/boot/logger.client';
 import { groupContentKeyrings } from 'src/core/computed/graph';
 import { pageKeyrings } from 'src/core/computed/graph';
-import { isWithinTimeout } from 'src/shared/utils/timeout-tracking';
-import * as awarenessProtocol from 'y-protocols/awareness';
-
-import type { CollabPage, PageCollab } from './collab';
 import {
   createSnapshot,
   decryptAwareness,
@@ -26,7 +22,11 @@ import {
   encryptAwareness,
   encryptDocUpdate,
   rotatePageKey,
-} from './page-crypto';
+} from 'src/core/page-crypto';
+import { isWithinTimeout } from 'src/shared/utils/timeout-tracking';
+import * as awarenessProtocol from 'y-protocols/awareness';
+
+import type { CollabPage, PageCollab } from './collab';
 import type { IAwarenessChanges } from './presence';
 
 export const PageWebsocket = once(

@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import { DataLayer } from '@stdlib/crypto';
 import { groupAccessKeyrings } from 'src/core/computed/graph';
 import { groupContentKeyrings } from 'src/core/computed/graph';
@@ -32,10 +33,9 @@ export async function enableGroupPasswordProtection(input: {
   groupContentKeyring = groupContentKeyring.wrapSymmetric(
     groupPasswordValues.passwordKey,
     {
-      associatedData: {
-        context: 'GroupContentKeyringPasswordProtection',
+      associatedData: cipherContext('GroupContentKeyringPasswordProtection', {
         groupId: input.groupId,
-      },
+      }),
     },
   );
 
@@ -48,10 +48,9 @@ export async function enableGroupPasswordProtection(input: {
   }
 
   groupContentKeyring = groupContentKeyring.wrapSymmetric(accessKeyring, {
-    associatedData: {
-      context: 'GroupContentKeyring',
+    associatedData: cipherContext('GroupContentKeyring', {
       groupId: input.groupId,
-    },
+    }),
   });
 
   // Send password enable request

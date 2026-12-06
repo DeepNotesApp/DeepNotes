@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import { bytesToBase64 } from '@stdlib/base64';
 import type { SymmetricKey } from '@stdlib/crypto';
 import { createPrivateKeyring } from '@stdlib/crypto';
@@ -63,16 +64,14 @@ export async function login(input: {
     bytesToBase64(
       createPrivateKeyring(input.encryptedPrivateKeyring)
         .unwrapSymmetric(input.masterKey, {
-          associatedData: {
-            context: 'UserPrivateKeyring',
+          associatedData: cipherContext('UserPrivateKeyring', {
             userId: input.userId,
-          },
+          }),
         })
         .wrapSymmetric(wrappedSessionKey, {
-          associatedData: {
-            context: 'SessionUserPrivateKeyring',
+          associatedData: cipherContext('SessionUserPrivateKeyring', {
             userId: input.userId,
-          },
+          }),
         }).wrappedValue,
     ),
   );
@@ -81,16 +80,14 @@ export async function login(input: {
     bytesToBase64(
       createSymmetricKeyring(input.encryptedSymmetricKeyring)
         .unwrapSymmetric(input.masterKey, {
-          associatedData: {
-            context: 'UserSymmetricKeyring',
+          associatedData: cipherContext('UserSymmetricKeyring', {
             userId: input.userId,
-          },
+          }),
         })
         .wrapSymmetric(wrappedSessionKey, {
-          associatedData: {
-            context: 'SessionUserSymmetricKeyring',
+          associatedData: cipherContext('SessionUserSymmetricKeyring', {
             userId: input.userId,
-          },
+          }),
         }).wrappedValue,
     ),
   );

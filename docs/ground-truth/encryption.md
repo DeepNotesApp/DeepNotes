@@ -40,3 +40,5 @@ No password reset: a forgotten password means the data is unrecoverable. No serv
 
 ## Source
 `packages/@stdlib/crypto/src/**`, `apps/client/src/core/crypto.ts`, `apps/app-server/src/utils/{crypto,users,group-key-rotation}.ts`, `data-hashes/*/` (`userGettable`), `apps/collab-worker/src/connection.ts`, `MembersTab.vue`
+
+**Contexts** are written only through `cipherContext` (`@deeplib/misc`, `cipher-contexts.ts`): a typed registry of each context and the ids it needs. They are JSON associated data, so a context name and the order of its ids are stored data and may never change; a spec fails if an app or package builds one by hand. What a page's data is encrypted with (updates, awareness, keyring, titles, snapshots, moving a page to another group, rotating its key) is `apps/client/src/core/page-crypto.ts`, the one module that knows those contexts.

@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import { bytesToText, splitStr } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
 import { mainLogger } from 'src/boot/logger.client';
@@ -59,11 +60,10 @@ export const createGroupRequestNames = (
           result = bytesToText(
             services.symmetricKeyring.decrypt(encryptedName, {
               padding: true,
-              associatedData: {
-                context: 'GroupJoinRequestUserNameForUser',
+              associatedData: cipherContext('GroupJoinRequestUserNameForUser', {
                 groupId,
                 userId,
-              },
+              }),
             }),
           );
         } else {

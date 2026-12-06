@@ -234,6 +234,7 @@
 </template>
 
 <script setup lang="ts">
+import { cipherContext } from '@deeplib/misc';
 import { setClipboardText } from '@stdlib/misc';
 import { pack } from 'msgpackr';
 import { $quasar } from 'src/core/helpers';
@@ -243,8 +244,8 @@ import { userSession } from 'src/core/user-session';
 import type { PageArrow } from 'src/features/canvas/arrows/arrow';
 import { toColorName } from 'src/features/canvas/colors';
 import type { Page } from 'src/features/canvas/page';
-import type { ISerialArrowInput } from 'src/features/canvas/serialization';
-import { ISerialArrow } from 'src/features/canvas/serialization';
+import type { ISerialArrowInput } from 'src/features/canvas/serial-format';
+import { ISerialArrow } from 'src/features/canvas/serial-format';
 import { usePages } from 'src/features/pages/use-pages';
 import ColorPicker from 'src/shared/components/ColorPicker.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
@@ -286,10 +287,9 @@ async function setAsDefault() {
     await trpcClient.users.pages.setEncryptedDefaultArrow.mutate(
       userSession.symmetricKeyring.encrypt(pack(serialArrow), {
         padding: true,
-        associatedData: {
-          context: 'UserDefaultArrow',
+        associatedData: cipherContext('UserDefaultArrow', {
           userId: authStore().userId,
-        },
+        }),
       }),
     );
 

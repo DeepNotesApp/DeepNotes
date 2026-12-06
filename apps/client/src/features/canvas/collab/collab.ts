@@ -4,7 +4,7 @@ import { mainLogger } from 'src/boot/logger.client';
 import type { PageWebsocket } from 'src/features/canvas/collab/websocket';
 import type { PagesEnv } from 'src/features/pages/pages-env';
 
-import type { IArrowCollabOutput } from '../arrows/arrow';
+import type { IArrowCollabOutput } from '../arrows/arrow-collab';
 import type { INoteCollabComplete } from '../notes/note-collab';
 import type { Page } from '../page';
 import { createPageStore } from '../page-doc';

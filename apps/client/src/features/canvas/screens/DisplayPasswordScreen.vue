@@ -51,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+import { cipherContext } from '@deeplib/misc';
 import { DataLayer } from '@stdlib/crypto';
 import { mainLogger } from 'src/boot/logger.client';
 import { groupContentKeyrings } from 'src/core/computed/graph';
@@ -88,10 +89,10 @@ async function onEnterPassword() {
       groupContentKeyring = groupContentKeyring.unwrapSymmetric(
         groupPasswordValues.passwordKey,
         {
-          associatedData: {
-            context: 'GroupContentKeyringPasswordProtection',
-            groupId: page.groupId,
-          },
+          associatedData: cipherContext(
+            'GroupContentKeyringPasswordProtection',
+            { groupId: page.groupId },
+          ),
         },
       );
     }

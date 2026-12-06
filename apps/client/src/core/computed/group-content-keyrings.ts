@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import type { SymmetricKeyring } from '@stdlib/crypto';
 import { createSymmetricKeyring } from '@stdlib/crypto';
 import { DataLayer } from '@stdlib/crypto';
@@ -59,10 +60,7 @@ export const createGroupContentKeyrings = (
           groupContentKeyring = groupContentKeyring.unwrapSymmetric(
             accessKeyring,
             {
-              associatedData: {
-                context: 'GroupContentKeyring',
-                groupId,
-              },
+              associatedData: cipherContext('GroupContentKeyring', { groupId }),
             },
           );
         } catch (error) {

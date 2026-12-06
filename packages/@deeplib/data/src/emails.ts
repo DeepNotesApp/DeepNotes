@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import { base64ToBytes } from '@stdlib/base64';
 import { hmacSha256, wrapSymmetricKey } from '@stdlib/crypto';
 import { bytesToText, textToBytes } from '@stdlib/misc';
@@ -19,7 +20,7 @@ const _userEmailFallbackKey = once(() =>
 
 const _encryptionParams = {
   padding: true,
-  associatedData: { context: 'UserEmail' },
+  associatedData: cipherContext('UserEmail'),
 };
 
 function _decryptUserEmailBytes(encryptedEmail: Uint8Array) {

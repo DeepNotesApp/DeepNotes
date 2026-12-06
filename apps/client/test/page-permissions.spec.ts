@@ -37,6 +37,8 @@ describe('isPageReadOnly', () => {
 
   it('needs the pro plan unless the page is free', () => {
     expect(isPageReadOnly({ ...editable, userPlan: 'free' })).toBe(true);
-    expect(isPageReadOnly({ ...editable, userPlan: 'free', pageIsFree: true })).toBe(false);
+    expect(
+      isPageReadOnly({ ...editable, userPlan: 'free', pageIsFree: true }),
+    ).toBe(false);
   });
 });

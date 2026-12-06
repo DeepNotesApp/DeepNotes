@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import { pack } from 'msgpackr';
 import { $quasar } from 'src/core/helpers';
 import { authStore } from 'src/core/stores';
@@ -20,10 +21,9 @@ export async function setAsDefault(pages: Pages) {
     await trpcClient.users.pages.setEncryptedDefaultNote.mutate(
       userSession.symmetricKeyring.encrypt(pack(serialObject), {
         padding: true,
-        associatedData: {
-          context: 'UserDefaultNote',
+        associatedData: cipherContext('UserDefaultNote', {
           userId: authStore().userId,
-        },
+        }),
       }),
     );
 
