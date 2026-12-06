@@ -15,6 +15,7 @@ function setup(created: PageNote | undefined, looseEndpoint = 'target') {
   const creation = new PageArrowCreation({
     page: page as any,
     env: {} as any,
+    defaults: {} as any,
     createArrow: () =>
       ({ react: { collab: {}, looseEndpoint } }) as unknown as PageArrow,
   });

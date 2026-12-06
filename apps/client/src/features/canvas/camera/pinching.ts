@@ -11,7 +11,7 @@ type PageDeps = Pick<
   | 'boxSelection'
   | 'camera'
   | 'dragging'
-  | 'fixDisplay'
+  | 'display'
   | 'panning'
   | 'pos'
   | 'selection'
@@ -141,6 +141,6 @@ export class PagePinching {
     this.displayCenterPos = displayCenterPos;
     this.displayDistance = displayDistance;
 
-    this.page.fixDisplay();
+    this.page.display.fix();
   };
 }

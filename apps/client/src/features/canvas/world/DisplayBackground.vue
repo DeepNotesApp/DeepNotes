@@ -49,7 +49,7 @@ function onLeftPointerDown(event: PointerEvent) {
 
   page.boxSelection.start(event, page.root);
 
-  page.fixDisplay();
+  page.display.fix();
 }
 
 const checkDoubleClick = createDoubleClickChecker();

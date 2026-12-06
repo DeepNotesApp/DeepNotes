@@ -8,7 +8,7 @@ import type { IRegionElemsOutput } from '../regions/region';
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<
   Page,
-  'camera' | 'fixDisplay' | 'pos' | 'rects' | 'regions' | 'root' | 'selection'
+  'camera' | 'display' | 'pos' | 'rects' | 'regions' | 'root' | 'selection'
 >;
 
 export class PageZooming {
@@ -16,6 +16,12 @@ export class PageZooming {
 
   constructor(input: { page: PageDeps }) {
     this.page = input.page;
+  }
+
+  resetZoom() {
+    this.page.camera.zoom = 1;
+
+    this.page.display.fix();
   }
 
   perform(event: WheelEvent) {
@@ -38,7 +44,7 @@ export class PageZooming {
         this.page.camera.pos.sub(worldPos).div(new Vec2(multiplier)),
       );
 
-      this.page.fixDisplay();
+      this.page.display.fix();
     } else {
       let elem = event.target as HTMLElement | null;
 
@@ -76,7 +82,7 @@ export class PageZooming {
 
     if (worldRect == null) {
       this.page.camera.pos = new Vec2();
-      this.page.camera.resetZoom();
+      this.resetZoom();
       return;
     }
 
@@ -93,6 +99,6 @@ export class PageZooming {
 
     this.page.camera.zoom = Math.min(this.page.camera.zoom, 1);
 
-    this.page.fixDisplay();
+    this.page.display.fix();
   }
 }

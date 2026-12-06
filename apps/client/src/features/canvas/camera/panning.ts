@@ -5,7 +5,7 @@ import { reactive } from 'vue';
 import type { Page } from '../page';
 
 /** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<Page, 'camera' | 'fixDisplay' | 'pos'>;
+type PageDeps = Pick<Page, 'camera' | 'display' | 'pos'>;
 
 export class PagePanning {
   readonly page: PageDeps;
@@ -46,7 +46,7 @@ export class PagePanning {
 
     this.currentPos = clientPos;
 
-    this.page.fixDisplay();
+    this.page.display.fix();
   };
 
   private _finish = () => {

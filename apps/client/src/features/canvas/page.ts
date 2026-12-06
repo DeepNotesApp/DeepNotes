@@ -1,4 +1,4 @@
-import { isNanoID, sleep, Vec2 } from '@stdlib/misc';
+import { isNanoID, sleep } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { mainLogger } from 'src/boot/logger.client';
 import type { RealtimeContext } from 'src/core/realtime/context';
@@ -12,6 +12,7 @@ import { PageArrowCreation } from './arrows/arrow-creation';
 import { ArrowGrabbing } from './arrows/arrow-grabbing';
 import { PageArrows } from './arrows/arrows';
 import { PageCamera } from './camera/camera';
+import { PageDisplay } from './camera/display';
 import { PagePanning } from './camera/panning';
 import { PagePinching } from './camera/pinching';
 import { PageZooming } from './camera/zooming';
@@ -95,6 +96,7 @@ export class Page {
   readonly sizes: PageSizes;
 
   readonly camera: PageCamera;
+  readonly display: PageDisplay;
   readonly panning: PagePanning;
   readonly zooming: PageZooming;
   readonly pinching: PagePinching;
@@ -183,10 +185,11 @@ export class Page {
 
     // Space
 
+    this.camera = new PageCamera();
+    this.sizes = new PageSizes({ page: this });
     this.pos = new PagePos({ page: this, env: this.env });
     this.rects = new PageRects({ page: this, env: this.env });
-    this.sizes = new PageSizes({ page: this });
-    this.camera = new PageCamera({ page: this });
+    this.display = new PageDisplay({ page: this, env: this.env });
 
     // Entities
 
@@ -229,7 +232,7 @@ export class Page {
     this.clipboard = new PageClipboard({ page: this, env: this.env });
     this.findAndReplace = new PageFindAndReplace({ page: this });
 
-    this.creation = new NoteCreation({ page: this });
+    this.creation = new NoteCreation({ page: this, defaults: this.host });
     this.dragging = new NoteDragging({ page: this });
     this.cloning = new NoteCloning({ page: this });
     this.resizing = new NoteResizing({ page: this, env: this.env });
@@ -239,6 +242,7 @@ export class Page {
     this.arrowCreation = new PageArrowCreation({
       page: this,
       env: this.env,
+      defaults: this.host,
       createArrow: (args) =>
         new PageArrow({ page: this, env: this.env, ...args }),
     });
@@ -340,38 +344,6 @@ export class Page {
   }
   deactivate() {
     this.collab.websocket.disableLocalAwareness();
-  }
-
-  fixDisplay() {
-    const pageElem = this.env.dom.query(
-      `.display-screens[data-page-id="${this.id}"]`,
-    );
-    const worldElem = this.env.dom.query(
-      `.display-world[data-page-id="${this.id}"]`,
-    );
-
-    if (pageElem == null || worldElem == null) {
-      return;
-    }
-
-    const pageRect = pageElem.getBoundingClientRect();
-    const worldRect = worldElem.getBoundingClientRect();
-
-    if (worldRect.x !== pageRect.x || worldRect.y !== pageRect.y) {
-      this.camera.pos = this.camera.pos.add(
-        this.sizes.screenToWorld2D(
-          new Vec2(pageRect.x, pageRect.y).sub(
-            new Vec2(worldRect.x, worldRect.y),
-          ),
-        ),
-      );
-
-      pageElem.style.position = 'static';
-
-      setTimeout(() => {
-        pageElem.style.position = 'absolute';
-      });
-    }
   }
 
   destroy() {

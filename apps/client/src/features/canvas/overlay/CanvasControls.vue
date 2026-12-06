@@ -40,7 +40,7 @@
     <button
       type="button"
       class="zoom"
-      @click="page.camera.resetZoom()"
+      @click="page.zooming.resetZoom()"
     >
       {{ Math.round(page.camera.zoom * 100) }}%
 
