@@ -4,7 +4,7 @@ The only file that holds prices, limits and durations for plans. Public pricing 
 
 ## Basic (free)
 - Personal use: pages in your **personal group** only. No shared groups, public groups, passwords, roles or history.
-- Limit: **50 pages created** while on Basic, plus the main page made at sign-up (which is not counted). The 50 counts creations, and what frees a slot is currently broken (see Gaps).
+- Limit: **50 pages created** while on Basic, plus the main page made at sign-up (which is not counted). A slot comes back when a free page is deleted permanently, or expires in the trash and the daily purge removes it; a restored page takes its slot again. A permanently deleted page cannot be restored.
 - Everything else is the same as Pro: full encryption, canvas, linking, two-factor authentication, sync across your devices.
 
 ## Pro
@@ -19,7 +19,6 @@ Displayed price: **$5 per month**, or **$4 per month when paying yearly** (20 % 
 Each page is marked **free** if it was created while Basic. After downgrade, free pages stay editable; every page created while Pro becomes **read-only** (still viewable, exportable). Nothing is deleted. Becoming Pro again restores editing. Pro-only group actions stop working. (The help page states this.)
 
 ## Gaps
-- Counter semantics: creating adds 1 to `num_free_pages`; "delete permanently" also **adds** 1 (should subtract) and the daily purge subtracts nothing. A Basic user's usable slots only ever shrink. `apps/app-server/src/trpc/api/pages/{create,deletion/delete-permanently}.ts`, `packages/@deeplib/data/src/jobs.ts`.
 - "Create up to 50 pages" is really 51 pages in total including the main page.
 - Pricing says "Collaborate between devices" for Basic: true (same account), not collaboration with others.
 

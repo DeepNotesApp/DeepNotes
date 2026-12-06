@@ -44,7 +44,7 @@ export async function cleanDeletedObjects(
 
     // Pages that are due, or that sit in a group that is due
     while (batches < MAX_BATCHES_PER_RUN) {
-      const pages = await PageModel.query()
+      const pages = (await PageModel.query()
         .join('groups', 'groups.id', 'pages.group_id')
         .where((builder) =>
           builder
@@ -53,13 +53,55 @@ export async function cleanDeletedObjects(
         )
         .orderBy('pages.id')
         .limit(batchSize)
-        .select('pages.id');
+        .select(
+          'pages.id',
+          'pages.free',
+          'pages.permanent_deletion_date',
+          'groups.user_id',
+        )) as unknown as {
+        id: string;
+        permanent_deletion_date: Date | null;
+        free: boolean | null;
+        user_id: string | null;
+      }[];
 
       if (pages.length === 0) {
         break;
       }
 
+      // A free page that expired in the trash still holds its owner's slot
+      // (permanent deletion already gave back the ones it deleted). Only a
+      // personal group has an owner.
+      const releases = new Map<string, number>();
+
+      for (const page of pages) {
+        // Not for pages that go with their group: that is an account being
+        // deleted, and its user may be gone already
+        const due =
+          page.permanent_deletion_date != null &&
+          page.permanent_deletion_date < now;
+
+        if (due && page.free && page.user_id != null) {
+          releases.set(page.user_id, (releases.get(page.user_id) ?? 0) + 1);
+        }
+      }
+
       await dataAbstraction.transaction(async (dtrx) => {
+        for (const [userId, count] of releases) {
+          const used = await dataAbstraction.hget(
+            'user',
+            userId,
+            'num-free-pages',
+          );
+
+          await dataAbstraction.patch(
+            'user',
+            userId,
+            { num_free_pages: Math.max(0, used - count) },
+            { dtrx },
+          );
+        }
+
         await Promise.all(
           pages.flatMap((page) => [
             dataAbstraction.delete('page-backlinks', page.id, { dtrx }),

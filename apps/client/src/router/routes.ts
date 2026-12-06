@@ -193,17 +193,8 @@ const routes: RouteRecordRaw[] = [
           },
         ],
       },
-      {
-        path: 'roadmap',
-        component: () => import('src/pages/home/Help/HelpLayout.vue'),
-        children: [
-          {
-            path: '',
-            name: 'help/roadmap',
-            component: () => import('src/pages/home/Help/Pages/Roadmap.vue'),
-          },
-        ],
-      },
+      // The roadmap page was retired: old links land on the help index
+      { path: 'roadmap', redirect: { name: 'help' } },
     ],
   },
 

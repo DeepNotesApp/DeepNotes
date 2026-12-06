@@ -103,12 +103,20 @@ export async function deletePermanently({
                 { dtrx },
               ),
 
+              // The slot is given back once: the page stops being free, so the
+              // daily purge does not give it back again
               ...(pageIsFree
                 ? [
                     ctx.dataAbstraction.patch(
+                      'page',
+                      input.pageId,
+                      { free: false },
+                      { dtrx },
+                    ),
+                    ctx.dataAbstraction.patch(
                       'user',
                       ctx.userId,
-                      { num_free_pages: numFreePages + 1 },
+                      { num_free_pages: Math.max(0, numFreePages - 1) },
                       { dtrx },
                     ),
                   ]

@@ -31,12 +31,11 @@ What marketing, ads, help and the README may say. Every "may say" traces to a gr
 |---|---|---|
 | `Articles/ComparingObsidian.vue` (Dec 2023) | Pro costs "$3.99/year" (now fixed to "$5/month or $48/year") | n/a; article also predates theme, PWA, current pricing |
 | Same article | text search "only within the current page" | correct; but check the rest of the table before reuse |
-| `PrivacyPolicy.vue` | "usage data" is collected and processed | the client contains no analytics code; **Unverified** whether any exists at the edge |
-| `PrivacyPolicy.vue` | data stored in the United States | app Worker is placed in us-east-1, database is Render Virginia; Durable Objects and the static client are global; **Unverified** |
+| `PrivacyPolicy.vue` | "usage data" is collected and processed | the client has no analytics code; Cloudflare Web Analytics is on for the zone (the maintainer keeps it), so it is collected at the edge |
+| `PrivacyPolicy.vue` | data stored in the United States | app Worker is placed in us-east-1, database is Render Virginia (checked in the Hyperdrive config); Durable Objects get location hint `enam` (default in `scripts/workers-deploy.sh`); only the static client is global; confirmed by the maintainer |
 | `Pricing/plans.ts` | "Create up to 50 pages" | 50 created + main page; slots are never freed correctly ([plans.md](plans.md)) |
 | `Whitepaper.vue` | "email as salt" | hash of the lowercase email |
 | `Whitepaper.vue` | group keys rotate on every member removal | done by the remover's browser; not enforced ([encryption.md](encryption.md)) |
-| `Help/Pages/Roadmap.vue` | roadmap lives at a deepnotes.app page | link not checked |
 | Home "Everything is encrypted on your device … Nobody else can read it" | | holds for private groups; not demo, public groups, email |
 
 ## Audience notes
