@@ -9,7 +9,7 @@ import { groupAccessKeyrings } from 'src/code/pages/computed/group-access-keyrin
 import { groupInternalKeyrings } from 'src/code/pages/computed/group-internal-keyrings';
 import { groupMemberNames } from 'src/code/pages/computed/group-member-names';
 import { groupNames } from 'src/code/pages/computed/group-names';
-import { createNotifications } from 'src/code/pages/utils';
+import { createNotifications } from 'src/code/pages/notifications/create-notifications';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
 
 export async function sendJoinInvitation(input: {

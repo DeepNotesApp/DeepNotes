@@ -21,7 +21,7 @@ import type {
 import { IRegionCollab } from './page/regions/region';
 import type { Pages } from './pages';
 import { makeSlim } from './slim';
-import { IVec2 } from './utils';
+import { IVec2 } from './vec2-schema';
 
 // Region
 

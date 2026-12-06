@@ -4,7 +4,7 @@ import type {
 } from '@deepnotes/app-server/src/websocket/groups/join-requests/send';
 import { createKeyring } from '@stdlib/crypto';
 import { textToBytes } from '@stdlib/misc';
-import { createNotifications } from 'src/code/pages/utils';
+import { createNotifications } from 'src/code/pages/notifications/create-notifications';
 import {
   assertGroupDisplayName,
   rememberSelfUserName,

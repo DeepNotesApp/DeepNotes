@@ -3,8 +3,8 @@ import { getYjsDoc } from '@syncedstore/core';
 import type { Factories } from 'src/code/factories';
 import type { PageWebsocket } from 'src/code/pages/page/collab/websocket';
 
+import { createPageStore } from '../../page-doc';
 import type { Pages } from '../../pages';
-import { createPageStore } from '../../utils';
 import type { IArrowCollabOutput } from '../arrows/arrow';
 import type { INoteCollabComplete } from '../notes/note-collab';
 import type { IPageCollabOutput, Page } from '../page';
