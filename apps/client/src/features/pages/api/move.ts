@@ -5,7 +5,7 @@ import type {
 } from '@deepnotes/app-server/src/websocket/pages/move';
 import type { Keyring, SymmetricKeyring } from '@stdlib/crypto';
 import { DataLayer } from '@stdlib/crypto';
-import { textToBytes } from '@stdlib/misc';
+import { required, textToBytes } from '@stdlib/misc';
 import { Y } from '@syncedstore/core';
 import { mainLogger } from 'src/boot/logger.client';
 import { groupContentKeyrings } from 'src/core/computed/graph';
@@ -22,7 +22,6 @@ import {
 import { clientServices } from 'src/core/services';
 import { createPageDoc } from 'src/features/canvas/page-doc';
 import { asyncDialog } from 'src/shared/utils/misc';
-import { required } from 'src/shared/utils/required';
 import { createWebsocketRequest } from 'src/shared/utils/websocket-requests';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';
 

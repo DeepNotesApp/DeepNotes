@@ -354,7 +354,8 @@ describe('messages the client sends', () => {
       decoded.type === CollabMessageType.DOC &&
         decoded.doc.type ===
           CollabClientDocMessageType.ALL_UPDATES_UNMERGED_RESPONSE && [
-          ...decoded.doc.rotation!.encryptedSnapshotSymmetricKeys.keys(),
+          ...(decoded.doc.rotation?.encryptedSnapshotSymmetricKeys.keys() ??
+            []),
         ],
     ).toEqual(['snap-b', 'snap-a']);
   });

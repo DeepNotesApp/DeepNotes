@@ -1,11 +1,18 @@
 import { cipherContext } from '@deeplib/misc';
 import { base64ToBytes } from '@stdlib/base64';
 import { hmacSha256, wrapSymmetricKey } from '@stdlib/crypto';
-import { bytesToText, textToBytes } from '@stdlib/misc';
+import { bytesToText, required, textToBytes } from '@stdlib/misc';
 import { once } from 'lodash';
 
 const _userEmailEncryptionKey = once(() =>
-  wrapSymmetricKey(base64ToBytes(process.env.USER_EMAIL_ENCRYPTION_KEY!)),
+  wrapSymmetricKey(
+    base64ToBytes(
+      required(
+        process.env.USER_EMAIL_ENCRYPTION_KEY,
+        'the USER_EMAIL_ENCRYPTION_KEY variable',
+      ),
+    ),
+  ),
 );
 
 // Only needed while the key is being replaced: addresses that the current key
@@ -79,6 +86,6 @@ export function hashUserEmail(email: string) {
       .includes(email)
       ? email
       : email.toLowerCase(),
-    process.env.USER_EMAIL_SECRET!,
+    required(process.env.USER_EMAIL_SECRET, 'the USER_EMAIL_SECRET variable'),
   );
 }

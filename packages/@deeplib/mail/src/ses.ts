@@ -1,4 +1,4 @@
-import { iif } from '@stdlib/misc';
+import { iif, required } from '@stdlib/misc';
 import { AwsClient } from 'aws4fetch';
 import { once } from 'lodash';
 
@@ -13,8 +13,14 @@ const TIMEOUT = 10 * 1000;
 const _getAwsClient = once(
   () =>
     new AwsClient({
-      accessKeyId: process.env.SES_ACCESS_KEY_ID!,
-      secretAccessKey: process.env.SES_SECRET_ACCESS_KEY!,
+      accessKeyId: required(
+        process.env.SES_ACCESS_KEY_ID,
+        'the SES_ACCESS_KEY_ID variable',
+      ),
+      secretAccessKey: required(
+        process.env.SES_SECRET_ACCESS_KEY,
+        'the SES_SECRET_ACCESS_KEY variable',
+      ),
       region: process.env.SES_REGION,
       service: 'ses',
       retries: 2,

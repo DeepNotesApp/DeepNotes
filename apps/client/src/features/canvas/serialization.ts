@@ -1,6 +1,6 @@
+import { required } from '@stdlib/misc';
 import { nanoid } from 'nanoid';
 import type { PagesEnv } from 'src/features/pages/pages-env';
-import { required } from 'src/shared/utils/required';
 import {
   prosemirrorJSONToYXmlFragment,
   yXmlFragmentToProsemirrorJSON,

@@ -18,7 +18,7 @@ export function createSmartComputed<T>(params: {
     const counterAtBeginning = ++counter;
 
     if ('defaultValue' in params) {
-      valueRef.value = params.defaultValue!;
+      valueRef.value = params.defaultValue as T;
     }
 
     const result = params.get();

@@ -44,11 +44,15 @@ export async function insertPageSnapshot(input: {
 
   const deletedSnapshotIds: string[] = [];
 
-  while (
-    pageSnapshotInfos.length > 10 &&
-    new Date() > addDays(pageSnapshotInfos.at(-1)!.creationDate, 14)
-  ) {
-    deletedSnapshotIds.push(pageSnapshotInfos.pop()!.id);
+  while (pageSnapshotInfos.length > 10) {
+    const oldest = pageSnapshotInfos.at(-1);
+
+    if (oldest == null || new Date() <= addDays(oldest.creationDate, 14)) {
+      break;
+    }
+
+    deletedSnapshotIds.push(oldest.id);
+    pageSnapshotInfos.pop();
   }
 
   await PageSnapshotModel.query(input.dtrx.trx)

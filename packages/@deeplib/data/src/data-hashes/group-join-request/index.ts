@@ -1,17 +1,16 @@
 import { validateDataHash } from '@stdlib/data/src/universal';
 import { splitStr } from '@stdlib/misc';
-import { once } from 'lodash';
 
+import { serverModel } from '../../server-model';
 import { encryptedName } from './encrypted-name';
 import { encryptedNameForUser } from './encrypted-name-for-user';
 import { exists } from './exists';
 import { rejected } from './rejected';
 
-const GroupJoinRequestModel = once(
-  async () =>
-    (process.env.CLIENT
-      ? null
-      : (await import('@deeplib/db')).GroupJoinRequestModel)!,
+const GroupJoinRequestModel = serverModel(async () =>
+  process.env.CLIENT
+    ? null
+    : (await import('@deeplib/db')).GroupJoinRequestModel,
 );
 
 export const groupJoinRequest = validateDataHash({

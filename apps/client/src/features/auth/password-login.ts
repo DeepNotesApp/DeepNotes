@@ -1,6 +1,6 @@
+import { required } from '@stdlib/misc';
 import { trpcClient } from 'src/core/trpc';
 import { deriveDeviceUserValues } from 'src/features/auth/derive-user-values';
-import { required } from 'src/shared/utils/required';
 
 import { login } from './login';
 

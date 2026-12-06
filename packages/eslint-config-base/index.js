@@ -40,7 +40,7 @@ module.exports = {
     ],
 
     '@typescript-eslint/no-explicit-any': 'off',
-    '@typescript-eslint/no-non-null-assertion': 'off',
+    '@typescript-eslint/no-non-null-assertion': 'error',
     // `@ts-ignore` stays silent once the error is gone; `@ts-expect-error`
     // fails then, so a stale suppression cannot outlive its reason
     '@typescript-eslint/ban-ts-comment': [

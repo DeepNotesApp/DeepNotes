@@ -1,13 +1,10 @@
 import { validateDataHash } from '@stdlib/data/src/universal';
-import { once } from 'lodash';
 
+import { serverModel } from '../../server-model';
 import { infos } from './infos';
 
-const PageSnapshotModel = once(
-  async () =>
-    (process.env.CLIENT
-      ? null
-      : (await import('@deeplib/db')).PageSnapshotModel)!,
+const PageSnapshotModel = serverModel(async () =>
+  process.env.CLIENT ? null : (await import('@deeplib/db')).PageSnapshotModel,
 );
 
 export const pageSnapshots = validateDataHash({

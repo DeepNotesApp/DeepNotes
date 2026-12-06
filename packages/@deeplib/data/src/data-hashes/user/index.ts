@@ -1,6 +1,6 @@
 import { validateDataHash } from '@stdlib/data/src/universal';
-import { once } from 'lodash';
 
+import { serverModel } from '../../server-model';
 import { customerId } from './customer-id';
 import { demo } from './demo';
 import { email } from './email';
@@ -20,9 +20,8 @@ import { startingPageId } from './starting-page-id';
 import { subscriptionId } from './subscription-id';
 import { twoFactorAuthEnabled } from './two-factor-auth-enabled';
 
-const UserModel = once(
-  async () =>
-    (process.env.CLIENT ? null : (await import('@deeplib/db')).UserModel)!,
+const UserModel = serverModel(async () =>
+  process.env.CLIENT ? null : (await import('@deeplib/db')).UserModel,
 );
 
 export const user = validateDataHash({

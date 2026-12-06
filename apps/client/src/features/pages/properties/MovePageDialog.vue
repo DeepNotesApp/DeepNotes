@@ -114,7 +114,7 @@
 
 <script setup lang="ts">
 import { maxGroupNameLength, maxNameLength, rolesMap } from '@deeplib/misc';
-import { BREAKPOINT_MD_MIN } from '@stdlib/misc';
+import { BREAKPOINT_MD_MIN, required } from '@stdlib/misc';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { groupNames } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
@@ -128,7 +128,6 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
-import { required } from 'src/shared/utils/required';
 import type { ComponentPublicInstance, Ref } from 'vue';
 import { computed, onMounted, ref } from 'vue';
 

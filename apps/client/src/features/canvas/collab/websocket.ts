@@ -8,7 +8,7 @@ import {
   encodeSingleUpdateFromClientMessage,
 } from '@deeplib/misc';
 import type { SymmetricKeyring } from '@stdlib/crypto';
-import { ClientSocket } from '@stdlib/misc';
+import { ClientSocket, required } from '@stdlib/misc';
 import { Resolvable } from '@stdlib/misc';
 import { Y } from '@syncedstore/core';
 import { cloneDeep, once, throttle } from 'lodash';
@@ -23,7 +23,6 @@ import {
   encryptDocUpdate,
   rotatePageKey,
 } from 'src/core/page-crypto';
-import { required } from 'src/shared/utils/required';
 import { isWithinTimeout } from 'src/shared/utils/timeout-tracking';
 import * as awarenessProtocol from 'y-protocols/awareness';
 

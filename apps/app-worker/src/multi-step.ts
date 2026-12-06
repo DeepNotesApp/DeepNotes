@@ -86,7 +86,11 @@ export async function handleMultiStep(request: Request, pathname: string) {
   startSodium();
   await sodium.ready;
 
-  const handler = endpoints.get(pathname)!;
+  const handler = endpoints.get(pathname);
+
+  if (handler == null) {
+    return new Response('Not found.', { status: 404 });
+  }
 
   const { 0: client, 1: server } = new WebSocketPair();
 

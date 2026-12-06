@@ -15,7 +15,7 @@ import {
 } from '@deeplib/misc';
 import { bytesToBase64 } from '@stdlib/base64';
 import { patchMultiple } from '@stdlib/db';
-import { addDays, addMinutes, mainLogger } from '@stdlib/misc';
+import { addDays, addMinutes, mainLogger, required } from '@stdlib/misc';
 import { checkRedlockSignalAborted, usingLocks } from '@stdlib/redlock';
 import { randomBytes } from 'crypto';
 
@@ -125,9 +125,13 @@ export class CollabConnection {
 
     const groupId = await dataAbstraction().hget('page', pageId, 'group-id');
 
+    if (groupId == null) {
+      throw new Error('The page does not exist.');
+    }
+
     const groupIsPublic = await dataAbstraction().hget(
       'group',
-      groupId!,
+      groupId,
       'is-public',
     );
 
@@ -348,7 +352,9 @@ export class CollabConnection {
 
     const [sessionInvalidated, userPlan, pageGroupId, pageIsFree] =
       await Promise.all([
-        dataAbstraction().hget('session', this.sessionId!, 'invalidated'),
+        this.sessionId == null
+          ? undefined
+          : dataAbstraction().hget('session', this.sessionId, 'invalidated'),
         // Only a signed-in user has a plan; a visitor of a public page has none
         this.userId == null
           ? undefined
@@ -505,7 +511,7 @@ export class CollabConnection {
                 await insertPageSnapshot({
                   dataAbstraction: dataAbstraction(),
                   pageId,
-                  authorId: this.userId!,
+                  authorId: required(this.userId, 'the user saving a snapshot'),
                   encryptedSymmetricKey:
                     response.snapshot.encryptedSymmetricKey,
                   encryptedData: response.snapshot.encryptedData,

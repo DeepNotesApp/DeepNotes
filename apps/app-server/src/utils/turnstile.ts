@@ -1,3 +1,4 @@
+import { required } from '@stdlib/misc';
 // Cloudflare Turnstile tells people from bots without a puzzle. The browser
 // gets a one-use token from the widget, and only Cloudflare can say whether it
 // is genuine, so the server asks it.
@@ -26,11 +27,16 @@ export async function verifyTurnstile(
     return 'failed';
   }
 
+  const secret = required(
+    process.env.TURNSTILE_SECRET_KEY,
+    'the TURNSTILE_SECRET_KEY variable',
+  );
+
   try {
     const response = await fetch(VERIFY_URL, {
       method: 'POST',
       body: new URLSearchParams({
-        secret: process.env.TURNSTILE_SECRET_KEY!,
+        secret,
         response: token,
         remoteip: clientIp,
       }),

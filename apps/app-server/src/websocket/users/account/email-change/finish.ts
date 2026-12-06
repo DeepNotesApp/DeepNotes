@@ -212,8 +212,10 @@ export async function changeEmailStep2({
       invalidateAllSessions(ctx.userId, { dtrx }),
     ]);
 
-    if (user.customer_id != null) {
-      await ctx.stripe.customers.update(user.customer_id!, {
+    const customerId = user.customer_id;
+
+    if (customerId != null) {
+      await ctx.stripe.customers.update(customerId, {
         email: newEmail,
       });
     }

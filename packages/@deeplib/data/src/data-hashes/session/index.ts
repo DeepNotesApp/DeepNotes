@@ -1,12 +1,11 @@
 import { validateDataHash } from '@stdlib/data/src/universal';
-import { once } from 'lodash';
 
+import { serverModel } from '../../server-model';
 import { invalidated } from './invalidated';
 import { userId } from './user-id';
 
-const SessionModel = once(
-  async () =>
-    (process.env.CLIENT ? null : (await import('@deeplib/db')).SessionModel)!,
+const SessionModel = serverModel(async () =>
+  process.env.CLIENT ? null : (await import('@deeplib/db')).SessionModel,
 );
 
 export const session = validateDataHash({

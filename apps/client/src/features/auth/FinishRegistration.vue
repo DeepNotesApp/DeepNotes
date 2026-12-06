@@ -37,6 +37,7 @@
 </template>
 
 <script setup lang="ts">
+import { required } from '@stdlib/misc';
 import { useIntervalFn } from '@vueuse/core';
 import { appStorages } from 'src/core/app-storages';
 import { $quasar } from 'src/core/helpers';
@@ -45,7 +46,6 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
 import { handleError } from 'src/shared/utils/misc';
-import { required } from 'src/shared/utils/required';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { ref } from 'vue';
 

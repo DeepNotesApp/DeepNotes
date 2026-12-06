@@ -14,8 +14,9 @@ const cryptoProvider = Stripe.createSubtleCryptoProvider();
 
 export async function webhook({ ctx }: { ctx: Context }) {
   const event = await ctx.stripe.webhooks.constructEventAsync(
-    ctx.req.rawBody!,
-    ctx.req.headers['stripe-signature']!,
+    // Missing ones fail the signature check, which is what they should do
+    ctx.req.rawBody ?? '',
+    String(ctx.req.headers['stripe-signature'] ?? ''),
     process.env.STRIPE_WEBHOOK_SECRET,
     undefined,
     cryptoProvider,

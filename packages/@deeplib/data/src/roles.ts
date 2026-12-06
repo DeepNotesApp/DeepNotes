@@ -19,7 +19,10 @@ export async function userHasPermission(
       'role',
     );
 
-    if (rolesMap()[groupMemberRole!]?.permissions[permission]) {
+    if (
+      groupMemberRole != null &&
+      rolesMap()[groupMemberRole]?.permissions[permission]
+    ) {
       return true;
     }
   }
