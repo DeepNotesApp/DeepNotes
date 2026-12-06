@@ -72,7 +72,7 @@ export async function getStoredPageUpdates(
       .orderBy('index')
       .select('index', 'encrypted_data')
   ).map<[number, Uint8Array]>((pageUpdate) => [
-    parseInt(pageUpdate.index as any),
+    Number(pageUpdate.index),
     pageUpdate.encrypted_data,
   ]);
 }
