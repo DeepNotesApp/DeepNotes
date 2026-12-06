@@ -65,7 +65,7 @@ describe('selection, on a real page', () => {
     const [a, b] = addNotes(2);
 
     page.selection.add(a, b);
-    page.activeElem.set(a);
+    page.selection.activate(a);
 
     expect(a.react.active).toBe(true);
     expect(b.react.active).toBe(false);
@@ -76,7 +76,7 @@ describe('selection, on a real page', () => {
     const { page, addNotes } = createRealPage();
     const [a] = addNotes(1);
 
-    page.activeElem.set(a);
+    page.selection.activate(a);
 
     expect(a.react.selected).toBe(true);
     expect(page.selection.noteIds).toEqual([a.id]);

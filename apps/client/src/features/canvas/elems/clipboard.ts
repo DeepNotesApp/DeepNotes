@@ -22,6 +22,7 @@ type PageDeps = Pick<
   | 'camera'
   | 'collab'
   | 'deleting'
+  | 'editing'
   | 'readOnly'
   | 'regions'
   | 'selection'
@@ -150,5 +151,44 @@ export class PageClipboard {
     await this.copy();
 
     this.page.deleting.perform();
+  }
+
+  // What the toolbar buttons do: the text being edited, or else the elements
+
+  async copyInContext() {
+    if (this.page.editing.react.editor != null) {
+      const state = this.page.editing.react.editor.view.state;
+
+      await setClipboardText(
+        state.doc.cut(state.selection.from, state.selection.to).textContent,
+      );
+    } else {
+      await this.copy();
+    }
+  }
+  async cutInContext() {
+    if (this.page.editing.react.editor != null) {
+      await this.copyInContext();
+
+      this.page.editing.react.editor.commands.deleteSelection();
+    } else {
+      await this.cut();
+    }
+  }
+  async pasteInContext() {
+    if (this.page.editing.react.editor != null) {
+      const text = await getClipboardText();
+
+      if (text != null) {
+        this.page.editing.react.editor
+          .chain()
+          .focus()
+          .deleteSelection()
+          .insertContent(text)
+          .run();
+      }
+    } else {
+      await this.paste();
+    }
   }
 }

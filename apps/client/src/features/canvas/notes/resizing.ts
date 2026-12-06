@@ -60,7 +60,7 @@ export class NoteResizing {
     this.side = side;
     this.section = section ?? null;
 
-    this.page.activeElem.set(note);
+    this.page.selection.activate(note);
 
     for (const selectedNote of this.page.selection.notes) {
       const worldRect = selectedNote.getWorldRect('note-frame');

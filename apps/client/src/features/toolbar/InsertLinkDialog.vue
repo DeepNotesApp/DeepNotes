@@ -81,7 +81,7 @@ onMounted(async () => {
 });
 
 function insertLink() {
-  page.value.selection.format((chain) =>
+  page.value.editing.format((chain) =>
     chain.setMark('link', { href: url.value }),
   );
 
@@ -105,7 +105,7 @@ function createNewPage() {
       },
     })
     .onOk(async (newPageUrl: string) => {
-      page.value.selection.format((chain) =>
+      page.value.editing.format((chain) =>
         chain.setMark('link', { href: newPageUrl }),
       );
 

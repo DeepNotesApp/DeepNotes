@@ -108,7 +108,7 @@ const embedImage = ref(false);
 
 async function insertImage() {
   if (fileType.value !== 'local' && !embedImage.value) {
-    page.value.selection.format((chain) =>
+    page.value.editing.format((chain) =>
       chain.setImage({
         src: imageURL.value,
       }),
@@ -135,7 +135,7 @@ async function insertImage() {
     const reader = new FileReader();
 
     reader.addEventListener('loadend', (event) => {
-      page.value.selection.format((chain) =>
+      page.value.editing.format((chain) =>
         chain.setImage({
           src: event.target!.result as string,
         }),

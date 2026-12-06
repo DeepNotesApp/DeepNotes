@@ -37,24 +37,24 @@ export function useKeyboardShortcuts(pages: Pages) {
       }
 
       if (modsMatch(event, ['Control']) && event.code === 'Space') {
-        page.selection.format((chain) => chain.clearNodes().unsetAllMarks());
+        page.editing.format((chain) => chain.clearNodes().unsetAllMarks());
         return true;
       }
 
       if (modsMatch(event, ['Alt']) && event.code === 'Digit1') {
-        page.selection.format((chain) => chain.toggleHeading({ level: 1 }));
+        page.editing.format((chain) => chain.toggleHeading({ level: 1 }));
         return true;
       }
       if (modsMatch(event, ['Alt']) && event.code === 'Digit2') {
-        page.selection.format((chain) => chain.toggleHeading({ level: 2 }));
+        page.editing.format((chain) => chain.toggleHeading({ level: 2 }));
         return true;
       }
       if (modsMatch(event, ['Alt']) && event.code === 'Digit3') {
-        page.selection.format((chain) => chain.toggleHeading({ level: 3 }));
+        page.editing.format((chain) => chain.toggleHeading({ level: 3 }));
         return true;
       }
       if (modsMatch(event, ['Alt']) && event.code === 'Digit3') {
-        page.selection.format((chain, editor) =>
+        page.editing.format((chain, editor) =>
           unsetNode(pages.env.tiptap(), editor, chain, 'heading'),
         );
         return true;
@@ -65,29 +65,29 @@ export function useKeyboardShortcuts(pages: Pages) {
         return true;
       }
       if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyK') {
-        page.selection.format((chain) => chain.unsetMark('link'));
+        page.editing.format((chain) => chain.unsetMark('link'));
         return true;
       }
 
       if (modsMatch(event, ['Control']) && event.code === 'KeyM') {
-        page.selection.format((chain) => chain.addInlineMath());
+        page.editing.format((chain) => chain.addInlineMath());
         return true;
       }
       if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyM') {
-        page.selection.format((chain) => chain.addMathBlock());
+        page.editing.format((chain) => chain.addMathBlock());
         return true;
       }
 
       if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyQ') {
-        page.selection.format((chain) => chain.toggleBlockquote());
+        page.editing.format((chain) => chain.toggleBlockquote());
         return true;
       }
       if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyC') {
-        page.selection.format((chain) => chain.toggleCodeBlock());
+        page.editing.format((chain) => chain.toggleCodeBlock());
         return true;
       }
       if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyR') {
-        page.selection.format((chain) => chain.setHorizontalRule());
+        page.editing.format((chain) => chain.setHorizontalRule());
         return true;
       }
       if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyI') {
@@ -112,7 +112,7 @@ export function useKeyboardShortcuts(pages: Pages) {
             focus: 'cancel',
           })
           .onOk((url: string) =>
-            page.selection.format((chain) =>
+            page.editing.format((chain) =>
               chain.setYoutubeVideo({
                 src: url,
               }),
@@ -122,7 +122,7 @@ export function useKeyboardShortcuts(pages: Pages) {
       }
 
       if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyT') {
-        page.selection.format((chain) =>
+        page.editing.format((chain) =>
           chain.insertTable({
             rows: 3,
             cols: 3,
@@ -235,53 +235,53 @@ export function useKeyboardShortcuts(pages: Pages) {
       // Formatting
 
       if (modsMatch(event, ['Control']) && event.code === 'KeyB') {
-        page.selection.toggleMark('bold');
+        page.editing.toggleMark('bold');
         return true;
       }
       if (modsMatch(event, ['Control']) && event.code === 'KeyI') {
-        page.selection.toggleMark('italic');
+        page.editing.toggleMark('italic');
         return true;
       }
       if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyX') {
-        page.selection.toggleMark('strike');
+        page.editing.toggleMark('strike');
         return true;
       }
       if (modsMatch(event, ['Control']) && event.code === 'KeyU') {
-        page.selection.toggleMark('underline');
+        page.editing.toggleMark('underline');
         return true;
       }
       if (modsMatch(event, ['Control']) && event.code === 'Space') {
-        page.selection.format((chain) => chain.clearNodes().unsetAllMarks());
+        page.editing.format((chain) => chain.clearNodes().unsetAllMarks());
         return true;
       }
 
       if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyL') {
-        page.selection.format((chain) => chain.setTextAlign('left'));
+        page.editing.format((chain) => chain.setTextAlign('left'));
         return true;
       }
       if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyE') {
-        page.selection.format((chain) => chain.setTextAlign('center'));
+        page.editing.format((chain) => chain.setTextAlign('center'));
         return true;
       }
       if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyR') {
-        page.selection.format((chain) => chain.setTextAlign('right'));
+        page.editing.format((chain) => chain.setTextAlign('right'));
         return true;
       }
       if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyJ') {
-        page.selection.format((chain) => chain.setTextAlign('justify'));
+        page.editing.format((chain) => chain.setTextAlign('justify'));
         return true;
       }
       if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyH') {
-        page.selection.format((chain) => chain.toggleHighlight());
+        page.editing.format((chain) => chain.toggleHighlight());
         return true;
       }
 
       if (modsMatch(event, ['Control']) && event.code === 'Comma') {
-        page.selection.toggleMark('subscript');
+        page.editing.toggleMark('subscript');
         return true;
       }
       if (modsMatch(event, ['Control']) && event.code === 'Period') {
-        page.selection.toggleMark('superscript');
+        page.editing.toggleMark('superscript');
         return true;
       }
       if (modsMatch(event, ['Control']) && event.code === 'KeyK') {
@@ -289,52 +289,52 @@ export function useKeyboardShortcuts(pages: Pages) {
         return true;
       }
       if (modsMatch(event, ['Control', 'Shift']) && event.code === 'KeyK') {
-        page.selection.format((chain) => chain.unsetMark('link'));
+        page.editing.format((chain) => chain.unsetMark('link'));
         return true;
       }
       if (modsMatch(event, ['Control']) && event.code === 'KeyE') {
-        page.selection.toggleMark('code');
+        page.editing.toggleMark('code');
         return true;
       }
 
       if (modsMatch(event, ['Alt']) && event.code === 'Digit1') {
-        page.selection.toggleNode('heading', { level: 1 });
+        page.editing.toggleNode('heading', { level: 1 });
         return true;
       }
       if (modsMatch(event, ['Alt']) && event.code === 'Digit2') {
-        page.selection.toggleNode('heading', { level: 2 });
+        page.editing.toggleNode('heading', { level: 2 });
         return true;
       }
       if (modsMatch(event, ['Alt']) && event.code === 'Digit3') {
-        page.selection.toggleNode('heading', { level: 3 });
+        page.editing.toggleNode('heading', { level: 3 });
         return true;
       }
       if (modsMatch(event, ['Alt']) && event.code === 'Digit0') {
-        page.selection.format((chain, editor) =>
+        page.editing.format((chain, editor) =>
           unsetNode(pages.env.tiptap(), editor, chain, 'heading'),
         );
         return true;
       }
 
       if (modsMatch(event, ['Control', 'Shift']) && event.code === 'Digit7') {
-        page.selection.format((chain) => chain.toggleOrderedList());
+        page.editing.format((chain) => chain.toggleOrderedList());
         return true;
       }
       if (modsMatch(event, ['Control', 'Shift']) && event.code === 'Digit8') {
-        page.selection.format((chain) => chain.toggleBulletList());
+        page.editing.format((chain) => chain.toggleBulletList());
         return true;
       }
       if (modsMatch(event, ['Control', 'Shift']) && event.code === 'Digit9') {
-        page.selection.format((chain) => chain.toggleTaskList());
+        page.editing.format((chain) => chain.toggleTaskList());
         return true;
       }
 
       if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyQ') {
-        page.selection.format((chain) => chain.toggleBlockquote());
+        page.editing.format((chain) => chain.toggleBlockquote());
         return true;
       }
       if (modsMatch(event, ['Alt', 'Shift']) && event.code === 'KeyC') {
-        page.selection.format((chain) => chain.toggleCodeBlock());
+        page.editing.format((chain) => chain.toggleCodeBlock());
         return true;
       }
 
