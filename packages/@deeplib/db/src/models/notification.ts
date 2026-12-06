@@ -3,11 +3,11 @@ import { Model } from 'objection';
 export class NotificationModel extends Model {
   static override tableName = 'notifications';
 
-  id!: number;
+  declare id: number;
 
-  type!: string;
+  declare type: string;
 
-  encrypted_content!: Uint8Array;
+  declare encrypted_content: Uint8Array;
 
-  datetime!: Date;
+  declare datetime: Date;
 }

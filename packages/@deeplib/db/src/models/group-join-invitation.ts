@@ -6,18 +6,18 @@ export class GroupJoinInvitationModel extends Model {
 
   static override idColumn = ['group_id', 'user_id'];
 
-  group_id!: string;
-  user_id!: string;
+  declare group_id: string;
+  declare user_id: string;
 
-  inviter_id!: string;
+  declare inviter_id: string;
 
-  role!: GroupRoleID;
+  declare role: GroupRoleID;
 
-  encrypted_access_keyring!: Uint8Array | null;
-  encrypted_internal_keyring!: Uint8Array;
+  declare encrypted_access_keyring: Uint8Array | null;
+  declare encrypted_internal_keyring: Uint8Array;
 
-  encrypted_name!: Uint8Array;
-  encrypted_name_for_user!: Uint8Array;
+  declare encrypted_name: Uint8Array;
+  declare encrypted_name_for_user: Uint8Array;
 
-  creation_date!: Date;
+  declare creation_date: Date;
 }

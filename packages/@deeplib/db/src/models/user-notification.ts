@@ -5,8 +5,8 @@ export class UserNotificationModel extends Model {
 
   static override idColumn = ['user_id', 'notification_id'];
 
-  user_id!: string;
-  notification_id!: number;
+  declare user_id: string;
+  declare notification_id: number;
 
-  encrypted_symmetric_key!: Uint8Array;
+  declare encrypted_symmetric_key: Uint8Array;
 }

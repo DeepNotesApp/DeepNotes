@@ -5,8 +5,8 @@ export class UserPageModel extends Model {
 
   static override idColumn = ['user_id', 'page_id'];
 
-  user_id!: string;
-  page_id!: string;
+  declare user_id: string;
+  declare page_id: string;
 
-  last_parent_id!: string | null;
+  declare last_parent_id: string | null;
 }

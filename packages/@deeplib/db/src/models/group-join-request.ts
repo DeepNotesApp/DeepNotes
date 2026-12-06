@@ -5,13 +5,13 @@ export class GroupJoinRequestModel extends Model {
 
   static override idColumn = ['group_id', 'user_id'];
 
-  group_id!: string;
-  user_id!: string;
+  declare group_id: string;
+  declare user_id: string;
 
-  encrypted_name!: Uint8Array;
-  encrypted_name_for_user!: Uint8Array;
+  declare encrypted_name: Uint8Array;
+  declare encrypted_name_for_user: Uint8Array;
 
-  rejected!: boolean;
+  declare rejected: boolean;
 
-  creation_date!: Date;
+  declare creation_date: Date;
 }

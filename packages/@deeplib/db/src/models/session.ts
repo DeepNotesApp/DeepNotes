@@ -3,18 +3,18 @@ import { Model } from 'objection';
 export class SessionModel extends Model {
   static override tableName = 'sessions';
 
-  id!: string;
+  declare id: string;
 
-  user_id!: string;
-  device_id!: string;
+  declare user_id: string;
+  declare device_id: string;
 
-  encryption_key!: Uint8Array;
+  declare encryption_key: Uint8Array;
 
-  refresh_code!: string;
+  declare refresh_code: string;
 
-  invalidated!: boolean;
+  declare invalidated: boolean;
 
-  creation_date!: Date;
-  last_refresh_date!: Date;
-  expiration_date!: Date;
+  declare creation_date: Date;
+  declare last_refresh_date: Date;
+  declare expiration_date: Date;
 }

@@ -6,16 +6,16 @@ export class PageSnapshotModel extends Model {
 
   static override idColumn = ['id'];
 
-  id!: string;
+  declare id: string;
 
-  page_id!: string;
+  declare page_id: string;
 
-  creation_date!: Date;
+  declare creation_date: Date;
 
-  author_id!: string;
+  declare author_id: string;
 
-  encrypted_symmetric_key!: Uint8Array;
-  encrypted_data!: Uint8Array;
+  declare encrypted_symmetric_key: Uint8Array;
+  declare encrypted_data: Uint8Array;
 
-  type!: PageSnapshotType;
+  declare type: PageSnapshotType;
 }

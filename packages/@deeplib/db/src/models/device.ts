@@ -3,11 +3,11 @@ import { Model } from 'objection';
 export class DeviceModel extends Model {
   static override tableName = 'devices';
 
-  id!: string;
+  declare id: string;
 
-  user_id!: string;
+  declare user_id: string;
 
-  hash!: Uint8Array;
+  declare hash: Uint8Array;
 
-  trusted!: boolean;
+  declare trusted: boolean;
 }
