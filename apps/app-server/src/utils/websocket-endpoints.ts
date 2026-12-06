@@ -155,8 +155,9 @@ function createWebsocketMessageHandler(input: {
 
 /**
  * Where a multi-step endpoint registers itself: `get(url, options, handler)`,
- * the shape of a Fastify WebSocket route, from when a Node server ran them. The app Worker collects the
- * handlers and answers the upgrade requests with them.
+ * the shape of a Fastify WebSocket route, from when a Node server ran them.
+ * The app Worker collects the handlers and answers the upgrade requests with
+ * them.
  */
 export interface WebsocketRoutes {
   get(

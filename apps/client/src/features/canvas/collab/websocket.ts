@@ -11,7 +11,7 @@ import type { SymmetricKeyring } from '@stdlib/crypto';
 import { ClientSocket } from '@stdlib/misc';
 import { Resolvable } from '@stdlib/misc';
 import { Y } from '@syncedstore/core';
-import { cloneDeep, once, throttle } from 'lodash';
+import { once, throttle } from 'lodash';
 import { mainLogger } from 'src/boot/logger.client';
 import { groupContentKeyrings } from 'src/core/computed/graph';
 import { pageKeyrings } from 'src/core/computed/graph';
@@ -100,9 +100,7 @@ export const PageWebsocket = once(
 
         // Recover local awareness state
 
-        this.awareness.setLocalState(
-          cloneDeep((this as any).awareness.localStateBackup),
-        );
+        this.collab.presence.restoreLocalState();
 
         // Send awareness message
 

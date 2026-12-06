@@ -1,6 +1,6 @@
 import { hashFNV1a } from '@stdlib/misc';
 import Color from 'color';
-import { cloneDeep, isArray, mergeWith } from 'lodash';
+import { cloneDeep } from 'lodash';
 import { nanoid } from 'nanoid';
 import {
   adjectives,
@@ -12,6 +12,12 @@ import { computed, reactive, watchEffect } from 'vue';
 import * as awarenessProtocol from 'y-protocols/awareness';
 
 import type { CollabPage, PageCollab } from './collab';
+import type { LocalPresenceState, PresenceState } from './presence-state';
+import {
+  emptyLocalPresenceState,
+  mergePresenceState,
+  parsePresenceState,
+} from './presence-state';
 
 export interface IAwarenessChanges {
   added: number[];
@@ -19,29 +25,17 @@ export interface IAwarenessChanges {
   removed: number[];
 }
 
-const oldSetLocalState = awarenessProtocol.Awareness.prototype.setLocalState;
-
-awarenessProtocol.Awareness.prototype.setLocalState = function (state) {
-  (this as any).localStateBackup = cloneDeep(state);
-
-  oldSetLocalState.call(this, state);
-};
-
-export interface PresenceState {
-  user: {
-    id: string;
-    name?: string;
-    color?: string;
-  };
-
-  selection: Record<string, boolean>;
-}
-
 export class PagePresence {
   readonly page: CollabPage;
   readonly collab: PageCollab;
 
   readonly awareness;
+
+  /**
+   * What this client says about itself. The awareness forgets it while the
+   * connection is off, so the truth is kept here and put back when it is on.
+   */
+  private _localState: LocalPresenceState = emptyLocalPresenceState();
 
   unwatchUserName?: WatchStopHandle;
 
@@ -64,16 +58,21 @@ export class PagePresence {
     this.collab = input.collab;
 
     this.awareness = new awarenessProtocol.Awareness(this.collab.doc);
-    (this.awareness as any).localStateBackup = null;
+    this.restoreLocalState();
 
     this.awareness.on(
       'update',
       ({ added, updated, removed }: IAwarenessChanges) => {
         for (const clientID of added.concat(updated)) {
-          this.react.clientStates.set(
-            clientID,
-            cloneDeep(this.awareness.getStates().get(clientID)) as any,
+          const state = parsePresenceState(
+            cloneDeep(this.awareness.getStates().get(clientID)),
           );
+
+          if (state != null) {
+            this.react.clientStates.set(clientID, state);
+          } else {
+            this.react.clientStates.delete(clientID);
+          }
         }
 
         for (const clientID of removed) {
@@ -81,12 +80,6 @@ export class PagePresence {
         }
       },
     );
-
-    this.mergeLocalState({
-      user: {},
-
-      selection: {},
-    });
   }
 
   setup() {
@@ -132,29 +125,17 @@ export class PagePresence {
     this.unwatchUserName?.();
   }
 
-  mergeLocalState(obj: object) {
-    if (this.awareness.states.get(this.awareness.doc.clientID) != null) {
-      this.awareness.setLocalState(
-        mergeWith(this.awareness.getLocalState(), obj, (_value, srcValue) => {
-          if (isArray(srcValue)) {
-            return srcValue;
-          } else {
-            return undefined;
-          }
-        }),
-      );
-    } else {
-      (this.awareness as any).localStateBackup = mergeWith(
-        (this.awareness as any).localStateBackup,
-        obj,
-        (_value, srcValue) => {
-          if (isArray(srcValue)) {
-            return srcValue;
-          } else {
-            return undefined;
-          }
-        },
-      );
+  mergeLocalState(changes: object) {
+    this._localState = mergePresenceState(this._localState, changes);
+
+    // While the connection is off the awareness holds no state of ours
+    if (this.awareness.states.has(this.awareness.doc.clientID)) {
+      this.restoreLocalState();
     }
+  }
+
+  /** Gives the awareness our state back, when the connection comes on. */
+  restoreLocalState() {
+    this.awareness.setLocalState(cloneDeep(this._localState));
   }
 }
