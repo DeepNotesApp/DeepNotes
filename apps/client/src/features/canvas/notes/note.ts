@@ -330,12 +330,12 @@ export class PageNote extends PageElem() implements IPageRegion {
               shared: this.react.collab.collapsing.collapsed,
               localCollapsing: this.react.collab.collapsing.localCollapsing,
               local: this.react.collapsing.locallyCollapsed,
-              readOnly: this.page.react.readOnly,
+              readOnly: this.page.readOnly,
             }),
           set: (val) => {
             if (
               collapsesLocally({
-                readOnly: this.page.react.readOnly,
+                readOnly: this.page.readOnly,
                 localCollapsing: this.react.collab.collapsing.localCollapsing,
               })
             ) {
@@ -416,7 +416,7 @@ export class PageNote extends PageElem() implements IPageRegion {
 
       cursor: computed(() =>
         noteCursor({
-          readOnly: this.page.react.readOnly,
+          readOnly: this.page.readOnly,
           editing: this.react.editing,
           selected: this.react.selected,
           hasLink: !!this.react.link.url,

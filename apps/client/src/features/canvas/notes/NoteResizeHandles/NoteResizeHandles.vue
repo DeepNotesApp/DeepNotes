@@ -1,8 +1,6 @@
 <template>
   <div
-    v-if="
-      !note.page.react.readOnly && note.react.selected && !note.react.dragging
-    "
+    v-if="!note.page.readOnly && note.react.selected && !note.react.dragging"
   >
     <template v-if="note.react.floating">
       <NoteResizeHandle side="nw" />

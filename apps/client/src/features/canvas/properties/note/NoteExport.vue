@@ -199,7 +199,7 @@ function editorToMarkdown(editor: Editor) {
 
 async function copyAsMarkdown(params: { includeDescendants: boolean }) {
   await setClipboardText(
-    notesToMarkdown(page.value.selection.react.notes, {
+    notesToMarkdown(page.value.selection.notes, {
       includeDescendants: params.includeDescendants,
     }),
   );
@@ -214,7 +214,7 @@ async function downloadAsMarkdown(params: { includeDescendants: boolean }) {
   try {
     const blob = new Blob(
       [
-        notesToMarkdown(page.value.selection.react.notes, {
+        notesToMarkdown(page.value.selection.notes, {
           includeDescendants: params.includeDescendants,
         }),
       ],

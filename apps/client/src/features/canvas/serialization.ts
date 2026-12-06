@@ -298,7 +298,9 @@ export class Serialization {
 
     arrowIndex = aux.serialObj.arrows.length;
 
-    const regionNoteIdx = aux.noteMap.get(arrow.react.collab.regionId);
+    const { regionId } = arrow.react.collab;
+    const regionNoteIdx =
+      regionId != null ? aux.noteMap.get(regionId) : undefined;
     const serialRegion =
       regionNoteIdx != null
         ? aux.serialObj.notes[regionNoteIdx]

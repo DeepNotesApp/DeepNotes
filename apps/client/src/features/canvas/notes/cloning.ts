@@ -11,7 +11,7 @@ export class NoteCloning {
   }
 
   async perform(options?: { shiftNotes?: boolean }) {
-    if (this.page.react.readOnly) {
+    if (this.page.readOnly) {
       return;
     }
 
@@ -35,10 +35,10 @@ export class NoteCloning {
     // Deserialize into structure
 
     let destIndex;
-    if (this.page.selection.react.notes.length > 0)
-      destIndex = this.page.selection.react.notes.at(-1)!.react.index + 1;
+    if (this.page.selection.notes.length > 0)
+      destIndex = this.page.selection.notes.at(-1)!.react.index + 1;
 
-    const destRegion = this.page.activeRegion.react.value;
+    const destRegion = this.page.activeRegion.value;
 
     const { notes, arrows } = this.page.app.serialization.deserialize(
       serialObject,
@@ -52,10 +52,10 @@ export class NoteCloning {
 
     // Scroll into view
 
-    if (this.page.selection.react.notes.length > 0) {
+    if (this.page.selection.notes.length > 0) {
       await nextTick();
 
-      const lastSelectedNote = this.page.selection.react.notes.at(-1)!;
+      const lastSelectedNote = this.page.selection.notes.at(-1)!;
 
       lastSelectedNote.scrollIntoView();
     }

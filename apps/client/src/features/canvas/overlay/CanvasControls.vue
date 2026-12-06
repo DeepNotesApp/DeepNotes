@@ -3,14 +3,14 @@
     <ToolbarBtn
       tooltip="Undo"
       icon="mdi-undo"
-      :disable="page.react.readOnly || !page.undoRedo.react.canUndo"
+      :disable="page.readOnly || !page.undoRedo.react.canUndo"
       @click="page.undoRedo.undo()"
     />
 
     <ToolbarBtn
       tooltip="Redo"
       icon="mdi-redo"
-      :disable="page.react.readOnly || !page.undoRedo.react.canRedo"
+      :disable="page.readOnly || !page.undoRedo.react.canRedo"
       @click="page.undoRedo.redo()"
     />
 

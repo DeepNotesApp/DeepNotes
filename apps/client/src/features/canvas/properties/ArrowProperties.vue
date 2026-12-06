@@ -5,7 +5,7 @@
         <div style="flex: 1">
           <q-select
             label="Source anchor"
-            :disable="page.react.readOnly"
+            :disable="page.readOnly"
             :model-value="JSON.stringify(arrow.react.collab.sourceAnchor)"
             :options="[
               { label: 'Auto', value: 'null' },
@@ -31,7 +31,7 @@
         <div style="flex: 1">
           <q-select
             label="Target anchor"
-            :disable="page.react.readOnly"
+            :disable="page.readOnly"
             :model-value="JSON.stringify(arrow.react.collab.targetAnchor)"
             :options="[
               { label: 'Auto', value: 'null' },
@@ -59,7 +59,7 @@
         <div style="flex: 1">
           <q-select
             label="Source head"
-            :disable="page.react.readOnly"
+            :disable="page.readOnly"
             :model-value="arrow.react.collab.sourceHead"
             :options="[
               { label: 'None', value: 'none' },
@@ -82,7 +82,7 @@
         <div style="flex: 1">
           <q-select
             label="Target head"
-            :disable="page.react.readOnly"
+            :disable="page.readOnly"
             :model-value="arrow.react.collab.targetHead"
             :options="[
               { label: 'None', value: 'none' },
@@ -114,7 +114,7 @@
         <div style="flex: 1">
           <q-select
             label="Body type"
-            :disable="page.react.readOnly"
+            :disable="page.readOnly"
             :model-value="arrow.react.collab.bodyType"
             :options="[
               { label: 'Curve', value: 'curve' },
@@ -137,7 +137,7 @@
         <div style="flex: 1">
           <q-select
             label="Body style"
-            :disable="page.react.readOnly"
+            :disable="page.readOnly"
             :model-value="arrow.react.collab.bodyStyle"
             :options="[
               { label: 'Solid', value: 'solid' },
@@ -161,7 +161,7 @@
       <ColorPicker
         type="arrows"
         :model-value="toColorName(arrow.react.collab.color)"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
         @select="
           changeProp($event, (arrow, value) => {
             arrow.react.collab.color = value;
@@ -193,7 +193,7 @@
         label="Set as default arrow style"
         icon="mdi-content-save"
         color="primary"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
         @click="setAsDefault()"
       />
     </PanelSection>
@@ -260,11 +260,11 @@ const pages = usePages();
 
 const page = inject<Ref<Page>>('page')!;
 
-const arrow = computed(() => page.value.activeElem.react.value as PageArrow);
+const arrow = computed(() => page.value.activeElem.value as PageArrow);
 
 function changeProp(value: any, func: (arrow: PageArrow, value: any) => void) {
   page.value.collab.doc.transact(() => {
-    for (const arrow of page.value.selection.react.arrows) {
+    for (const arrow of page.value.selection.arrows) {
       func(arrow, value);
     }
   });

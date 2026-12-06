@@ -346,6 +346,10 @@ export class Page implements IPageRegion {
     this.react.loading = false;
   }
 
+  get readOnly(): boolean {
+    return this.react.readOnly;
+  }
+
   activate(parentPageId?: string) {
     void this.bump(parentPageId);
 

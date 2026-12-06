@@ -24,7 +24,7 @@ export class NoteDropping {
 
       const date = roundTimeToMinutes(Date.now());
 
-      for (const selectedNote of this.page.selection.react.notes) {
+      for (const selectedNote of this.page.selection.notes) {
         const newPos = new Vec2(selectedNote.react.collab.pos).sub(
           containerWorldPos,
         );
@@ -36,7 +36,7 @@ export class NoteDropping {
       if (
         this.page.dragging.finalRegionId !== this.page.dragging.initialRegionId
       ) {
-        for (const selectedNote of this.page.selection.react.notes) {
+        for (const selectedNote of this.page.selection.notes) {
           if (date !== this.page.collab.store.notes[selectedNote.id]?.movedAt) {
             this.page.collab.store.notes[selectedNote.id].movedAt = date;
           }
@@ -55,7 +55,7 @@ export class NoteDropping {
 
     await nextTick();
 
-    const lastSelectedNote = this.page.selection.react.notes.at(-1)!;
+    const lastSelectedNote = this.page.selection.notes.at(-1)!;
 
     lastSelectedNote.scrollIntoView();
   }

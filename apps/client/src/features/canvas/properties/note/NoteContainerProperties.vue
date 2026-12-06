@@ -4,7 +4,7 @@
       <Checkbox
         label="Container"
         class="container-checkbox"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
         :model-value="note.react.collab.container.enabled"
         @update:model-value="
           (event) => {
@@ -37,7 +37,7 @@
             selectedNote.react.collab.container.spatial = value;
           })
         "
-        :disable="page.react.readOnly || !note.react.collab.container.enabled"
+        :disable="page.readOnly || !note.react.collab.container.enabled"
       />
     </div>
 
@@ -51,7 +51,7 @@
           })
         "
         :disable="
-          page.react.readOnly ||
+          page.readOnly ||
           !note.react.collab.container.enabled ||
           note.react.collab.container.spatial
         "
@@ -66,7 +66,7 @@
           })
         "
         :disable="
-          page.react.readOnly ||
+          page.readOnly ||
           !note.react.collab.container.enabled ||
           note.react.collab.container.horizontal ||
           note.react.collab.container.spatial
@@ -83,7 +83,7 @@
         })
       "
       :disable="
-        page.react.readOnly ||
+        page.readOnly ||
         !note.react.collab.container.enabled ||
         note.react.collab.container.spatial
       "
@@ -97,7 +97,7 @@
           selectedNote.react.collab.container.forceColorInheritance = value;
         })
       "
-      :disable="page.react.readOnly || !note.react.collab.container.enabled"
+      :disable="page.readOnly || !note.react.collab.container.enabled"
     />
 
     <Gap style="height: 24px" />
@@ -106,7 +106,7 @@
       label="Reverse children"
       icon="mdi-swap-vertical"
       :disable="
-        page.react.readOnly ||
+        page.readOnly ||
         note.react.collab.container.spatial ||
         note.react.notes.length < 2
       "
@@ -131,7 +131,7 @@
       label="Import children from files"
       icon="mdi-import"
       :disable="
-        page.react.readOnly ||
+        page.readOnly ||
         (note.react.collab.container.enabled && note.react.container.spatial)
       "
       color="primary"
@@ -159,7 +159,7 @@ const pages = usePages();
 
 const page = inject<Ref<Page>>('page')!;
 
-const note = computed(() => page.value.activeElem.react.value as PageNote);
+const note = computed(() => page.value.activeElem.value as PageNote);
 
 const containerTooltipHTML =
   'Click here to enable<br/> the <b>note container</b>.<br/>This allows to place<br/>notes within eachother.';
@@ -176,7 +176,7 @@ const fileInput = ref<HTMLInputElement>();
 
 function changeProp(value: any, func: (note: PageNote, value: any) => void) {
   page.value.collab.doc.transact(() => {
-    for (const selectedNote of page.value.selection.react.notes) {
+    for (const selectedNote of page.value.selection.notes) {
       func(selectedNote, value);
     }
   });

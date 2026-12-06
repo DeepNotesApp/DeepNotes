@@ -14,15 +14,15 @@
     "
   >
     <div
-      v-if="page.selection.react.elems.length > 0"
+      v-if="page.selection.elems.length > 0"
       class="selection-count"
     >
-      {{ page.selection.react.elems.length }}
-      item{{ pluralS(page.selection.react.elems.length) }} selected
+      {{ page.selection.elems.length }}
+      item{{ pluralS(page.selection.elems.length) }} selected
     </div>
 
     <div
-      v-if="page.react.status === 'success' && page.react.readOnly"
+      v-if="page.react.status === 'success' && page.readOnly"
       style="margin-top: 3px"
     >
       Read-only page{{ subscriptionExpired ? ' (Subscription expired)' : '' }}
@@ -46,7 +46,7 @@ const realtimeCtx = useRealtimeContext();
 
 const subscriptionExpired = computed(
   () =>
-    page.value.react.readOnly &&
+    page.value.readOnly &&
     realtimeCtx.hget('user', authStore().userId, 'plan') !== 'pro' &&
     rolesMap()[
       realtimeCtx.hget(

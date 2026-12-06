@@ -57,6 +57,23 @@ export class PageSelection {
     });
   }
 
+  // Shorter ways to the computed values above
+  get noteIds() {
+    return this.react.noteIds;
+  }
+  get arrowIds() {
+    return this.react.arrowIds;
+  }
+  get notes() {
+    return this.react.notes;
+  }
+  get arrows() {
+    return this.react.arrows;
+  }
+  get elems() {
+    return this.react.elems;
+  }
+
   has(elem: PageElem): boolean {
     if (elem.type == null) {
       return false;
@@ -91,7 +108,7 @@ export class PageSelection {
 
         if (
           elem.type === 'note' &&
-          elem.react.region !== this.page.activeRegion.react.value
+          elem.react.region !== this.page.activeRegion.value
         ) {
           this.clear(elem.react.region);
         }
@@ -104,7 +121,7 @@ export class PageSelection {
         }
       }
 
-      if (this.page.activeElem.react.value !== elems.at(-1)) {
+      if (this.page.activeElem.value !== elems.at(-1)) {
         this.page.activeElem.set(elems.at(-1)!);
       }
     });
@@ -158,7 +175,7 @@ export class PageSelection {
 
     // Add root notes and arrows and gather descendant arrows
 
-    for (const note of this.page.activeRegion.react.value.react.notes) {
+    for (const note of this.page.activeRegion.value.react.notes) {
       elemsToSelect.push(note);
 
       elemsToSelect.push(
@@ -286,7 +303,7 @@ export class PageSelection {
   }
 
   moveToRegion(region: PageRegion, afterId?: string) {
-    const oldActiveElem = this.page.activeElem.react.value;
+    const oldActiveElem = this.page.activeElem.value;
 
     const notesSet = new Set(this.react.notes);
     const arrowsSet = new Set<PageArrow>();

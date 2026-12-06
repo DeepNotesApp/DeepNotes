@@ -59,8 +59,8 @@ export class PageCamera {
     let regionElems: IRegionElemsOutput;
 
     if (
-      this.page.selection.react.notes.length > 0 ||
-      this.page.selection.react.arrows.length > 0
+      this.page.selection.notes.length > 0 ||
+      this.page.selection.arrows.length > 0
     ) {
       regionElems = this.page.selection.react;
     } else {

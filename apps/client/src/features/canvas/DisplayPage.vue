@@ -1,7 +1,7 @@
 <template>
   <div
     class="display-page"
-    :class="{ 'readonly-page': page.react.readOnly }"
+    :class="{ 'readonly-page': page.readOnly }"
     :data-page-id="page.id"
   >
     <DisplayScreens />

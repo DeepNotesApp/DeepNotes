@@ -44,6 +44,10 @@ export class PageActiveElem {
     });
   }
 
+  get value() {
+    return this.react.value;
+  }
+
   is(elemId: string) {
     return elemId === this.react.id;
   }

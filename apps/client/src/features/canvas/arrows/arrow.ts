@@ -409,7 +409,7 @@ export const PageArrow = once(
       grab(event: PointerEvent) {
         this.page.clickSelection.perform(this, event);
 
-        if (this.page.react.readOnly) {
+        if (this.page.readOnly) {
           return;
         }
 

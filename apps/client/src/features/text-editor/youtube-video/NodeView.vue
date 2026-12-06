@@ -13,7 +13,7 @@
     ></iframe>
 
     <div
-      v-if="!pages.page.react.readOnly"
+      v-if="!pages.page.readOnly"
       class="resize-handle"
       @pointerdown.left.stop.prevent="onResizeHandleLeftPointerDown"
       :style="{

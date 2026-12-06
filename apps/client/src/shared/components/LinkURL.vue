@@ -1,7 +1,7 @@
 <template>
   <Combobox
     label="Link URL"
-    :disable="page.react.readOnly"
+    :disable="page.readOnly"
     :options="linkOptions"
     :model-value="modelValue"
     @update:model-value="$emit('update:modelValue', $event)"

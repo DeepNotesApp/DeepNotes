@@ -53,11 +53,11 @@ export class PageUndoRedo {
 
       event.stackItem.meta.set(
         'selectedNoteIds',
-        this.page.selection.react.noteIds.slice(),
+        this.page.selection.noteIds.slice(),
       );
       event.stackItem.meta.set(
         'selectedArrowIds',
-        this.page.selection.react.arrowIds.slice(),
+        this.page.selection.arrowIds.slice(),
       );
     });
     this.undoManager.on('stack-item-updated', (event: any) => {
@@ -67,11 +67,11 @@ export class PageUndoRedo {
 
       event.stackItem.meta.set(
         'selectedNoteIds',
-        this.page.selection.react.noteIds.slice(),
+        this.page.selection.noteIds.slice(),
       );
       event.stackItem.meta.set(
         'selectedArrowIds',
-        this.page.selection.react.arrowIds.slice(),
+        this.page.selection.arrowIds.slice(),
       );
     });
     this.undoManager.on('stack-item-popped', (event: any) => {

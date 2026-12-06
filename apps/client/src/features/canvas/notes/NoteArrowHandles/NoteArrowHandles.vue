@@ -1,6 +1,6 @@
 <template>
   <div
-    v-if="!page.react.readOnly && note.react.active && !note.react.dragging"
+    v-if="!page.readOnly && note.react.active && !note.react.dragging"
     class="note-arrow-handles"
     :style="{
       // Arrow creation pointer events only work on Firefox mobile if the handles exist.

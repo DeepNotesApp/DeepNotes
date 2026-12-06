@@ -25,7 +25,7 @@ export function useEditingOnTyping(pages: Pages) {
       return;
     }
 
-    const activeElem = page.activeElem.react.value;
+    const activeElem = page.activeElem.value;
 
     if (activeElem == null) {
       return;

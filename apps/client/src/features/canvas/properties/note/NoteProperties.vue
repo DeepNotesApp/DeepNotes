@@ -23,7 +23,7 @@
         label="Create new page"
         icon="mdi-note-plus"
         class="new-page-button"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
         :action="createNewPageQuick"
       >
         <q-list>
@@ -60,7 +60,7 @@
       <div class="check-grid">
         <Checkbox
           label="Head"
-          :disable="page.react.readOnly"
+          :disable="page.readOnly"
           :model-value="note.react.collab.head.enabled"
           title="Toggle head section"
           @update:model-value="
@@ -74,7 +74,7 @@
 
         <Checkbox
           label="Body"
-          :disable="page.react.readOnly"
+          :disable="page.readOnly"
           :model-value="note.react.collab.body.enabled"
           title="Toggle body section"
           @update:model-value="
@@ -106,7 +106,7 @@
           label="Swap head and body"
           icon="mdi-cached"
           color="primary"
-          :disable="page.react.readOnly"
+          :disable="page.readOnly"
           dense
           style="flex: 1"
           @click="
@@ -197,7 +197,7 @@
         color="primary"
         title="Set this note as the default note"
         @click="setAsDefault(pages)"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
       />
     </PanelSection>
 
@@ -215,7 +215,7 @@
               })
             "
             dense
-            :disable="page.react.readOnly"
+            :disable="page.readOnly"
             :maxlength="25"
           />
         </div>
@@ -232,7 +232,7 @@
               })
             "
             dense
-            :disable="page.react.readOnly"
+            :disable="page.readOnly"
             :maxlength="25"
           />
         </div>
@@ -242,7 +242,7 @@
         <div style="flex: 1">
           <q-select
             label="X anchor"
-            :disable="page.react.readOnly"
+            :disable="page.readOnly"
             :model-value="note.react.collab.anchor.x"
             @update:model-value="
               changeProp($event, (selectedNote, value) => {
@@ -269,7 +269,7 @@
         <div style="flex: 1">
           <q-select
             label="Y anchor"
-            :disable="page.react.readOnly"
+            :disable="page.readOnly"
             :model-value="note.react.collab.anchor.y"
             @update:model-value="
               changeProp($event, (selectedNote, value) => {
@@ -297,7 +297,7 @@
       <div style="display: flex">
         <Combobox
           label="Width"
-          :disable="page.react.readOnly"
+          :disable="page.readOnly"
           :options="[
             { label: 'Auto', value: 'Auto' },
             ...(note.react.collapsing.collapsed
@@ -317,7 +317,7 @@
 
         <Combobox
           label="Head height"
-          :disable="page.react.readOnly"
+          :disable="page.readOnly"
           :options="[{ label: 'Auto', value: 'Auto' }]"
           :model-value="note.react.collab.head.height[note.react.sizeProp]"
           @update:model-value="
@@ -333,7 +333,7 @@
       <div style="display: flex">
         <Combobox
           label="Body height"
-          :disable="page.react.readOnly"
+          :disable="page.readOnly"
           :options="[{ label: 'Auto', value: 'Auto' }]"
           :model-value="note.react.collab.body.height[note.react.sizeProp]"
           @update:model-value="
@@ -349,7 +349,7 @@
 
         <Combobox
           label="Container height"
-          :disable="page.react.readOnly"
+          :disable="page.readOnly"
           :options="[{ label: 'Auto', value: 'Auto' }]"
           :model-value="note.react.collab.container.height[note.react.sizeProp]"
           @update:model-value="
@@ -366,7 +366,7 @@
     <PanelSection title="Color">
       <Checkbox
         label="Inherit color from parent"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
         :model-value="note.react.collab.color.inherit"
         @update:model-value="
           changeProp($event, (selectedNote, value) => {
@@ -378,7 +378,7 @@
       <ColorPicker
         type="notes"
         :model-value="toColorName(note.react.collab.color.value)"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
         @select="
           changeProp($event, (selectedNote, value) => {
             if (selectedNote.react.region.type === 'note') {
@@ -398,7 +398,7 @@
         <Checkbox
           label="Collapsible"
           class="collapsible-checkbox"
-          :disable="page.react.readOnly"
+          :disable="page.readOnly"
           :model-value="note.react.collab.collapsing.enabled"
           @update:model-value="
             (event) => {
@@ -429,9 +429,7 @@
               selectedNote.react.collab.collapsing.collapsed = value;
             })
           "
-          :disable="
-            page.react.readOnly || !note.react.collab.collapsing.enabled
-          "
+          :disable="page.readOnly || !note.react.collab.collapsing.enabled"
         />
       </div>
 
@@ -444,9 +442,7 @@
               selectedNote.react.collab.collapsing.localCollapsing = value;
             })
           "
-          :disable="
-            page.react.readOnly || !note.react.collab.collapsing.enabled
-          "
+          :disable="page.readOnly || !note.react.collab.collapsing.enabled"
         />
 
         <Checkbox
@@ -458,7 +454,7 @@
             })
           "
           :disable="
-            page.react.readOnly ||
+            page.readOnly ||
             !note.react.collab.collapsing.enabled ||
             !note.react.collab.collapsing.localCollapsing
           "
@@ -474,7 +470,7 @@
     >
       <Checkbox
         label="Movable"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
         :model-value="note.react.collab.movable"
         @update:model-value="
           changeProp($event, (selectedNote, value) => {
@@ -485,7 +481,7 @@
 
       <Checkbox
         label="Resizable"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
         :model-value="note.react.collab.resizable"
         @update:model-value="
           changeProp($event, (selectedNote, value) => {
@@ -496,7 +492,7 @@
 
       <Checkbox
         label="Wrap head"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
         :model-value="note.react.collab.head.wrap"
         @update:model-value="
           changeProp($event, (selectedNote, value) => {
@@ -507,7 +503,7 @@
 
       <Checkbox
         label="Wrap body"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
         :model-value="note.react.collab.body.wrap"
         @update:model-value="
           changeProp($event, (selectedNote, value) => {
@@ -518,7 +514,7 @@
 
       <Checkbox
         label="Read-only"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
         :model-value="note.react.collab.readOnly"
         @update:model-value="
           changeProp($event, (selectedNote, value) => {
@@ -563,7 +559,7 @@ const pages = usePages();
 
 const page = inject<Ref<Page>>('page')!;
 
-const note = computed(() => page.value.activeElem.react.value as PageNote);
+const note = computed(() => page.value.activeElem.value as PageNote);
 
 const newPageTooltipHTML =
   'Click here to create<br/>a <b>new page</b> through<br/>this note.<br/>';
@@ -585,7 +581,7 @@ useIntervalFn(() => {
 
 function changeProp(value: any, func: (note: PageNote, value: any) => void) {
   page.value.collab.doc.transact(() => {
-    for (const selectedNote of page.value.selection.react.notes) {
+    for (const selectedNote of page.value.selection.notes) {
       func(selectedNote, value);
     }
   });

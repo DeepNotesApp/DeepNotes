@@ -7,7 +7,7 @@
         :model-value="pageRelativeTitles()(page.id).get().text"
         @update:model-value="pageRelativeTitles()(page.id).set($event as any)"
         :disable="pageRelativeTitles()(page.id).get().status !== 'success'"
-        :readonly="page.react.readOnly"
+        :readonly="page.readOnly"
         :maxlength="maxPageTitleLength"
         title="Title displayed in the page path"
       />
@@ -18,7 +18,7 @@
         :model-value="pageAbsoluteTitles()(page.id).get().text"
         @update:model-value="pageAbsoluteTitles()(page.id).set($event as any)"
         :disable="pageAbsoluteTitles()(page.id).get().status !== 'success'"
-        :readonly="page.react.readOnly"
+        :readonly="page.readOnly"
         :maxlength="maxPageTitleLength"
         title="Title displayed outside the page path"
       />
@@ -46,7 +46,7 @@
         label="Remove from favorites"
         icon="mdi-star"
         color="primary"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
         @click="removeFavoritePages([page.id])"
       />
       <DeepBtn
@@ -54,7 +54,7 @@
         label="Add to favorites"
         icon="mdi-star"
         color="primary"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
         @click="addFavoritePages([page.id])"
       />
 
@@ -62,7 +62,7 @@
         label="Move page"
         icon="mdi-file-move"
         color="primary"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
         title="Move page to another group or set as group's main page"
         @click="_movePage"
       />
@@ -102,7 +102,7 @@
         label="Delete page"
         icon="mdi-trash-can"
         color="negative"
-        :disable="page.react.readOnly"
+        :disable="page.readOnly"
         @click="_deletePage"
       />
     </PanelSection>

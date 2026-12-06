@@ -11,20 +11,18 @@
   >
     <div class="right-sidebar">
       <header class="title">
-        <template v-if="page.activeElem.react.value?.type === 'note'">
+        <template v-if="page.activeElem.value?.type === 'note'">
           Note
         </template>
-        <template v-else-if="page.activeElem.react.value?.type === 'arrow'">
+        <template v-else-if="page.activeElem.value?.type === 'arrow'">
           Arrow
         </template>
         <template v-else>Page</template>
       </header>
 
       <div class="content">
-        <NoteProperties v-if="page.activeElem.react.value?.type === 'note'" />
-        <ArrowProperties
-          v-else-if="page.activeElem.react.value?.type === 'arrow'"
-        />
+        <NoteProperties v-if="page.activeElem.value?.type === 'note'" />
+        <ArrowProperties v-else-if="page.activeElem.value?.type === 'arrow'" />
         <PageProperties v-else />
       </div>
     </div>

@@ -30,7 +30,7 @@ export class PageClipboard {
 
     // Subtract center
 
-    if (this.page.activeRegion.react.value.type === 'page') {
+    if (this.page.activeRegion.value.type === 'page') {
       const worldRect = this.page.regions.getWorldRect(
         this.page.selection.react,
       );
@@ -50,7 +50,7 @@ export class PageClipboard {
   }
 
   async paste(text?: string) {
-    if (this.page.react.readOnly) {
+    if (this.page.readOnly) {
       return;
     }
 
@@ -72,12 +72,11 @@ export class PageClipboard {
       if (selectionWorldRect != null) {
         destCenter = selectionWorldRect.center.addScalar(8);
       } else {
-        if (this.page.activeRegion.react.value.type === 'page') {
+        if (this.page.activeRegion.value.type === 'page') {
           destCenter = this.page.camera.pos;
         } else {
           destCenter =
-            this.page.activeRegion.react.value.getContainerWorldRect()!
-              .halfSize;
+            this.page.activeRegion.value.getContainerWorldRect()!.halfSize;
         }
       }
 
@@ -88,11 +87,11 @@ export class PageClipboard {
       // Deserialize into structure
 
       let destIndex;
-      if (this.page.selection.react.notes.length > 0) {
-        destIndex = this.page.selection.react.notes.at(-1)!.react.index + 1;
+      if (this.page.selection.notes.length > 0) {
+        destIndex = this.page.selection.notes.at(-1)!.react.index + 1;
       }
 
-      const destRegion = this.page.activeRegion.react.value;
+      const destRegion = this.page.activeRegion.value;
 
       const { notes, arrows } = this.page.app.serialization.deserialize(
         clipboardObj,

@@ -29,7 +29,7 @@ export class NoteResizing {
     side: NoteSide,
     section?: NoteSection,
   ) {
-    if (this.page.react.readOnly) {
+    if (this.page.readOnly) {
       return;
     }
 
@@ -38,7 +38,7 @@ export class NoteResizing {
 
     this.page.activeElem.set(note);
 
-    for (const selectedNote of this.page.selection.react.notes) {
+    for (const selectedNote of this.page.selection.notes) {
       const worldRect = selectedNote.getWorldRect('note-frame');
 
       if (worldRect == null) {
@@ -80,7 +80,7 @@ export class NoteResizing {
   }
 
   private _update = (event: PointerEvent) => {
-    const activeNote = this.page.activeElem.react.value;
+    const activeNote = this.page.activeElem.value;
 
     if (activeNote?.type !== 'note' || activeNote.react.resizing == null) {
       return;
@@ -95,7 +95,7 @@ export class NoteResizing {
       isCtrlDown(event) || this.page.app.env.isMobileAltKeyDown(),
     );
 
-    for (const selectedNote of this.page.selection.react.notes) {
+    for (const selectedNote of this.page.selection.notes) {
       if (selectedNote.react.resizing == null) {
         continue;
       }
@@ -110,7 +110,7 @@ export class NoteResizing {
   };
 
   private _finish = () => {
-    for (const selectedNote of this.page.selection.react.notes) {
+    for (const selectedNote of this.page.selection.notes) {
       const resizing = selectedNote.react.resizing;
 
       if (resizing == null) {
@@ -146,7 +146,7 @@ export class NoteResizing {
   };
 
   fitContent(side: string, section: NoteSection) {
-    this.page.selection.react.notes.forEach(async (note) => {
+    this.page.selection.notes.forEach(async (note) => {
       const oldFrameRect = note.getWorldRect('note-frame');
 
       if (oldFrameRect == null) {
