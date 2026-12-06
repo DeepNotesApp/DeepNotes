@@ -364,19 +364,19 @@ export function useKeyboardShortcuts(pages: Pages) {
       }
 
       if (modsMatch(event, []) && event.code === 'ArrowLeft') {
-        page.selection.shift(new Vec2(-(1 / page.camera.react.zoom), 0));
+        page.selection.shift(new Vec2(-(1 / page.camera.zoom), 0));
         return true;
       }
       if (modsMatch(event, []) && event.code === 'ArrowRight') {
-        page.selection.shift(new Vec2(1 / page.camera.react.zoom, 0));
+        page.selection.shift(new Vec2(1 / page.camera.zoom, 0));
         return true;
       }
       if (modsMatch(event, []) && event.code === 'ArrowUp') {
-        page.selection.shift(new Vec2(0, -(1 / page.camera.react.zoom)));
+        page.selection.shift(new Vec2(0, -(1 / page.camera.zoom)));
         return true;
       }
       if (modsMatch(event, []) && event.code === 'ArrowDown') {
-        page.selection.shift(new Vec2(0, 1 / page.camera.react.zoom));
+        page.selection.shift(new Vec2(0, 1 / page.camera.zoom));
         return true;
       }
     }

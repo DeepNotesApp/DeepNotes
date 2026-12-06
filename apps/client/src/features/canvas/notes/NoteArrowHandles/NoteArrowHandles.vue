@@ -12,8 +12,8 @@
       :anchor="{ x: -1, y: 0 }"
       style="top: 50%"
       :style="{
-        left: `${-20 * page.camera.react.handleScale}px`,
-        transform: `translate(-50%, -50%) rotateZ(-90deg) scale(${page.camera.react.handleScale})`,
+        left: `${-20 * page.camera.handleScale}px`,
+        transform: `translate(-50%, -50%) rotateZ(-90deg) scale(${page.camera.handleScale})`,
       }"
     />
 
@@ -21,24 +21,24 @@
       :anchor="{ x: 1, y: 0 }"
       style="top: 50%"
       :style="{
-        right: `${-20 * page.camera.react.handleScale}px`,
-        transform: `translate(50%, -50%) rotateZ(90deg) scale(${page.camera.react.handleScale})`,
+        right: `${-20 * page.camera.handleScale}px`,
+        transform: `translate(50%, -50%) rotateZ(90deg) scale(${page.camera.handleScale})`,
       }"
     />
 
     <NoteArrowHandle
       :anchor="{ x: 0, y: -1 }"
       :style="{
-        top: `${-20 * page.camera.react.handleScale}px`,
-        transform: `translate(-50%, -50%) rotateZ(0deg) scale(${page.camera.react.handleScale})`,
+        top: `${-20 * page.camera.handleScale}px`,
+        transform: `translate(-50%, -50%) rotateZ(0deg) scale(${page.camera.handleScale})`,
       }"
     />
 
     <NoteArrowHandle
       :anchor="{ x: 0, y: 1 }"
       :style="{
-        bottom: `${-20 * page.camera.react.handleScale}px`,
-        transform: `translate(-50%, 50%) rotateZ(180deg) scale(${page.camera.react.handleScale})`,
+        bottom: `${-20 * page.camera.handleScale}px`,
+        transform: `translate(-50%, 50%) rotateZ(180deg) scale(${page.camera.handleScale})`,
       }"
     />
   </div>

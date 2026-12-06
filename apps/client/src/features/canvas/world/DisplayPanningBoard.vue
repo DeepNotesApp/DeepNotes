@@ -61,7 +61,7 @@ function onLeftPointerMove(event: PointerEvent) {
 
   const delta = page.sizes.screenToWorld2D(clientPos.sub(lastClientPos));
 
-  page.camera.react.pos = page.camera.react.pos.sub(delta);
+  page.camera.pos = page.camera.pos.sub(delta);
 
   lastClientPos = clientPos;
 }

@@ -42,7 +42,7 @@
       class="zoom"
       @click="page.camera.resetZoom()"
     >
-      {{ Math.round(page.camera.react.zoom * 100) }}%
+      {{ Math.round(page.camera.zoom * 100) }}%
 
       <q-tooltip
         anchor="top middle"
@@ -62,7 +62,7 @@ import { computed } from 'vue';
 
 const pages = usePages();
 
-const page = computed(() => pages.react.page);
+const page = computed(() => pages.page);
 
 function toggleFindAndReplace() {
   page.value.findAndReplace.react.active =

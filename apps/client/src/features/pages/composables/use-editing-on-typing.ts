@@ -9,7 +9,7 @@ export function useEditingOnTyping(pages: Pages) {
       return;
     }
 
-    const page = pages.react.page;
+    const page = pages.page;
 
     if (page == null) {
       return;

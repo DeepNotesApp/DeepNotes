@@ -14,12 +14,12 @@
         class="svg-viewbox"
         :transform="
           'scale(' +
-          page.camera.react.zoom +
+          page.camera.zoom +
           ') ' +
           'translate(' +
-          -page.camera.react.pos.x +
+          -page.camera.pos.x +
           ', ' +
-          -page.camera.react.pos.y +
+          -page.camera.pos.y +
           ')'
         "
       >

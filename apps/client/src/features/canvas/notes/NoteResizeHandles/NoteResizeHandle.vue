@@ -21,7 +21,7 @@
 
       cursor: `${side}-resize`,
 
-      transform: `translate(-50%, -50%) scale(${page.camera.react.handleScale})`,
+      transform: `translate(-50%, -50%) scale(${page.camera.handleScale})`,
     }"
     @pointerdown.left.stop="onLeftPointerDown"
     @click.left="onLeftClick"

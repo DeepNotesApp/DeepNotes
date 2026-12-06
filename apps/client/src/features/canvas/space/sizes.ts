@@ -14,10 +14,10 @@ export class PageSizes {
   }
 
   screenToWorld1D(screenSize: number): number {
-    return screenSize / this.camera.react.zoom;
+    return screenSize / this.camera.zoom;
   }
   worldToScreen1D(worldSize: number): number {
-    return worldSize * this.camera.react.zoom;
+    return worldSize * this.camera.zoom;
   }
 
   screenToWorld2D(screenSize: Vec2): Vec2 {

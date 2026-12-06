@@ -94,7 +94,7 @@ const pages = usePages();
 
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 
-const page = computed(() => pages.react.page);
+const page = computed(() => pages.page);
 
 const fileType = ref('local');
 

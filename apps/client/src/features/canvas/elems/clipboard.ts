@@ -73,7 +73,7 @@ export class PageClipboard {
         destCenter = selectionWorldRect.center.addScalar(8);
       } else {
         if (this.page.activeRegion.react.value.type === 'page') {
-          destCenter = this.page.camera.react.pos;
+          destCenter = this.page.camera.pos;
         } else {
           destCenter =
             this.page.activeRegion.react.value.getContainerWorldRect()!

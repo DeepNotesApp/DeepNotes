@@ -34,7 +34,7 @@ export function useImagePasting(pages: Pages) {
         const reader = new FileReader();
 
         reader.addEventListener('loadend', (event) => {
-          pages.react.page.selection.format((chain) =>
+          pages.page.selection.format((chain) =>
             chain.setImage({
               src: event.target!.result as string,
             }),

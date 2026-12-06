@@ -18,7 +18,7 @@ export function useNewPageFromNote(
     let initialPageTitle = splitStr(getSelection()?.toString() ?? '', '\n')[0];
 
     if (initialPageTitle === '') {
-      const activeElem = page.value.app.react.page.activeElem.react.value;
+      const activeElem = page.value.app.page.activeElem.react.value;
 
       if (activeElem?.type !== 'note') {
         return '';

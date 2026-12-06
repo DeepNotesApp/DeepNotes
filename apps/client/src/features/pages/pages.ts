@@ -50,6 +50,11 @@ export class Pages {
 
   readonly react: UnwrapNestedRefs<IAppReact>;
 
+  /** The page on screen. */
+  get page(): Page {
+    return this.react.page;
+  }
+
   defaultNote!: ISerialObjectInput;
   defaultArrow!: ISerialArrowInput;
 

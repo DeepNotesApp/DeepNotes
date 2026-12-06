@@ -108,18 +108,18 @@ export class PagePinching {
 
     const worldCenterPos = this.page.pos.displayToWorld(displayCenterPos);
 
-    this.page.camera.react.pos.x =
+    this.page.camera.pos.x =
       worldCenterPos.x -
       centerOffset.x +
-      (this.page.camera.react.pos.x - worldCenterPos.x) / ratio;
-    this.page.camera.react.pos.y =
+      (this.page.camera.pos.x - worldCenterPos.x) / ratio;
+    this.page.camera.pos.y =
       worldCenterPos.y -
       centerOffset.y +
-      (this.page.camera.react.pos.y - worldCenterPos.y) / ratio;
+      (this.page.camera.pos.y - worldCenterPos.y) / ratio;
 
     // Camera zoom update
 
-    this.page.camera.react.zoom = this.page.camera.react.zoom * ratio;
+    this.page.camera.zoom = this.page.camera.zoom * ratio;
 
     this.displayCenterPos = displayCenterPos;
     this.displayDistance = displayDistance;

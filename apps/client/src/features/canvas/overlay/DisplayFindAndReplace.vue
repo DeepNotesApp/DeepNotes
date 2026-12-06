@@ -63,7 +63,7 @@ import { usePages } from 'src/features/pages/use-pages';
 import { computed, ref, watch } from 'vue';
 
 const pages = usePages();
-const page = computed(() => pages.react.page);
+const page = computed(() => pages.page);
 
 watch(
   [() => page.value.findAndReplace.react.active, find, replacement],

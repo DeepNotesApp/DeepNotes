@@ -4,10 +4,10 @@ import type { Pages } from 'src/features/pages/pages';
 
 function domRectScreenToWorld(pages: Pages, domRect: DOMRect): DOMRect {
   return new DOMRect(
-    domRect.x / pages.react.page.camera.react.zoom,
-    domRect.y / pages.react.page.camera.react.zoom,
-    domRect.width / pages.react.page.camera.react.zoom,
-    domRect.height / pages.react.page.camera.react.zoom,
+    domRect.x / pages.page.camera.zoom,
+    domRect.y / pages.page.camera.zoom,
+    domRect.width / pages.page.camera.zoom,
+    domRect.height / pages.page.camera.zoom,
   );
 }
 
@@ -93,9 +93,9 @@ export function scrollIntoView(
   const pageCenter = new Vec2(
     pageRect.x + pageRect.width / 2,
     pageRect.y + pageRect.height / 2,
-  ).divScalar(pages.react.page.camera.react.zoom);
+  ).divScalar(pages.page.camera.zoom);
 
-  const cameraStartPos = pages.react.page.camera.react.pos;
+  const cameraStartPos = pages.page.camera.pos;
   const cameraEndPos = cameraStartPos.add(targetCenter.sub(pageCenter));
 
   const duration = params?.animate !== false ? 400 : 0.0001;
@@ -117,7 +117,7 @@ export function scrollIntoView(
       }
 
       if (params?.centerCamera) {
-        pages.react.page.camera.react.pos = cameraStartPos.add(
+        pages.page.camera.pos = cameraStartPos.add(
           cameraEndPos.sub(cameraStartPos).mulScalar(progress),
         );
       }

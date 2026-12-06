@@ -30,6 +30,25 @@ export class PageCamera {
     });
   }
 
+  get pos() {
+    return this.react.pos;
+  }
+  set pos(value: Vec2) {
+    this.react.pos = value;
+  }
+
+  get zoom() {
+    return this.react.zoom;
+  }
+  set zoom(value: number) {
+    this.react.zoom = value;
+  }
+
+  /** How much to scale the handles so they stay easy to grab when zoomed out. */
+  get handleScale() {
+    return this.react.handleScale;
+  }
+
   resetZoom() {
     this.react.zoom = 1;
 

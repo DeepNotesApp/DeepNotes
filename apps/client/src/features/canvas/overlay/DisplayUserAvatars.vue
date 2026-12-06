@@ -49,7 +49,7 @@ const pages = usePages();
 
 const $q = useQuasar();
 
-const page = computed(() => pages.react.page);
+const page = computed(() => pages.page);
 </script>
 
 <style scoped>

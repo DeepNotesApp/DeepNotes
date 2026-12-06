@@ -157,7 +157,7 @@ const props = defineProps<{
   initialPageTitle: string;
 }>();
 
-const page = computed(() => pages.react.page);
+const page = computed(() => pages.page);
 
 const horizontal = computed(() => uiStore().width >= BREAKPOINT_MD_MIN);
 

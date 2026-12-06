@@ -33,8 +33,8 @@ export class PagePanning {
 
     const clientPos = this.page.pos.eventToClient(event);
 
-    this.page.camera.react.pos = this.page.camera.react.pos.sub(
-      clientPos.sub(this.currentPos).divScalar(this.page.camera.react.zoom),
+    this.page.camera.pos = this.page.camera.pos.sub(
+      clientPos.sub(this.currentPos).divScalar(this.page.camera.zoom),
     );
 
     this.currentPos = clientPos;

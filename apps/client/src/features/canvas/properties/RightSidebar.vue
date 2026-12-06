@@ -42,7 +42,7 @@ import NoteProperties from './note/NoteProperties.vue';
 
 const pages = usePages();
 
-const page = computed(() => pages.react.page);
+const page = computed(() => pages.page);
 
 provide('page', page);
 </script>

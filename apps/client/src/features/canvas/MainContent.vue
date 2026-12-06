@@ -8,7 +8,7 @@
         :key="page.id"
         :page="page"
         :style="{
-          visibility: page === pages.react.page ? undefined : 'hidden',
+          visibility: page === pages.page ? undefined : 'hidden',
         }"
       />
 

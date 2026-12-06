@@ -127,6 +127,7 @@ export function createFakePage() {
 
   const app = {
     react: { page },
+    page,
     env: {
       // Page logic that needs the session fails loudly here
       services: {} as any,

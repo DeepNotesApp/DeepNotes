@@ -21,7 +21,7 @@ export async function movePages(
       component: MovePageDialog,
 
       componentProps: {
-        groupId: options?.groupId ?? pages.react.page.react.groupId,
+        groupId: options?.groupId ?? pages.page.react.groupId,
       },
     });
 

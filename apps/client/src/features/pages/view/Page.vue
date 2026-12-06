@@ -14,7 +14,7 @@ import { onBeforeUpdate, onMounted } from 'vue';
 const pages = usePages();
 
 useMeta(() => {
-  const page = pages?.react.page;
+  const page = pages?.page;
 
   if (page == null) {
     return { title: 'DeepNotes' };

@@ -92,7 +92,7 @@ import { computeToolbarStructure } from './toolbar-layout';
 
 const pages = usePages();
 
-const page = computed(() => pages.react.page);
+const page = computed(() => pages.page);
 
 const toolbarRef = ref<HTMLElement>();
 const toolbarWidth = ref(0);

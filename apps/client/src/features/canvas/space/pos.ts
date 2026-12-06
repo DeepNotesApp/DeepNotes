@@ -41,10 +41,10 @@ export class PagePos {
     const displayRect = this.rects.fromDisplay();
 
     return new Vec2(
-      this.camera.react.pos.x +
-        (displayPos.x - displayRect.size.x / 2) / this.camera.react.zoom,
-      this.camera.react.pos.y +
-        (displayPos.y - displayRect.size.y / 2) / this.camera.react.zoom,
+      this.camera.pos.x +
+        (displayPos.x - displayRect.size.x / 2) / this.camera.zoom,
+      this.camera.pos.y +
+        (displayPos.y - displayRect.size.y / 2) / this.camera.zoom,
     );
   }
   worldToDisplay(worldPos: Vec2): Vec2 {
@@ -52,9 +52,9 @@ export class PagePos {
 
     return new Vec2(
       displayRect.size.x / 2 +
-        (worldPos.x - this.camera.react.pos.x) * this.camera.react.zoom,
+        (worldPos.x - this.camera.pos.x) * this.camera.zoom,
       displayRect.size.y / 2 +
-        (worldPos.y - this.camera.react.pos.y) * this.camera.react.zoom,
+        (worldPos.y - this.camera.pos.y) * this.camera.zoom,
     );
   }
 

@@ -9,9 +9,8 @@
         class="dom-viewbox"
         :style="{
           transform:
-            `scale(${page.camera.react.zoom}) ` +
-            `translate(${-page.camera.react.pos.x}px, ${-page.camera.react.pos
-              .y}px)`,
+            `scale(${page.camera.zoom}) ` +
+            `translate(${-page.camera.pos.x}px, ${-page.camera.pos.y}px)`,
         }"
         v-bind="$attrs"
       >

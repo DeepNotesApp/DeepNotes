@@ -11,11 +11,11 @@
     />
 
     <div
-      v-if="!pages.react.page.react.readOnly"
+      v-if="!pages.page.react.readOnly"
       class="resize-handle"
       @pointerdown.left.stop.prevent="onResizeHandleLeftPointerDown"
       :style="{
-        transform: `scale(${1 / pages.react.page.camera.react.zoom})`,
+        transform: `scale(${1 / pages.page.camera.zoom})`,
       }"
     ></div>
   </NodeViewWrapper>
@@ -52,9 +52,7 @@ function onResizeHandleLeftPointerDown(event: PointerEvent) {
   listenPointerEvents(event, {
     move: (event) => {
       props.updateAttributes({
-        width:
-          startWidth +
-          (event.clientX - startPos) / pages.react.page.camera.react.zoom,
+        width: startWidth + (event.clientX - startPos) / pages.page.camera.zoom,
       });
     },
     up: () => {

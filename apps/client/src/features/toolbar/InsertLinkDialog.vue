@@ -63,7 +63,7 @@ const pages = usePages();
 
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 
-const page = computed(() => pages.react.page);
+const page = computed(() => pages.page);
 
 const url = ref('');
 const urlElem = ref<ComponentPublicInstance>();

@@ -44,8 +44,7 @@ function onTouchStart(event: TouchEvent) {
   if (
     getComputedStyle(event.target as Element).touchAction !== 'none' &&
     (!possiblyScrolling ||
-      (possiblyScrolling &&
-        !isTouchOverScrollbar(event, page.camera.react.zoom)))
+      (possiblyScrolling && !isTouchOverScrollbar(event, page.camera.zoom)))
   ) {
     event.preventDefault();
   }

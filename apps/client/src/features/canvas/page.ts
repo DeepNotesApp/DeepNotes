@@ -198,7 +198,7 @@ export class Page implements IPageRegion {
 
       // Page
 
-      active: computed(() => this.app.react.page === this),
+      active: computed(() => this.app.page === this),
 
       groupId: computed(() => pageGroupIds()(this.id).get()!),
 
@@ -393,7 +393,7 @@ export class Page implements IPageRegion {
     const worldRect = worldElem.getBoundingClientRect();
 
     if (worldRect.x !== pageRect.x || worldRect.y !== pageRect.y) {
-      this.camera.react.pos = this.camera.react.pos.add(
+      this.camera.pos = this.camera.pos.add(
         this.sizes.screenToWorld2D(
           new Vec2(pageRect.x, pageRect.y).sub(
             new Vec2(worldRect.x, worldRect.y),

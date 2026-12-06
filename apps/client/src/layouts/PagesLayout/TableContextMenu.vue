@@ -182,7 +182,7 @@ import { computed } from 'vue';
 
 const pages = usePages();
 
-const page = computed(() => pages.react.page);
+const page = computed(() => pages.page);
 
 function format(func: (chain: ChainedCommands) => ChainedCommands) {
   func(page.value.editing.react.editor!.chain().focus()).run();

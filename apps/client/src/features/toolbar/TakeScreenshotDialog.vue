@@ -71,7 +71,7 @@ const pages = usePages();
 
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 
-const page = computed(() => pages.react.page);
+const page = computed(() => pages.page);
 
 async function takeScreenshot() {
   let regionElems: IRegionElemsOutput;
@@ -105,18 +105,16 @@ async function takeScreenshot() {
       `.display-world[data-page-id="${page.value.id}"]`,
     ) as HTMLElement,
     {
-      scale: (1 / page.value.camera.react.zoom) * (scale.value / 100),
+      scale: (1 / page.value.camera.zoom) * (scale.value / 100),
 
-      x: -finalMargin * page.value.camera.react.zoom + displayRect.topLeft.x,
-      y: -finalMargin * page.value.camera.react.zoom + displayRect.topLeft.y,
+      x: -finalMargin * page.value.camera.zoom + displayRect.topLeft.x,
+      y: -finalMargin * page.value.camera.zoom + displayRect.topLeft.y,
 
       width: Math.round(
-        (finalMargin + worldRect.size.x + finalMargin) *
-          page.value.camera.react.zoom,
+        (finalMargin + worldRect.size.x + finalMargin) * page.value.camera.zoom,
       ),
       height: Math.round(
-        (finalMargin + worldRect.size.y + finalMargin) *
-          page.value.camera.react.zoom,
+        (finalMargin + worldRect.size.y + finalMargin) * page.value.camera.zoom,
       ),
 
       useCORS: true,

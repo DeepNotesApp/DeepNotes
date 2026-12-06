@@ -23,12 +23,12 @@ export class PageZooming {
 
       // Update camera zoom
 
-      this.page.camera.react.zoom *= multiplier;
+      this.page.camera.zoom *= multiplier;
 
       // Update camera position
 
-      this.page.camera.react.pos = worldPos.add(
-        this.page.camera.react.pos.sub(worldPos).div(new Vec2(multiplier)),
+      this.page.camera.pos = worldPos.add(
+        this.page.camera.pos.sub(worldPos).div(new Vec2(multiplier)),
       );
 
       this.page.fixDisplay();
@@ -43,11 +43,11 @@ export class PageZooming {
         elem = elem.parentElement;
       }
 
-      this.page.camera.react.pos = this.page.camera.react.pos.add(
+      this.page.camera.pos = this.page.camera.pos.add(
         (event.shiftKey
           ? new Vec2(event.deltaY, event.deltaX)
           : new Vec2(event.deltaX, event.deltaY)
-        ).divScalar(Math.pow(this.page.camera.react.zoom, 0.8) * 2),
+        ).divScalar(Math.pow(this.page.camera.zoom, 0.8) * 2),
       );
     }
   }

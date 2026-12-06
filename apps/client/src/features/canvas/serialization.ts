@@ -254,12 +254,8 @@ export class Serialization {
     for (const arrow of [
       ...region.arrows,
 
-      ...this.app.react.page.arrows.fromIds(
-        Array.from(note?.incomingArrowIds ?? []),
-      ),
-      ...this.app.react.page.arrows.fromIds(
-        Array.from(note?.outgoingArrowIds ?? []),
-      ),
+      ...this.app.page.arrows.fromIds(Array.from(note?.incomingArrowIds ?? [])),
+      ...this.app.page.arrows.fromIds(Array.from(note?.outgoingArrowIds ?? [])),
     ]) {
       this._serializeArrow(arrow, serialRegion, aux);
     }
@@ -325,7 +321,7 @@ export class Serialization {
       nextZIndex: destRegion.react.nextZIndex,
     });
 
-    this.app.react.page.collab.doc.transact(() => {
+    this.app.page.collab.doc.transact(() => {
       this._deserializeRegionNotes(
         serialObj.root,
         serialObj,
@@ -354,11 +350,11 @@ export class Serialization {
     });
 
     return {
-      notes: this.app.react.page.notes.fromIds(
+      notes: this.app.page.notes.fromIds(
         fakeRegionCollab.noteIds,
         destRegion.id,
       ),
-      arrows: this.app.react.page.arrows.fromIds(fakeRegionCollab.arrowIds),
+      arrows: this.app.page.arrows.fromIds(fakeRegionCollab.arrowIds),
     };
   }
   private _deserializeRegionNotes(
@@ -438,7 +434,7 @@ export class Serialization {
       noteCollab,
     );
 
-    this.app.react.page.notes.react.collab[noteId] = noteCollab;
+    this.app.page.notes.react.collab[noteId] = noteCollab;
   }
 
   private _deserializeRegionArrows(
@@ -459,7 +455,7 @@ export class Serialization {
 
     for (const noteIndex of serialRegion.noteIdxs) {
       const noteId = noteMap.get(noteIndex)!;
-      const noteCollab = this.app.react.page.notes.react.collab[noteId];
+      const noteCollab = this.app.page.notes.react.collab[noteId];
 
       this._deserializeRegionArrows(
         serialObj.notes[noteIndex],
@@ -500,6 +496,6 @@ export class Serialization {
 
     destRegionCollab.arrowIds.push(arrowId);
 
-    this.app.react.page.arrows.react.collab[arrowId] = arrowCollab;
+    this.app.page.arrows.react.collab[arrowId] = arrowCollab;
   }
 }

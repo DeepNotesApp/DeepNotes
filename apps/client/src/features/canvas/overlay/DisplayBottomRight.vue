@@ -40,7 +40,7 @@ import { computed } from 'vue';
 
 const pages = usePages();
 
-const page = computed(() => pages.react.page);
+const page = computed(() => pages.page);
 
 const realtimeCtx = useRealtimeContext();
 

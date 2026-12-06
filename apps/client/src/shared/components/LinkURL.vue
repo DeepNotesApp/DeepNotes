@@ -32,7 +32,7 @@ interface Props extends /* @vue-ignore */ ComboboxProps {
 
 defineProps<Props>();
 
-const page = computed(() => pages.react.page);
+const page = computed(() => pages.page);
 
 const realtimeCtx = useRealtimeContext();
 
