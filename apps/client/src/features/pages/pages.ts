@@ -1,4 +1,5 @@
 import { isNanoID, Vec2 } from '@stdlib/misc';
+import { pull } from 'lodash';
 import { unpack } from 'msgpackr';
 import { mainLogger } from 'src/boot/logger.client';
 import type { Factories } from 'src/core/factories';
@@ -6,6 +7,7 @@ import { router } from 'src/core/helpers';
 import { pagesStore } from 'src/core/stores';
 import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
+import { bumpPage } from 'src/features/pages/api/bump';
 import { multiModePath } from 'src/shared/utils/misc';
 import { scrollIntoView } from 'src/shared/utils/scroll-into-view';
 import type { ComputedRef, ShallowRef, UnwrapNestedRefs } from 'vue';
@@ -214,6 +216,26 @@ export class Pages {
     document
       .querySelector(`.current-path[data-page-id="${pageId}"]`)
       ?.scrollIntoView();
+  }
+
+  /** Moves a page to the front of the recent pages and tells the server. */
+  async bump(pageId: string, parentPageId?: string) {
+    // Bump on page cache
+
+    this.pageCache.bump(pageId);
+
+    // Bump on recent pages
+
+    this.recentPageIdsKeepOverride = true;
+    this.react.recentPageIdsOverride = this.react.recentPageIds.slice();
+    pull(this.react.recentPageIdsOverride!, pageId);
+    this.react.recentPageIdsOverride!.unshift(pageId);
+
+    // Bump on server
+
+    if (authStore().loggedIn) {
+      await bumpPage({ pageId, parentPageId });
+    }
   }
 
   async updateCurrentPath(pageId: string, parentPageId?: string) {

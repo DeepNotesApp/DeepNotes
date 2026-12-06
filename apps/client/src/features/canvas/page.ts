@@ -1,14 +1,9 @@
-import { rolesMap } from '@deeplib/misc';
 import { isNanoID, sleep, Vec2 } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
-import { once, pull } from 'lodash';
+import { once } from 'lodash';
 import { mainLogger } from 'src/boot/logger.client';
-import { pageGroupIds } from 'src/core/computed/graph';
 import type { Factories } from 'src/core/factories';
-import { route } from 'src/core/helpers';
-import { RealtimeContext } from 'src/core/realtime/context';
-import { authStore } from 'src/core/stores';
-import { bumpPage } from 'src/features/pages/api/bump';
+import type { RealtimeContext } from 'src/core/realtime/context';
 import type { Pages } from 'src/features/pages/pages';
 import { scrollIntoView } from 'src/shared/utils/scroll-into-view';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
@@ -44,6 +39,7 @@ import type { PageActiveRegion } from './selection/active-region';
 import type { PageBoxSelection } from './selection/box-selection';
 import type { PageClickSelection } from './selection/click-selection';
 import type { PageSelection } from './selection/selection';
+import { isPageReadOnly } from './page-permissions';
 import type { PagePos } from './space/pos';
 import type { PageRects } from './space/rects';
 import type { PageSizes } from './space/sizes';
@@ -87,7 +83,7 @@ export class Page implements IPageRegion {
   readonly app: Pages;
   readonly id: string;
 
-  readonly realtimeCtx: RealtimeContext;
+  readonly realtimeCtx: InstanceType<ReturnType<typeof RealtimeContext>>;
 
   readonly react: UnwrapNestedRefs<IAppPageReact>;
 
@@ -167,7 +163,7 @@ export class Page implements IPageRegion {
     this.app = input.app;
     this.id = input.id;
 
-    this.realtimeCtx = new (RealtimeContext())();
+    this.realtimeCtx = input.app.env.createRealtimeContext();
 
     this.react = reactive({
       // Region
@@ -200,41 +196,31 @@ export class Page implements IPageRegion {
 
       active: computed(() => this.app.page === this),
 
-      groupId: computed(() => pageGroupIds()(this.id).get()!),
+      groupId: computed(() => this.app.env.pageGroupId(this.id)!),
 
       readOnly: computed(() => {
-        if (
-          !!this.realtimeCtx.hget('page', this.id, 'permanent-deletion-date') ||
-          !!this.realtimeCtx.hget(
+        const ctx = this.realtimeCtx;
+        const userId = this.app.env.services.userId;
+
+        return isPageReadOnly({
+          userId,
+          pageDeleted: !!ctx.hget('page', this.id, 'permanent-deletion-date'),
+          groupDeleted: !!ctx.hget(
             'group',
             this.react.groupId,
             'permanent-deletion-date',
-          )
-        ) {
-          return true;
-        }
-
-        if (authStore().userId == null) {
-          return true;
-        }
-
-        const userPlan = this.realtimeCtx.hget(
-          'user',
-          authStore().userId,
-          'plan',
-        );
-        const pageIsFree = this.realtimeCtx.hget('page', this.id, 'free');
-
-        const groupMemberRole = this.realtimeCtx.hget(
-          'group-member',
-          `${this.react.groupId}:${authStore().userId}`,
-          'role',
-        );
-
-        return (
-          !rolesMap()[groupMemberRole]?.permissions.editGroupPages ||
-          (userPlan !== 'pro' && !pageIsFree)
-        );
+          ),
+          userPlan: userId == null ? undefined : ctx.hget('user', userId, 'plan'),
+          pageIsFree: ctx.hget('page', this.id, 'free'),
+          role:
+            userId == null
+              ? undefined
+              : ctx.hget(
+                  'group-member',
+                  `${this.react.groupId}:${userId}`,
+                  'role',
+                ),
+        });
       }),
 
       loading: true,
@@ -312,9 +298,7 @@ export class Page implements IPageRegion {
 
       mainLogger.sub('page.finishSetup').info('All notes loaded');
 
-      const elemId =
-        ((route().value.query.note ?? route().value.query.elem) as string) ??
-        '';
+      const elemId = this.app.env.routeElemId();
 
       if (isNanoID(elemId)) {
         const elem = this.notes.fromId(elemId) ?? this.arrows.fromId(elemId);
@@ -351,34 +335,12 @@ export class Page implements IPageRegion {
   }
 
   activate(parentPageId?: string) {
-    void this.bump(parentPageId);
+    void this.app.bump(this.id, parentPageId);
 
     this.collab.websocket.enableLocalAwareness();
   }
   deactivate() {
     this.collab.websocket.disableLocalAwareness();
-  }
-
-  async bump(parentPageId?: string) {
-    // Bump on page cache
-
-    this.app.pageCache.bump(this.id);
-
-    // Bump on recent pages
-
-    this.app.recentPageIdsKeepOverride = true;
-    this.app.react.recentPageIdsOverride = this.app.react.recentPageIds.slice();
-    pull(this.app.react.recentPageIdsOverride!, this.id);
-    this.app.react.recentPageIdsOverride!.unshift(this.id);
-
-    // Bump on server
-
-    if (authStore().loggedIn) {
-      await bumpPage({
-        pageId: this.id,
-        parentPageId,
-      });
-    }
   }
 
   fixDisplay() {

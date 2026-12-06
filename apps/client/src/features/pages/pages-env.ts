@@ -1,4 +1,5 @@
 import type { tiptap } from 'src/boot/tiptap.client';
+import type { RealtimeContext } from 'src/core/realtime/context';
 import type { ClientServices } from 'src/core/services';
 
 /**
@@ -16,6 +17,15 @@ export interface PagesEnv {
 
   /** `undefined` while it is not known yet. */
   isGroupPublic(groupId: string): boolean | undefined;
+
+  /** A realtime context for one page, released when the page is destroyed. */
+  createRealtimeContext(): InstanceType<ReturnType<typeof RealtimeContext>>;
+
+  /** The id of the page's group, once known. */
+  pageGroupId(pageId: string): string | undefined;
+
+  /** The note or arrow the address asks for (`?note=` or `?elem=`), or ''. */
+  routeElemId(): string;
 
   /** The on-screen Alt button of touch devices is held down. */
   isMobileAltKeyDown(): boolean;
