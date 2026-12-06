@@ -12,10 +12,10 @@
 
         if (
           pageId === pages.react.pathPageIds[0] &&
-          pages.react.isNewUser &&
-          pages.react.tutorialStep === 5
+          tutorial.isNewUser &&
+          tutorial.step === 5
         ) {
-          pages.react.tutorialStep++;
+          tutorial.step++;
         }
       }
     "
@@ -40,8 +40,8 @@
     <TutorialTooltip
       v-if="
         pageId === pages.react.pathPageIds[0] &&
-        pages.react.isNewUser &&
-        pages.react.tutorialStep === 5
+        tutorial.isNewUser &&
+        tutorial.step === 5
       "
       pos="bottom"
     >
@@ -56,6 +56,7 @@ import { appRuntime } from 'src/core/app-runtime-state';
 import { groupNames } from 'src/core/computed/graph';
 import { pageGroupIds } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
+import { tutorialStore } from 'src/core/stores';
 import { getPageTitle } from 'src/features/pages/page-title';
 import { usePages } from 'src/features/pages/use-pages';
 import TutorialTooltip from 'src/shared/components/TutorialTooltip.vue';
@@ -63,6 +64,7 @@ import { isCtrlDown } from 'src/shared/utils/misc';
 import { computed, onMounted, ref } from 'vue';
 
 const pages = usePages();
+const tutorial = tutorialStore();
 
 const props = defineProps<{
   pageId: string;

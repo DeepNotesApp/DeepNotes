@@ -1,5 +1,6 @@
 import { splitStr } from '@stdlib/misc';
 import { $quasar } from 'src/core/helpers';
+import { tutorialStore } from 'src/core/stores';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import { createPage } from 'src/features/pages/api/create';
@@ -76,8 +77,8 @@ export function useNewPageFromNote(
       type: 'positive',
     });
 
-    if (pages.react.tutorialStep === 4) {
-      pages.react.tutorialStep++;
+    if (tutorialStore().step === 4) {
+      tutorialStore().step++;
     }
   }
 
@@ -95,8 +96,8 @@ export function useNewPageFromNote(
           selectedNote.react.collab.link = url;
         });
 
-        if (pages.react.tutorialStep === 4) {
-          pages.react.tutorialStep++;
+        if (tutorialStore().step === 4) {
+          tutorialStore().step++;
         }
       });
   }

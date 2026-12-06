@@ -14,14 +14,14 @@
               selectedNote.react.collab.container.enabled = value;
             });
 
-            if (pages.react.tutorialStep === 3) {
-              pages.react.tutorialStep++;
+            if (tutorial.step === 3) {
+              tutorial.step++;
             }
           }
         "
       >
         <TutorialTooltip
-          v-if="pages.react.isNewUser && pages.react.tutorialStep === 3"
+          v-if="tutorial.isNewUser && tutorial.step === 3"
           ref="containerTooltip"
           pos="bottom"
         >
@@ -143,9 +143,9 @@
 <script setup lang="ts">
 import { useIntervalFn } from '@vueuse/core';
 import showdown from 'showdown';
+import { tutorialStore } from 'src/core/stores';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
-import { usePages } from 'src/features/pages/use-pages';
 import Checkbox from 'src/shared/components/Checkbox.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
@@ -155,7 +155,7 @@ import { computed, inject, ref } from 'vue';
 
 import PanelSection from '../PanelSection.vue';
 
-const pages = usePages();
+const tutorial = tutorialStore();
 
 const page = inject<Ref<Page>>('page')!;
 
@@ -167,7 +167,7 @@ const containerTooltipHTML =
 const containerTooltip = ref<InstanceType<typeof TutorialTooltip>>();
 
 useIntervalFn(() => {
-  if (pages.react.isNewUser) {
+  if (tutorial.isNewUser) {
     containerTooltip.value?.updatePosition();
   }
 }, 1);
