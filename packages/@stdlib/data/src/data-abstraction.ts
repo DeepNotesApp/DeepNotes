@@ -8,51 +8,27 @@ import {
   splitStr,
 } from '@stdlib/misc';
 import { mainLogger } from '@stdlib/misc';
-import type { Cluster, Redis, Result } from 'ioredis';
+import type { Cluster, Redis } from 'ioredis';
 import { some } from 'lodash';
 import { pack, unpack } from 'msgpackr';
 import type { TransactionOrKnex } from 'objection';
 import { Model } from 'objection';
 import type { Logger } from 'unilogr';
 
+import type { SimpleLRUCache } from './cache-config';
+import {
+  DEFAULT_REMOTE_TTL,
+  localCacheEnabled,
+  remoteCacheEnabled,
+} from './cache-config';
 import type { DataField } from './data-field';
 import type { DataHash, DataHashes } from './data-hash';
 import { getSelfPublisherIdBytes } from './data-publishing';
+import { DataTransaction } from './data-transaction';
 import type { PubSub } from './pubsub';
-
-export interface SimpleLRUCache {
-  cache: Record<string, any>;
-
-  reset(): void;
-
-  get(key: string, hit?: boolean): any;
-  set(key: string, value: any, hit?: boolean): void;
-
-  del(key: string): void;
-}
+import { defineRedisCommands } from './redis-commands';
 
 export const classLogger: Logger = mainLogger.sub('DataAbstraction');
-
-/**
- * DATA_CACHE_BACKEND=none turns the Redis copy of the data off: every read
- * that misses the in-process cache goes to Postgres. Publishing updates
- * (so other instances refresh their in-process caches) still uses Redis.
- */
-export function remoteCacheEnabled() {
-  return process.env.DATA_CACHE_BACKEND !== 'none';
-}
-
-/**
- * LOCAL_CACHE_BACKEND=none turns the in-process cache off. That cache is kept
- * fresh by messages from the other services, so a process that doesn't receive
- * them (a Cloudflare Worker) must read from Postgres instead of trusting it.
- */
-export function localCacheEnabled() {
-  return process.env.LOCAL_CACHE_BACKEND !== 'none';
-}
-
-export const DEFAULT_LOCAL_TTL = 1 * 24 * 60 * 60; // 1 day
-export const DEFAULT_REMOTE_TTL = 7 * 24 * 60 * 60; // 7 days
 
 interface FieldInfo {
   name: string;
@@ -116,32 +92,6 @@ export interface DataUpdateParams {
 }
 export type DataUpdateListener = (params: DataUpdateParams) => void;
 
-export class DataTransaction {
-  readonly operations: (() => PromiseLike<any>)[] = [];
-
-  trx?: TransactionOrKnex;
-
-  constructor(trx?: TransactionOrKnex) {
-    this.trx = trx;
-  }
-
-  async commit() {
-    await Promise.all(this.operations.map((operation) => operation()));
-  }
-}
-
-declare module 'ioredis' {
-  interface RedisCommander<Context> {
-    hsetxx(key: string, ...fieldsAndValues: any[]): Result<string, Context>;
-
-    expiremember(
-      key: string,
-      subkey: string,
-      seconds: number,
-    ): Result<number, Context>;
-  }
-}
-
 export class DataAbstraction<
   DataHashes_ extends DataHashes = any,
   DataPrefix extends Extract<keyof DataHashes_, string> = Extract<
@@ -168,46 +118,7 @@ export class DataAbstraction<
     readonly redis: Redis | Cluster,
     readonly sub: PubSub,
   ) {
-    // Expiring a single hash field isn't standard: KeyDB has EXPIREMEMBER, and
-    // Valkey 9 (like Redis 7.4) has HEXPIRE. Both servers are supported.
-
-    this.redis.defineCommand('expiremember', {
-      numberOfKeys: 1,
-
-      lua: `
-        local result =
-          redis.pcall('expiremember', KEYS[1], ARGV[1], ARGV[2])
-
-        if type(result) == 'table' and result.err then
-          return redis.call('hexpire', KEYS[1], ARGV[2], 'FIELDS', 1, ARGV[1])
-        end
-
-        return result
-      `,
-    });
-
-    this.redis.defineCommand('hsetxx', {
-      numberOfKeys: 1,
-
-      lua: `
-        local key = KEYS[1]
-
-        for i = 1, #ARGV, 2 do
-          local field = ARGV[i]
-          local value = ARGV[i + 1]
-
-          if redis.call('hexists', key, field) == 1 then
-            redis.call('hset', key, field, value)
-
-            -- Writing a field removes its expiration on Valkey, which would
-            -- keep it forever. KeyDB doesn't know this command: ignore that.
-            redis.pcall(
-              'hexpire', key, ${DEFAULT_REMOTE_TTL}, 'FIELDS', 1, field
-            )
-          end
-        end
-      `,
-    });
+    defineRedisCommands(this.redis);
 
     this.sub.on(
       'messageBuffer',
