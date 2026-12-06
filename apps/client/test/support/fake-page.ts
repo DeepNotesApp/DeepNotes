@@ -127,7 +127,11 @@ export function createFakePage() {
 
   const app = {
     react: { page },
-    env: { tiptap: () => ({ schema }), isMobileAltKeyDown: () => false },
+    env: {
+      tiptap: () => ({ schema }),
+      isGroupPublic: () => true,
+      isMobileAltKeyDown: () => false,
+    },
   };
 
   const serialization = new Serialization({ app: app as any });

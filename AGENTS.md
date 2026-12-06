@@ -12,6 +12,7 @@
 - Once the required local tests pass, merge into `dev` and delete the branch without asking: that is the standing workflow. Ask only about pushing `dev` or `main`, or what these rules do not cover.
 - Pushing `main` deploys production: never push unless asked.
 - Docker disk: a full C: once hung WSL. `e2e/run.sh` checks free space and prunes after itself; never bypass it, never loop rebuilds, and check `docker system df` after heavy Docker work.
+- Client page/note code: put rules in pure modules with a spec, take services from `app.env`, never from global `internals` (see `docs/ground-truth/architecture.md`).
 - Future goal: faster tests (browser test in CI under 4 minutes).
 - Env files: `template.env` and the git-ignored `.env.prod` list the same variables, in the same order, with the same comments. After adding, removing or moving a variable, update all and run `node scripts/check-env-sync.mjs` (prints names only). Never print, commit or delete their values; put comments on their own line in `.env.prod`; wrap a value that contains `#` in double quotes (dotenv cuts it there; the check reports the names); leave `DEV` empty there (any value turns dev mode on).
 - `docs/ground-truth/open-questions.md` is only for open questions, issues and problems; each one is a single line (a bullet that may be long), never wrapped or split over several lines. Add an issue there only if fixing it really needs extensive effort; otherwise fix it.

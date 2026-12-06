@@ -43,7 +43,12 @@ describe('trackTimeouts', () => {
 
     const received: unknown[] = [];
 
-    (target.setTimeout as any)((a: number, b: string) => received.push(a, b), 0, 1, 'x');
+    (target.setTimeout as any)(
+      (a: number, b: string) => received.push(a, b),
+      0,
+      1,
+      'x',
+    );
     flush();
 
     expect(received).toEqual([1, 'x']);

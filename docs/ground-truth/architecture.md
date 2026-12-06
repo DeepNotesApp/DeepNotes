@@ -35,7 +35,13 @@ Schema: SQL files in `packages/@deeplib/data/migrations/` (`pnpm db:migrate`). T
 ## Secrets that matter
 Session secrets (`ACCESS_SECRET`, `REFRESH_SECRET`), email pepper (`USER_EMAIL_ENCRYPTION_KEY`, `USER_EMAIL_SECRET`), and the other `*_ENCRYPTION_KEY`s. Losing the encryption keys makes the data they protect unreadable; rotating the email key has a documented fallback procedure. Never commit values; `template.env` lists names.
 
+## Client page and note code
+- The rules of a note or arrow are plain functions of plain data in their own files (`notes/note-layout.ts`, `notes/alignment.ts`, `notes/resize-math.ts`, `notes/dragging-math.ts`, `arrows/arrow-geometry.ts`, `elems/find-navigation.ts`, `utils/link-url.ts`); `PageNote` and `PageArrow` only read their state and call them. New rules go there, with a spec in `apps/client/test/`.
+- Page code takes what it needs from its `Pages` (`app.react.page`, `app.env`, see `pages/pages-env.ts`), never from the global `internals`; `app-runtime.ts` is the one place that binds `app.env` to the real app. A spec passes a fake: `test/support/fake-page.ts` is a real Yjs page store behind a fake page.
+- `deserialize` validates the whole payload before it writes (a pasted clipboard is untrusted): indexes in range, every note and arrow placed once, no cycles, arrows only between placed notes.
+
 ## Gaps
+- Most of the client still reads the global `internals` (realtime, keys, router, stores: about 130 files), and the models use Vue's auto-imported `computed`/`reactive`; only the page and note core above is free of them.
 - Fastify remnants (types only) still sit in the `apps/app-server` WebSocket handlers next to Worker code.
 - Durable Objects with open sockets do not hibernate, so they are billed for their open time.
 

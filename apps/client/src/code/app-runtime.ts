@@ -10,6 +10,8 @@ export async function initAppRuntime() {
   internals.pages ??= factories().Pages({
     env: {
       tiptap: () => internals.tiptap(),
+      isGroupPublic: (groupId) =>
+        internals.realtime.globalCtx.hget('group', groupId, 'is-public'),
       isMobileAltKeyDown: () => internals.mobileAltKey,
     },
   });
