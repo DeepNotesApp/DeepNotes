@@ -1,5 +1,6 @@
 import type { Rect } from '@stdlib/misc';
 import type { Editor, Range } from '@tiptap/vue-3';
+import { findResultsOf } from 'src/features/text-editor/find-results';
 import { scrollIntoView } from 'src/shared/utils/scroll-into-view';
 import type { UnwrapNestedRefs } from 'vue';
 import { reactive } from 'vue';
@@ -133,7 +134,7 @@ export class PageFindAndReplace {
         for (const editor of elem.react.editors) {
           editor.commands.setFindTerm(findTerm);
 
-          if ((editor.state as any).findAndReplace$.results.length > 0) {
+          if (findResultsOf(editor.state).length > 0) {
             editors.push(editor);
           }
         }
@@ -163,9 +164,7 @@ export class PageFindAndReplace {
 
     for (const elem of this.elems) {
       for (const editor of elem.react.editors) {
-        this.react.resultCount += (
-          editor.state as any
-        ).findAndReplace$.results.length;
+        this.react.resultCount += findResultsOf(editor.state).length;
       }
     }
   }
@@ -199,9 +198,7 @@ export class PageFindAndReplace {
       return;
     }
 
-    const result = (editor.state as any).findAndReplace$.results[
-      this.resultIndex
-    ];
+    const result = this._results(editor)[this.resultIndex];
 
     if (result == null) {
       return;
@@ -239,7 +236,7 @@ export class PageFindAndReplace {
   }
 
   private _results(editor: Editor): Range[] {
-    return (editor.state as any).findAndReplace$.results;
+    return findResultsOf(editor.state);
   }
 
   private get _cursor(): FindCursor {
@@ -293,9 +290,7 @@ export class PageFindAndReplace {
       return;
     }
 
-    const result = (editor.state as any).findAndReplace$.results[
-      this.resultIndex
-    ];
+    const result = this._results(editor)[this.resultIndex];
 
     if (result == null) {
       return;
@@ -315,9 +310,7 @@ export class PageFindAndReplace {
   replaceAll(replacement: string) {
     for (const elemInfo of this.elemInfos) {
       for (const editor of elemInfo.editors) {
-        for (const result of (editor.state as any).findAndReplace$.results
-          .slice()
-          .reverse()) {
+        for (const result of this._results(editor).slice().reverse()) {
           replaceText(editor, result, replacement);
         }
       }

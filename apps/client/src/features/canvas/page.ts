@@ -1,4 +1,4 @@
-import { isNanoID, required, sleep } from '@stdlib/misc';
+import { isNanoID, sleep } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { mainLogger } from 'src/boot/logger.client';
 import type { RealtimeContext } from 'src/core/realtime/context';
@@ -252,11 +252,6 @@ export class Page {
   /** The page's group: unknown while the page loads, or if it does not exist. */
   get groupId(): string | null {
     return this.react.groupId;
-  }
-
-  /** The group of a page that is known to be there (screens, dialogs, requests). */
-  get knownGroupId(): string {
-    return required(this.react.groupId, `the group of page ${this.id}`);
   }
   get errorMessage() {
     return this.react.errorMessage;

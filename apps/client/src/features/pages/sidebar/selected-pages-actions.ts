@@ -17,12 +17,16 @@ export async function movePages(
   options?: { groupId?: string },
 ) {
   try {
+    const groupId = options?.groupId ?? pages.page.groupId;
+
+    if (groupId == null) {
+      return;
+    }
+
     const movePageParams: Parameters<typeof movePage>[0] = await asyncDialog({
       component: MovePageDialog,
 
-      componentProps: {
-        groupId: options?.groupId ?? pages.page.knownGroupId,
-      },
+      componentProps: { groupId },
     });
 
     await runBulkAction(

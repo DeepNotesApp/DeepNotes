@@ -152,13 +152,7 @@ describe('the layers of the page', () => {
   it('use of the page itself only what is its own: no behaviour of the page', () => {
     // What the page is (its id, whether it can be edited, the answers about
     // its elems) and not what it does: that belongs to a part
-    const own = new Set([
-      'id',
-      'groupId',
-      'knownGroupId',
-      'readOnly',
-      'elemState',
-    ]);
+    const own = new Set(['id', 'groupId', 'readOnly', 'elemState']);
     const foreign: string[] = [];
 
     for (const [prop, deps] of declared) {

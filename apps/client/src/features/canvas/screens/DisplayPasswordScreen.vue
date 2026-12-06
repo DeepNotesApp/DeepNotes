@@ -1,6 +1,6 @@
 <template>
   <div style="font-weight: bold; font-size: 19px; max-width: 240px">
-    {{ groupNames()(page.knownGroupId).get().text }}
+    {{ groupNames()(groupId).get().text }}
   </div>
 
   <Gap style="height: 8px" />
@@ -19,7 +19,7 @@
       tabindex="-1"
       aria-hidden="true"
       readonly
-      :value="`Group: ${groupNames()(page.knownGroupId).get().text}`"
+      :value="`Group: ${groupNames()(groupId).get().text}`"
       style="
         position: absolute;
         opacity: 0;
@@ -59,22 +59,20 @@ import { groupNames } from 'src/core/computed/graph';
 import { computeGroupPasswordValues } from 'src/core/crypto';
 import { $quasar } from 'src/core/helpers';
 import { pagesStore } from 'src/core/stores';
-import type { Page } from 'src/features/canvas/page';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import PasswordField from 'src/shared/components/PasswordField.vue';
-import { injectStrict } from 'src/shared/utils/inject-strict';
 import { GROUP_CONTENT_KEYRING } from 'src/stores/pages';
 import { ref } from 'vue';
 
-const page = injectStrict<Page>('page');
+const props = defineProps<{ groupId: string }>();
 
 const password = ref('');
 
 async function onEnterPassword() {
   try {
     let groupContentKeyring = await groupContentKeyrings()(
-      page.knownGroupId,
+      props.groupId,
     ).getAsync();
 
     if (groupContentKeyring == null) {
@@ -83,7 +81,7 @@ async function onEnterPassword() {
 
     if (groupContentKeyring.topLayer === DataLayer.Symmetric) {
       const groupPasswordValues = await computeGroupPasswordValues(
-        page.knownGroupId,
+        props.groupId,
         password.value,
       );
 
@@ -92,13 +90,13 @@ async function onEnterPassword() {
         {
           associatedData: cipherContext(
             'GroupContentKeyringPasswordProtection',
-            { groupId: page.knownGroupId },
+            { groupId: props.groupId },
           ),
         },
       );
     }
 
-    pagesStore().dict[`${GROUP_CONTENT_KEYRING}:${page.knownGroupId}`] =
+    pagesStore().dict[`${GROUP_CONTENT_KEYRING}:${props.groupId}`] =
       groupContentKeyring;
   } catch (error) {
     $quasar().notify({

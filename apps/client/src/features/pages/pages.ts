@@ -17,6 +17,10 @@ import type {
   ISerialArrowInput,
   ISerialObjectInput,
 } from '../canvas/serial-format';
+import {
+  INITIAL_DEFAULT_ARROW,
+  INITIAL_DEFAULT_NOTE,
+} from '../canvas/serial-format';
 import { OptimisticIds } from './optimistic-ids';
 import { PageCache } from './page-cache';
 import { PagePath } from './page-path';
@@ -40,8 +44,9 @@ export class Pages {
     return this.react.page;
   }
 
-  defaultNote!: ISerialObjectInput;
-  defaultArrow!: ISerialArrowInput;
+  /** The note and the arrow the user makes new ones from. */
+  defaultNote: ISerialObjectInput = INITIAL_DEFAULT_NOTE;
+  defaultArrow: ISerialArrowInput = INITIAL_DEFAULT_ARROW;
 
   parentPageId?: string;
 

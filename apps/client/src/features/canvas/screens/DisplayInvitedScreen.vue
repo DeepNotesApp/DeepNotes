@@ -1,10 +1,7 @@
 <template>
   <div style="max-width: 400px">
     You were invited to join the group
-    <b>
-      {{
-        groupName.status === 'success' ? groupName.text : page.knownGroupId
-      }}</b
+    <b> {{ groupName.status === 'success' ? groupName.text : groupId }}</b
     >.
   </div>
 
@@ -28,26 +25,24 @@
 <script setup lang="ts">
 import { groupNames } from 'src/core/computed/graph';
 import { $quasar } from 'src/core/helpers';
-import type { Page } from 'src/features/canvas/page';
 import { rejectJoinInvitation } from 'src/features/groups/api/join-invitations/reject';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
-import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { computed } from 'vue';
 
 import AcceptInvitationDialog from './AcceptInvitationDialog.vue';
 
-const page = injectStrict<Page>('page');
+const props = defineProps<{ groupId: string }>();
 
-const groupName = computed(() => groupNames()(page.knownGroupId).get());
+const groupName = computed(() => groupNames()(props.groupId).get());
 
 async function _acceptJoinInvitation() {
   $quasar().dialog({
     component: AcceptInvitationDialog,
 
     componentProps: {
-      groupIds: [page.knownGroupId],
+      groupIds: [props.groupId],
     },
   });
 }
@@ -65,7 +60,7 @@ async function _rejectJoinInvitation() {
     });
 
     await rejectJoinInvitation({
-      groupId: page.knownGroupId,
+      groupId: props.groupId,
     });
   } catch (error: any) {
     handleError(error);

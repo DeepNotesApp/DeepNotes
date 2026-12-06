@@ -97,6 +97,16 @@ export type ISerialObjectInput = z.input<ReturnType<typeof ISerialObject>>;
 export type ISerialObjectOutput = z.output<ReturnType<typeof ISerialObject>>;
 
 /**
+ * The note and the arrow a new account starts with, which the user can later
+ * replace with their own. Until the account's own are loaded, these are used.
+ */
+export const INITIAL_DEFAULT_NOTE: ISerialObjectInput = {
+  root: { noteIdxs: [0] },
+  notes: [{ anchor: { y: 0 } }],
+};
+export const INITIAL_DEFAULT_ARROW: ISerialArrowInput = { color: 'blue' };
+
+/**
  * Refuses a serialized object that does not describe a tree of notes: indexes
  * out of range, a note or arrow placed twice (which includes a note inside
  * itself), or an arrow to a note that is not placed. Deserializing writes to

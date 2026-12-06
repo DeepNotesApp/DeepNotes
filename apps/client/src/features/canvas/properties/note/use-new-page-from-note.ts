@@ -55,9 +55,15 @@ export function useNewPageFromNote(
       return;
     }
 
+    const groupId = page.value.groupId;
+
+    if (groupId == null) {
+      return;
+    }
+
     const response = await createPage({
       parentPageId: page.value.id,
-      destGroupId: page.value.knownGroupId,
+      destGroupId: groupId,
 
       pageRelativeTitle: initialPageTitle,
     });
@@ -83,12 +89,19 @@ export function useNewPageFromNote(
   }
 
   function showNewPageDialog() {
+    const groupId = page.value.groupId;
+
+    if (groupId == null) {
+      return;
+    }
+
     $quasar()
       .dialog({
         component: NewPageDialog,
 
         componentProps: {
           initialPageTitle: getInitialPageTitle(),
+          groupId,
         },
       })
       .onOk((url) => {
