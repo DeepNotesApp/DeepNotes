@@ -1,4 +1,4 @@
-import type { Vec2 } from '@stdlib/misc';
+import { Vec2 } from '@stdlib/misc';
 import { getClipboardText, setClipboardText } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { every } from 'lodash';
@@ -87,8 +87,10 @@ export class PageClipboard {
         if (this.page.activeRegion.value.type === 'page') {
           destCenter = this.page.camera.pos;
         } else {
+          // The middle of the container, or its corner if it is not drawn
           destCenter =
-            this.page.activeRegion.value.getContainerWorldRect()!.halfSize;
+            this.page.activeRegion.value.getContainerWorldRect()?.halfSize ??
+            new Vec2();
         }
       }
 

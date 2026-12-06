@@ -1,3 +1,4 @@
+import type { Rect } from '@stdlib/misc';
 import type { Editor, Range } from '@tiptap/vue-3';
 import { scrollIntoView } from 'src/shared/utils/scroll-into-view';
 import type { UnwrapNestedRefs } from 'vue';
@@ -87,11 +88,12 @@ export class PageFindAndReplace {
       spatial: boolean,
     ) => {
       const elemsWithRects = [...notes, ...arrows]
-        .map((elem) => ({
-          elem,
-          clientRect: elem.getClientRect()!,
-        }))
-        .filter((item) => item.clientRect != null);
+        .map((elem) => ({ elem, clientRect: elem.getClientRect() }))
+        // Only what is drawn can be found and focused
+        .filter(
+          (item): item is { elem: typeof item.elem; clientRect: Rect } =>
+            item.clientRect != null,
+        );
 
       if (spatial) {
         elemsWithRects.sort((a, b) =>
