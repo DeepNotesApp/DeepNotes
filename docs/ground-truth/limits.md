@@ -10,7 +10,7 @@ What DeepNotes does not do. State these plainly; do not hide them and do not ove
 | **Web only.** Desktop and mobile apps are discontinued (Dec 2026). Phones and tablets use the browser. | One maintainer | Decided |
 | **No plugins or extensions.** | Simplicity | By design |
 | **Collaborators need Pro.** | Funding | Decided |
-| **Private data lives in one database in one region** (US per the privacy policy). | Single Postgres | Unverified region |
+| **Private data lives in one database in one region** (US: Render Virginia, Workers in us-east-1). | Single Postgres | Decided |
 | **Notes are not readable by third-party tools.** Export is Markdown per note, one way; there is no import. | E2E and a custom format | Current |
 | **Hosted service run by one part-time person**, no uptime guarantee stated. | | Fact |
 | **Removing a member cannot unsee**; public groups are readable by the server. | See [encryption.md](encryption.md) | By design |

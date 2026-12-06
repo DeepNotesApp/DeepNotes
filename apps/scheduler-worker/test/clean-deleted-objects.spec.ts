@@ -26,6 +26,9 @@ describe.skipIf(!enabled)('permanent deletion of pages and groups', () => {
     groupDeletedDaysAgo?: number;
     pageDeletedDaysAgo?: number;
     extraPages?: number;
+    /** Makes it the personal group of a new user holding this many slots. */
+    ownerSlots?: number;
+    free?: boolean;
   }) {
     const groupId = newId();
     const pageId = newId();
@@ -43,6 +46,28 @@ describe.skipIf(!enabled)('permanent deletion of pages and groups', () => {
     });
 
     const pageIds = [pageId];
+    let userId: string | undefined;
+
+    if (options.ownerSlots != null) {
+      userId = newId();
+
+      await knex('users').insert({
+        id: userId,
+        starting_page_id: pageId,
+        personal_group_id: groupId,
+        public_keyring: Buffer.alloc(1),
+        encrypted_private_keyring: Buffer.alloc(1),
+        encrypted_symmetric_keyring: Buffer.alloc(1),
+        encrypted_default_arrow: Buffer.alloc(1),
+        encrypted_default_note: Buffer.alloc(1),
+        encrypted_email: randomBytes(8),
+        email_hash: randomBytes(8),
+        encrypted_rehashed_login_hash: Buffer.alloc(1),
+        num_free_pages: options.ownerSlots,
+      });
+
+      await knex('groups').where('id', groupId).update({ user_id: userId });
+    }
 
     for (let i = 0; i < (options.extraPages ?? 0); i++) {
       pageIds.push(newId());
@@ -55,11 +80,12 @@ describe.skipIf(!enabled)('permanent deletion of pages and groups', () => {
         encrypted_relative_title: Buffer.alloc(1),
         encrypted_absolute_title: Buffer.alloc(1),
         encrypted_symmetric_keyring: Buffer.alloc(1),
+        free: options.free ?? null,
         ...(index === 0 ? dates(options.pageDeletedDaysAgo) : {}),
       });
     }
 
-    return { groupId, pageId, pageIds };
+    return { groupId, pageId, pageIds, userId };
   }
 
   const exists = async (table: string, id: string) =>
@@ -89,6 +115,7 @@ describe.skipIf(!enabled)('permanent deletion of pages and groups', () => {
 
   beforeEach(async () => {
     await knex('group_members').delete();
+    await knex('users').delete();
     await knex('pages').delete();
     await knex('groups').delete();
   });
@@ -155,5 +182,51 @@ describe.skipIf(!enabled)('permanent deletion of pages and groups', () => {
     expect(await exists('pages', keep.pageId)).toBe(true);
 
     expect(await clean({ batchSize: 3 })).toBe(true);
+  });
+
+  const slots = async (userId?: string) =>
+    (await knex('users').where('id', userId).first()).num_free_pages;
+
+  it('gives back the slot of a free page that expired in the trash', async () => {
+    const owner = await createGroup({
+      pageDeletedDaysAgo: 1,
+      free: true,
+      ownerSlots: 5,
+    });
+
+    expect(await clean()).toBe(true);
+    expect(await slots(owner.userId)).toBe(4);
+
+    // Nothing is left to give back
+    expect(await clean()).toBe(true);
+    expect(await slots(owner.userId)).toBe(4);
+  });
+
+  it('gives back nothing for pages that were not free, or are not due', async () => {
+    const notFree = await createGroup({
+      pageDeletedDaysAgo: 1,
+      free: false,
+      ownerSlots: 5,
+    });
+    const notDue = await createGroup({
+      pageDeletedDaysAgo: -3,
+      free: true,
+      ownerSlots: 5,
+    });
+
+    expect(await clean()).toBe(true);
+    expect(await slots(notFree.userId)).toBe(5);
+    expect(await slots(notDue.userId)).toBe(5);
+  });
+
+  it('never takes the counter below zero', async () => {
+    const owner = await createGroup({
+      pageDeletedDaysAgo: 1,
+      free: true,
+      ownerSlots: 0,
+    });
+
+    expect(await clean()).toBe(true);
+    expect(await slots(owner.userId)).toBe(0);
   });
 });

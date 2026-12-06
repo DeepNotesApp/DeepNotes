@@ -205,6 +205,8 @@ function deselectAll() {
 }
 
 async function removeSelectedUsers() {
+  let notif: ReturnType<ReturnType<typeof $quasar>['notify']> | undefined;
+
   try {
     await asyncDialog({
       title: 'Remove users',
@@ -218,7 +220,7 @@ async function removeSelectedUsers() {
       ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
-    const notif = $quasar().notify({
+    notif = $quasar().notify({
       group: false,
       timeout: 0,
       message: 'Removing users...',
@@ -248,8 +250,18 @@ async function removeSelectedUsers() {
       }
     }
 
+    // The removed users still hold the old keys until the rotation succeeds,
+    // so a failure must be told, not just logged
+    let rotationFailed = false;
+
     if (canManageSelected.value) {
-      await rotateGroupKeys({ groupId });
+      try {
+        await rotateGroupKeys({ groupId });
+      } catch (error) {
+        rotationFailed = true;
+
+        handleError(error);
+      }
     }
 
     if (finalSelectedUserIds.value.includes(authStore().userId)) {
@@ -268,7 +280,18 @@ async function removeSelectedUsers() {
       caption: undefined,
     };
 
-    if (numFailed === 0) {
+    if (rotationFailed) {
+      notifUpdateOptions = {
+        ...notifUpdateOptions,
+        message: `${numSuccess > 0 ? numSuccess : 'No'} user${
+          numSuccess === 1 ? ' was' : 's were'
+        } removed, but the group keys were NOT rotated, so the removed users can still read what they could before.<br/>Retry with General &gt; Rotate encryption keys.`,
+        color: 'warning',
+        html: true,
+        timeout: 0,
+        actions: [{ label: 'Dismiss', color: 'white' }],
+      };
+    } else if (numFailed === 0) {
       notifUpdateOptions = {
         ...notifUpdateOptions,
         message: `User${pluralS(numSuccess)} removed successfully.`,
@@ -289,6 +312,8 @@ async function removeSelectedUsers() {
 
     notif(notifUpdateOptions);
   } catch (error: any) {
+    notif?.({ timeout: 1, caption: undefined });
+
     handleError(error);
   }
 }

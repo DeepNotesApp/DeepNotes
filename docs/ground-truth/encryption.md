@@ -15,7 +15,7 @@ Keys live in **keyrings** (current key first, older ones kept at least 24 h) so 
 
 ## Key rotation
 - Page keys: rotated on the first open after 7 days (the server asks, the client does it).
-- Group keys: rotated by the remover's **browser** right after a member is removed, and when a public group is made private. The server does not force it: if that client stops half way, the rotation does not happen.
+- Group keys: rotated by the remover's **browser** right after a member is removed, and when a public group is made private. The server does not force it: if that client stops half way, the rotation does not happen. If it fails after the removals, the browser now says so (the removed users keep the old keys until General > Rotate encryption keys succeeds).
 - Rotation protects future content; it cannot take back what a removed member already saw.
 - Users can also rotate their own and a group's keys manually.
 

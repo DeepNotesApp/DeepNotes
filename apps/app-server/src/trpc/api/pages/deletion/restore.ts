@@ -54,15 +54,13 @@ export async function restore({
               });
             }
 
-            // Check if page is free and permanently deleted
+            // Check if page is permanently deleted: a free page's slot may
+            // already be given back, so it cannot come back
 
-            if (
-              new Date() > permanentDeletionDate &&
-              (await ctx.dataAbstraction.hget('page', input.pageId, 'free'))
-            ) {
+            if (new Date() > permanentDeletionDate) {
               throw new TRPCError({
                 code: 'BAD_REQUEST',
-                message: 'Cannot restore a permanently deleted free page.',
+                message: 'Cannot restore a permanently deleted page.',
               });
             }
 
