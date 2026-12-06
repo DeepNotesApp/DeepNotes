@@ -14,7 +14,7 @@
     >
       <q-list>
         <q-item
-          v-if="pages.react.recentPageIds.includes(pageId)"
+          v-if="pages.recents.includes(pageId)"
           clickable
           v-ripple
           @click="removeRecentPages(pages, [pageId])"
@@ -119,7 +119,7 @@ const pageFavorited = ref(false);
 const pageSelected = ref(false);
 
 function beforeShow() {
-  pageFavorited.value = pages.react.favoritePageIds.includes(props.pageId);
+  pageFavorited.value = pages.favorites.includes(props.pageId);
   pageSelected.value = pageSelectionStore().selectedPages.has(props.pageId);
 }
 

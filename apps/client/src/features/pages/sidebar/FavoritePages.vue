@@ -43,7 +43,7 @@ const pages = usePages();
 const realtimeCtx = useRealtimeContext();
 
 const favoritePageIds = computed(() =>
-  pages.react.favoritePageIds.filter((pageId) =>
+  pages.favorites.ids.filter((pageId) =>
     realtimeCtx.hget('page', pageId, 'exists'),
   ),
 );
@@ -62,8 +62,7 @@ async function clearFavoritePages() {
 
     await trpcClient.users.pages.clearFavoritePages.mutate();
 
-    pages.favoritePageIdsKeepOverride = true;
-    pages.react.favoritePageIdsOverride = [];
+    pages.favorites.clear();
   } catch (error) {
     handleError(error);
   }

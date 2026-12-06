@@ -38,7 +38,7 @@ const page = computed(() => pages.page);
 const realtimeCtx = useRealtimeContext();
 
 const linkOptions = computed(() =>
-  pages.react.recentPageIds
+  pages.recents.ids
     .map((pageId) => {
       const groupId = realtimeCtx.hget('page', pageId, 'group-id');
 

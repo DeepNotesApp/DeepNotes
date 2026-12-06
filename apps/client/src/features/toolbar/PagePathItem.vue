@@ -11,7 +11,7 @@
         });
 
         if (
-          pageId === pages.react.pathPageIds[0] &&
+          pageId === pages.path.first &&
           tutorial.isNewUser &&
           tutorial.step === 5
         ) {
@@ -39,7 +39,7 @@
 
     <TutorialTooltip
       v-if="
-        pageId === pages.react.pathPageIds[0] &&
+        pageId === pages.path.first &&
         tutorial.isNewUser &&
         tutorial.step === 5
       "

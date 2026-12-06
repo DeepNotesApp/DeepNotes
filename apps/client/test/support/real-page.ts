@@ -27,7 +27,7 @@ export function createRealPage(
   const role = options.role ?? 'owner';
 
   const app: any = {
-    react: { page: undefined as any, recentPageIds: [] },
+    react: { page: undefined as any },
     env: {
       services: { userId: 'user-1' },
       dom: options.dom ?? emptyDom,

@@ -5,7 +5,7 @@
   >
     <div class="items">
       <template
-        v-for="(pageId, index) in pages.react.pathPageIds.slice(
+        v-for="(pageId, index) in pages.path.ids.slice(
           0,
           pages.react.pageIndex + 1,
         )"

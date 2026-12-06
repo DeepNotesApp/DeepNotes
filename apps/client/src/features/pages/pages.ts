@@ -1,5 +1,4 @@
 import { isNanoID } from '@stdlib/misc';
-import { pull } from 'lodash';
 import { unpack } from 'msgpackr';
 import { mainLogger } from 'src/boot/logger.client';
 import { router } from 'src/core/helpers';
@@ -17,18 +16,12 @@ import type {
   ISerialArrowInput,
   ISerialObjectInput,
 } from '../canvas/serialization';
+import { OptimisticIds } from './optimistic-ids';
 import { PageCache } from './page-cache';
+import { PagePath } from './page-path';
 import type { PagesEnv } from './pages-env';
 
 export interface IAppReact {
-  pathPageIds: string[];
-
-  recentPageIdsOverride?: string[];
-  recentPageIds: ComputedRef<string[]>;
-
-  favoritePageIdsOverride?: string[];
-  favoritePageIds: ComputedRef<string[]>;
-
   page: ShallowRef<Page>;
   pageId: ComputedRef<string | undefined>;
   pageIndex: ComputedRef<number>;
@@ -51,8 +44,12 @@ export class Pages {
 
   parentPageId?: string;
 
-  recentPageIdsKeepOverride?: boolean;
-  favoritePageIdsKeepOverride?: boolean;
+  /** The pages the user opened lately, newest first. */
+  readonly recents: OptimisticIds;
+  readonly favorites: OptimisticIds;
+
+  /** The breadcrumb. */
+  readonly path: PagePath;
 
   readonly env: PagesEnv;
 
@@ -61,46 +58,39 @@ export class Pages {
 
     this.pageCache = new PageCache({ app: this });
 
+    const userList = (field: 'recent-page-ids' | 'favorite-page-ids') =>
+      this.env.services.realtime.globalCtx.hget(
+        'user',
+        this.env.services.userId,
+        field,
+      );
+
+    this.recents = new OptimisticIds({
+      server: () => userList('recent-page-ids'),
+    });
+    this.favorites = new OptimisticIds({
+      server: () => userList('favorite-page-ids'),
+    });
+
+    this.path = new PagePath({
+      source: {
+        loggedIn: () => authStore().loggedIn,
+        load: (initialPageId) =>
+          trpcClient.users.pages.getCurrentPath.query({ initialPageId }),
+        rootPageId: () =>
+          this.env.services.realtime.hget(
+            'group',
+            this.env.services.personalGroupId,
+            'main-page-id',
+          ),
+        onError: (error) => mainLogger.error(error),
+      },
+    });
+
     this.react = reactive({
-      pathPageIds: [],
-
-      recentPageIds: computed(() => {
-        if (this.recentPageIdsKeepOverride) {
-          this.recentPageIdsKeepOverride = undefined;
-        } else {
-          this.react.recentPageIdsOverride = undefined;
-        }
-
-        const recentPageIds = this.env.services.realtime.globalCtx.hget(
-          'user',
-          this.env.services.userId,
-          'recent-page-ids',
-        );
-
-        return this.react.recentPageIdsOverride ?? recentPageIds ?? [];
-      }),
-
-      favoritePageIds: computed(() => {
-        if (this.favoritePageIdsKeepOverride) {
-          this.favoritePageIdsKeepOverride = undefined;
-        } else {
-          this.react.favoritePageIdsOverride = undefined;
-        }
-
-        const favoritePageIds = this.env.services.realtime.globalCtx.hget(
-          'user',
-          this.env.services.userId,
-          'favorite-page-ids',
-        );
-
-        return this.react.favoritePageIdsOverride ?? favoritePageIds ?? [];
-      }),
-
       page: shallowRef(null) as any,
       pageId: computed(() => this.react.page?.id),
-      pageIndex: computed(() =>
-        this.react.pathPageIds.indexOf(this.react.pageId ?? ''),
-      ),
+      pageIndex: computed(() => this.path.indexOf(this.react.pageId)),
     });
   }
 
@@ -190,7 +180,7 @@ export class Pages {
 
     // Update current path
 
-    await this.updateCurrentPath(pageId, parentPageId);
+    await this.path.enter(pageId, parentPageId);
 
     await nextTick();
 
@@ -207,70 +197,12 @@ export class Pages {
 
     // Bump on recent pages
 
-    this.recentPageIdsKeepOverride = true;
-    this.react.recentPageIdsOverride = this.react.recentPageIds.slice();
-    pull(this.react.recentPageIdsOverride!, pageId);
-    this.react.recentPageIdsOverride!.unshift(pageId);
+    this.recents.bump(pageId);
 
     // Bump on server
 
     if (authStore().loggedIn) {
       await bumpPage({ pageId, parentPageId });
-    }
-  }
-
-  async updateCurrentPath(pageId: string, parentPageId?: string) {
-    if (this.react.pathPageIds.find((pathPageId) => pathPageId === pageId)) {
-      // New page exists in path
-      // Do nothing
-
-      return;
-    }
-
-    const parentPageIndex = this.react.pathPageIds.findIndex(
-      (pagePageId) => pagePageId === parentPageId,
-    );
-
-    if (parentPageIndex >= 0) {
-      // Parent page exists in path
-      // Insert new page in front of parent page
-
-      this.react.pathPageIds.splice(parentPageIndex + 1);
-      this.react.pathPageIds.push(pageId);
-
-      return;
-    }
-
-    // Parent page does not exist in path
-    // Try to load current path
-
-    if (authStore().loggedIn) {
-      try {
-        this.react.pathPageIds =
-          await trpcClient.users.pages.getCurrentPath.query({
-            initialPageId: pageId,
-          });
-
-        return;
-      } catch (error) {
-        mainLogger.error(error);
-      }
-    }
-
-    // Couldn't load current path
-    // Set new page as root page
-
-    if (authStore().loggedIn) {
-      this.react.pathPageIds = [
-        await this.env.services.realtime.hget(
-          'group',
-          this.env.services.personalGroupId,
-          'main-page-id',
-        ),
-        pageId,
-      ];
-    } else {
-      this.react.pathPageIds = [pageId];
     }
   }
 
@@ -348,30 +280,25 @@ export class Pages {
   }
 
   async goBackward() {
-    const pageIndex = this.react.pathPageIds.indexOf(this.react.pageId!);
+    const pageId = this.path.before(this.react.pageId);
 
-    if (pageIndex > 0) {
-      await this.goToPage(
-        this.react.pathPageIds[
-          this.react.pathPageIds.indexOf(this.react.pageId!) - 1
-        ],
-      );
+    if (pageId != null) {
+      await this.goToPage(pageId);
     }
   }
 
   async goForward() {
-    const pageIndex = this.react.pathPageIds.indexOf(this.react.pageId!);
+    const pageId = this.path.after(this.react.pageId);
 
-    if (pageIndex < this.react.pathPageIds.length - 1) {
-      await this.goToPage(
-        this.react.pathPageIds[
-          this.react.pathPageIds.indexOf(this.react.pageId!) + 1
-        ],
-      );
+    if (pageId != null) {
+      await this.goToPage(pageId);
     }
   }
 
   destroy() {
+    this.recents.destroy();
+    this.favorites.destroy();
+
     for (const page of this.pageCache.react.cache) {
       page.destroy();
     }

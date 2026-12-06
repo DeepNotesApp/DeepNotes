@@ -43,7 +43,7 @@ const pages = usePages();
 const realtimeCtx = useRealtimeContext();
 
 const recentPageIds = computed(() =>
-  pages.react.recentPageIds.filter((pageId) =>
+  pages.recents.ids.filter((pageId) =>
     realtimeCtx.hget('page', pageId, 'exists'),
   ),
 );
@@ -62,8 +62,7 @@ async function clearRecentPages() {
 
     await trpcClient.users.pages.clearRecentPages.mutate();
 
-    pages.recentPageIdsKeepOverride = true;
-    pages.react.recentPageIdsOverride = [];
+    pages.recents.clear();
   } catch (error) {
     handleError(error);
   }

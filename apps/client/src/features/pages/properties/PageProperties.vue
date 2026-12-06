@@ -42,7 +42,7 @@
       />
 
       <DeepBtn
-        v-if="pages.react.favoritePageIds.includes(page.id)"
+        v-if="pages.favorites.includes(page.id)"
         label="Remove from favorites"
         icon="mdi-star"
         color="primary"
