@@ -58,6 +58,7 @@
 import { uiStore } from 'src/core/stores';
 import { usePages } from 'src/features/pages/use-pages';
 import ThemeToggle from 'src/shared/components/ThemeToggle.vue';
+import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
 
 import NotificationsBtn from '../notifications/ui/NotificationsBtn.vue';
 import AccountPopup from './AccountPopup.vue';

@@ -100,6 +100,7 @@ import { removeFavoritePages } from 'src/features/account/api/remove-favorite-pa
 import { removeRecentPages } from 'src/features/account/api/remove-recent-pages';
 import { usePages } from 'src/features/pages/use-pages';
 import type { DeepBtnProps } from 'src/shared/components/DeepBtn.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import { ref } from 'vue';
 

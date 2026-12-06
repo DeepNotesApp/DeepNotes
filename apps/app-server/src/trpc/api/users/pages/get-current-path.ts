@@ -118,7 +118,7 @@ async function _getPathPageIds(input: {
       return pathPageIds;
     }
 
-    const lastParentId = await input.dataAbstraction.hget(
+    const lastParentId: string | null = await input.dataAbstraction.hget(
       'user-page',
       `${input.userId}:${pathPageId}`,
       'last-parent-id',

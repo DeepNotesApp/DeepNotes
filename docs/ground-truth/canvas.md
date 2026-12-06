@@ -29,6 +29,8 @@ Box and click selection, multi-select, copy/cut/paste, duplicate, align, undo/re
 
 Inserted from a local file (max 5 MB) or an external URL. Local and "embedded" images are stored inside the encrypted page. A non-embedded external URL is stored as a link: the image host sees whoever views the page, and is outside DeepNotes' encryption.
 
+Copy/paste (`serialization.ts`) keeps an arrow in the region it lived in: inside a copied container when it was there, otherwise in the region the notes are pasted into; an arrow whose other end is not copied is dropped.
+
 ## Gaps
 - Marketing says "Spatial note-taking"; the code's unit is the note on a page. Prefer "notes" and "pages" over "documents".
 

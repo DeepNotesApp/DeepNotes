@@ -57,7 +57,7 @@ export class PageEditing {
       this.stop();
     }
 
-    if (this.page.react.readOnly || elem.react.collab.readOnly) {
+    if (this.page.readOnly || elem.react.collab.readOnly) {
       return;
     }
 

@@ -16,6 +16,6 @@ export function minmax(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
 
-export function posMod(n, m) {
+export function posMod(n: number, m: number) {
   return ((n % m) + m) % m;
 }

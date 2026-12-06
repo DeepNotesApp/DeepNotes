@@ -31,6 +31,8 @@ import { groupNames } from 'src/core/computed/graph';
 import { $quasar } from 'src/core/helpers';
 import type { Page } from 'src/features/canvas/page';
 import { rejectJoinInvitation } from 'src/features/groups/api/join-invitations/reject';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { computed, inject } from 'vue';
 

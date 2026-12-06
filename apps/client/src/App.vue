@@ -7,6 +7,7 @@
 <script setup lang="ts">
 import { useEventListener } from '@vueuse/core';
 import { appStore, authStore, uiStore } from 'src/core/stores';
+import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { onMounted, watchPostEffect } from 'vue';
 

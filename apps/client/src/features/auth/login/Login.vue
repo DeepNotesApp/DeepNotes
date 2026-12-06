@@ -21,6 +21,7 @@
 
 <script setup lang="ts">
 import { appStorages } from 'src/core/app-storages';
+import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { onMounted, provide, ref } from 'vue';
 

@@ -69,16 +69,25 @@ export const colorMap = once(
   }),
 );
 
+/** A stored color name, or grey when it is not one of ours (old or foreign data). */
+export function toColorName(value: string): ColorName {
+  return (colorNames() as readonly string[]).includes(value)
+    ? (value as ColorName)
+    : 'grey';
+}
+
 export function colorNameToColorHex(
   type: 'ui' | 'arrows' | 'notes',
-  colorName: any,
+  colorName: string,
 ): string {
+  const name = toColorName(colorName);
+
   // Note colors change with the theme, so they are CSS variables (tokens.css)
   if (type === 'notes') {
-    return `var(--note-${colorName in colorMap().notes ? colorName : 'grey'})`;
+    return `var(--note-${name})`;
   }
 
-  return (colorMap()[type] as any)[colorName] ?? colorMap()[type].grey;
+  return colorMap()[type][name];
 }
 
 export function colorHexToColorName(

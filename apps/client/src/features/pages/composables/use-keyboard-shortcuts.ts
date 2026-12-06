@@ -184,7 +184,7 @@ export function useKeyboardShortcuts(pages: Pages) {
       target.isContentEditable;
 
     if (!isEditingInput) {
-      const activeElem = page.activeElem.react.value;
+      const activeElem = page.activeElem.value;
 
       // Basic
 

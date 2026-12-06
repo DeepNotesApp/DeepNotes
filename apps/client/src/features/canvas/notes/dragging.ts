@@ -43,15 +43,15 @@ export class NoteDragging {
   }
 
   start(params: { note: PageNote; event: PointerEvent }) {
-    if (this.page.react.readOnly) {
+    if (this.page.readOnly) {
       return;
     }
 
     // Prevent dragging unmovable notes
 
     if (
-      this.page.activeElem.react.value?.type === 'note' &&
-      !this.page.activeElem.react.value.react.collab.movable
+      this.page.activeElem.value?.type === 'note' &&
+      !this.page.activeElem.value.react.collab.movable
     ) {
       if (params.event.pointerType !== 'mouse') {
         this.page.panning.start(params.event);
@@ -77,7 +77,7 @@ export class NoteDragging {
     note: PageNote;
     event: PointerEvent;
   }) => {
-    this.initialRegionId = this.page.activeRegion.react.value.id;
+    this.initialRegionId = this.page.activeRegion.value.id;
     this.finalRegionId = this.page.id;
 
     if (isCtrlDown(params.event)) {
@@ -88,7 +88,7 @@ export class NoteDragging {
 
     // Update note dragging states
 
-    for (const selectedNote of this.page.selection.react.notes) {
+    for (const selectedNote of this.page.selection.notes) {
       selectedNote.react.dragging = selectedNote.react.collab.movable;
 
       if (!selectedNote.react.dragging) {
@@ -98,7 +98,7 @@ export class NoteDragging {
 
     // Drag out of note
 
-    if (this.page.activeRegion.react.value.type === 'note') {
+    if (this.page.activeRegion.value.type === 'note') {
       await this._dragOut();
     }
 
@@ -106,7 +106,7 @@ export class NoteDragging {
 
     this.originalNotePositions = {};
 
-    for (const selectedNote of this.page.selection.react.notes) {
+    for (const selectedNote of this.page.selection.notes) {
       this.originalNotePositions[selectedNote.id] = new Vec2(
         selectedNote.react.collab.pos,
       );
@@ -133,7 +133,7 @@ export class NoteDragging {
     // Move selected notes
 
     this.page.collab.doc.transact(() => {
-      for (const selectedNote of this.page.selection.react.notes) {
+      for (const selectedNote of this.page.selection.notes) {
         const newPos = sanitizePos(
           this.originalNotePositions[selectedNote.id].add(worldDiff),
         );
@@ -149,7 +149,7 @@ export class NoteDragging {
 
     const prevCenters = new Map<string, Vec2>();
 
-    for (const selectedNote of this.page.selection.react.notes) {
+    for (const selectedNote of this.page.selection.notes) {
       const worldRect = selectedNote.getWorldRect('note-frame');
 
       if (worldRect == null) {
@@ -161,7 +161,7 @@ export class NoteDragging {
 
     // Move notes to page region
 
-    const oldRegion = this.page.activeRegion.react.value;
+    const oldRegion = this.page.activeRegion.value;
 
     this.page.selection.moveToRegion(this.page);
 
@@ -184,7 +184,7 @@ export class NoteDragging {
       }
 
       this.page.collab.doc.transact(() => {
-        for (const selectedNote of this.page.selection.react.notes) {
+        for (const selectedNote of this.page.selection.notes) {
           const newPos = new Vec2(selectedNote.react.collab.pos).add(
             containerWorldTopLeft,
           );
@@ -198,20 +198,20 @@ export class NoteDragging {
 
       await nextTick();
 
-      const activeElem = this.page.activeElem.react.value;
+      const activeElem = this.page.activeElem.value;
 
       if (activeElem?.type !== 'note') {
         return;
       }
 
       await Promise.all(
-        this.page.selection.react.notes.map((note) =>
+        this.page.selection.notes.map((note) =>
           watchUntilTrue(() => note.react.loaded),
         ),
       );
 
       this.page.collab.doc.transact(() => {
-        for (const selectedNote of this.page.selection.react.notes) {
+        for (const selectedNote of this.page.selection.notes) {
           const worldPos = this.page.pos.clientToWorld(this.initialPointerPos);
           const mouseOffset = worldPos.sub(prevCenters.get(activeElem.id)!);
 
@@ -242,7 +242,7 @@ export class NoteDragging {
       const date = roundTimeToMinutes(Date.now());
 
       this.page.collab.doc.transact(() => {
-        for (const selectedNote of this.page.selection.react.notes) {
+        for (const selectedNote of this.page.selection.notes) {
           if (date !== this.page.collab.store.notes[selectedNote.id]?.movedAt) {
             this.page.collab.store.notes[selectedNote.id].movedAt = date;
           }
@@ -252,7 +252,7 @@ export class NoteDragging {
 
     this.react.active = false;
 
-    for (const selectedNote of this.page.selection.react.notes) {
+    for (const selectedNote of this.page.selection.notes) {
       selectedNote.react.dragging = false;
     }
   };

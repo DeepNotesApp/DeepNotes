@@ -18,7 +18,7 @@ Also: recent pages, favorites, selected-pages actions, move page to another grou
 
 Snapshots are encrypted copies of a page. Kinds: **periodic**, **manual**, **pre-restore** (taken automatically before a restore). Periodic snapshots are taken when a Pro user opens a page that has at least 200 new updates and the last snapshot is over 15 minutes old. Saving and loading snapshots needs Pro.
 
-Retention: the newest 10 snapshots are always kept; older ones are removed once they are over 14 days old. So "14 days" is exact only for pages with more than 10 snapshots; quiet pages keep their last 10 for longer.
+Retention: the newest 10 snapshots are always kept; older ones are removed once they are over 14 days old. So "14 days" is exact only for pages with more than 10 snapshots; quiet pages keep their last 10 for longer. The trim stops at the first snapshot (from the oldest) that is not yet 14 days old, and recent snapshots beyond 10 are all kept. Specs: `apps/scheduler-worker/test/page-snapshots.spec.ts`.
 
 ## Gaps
 - **Delete permanently adds 1 to the free-page counter instead of subtracting it** (`pages/deletion/delete-permanently.ts`), and the daily purge never frees a slot. See [plans.md](plans.md).

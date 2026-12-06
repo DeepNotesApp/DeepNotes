@@ -9,6 +9,7 @@
 <script setup lang="ts">
 import { $quasar } from 'src/core/helpers';
 import { changeGroupPasswordProtection } from 'src/features/groups/api/password/change';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { inject } from 'vue';
 
@@ -24,7 +25,7 @@ async function changeGroupPassword() {
         type: 'password',
         model: '',
         filled: true,
-        attrs: { autocomplete: 'off' },
+        autocomplete: 'off',
       },
       style: {
         maxWidth: '350px',
@@ -40,7 +41,7 @@ async function changeGroupPassword() {
         type: 'password',
         model: '',
         filled: true,
-        attrs: { autocomplete: 'new-password' },
+        autocomplete: 'new-password',
       },
       style: {
         maxWidth: '350px',

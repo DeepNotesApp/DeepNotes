@@ -8,4 +8,5 @@
 
 <script setup lang="ts">
 import { uiStore } from 'src/core/stores';
+import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
 </script>

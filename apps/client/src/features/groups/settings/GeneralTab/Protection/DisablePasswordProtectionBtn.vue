@@ -9,6 +9,7 @@
 <script setup lang="ts">
 import { $quasar } from 'src/core/helpers';
 import { disableGroupPasswordProtection } from 'src/features/groups/api/password/disable';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { inject } from 'vue';
 
@@ -24,7 +25,7 @@ async function disablePasswordProtection() {
         type: 'password',
         model: '',
         filled: true,
-        attrs: { autocomplete: 'off' },
+        autocomplete: 'off',
       },
       style: {
         maxWidth: '350px',

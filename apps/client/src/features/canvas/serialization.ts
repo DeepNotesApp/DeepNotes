@@ -191,7 +191,7 @@ export class Serialization {
     };
 
     this._serializeRegionNotes(input, aux.serialObj.root, aux);
-    this._serializeRegionArrows(input, aux.serialObj.root, aux);
+    this._serializeRegionArrows(input, aux);
 
     return aux.serialObj;
   }
@@ -247,7 +247,6 @@ export class Serialization {
 
   private _serializeRegionArrows(
     region: IRegionElemsOutput,
-    serialRegion: ISerialRegionOutput,
     aux: SerializationAux,
     note?: PageNote,
   ) {
@@ -257,23 +256,21 @@ export class Serialization {
       ...this.app.page.arrows.fromIds(Array.from(note?.incomingArrowIds ?? [])),
       ...this.app.page.arrows.fromIds(Array.from(note?.outgoingArrowIds ?? [])),
     ]) {
-      this._serializeArrow(arrow, serialRegion, aux);
+      this._serializeArrow(arrow, aux);
     }
 
     for (const note of region.notes) {
-      this._serializeRegionArrows(
-        note.react,
-        aux.serialObj.notes[aux.noteMap.get(note.id)!],
-        aux,
-        note,
-      );
+      this._serializeRegionArrows(note.react, aux, note);
     }
   }
-  private _serializeArrow(
-    arrow: PageArrow,
-    serialRegion: ISerialRegionOutput,
-    aux: SerializationAux,
-  ) {
+  /**
+   * An arrow stays in the region it lives in: inside a copied note when that
+   * is where it was (an arrow between the notes of a container), and in the
+   * region the copy is pasted into otherwise (an arrow between notes of the
+   * page, which an arrow found through its note would wrongly put in the
+   * note's own region, where it is not drawn unless the note is a container).
+   */
+  private _serializeArrow(arrow: PageArrow, aux: SerializationAux) {
     let arrowIndex = aux.arrowMap.get(arrow.id);
 
     if (arrowIndex != null) {
@@ -300,6 +297,14 @@ export class Serialization {
     );
 
     arrowIndex = aux.serialObj.arrows.length;
+
+    const { regionId } = arrow.react.collab;
+    const regionNoteIdx =
+      regionId != null ? aux.noteMap.get(regionId) : undefined;
+    const serialRegion =
+      regionNoteIdx != null
+        ? aux.serialObj.notes[regionNoteIdx]
+        : aux.serialObj.root;
 
     aux.serialObj.arrows.push(serialArrow);
     serialRegion.arrowIdxs.push(arrowIndex);

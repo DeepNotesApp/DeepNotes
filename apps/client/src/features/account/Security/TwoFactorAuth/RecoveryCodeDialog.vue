@@ -152,6 +152,8 @@ import { setClipboardText } from '@stdlib/misc';
 import download from 'downloadjs';
 import { uiStore } from 'src/core/stores';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
 

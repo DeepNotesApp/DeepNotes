@@ -9,6 +9,7 @@
 <script setup lang="ts">
 import { $quasar } from 'src/core/helpers';
 import { makeGroupPrivate } from 'src/features/groups/api/privacy/make-private';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { inject } from 'vue';
 

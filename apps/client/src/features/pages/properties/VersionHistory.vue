@@ -58,7 +58,7 @@
       label="Restore selected version"
       icon="mdi-restore"
       color="secondary"
-      :disable="page.react.readOnly || finalSelectedSnapshotIds.length !== 1"
+      :disable="page.readOnly || finalSelectedSnapshotIds.length !== 1"
       title="Backup the current version of the page manually"
       @click="() => restoreSnapshot(finalSelectedSnapshotIds[0])"
     />
@@ -69,7 +69,7 @@
       )}`"
       icon="mdi-trash-can"
       color="negative"
-      :disable="page.react.readOnly || finalSelectedSnapshotIds.length === 0"
+      :disable="page.readOnly || finalSelectedSnapshotIds.length === 0"
       title="Backup the current version of the page manually"
       @click="deleteSelectedSnapshots"
     />
@@ -78,7 +78,7 @@
       label="Save current version"
       icon="mdi-content-save"
       color="secondary"
-      :disable="page.react.readOnly"
+      :disable="page.readOnly"
       title="Backup the current version of the page manually"
       @click="saveCurrentSnapshot"
     />
@@ -96,6 +96,9 @@ import PanelSection from 'src/features/canvas/properties/PanelSection.vue';
 import { deletePageSnapshot } from 'src/features/pages/api/snapshots/delete';
 import { restorePageSnapshot } from 'src/features/pages/api/snapshots/restore';
 import { savePageSnapshot } from 'src/features/pages/api/snapshots/save';
+import Checklist from 'src/shared/components/Checklist.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, inject, ref } from 'vue';

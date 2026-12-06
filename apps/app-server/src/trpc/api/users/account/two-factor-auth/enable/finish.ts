@@ -3,9 +3,9 @@ import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { TRPCError } from '@trpc/server';
 import sodium from 'libsodium-wrappers-sumo';
 import { once } from 'lodash';
-import { authenticator } from 'otplib';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
+import { checkAuthenticatorToken } from 'src/utils/authenticator';
 import {
   decryptUserAuthenticatorSecret,
   encryptRecoveryCodes,
@@ -68,7 +68,10 @@ export async function finish({
         // Check if the authenticator token is correct
 
         if (
-          !authenticator.check(input.authenticatorToken, authenticatorSecret)
+          !checkAuthenticatorToken(
+            input.authenticatorToken,
+            authenticatorSecret,
+          )
         ) {
           throw new TRPCError({
             code: 'BAD_REQUEST',

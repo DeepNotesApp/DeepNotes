@@ -24,4 +24,8 @@ export class PageActiveRegion {
       value: computed(() => this.page.regions.fromId(this.react.id)),
     });
   }
+
+  get value() {
+    return this.react.value;
+  }
 }

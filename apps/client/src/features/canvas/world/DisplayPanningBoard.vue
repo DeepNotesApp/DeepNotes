@@ -29,7 +29,7 @@ useEventListener('keydown', async (event) => {
 
   if (
     !isEditingInput &&
-    page.activeElem.react.value?.type !== 'note' &&
+    page.activeElem.value?.type !== 'note' &&
     event.code === 'Space' &&
     !enabled.value
   ) {

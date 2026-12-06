@@ -127,20 +127,50 @@ describe('serialization', () => {
     const other = createFakePage();
     const pasted = other.serialization.deserialize(serial, other.page as any);
 
-    // Arrows are kept with the note they start from (not at the top level)
-    expect(pasted.arrows).toHaveLength(0);
+    // Both notes lived in the page, so the arrow goes where they are pasted
+    // (an arrow in a plain note's own region would not be drawn)
+    expect(pasted.arrows).toHaveLength(1);
 
     const [pastedA, pastedB] = pasted.notes.map((note) => note.id);
-    const arrowIds = other.store.notes[pastedA].arrowIds;
-
-    expect(arrowIds).toHaveLength(1);
-
-    const arrow = other.store.arrows[arrowIds[0]];
+    const arrow = other.store.arrows[pasted.arrows[0].id];
 
     expect(arrow.source).toBe(pastedA);
     expect(arrow.target).toBe(pastedB);
-    expect(arrow.regionId).toBe(pastedA);
+    expect(arrow.regionId).toBe('page');
+    expect(other.page.react.collab.arrowIds).toEqual([pasted.arrows[0].id]);
     expect(Object.keys(other.store.arrows)).toHaveLength(1);
+  });
+
+  it('keeps an arrow inside the container it was in', () => {
+    const fake = createFakePage();
+
+    const container = fake.addNote({
+      head: doc('container'),
+      collab: { container: { enabled: true } },
+    });
+    const a = fake.addNote({ head: doc('a'), regionId: container });
+    const b = fake.addNote({ head: doc('b'), regionId: container });
+
+    fake.addArrow(a, b, container);
+
+    const serial = fake.serialization.serialize({
+      notes: [fake.noteOf(container)],
+      arrows: [],
+    } as any);
+
+    expect(serial.arrows).toHaveLength(1);
+
+    const other = createFakePage();
+    const pasted = other.serialization.deserialize(serial, other.page as any);
+
+    // Nothing at the top level: the arrow is in the pasted container
+    expect(pasted.arrows).toHaveLength(0);
+
+    const pastedContainer = pasted.notes[0].id;
+    const arrowIds = other.store.notes[pastedContainer].arrowIds;
+
+    expect(arrowIds).toHaveLength(1);
+    expect(other.store.arrows[arrowIds[0]].regionId).toBe(pastedContainer);
   });
 
   it('stamps pasted notes as new, whatever the originals were', () => {

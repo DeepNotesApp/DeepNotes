@@ -1,7 +1,7 @@
 <template>
   <Combobox
     label="Link URL"
-    :disable="page.react.readOnly"
+    :disable="page.readOnly"
     :options="linkOptions"
     :model-value="modelValue"
     @update:model-value="$emit('update:modelValue', $event)"
@@ -20,6 +20,7 @@
 import { useRealtimeContext } from 'src/core/realtime/context';
 import PageItemContent from 'src/features/pages/ui/PageItemContent.vue';
 import { usePages } from 'src/features/pages/use-pages';
+import Combobox from 'src/shared/components/Combobox.vue';
 import { computed } from 'vue';
 
 import type { ComboboxProps } from './Combobox.vue';

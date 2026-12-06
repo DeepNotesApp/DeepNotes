@@ -55,7 +55,9 @@
 import { marked } from 'marked';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
 import { uiStore } from 'src/core/stores';
+import Gap from 'src/shared/components/Gap.vue';
 import ImageLightboxContent from 'src/shared/components/ImageLightboxContent.vue';
+import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { ref } from 'vue';
 

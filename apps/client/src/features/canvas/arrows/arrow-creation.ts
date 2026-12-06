@@ -47,7 +47,7 @@ export class PageArrowCreation {
     event: PointerEvent;
     baseArrow?: PageArrow;
   }) {
-    if (this.page.react.readOnly) {
+    if (this.page.readOnly) {
       return;
     }
 

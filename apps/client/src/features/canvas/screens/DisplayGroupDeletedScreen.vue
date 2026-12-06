@@ -38,6 +38,8 @@ import { authStore } from 'src/core/stores';
 import type { Page } from 'src/features/canvas/page';
 import { deleteGroupPermanently } from 'src/features/groups/api/deletion/delete-permanently';
 import { restoreGroup } from 'src/features/groups/api/deletion/restore';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { computed, inject, onMounted, ref } from 'vue';
 

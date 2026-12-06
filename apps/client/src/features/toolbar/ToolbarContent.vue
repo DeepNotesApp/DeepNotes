@@ -84,6 +84,7 @@
 
 <script setup lang="ts">
 import { usePages } from 'src/features/pages/use-pages';
+import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
 import { useResizeObserver } from 'src/shared/utils/misc';
 import { computed, ref } from 'vue';
 

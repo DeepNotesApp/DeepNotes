@@ -16,6 +16,7 @@
 import { appRuntime } from 'src/core/app-runtime-state';
 import { $quasar } from 'src/core/helpers';
 import { trpcClient } from 'src/core/trpc';
+import Checkbox from 'src/shared/components/Checkbox.vue';
 import { handleError } from 'src/shared/utils/misc';
 import { inject } from 'vue';
 

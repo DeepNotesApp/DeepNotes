@@ -10,7 +10,7 @@ export class PageDeleting {
   }
 
   perform() {
-    if (this.page.react.readOnly) {
+    if (this.page.readOnly) {
       return;
     }
 
@@ -21,9 +21,9 @@ export class PageDeleting {
     this.page.collab.doc.transact(() => {
       // Delete arrows
 
-      const arrowSet = new Set<PageArrow>(this.page.selection.react.arrows);
+      const arrowSet = new Set<PageArrow>(this.page.selection.arrows);
 
-      for (const selectedNote of this.page.selection.react.notes) {
+      for (const selectedNote of this.page.selection.notes) {
         for (const arrow of this.page.arrows.fromIds(
           Array.from(selectedNote.incomingArrowIds),
         )) {
@@ -49,7 +49,7 @@ export class PageDeleting {
 
       // Delete notes
 
-      const selectedNotes = this.page.selection.react.notes.slice();
+      const selectedNotes = this.page.selection.notes.slice();
 
       selectedNotes.sort((a, b) => b.react.index - a.react.index);
 

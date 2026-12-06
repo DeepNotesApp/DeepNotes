@@ -57,6 +57,7 @@ import GroupSettingsDialog from 'src/features/groups/settings/GroupSettingsDialo
 import AcceptRequestDialog from 'src/features/groups/settings/RequestsTab/AcceptRequestDialog.vue';
 import { getGroupRequestSentNotificationInfo } from 'src/features/notifications/group-request-sent';
 import { usePages } from 'src/features/pages/use-pages';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, inject } from 'vue';

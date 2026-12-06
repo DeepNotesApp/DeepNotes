@@ -11,7 +11,7 @@ import { handleError } from 'src/shared/utils/misc';
 export async function setAsDefault(pages: Pages) {
   try {
     const serialObject = pages.serialization.serialize({
-      notes: [pages.page.activeElem.react.value as PageNote],
+      notes: [pages.page.activeElem.value as PageNote],
       arrows: [],
     });
 

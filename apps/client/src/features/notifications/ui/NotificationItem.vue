@@ -19,6 +19,7 @@
 <script setup lang="ts">
 import type { DeepNotesNotification } from '@deeplib/misc';
 import { relativeTimeStr } from '@stdlib/misc';
+import Gap from 'src/shared/components/Gap.vue';
 
 defineProps<{
   notification: DeepNotesNotification;

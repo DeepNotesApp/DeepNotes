@@ -3,14 +3,14 @@
     <ToolbarBtn
       tooltip="Undo"
       icon="mdi-undo"
-      :disable="page.react.readOnly || !page.undoRedo.react.canUndo"
+      :disable="page.readOnly || !page.undoRedo.react.canUndo"
       @click="page.undoRedo.undo()"
     />
 
     <ToolbarBtn
       tooltip="Redo"
       icon="mdi-redo"
-      :disable="page.react.readOnly || !page.undoRedo.react.canRedo"
+      :disable="page.readOnly || !page.undoRedo.react.canRedo"
       @click="page.undoRedo.redo()"
     />
 
@@ -58,6 +58,7 @@
 <script setup lang="ts">
 import { usePages } from 'src/features/pages/use-pages';
 import TakeScreenshotDialog from 'src/features/toolbar/TakeScreenshotDialog.vue';
+import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
 import { computed } from 'vue';
 
 const pages = usePages();

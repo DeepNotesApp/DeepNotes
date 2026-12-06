@@ -2,7 +2,7 @@
   <div
     v-if="
       note.react.collab.resizable &&
-      !note.page.react.readOnly &&
+      !note.page.readOnly &&
       note.react.selected &&
       !note.react.dragging
     "

@@ -122,7 +122,7 @@ export class PageNotes {
     destIndex?: number;
     edit?: boolean;
   }) {
-    if (this.page.react.readOnly) {
+    if (this.page.readOnly) {
       return;
     }
 

@@ -13,6 +13,7 @@ import { sleep } from '@stdlib/misc';
 import { $quasar } from 'src/core/helpers';
 import { deleteAccount } from 'src/features/account/api/delete-account';
 import { logout } from 'src/features/auth/logout';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 
 async function _deleteAccount() {
@@ -35,7 +36,7 @@ async function _deleteAccount() {
         type: 'password',
         model: '',
         filled: true,
-        attrs: { autocomplete: 'current-password' },
+        autocomplete: 'current-password',
       },
       style: {
         maxWidth: '350px',

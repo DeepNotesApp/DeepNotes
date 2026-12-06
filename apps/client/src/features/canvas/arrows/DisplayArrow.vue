@@ -75,8 +75,8 @@ function onLeftPointerDown(event: PointerEvent) {
 async function onLeftPointerUp(event: PointerEvent) {
   if (
     page.dragging.react.active &&
-    page.selection.react.elems.length === 1 &&
-    page.selection.react.elems[0].type === 'note'
+    page.selection.elems.length === 1 &&
+    page.selection.elems[0].type === 'note'
   ) {
     if (props.arrow.react.region instanceof PageNote) {
       await page.dropping.perform(props.arrow.react.region);
@@ -86,7 +86,7 @@ async function onLeftPointerUp(event: PointerEvent) {
 
     const targetNote = props.arrow.react.targetNote;
 
-    const middleNote = page.selection.react.elems[0];
+    const middleNote = page.selection.elems[0];
 
     // eslint-disable-next-line vue/no-mutating-props
     props.arrow.react.collab.target = middleNote.id;

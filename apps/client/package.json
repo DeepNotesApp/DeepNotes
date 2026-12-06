@@ -110,7 +110,8 @@
     "serialize-javascript": "^7.1.4",
     "tailwindcss": "^4.3.5",
     "tsup": "^7.2.0",
-    "unplugin-vue-components": "^0.22.12",
+    "typescript": "5.2.2",
+    "vue-tsc": "2.2.12",
     "wrangler": "4.170.0"
   },
   "engines": {
@@ -129,6 +130,7 @@
     "format": "prettier --write \"**/*.{js,ts,vue,scss,html,md,json}\" --ignore-path .gitignore",
     "gen:icons": "node scripts/gen-icons.mjs",
     "lint": "eslint --cache --cache-location node_modules/.cache/eslint --ext .js,.ts,.vue ./",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "lint:types": "cross-env ESLINT_TYPES=1 NODE_OPTIONS=--max_old_space_size=8192 eslint --ext .js,.ts,.vue ./",
     "npkill": "rimraf --glob ./node_modules",
     "preinstall": "npx only-allow pnpm"

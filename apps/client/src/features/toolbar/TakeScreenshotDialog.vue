@@ -64,6 +64,8 @@ import html2canvas from 'html2canvas';
 import type { IRegionElemsOutput } from 'src/features/canvas/regions/region';
 import { usePages } from 'src/features/pages/use-pages';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
 import type { Ref } from 'vue';
 import { computed, nextTick, ref } from 'vue';
 
@@ -77,8 +79,8 @@ async function takeScreenshot() {
   let regionElems: IRegionElemsOutput;
 
   if (
-    page.value.selection.react.notes.length > 0 ||
-    page.value.selection.react.arrows.length > 0
+    page.value.selection.notes.length > 0 ||
+    page.value.selection.arrows.length > 0
   ) {
     regionElems = page.value.selection.react;
   } else {
@@ -93,7 +95,7 @@ async function takeScreenshot() {
 
   const displayRect = page.value.rects.worldToDisplay(worldRect);
 
-  const selectedElems = page.value.selection.react.elems;
+  const selectedElems = page.value.selection.elems;
   page.value.selection.clear();
 
   await nextTick();

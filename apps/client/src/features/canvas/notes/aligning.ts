@@ -11,7 +11,7 @@ export class NoteAligning {
 
   align(alignment: Alignment) {
     this.page.collab.doc.transact(() => {
-      const notes = this.page.selection.react.notes;
+      const notes = this.page.selection.notes;
       const axis = alignmentAxis(alignment);
 
       const offsets = alignmentOffsets(

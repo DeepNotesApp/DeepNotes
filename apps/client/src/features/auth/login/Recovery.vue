@@ -47,6 +47,9 @@
 
 <script setup lang="ts">
 import { logInWithPassword } from 'src/features/auth/password-login';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
+import TextField from 'src/shared/components/TextField.vue';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { inject, ref } from 'vue';

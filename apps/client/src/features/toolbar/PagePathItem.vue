@@ -58,6 +58,7 @@ import { pageGroupIds } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { getPageTitle } from 'src/features/pages/page-title';
 import { usePages } from 'src/features/pages/use-pages';
+import TutorialTooltip from 'src/shared/components/TutorialTooltip.vue';
 import { isCtrlDown } from 'src/shared/utils/misc';
 import { computed, onMounted, ref } from 'vue';
 

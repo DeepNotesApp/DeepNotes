@@ -55,6 +55,8 @@
 </template>
 
 <script setup lang="ts">
+import BrandLogo from 'src/shared/components/BrandLogo.vue';
+import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
 const COLUMNS = [
   {
     title: 'Product',

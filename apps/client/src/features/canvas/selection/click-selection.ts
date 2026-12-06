@@ -17,18 +17,16 @@ export class PageClickSelection {
       if (
         elem.react.region.type === 'note' &&
         event.shiftKey &&
-        this.page.activeElem.react.value?.type === 'note' &&
+        this.page.activeElem.value?.type === 'note' &&
         elem?.type === 'note'
       ) {
-        const fromIndex = this.page.activeElem.react.value.react.index;
+        const fromIndex = this.page.activeElem.value.react.index;
         const toIndex = elem.react.index;
 
         const step = Math.sign(toIndex - fromIndex);
 
         for (let i = fromIndex; i !== toIndex; i += step) {
-          this.page.selection.add(
-            this.page.activeRegion.react.value.react.notes[i],
-          );
+          this.page.selection.add(this.page.activeRegion.value.react.notes[i]);
         }
       }
 

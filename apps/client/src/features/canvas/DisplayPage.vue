@@ -1,7 +1,7 @@
 <template>
   <div
     class="display-page"
-    :class="{ 'readonly-page': page.react.readOnly }"
+    :class="{ 'readonly-page': page.readOnly }"
     :data-page-id="page.id"
   >
     <DisplayScreens />
@@ -27,6 +27,7 @@ import { pageKeyrings } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import type { Page } from 'src/features/canvas/page';
+import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
 import { provide, toRaw, watchEffect } from 'vue';
 
 import DisplayScreens from './screens/DisplayScreens.vue';

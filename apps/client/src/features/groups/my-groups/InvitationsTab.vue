@@ -96,8 +96,6 @@
 
 <script setup lang="ts">
 import { rolesMap } from '@deeplib/misc';
-import { pluralS } from '@stdlib/misc';
-import type { QNotifyUpdateOptions } from 'quasar';
 import { groupNames } from 'src/core/computed/graph';
 import { $quasar } from 'src/core/helpers';
 import type { RealtimeContext } from 'src/core/realtime/context';
@@ -105,7 +103,11 @@ import { authStore } from 'src/core/stores';
 import AcceptInvitationDialog from 'src/features/canvas/screens/AcceptInvitationDialog.vue';
 import { rejectJoinInvitation } from 'src/features/groups/api/join-invitations/reject';
 import { usePages } from 'src/features/pages/use-pages';
+import Checklist from 'src/shared/components/Checklist.vue';
 import type CustomDialog from 'src/shared/components/CustomDialog.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
+import { runBulkAction } from 'src/shared/utils/bulk-action';
 import { asyncDialog, handleError, isCtrlDown } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, inject, ref } from 'vue';
@@ -178,58 +180,21 @@ async function rejectSelectedInvitations() {
       ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
-    const notif = $quasar().notify({
-      group: false,
-      timeout: 0,
-      message: 'Rejecting join invitations...',
-    });
-
-    const selectedGroupIds = finalSelectedGroupIds.value.slice();
-
-    let numSuccess = 0;
-    let numFailed = 0;
-
-    for (const [index, groupId] of selectedGroupIds.entries()) {
-      try {
-        notif({
-          caption: `${index} of ${selectedGroupIds.length}`,
-        });
-
+    await runBulkAction(
+      finalSelectedGroupIds.value.slice(),
+      async (groupId) => {
         await rejectJoinInvitation({ groupId });
-
-        numSuccess++;
-      } catch (error) {
-        numFailed++;
-      }
-    }
+      },
+      {
+        noun: 'join invitation',
+        verb: 'reject',
+        past: 'rejected',
+        progress: 'Rejecting join invitations...',
+      },
+      $quasar().notify,
+    );
 
     baseSelectedGroupIds.value.clear();
-
-    let notifUpdateOptions: QNotifyUpdateOptions = {
-      timeout: undefined,
-      caption: undefined,
-    };
-
-    if (numFailed === 0) {
-      notifUpdateOptions = {
-        ...notifUpdateOptions,
-        message: `Join invitation${pluralS(numSuccess)} rejected successfully.`,
-        color: 'positive',
-      };
-    } else {
-      notifUpdateOptions = {
-        ...notifUpdateOptions,
-        message: `${numSuccess > 0 ? numSuccess : 'No'} join invitation${
-          numSuccess === 1 ? ' was' : 's were'
-        } rejected successfully.<br/>Failed to reject ${numFailed} join invitation${pluralS(
-          numFailed,
-        )}.`,
-        color: 'negative',
-        html: true,
-      };
-    }
-
-    notif(notifUpdateOptions);
   } catch (error: any) {
     handleError(error);
   }

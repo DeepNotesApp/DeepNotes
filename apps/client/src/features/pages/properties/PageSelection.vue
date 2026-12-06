@@ -28,6 +28,7 @@
 import { $quasar } from 'src/core/helpers';
 import type { Page } from 'src/features/canvas/page';
 import PanelSection from 'src/features/canvas/properties/PanelSection.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import type { Ref } from 'vue';
 import { inject } from 'vue';

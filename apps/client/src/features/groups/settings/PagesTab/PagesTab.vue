@@ -146,8 +146,12 @@ import {
   movePages as movePagesAction,
 } from 'src/features/pages/sidebar/selected-pages-actions';
 import { usePages } from 'src/features/pages/use-pages';
+import Checkbox from 'src/shared/components/Checkbox.vue';
+import Checklist from 'src/shared/components/Checklist.vue';
 import type CustomDialog from 'src/shared/components/CustomDialog.vue';
 import CustomInfiniteScroll from 'src/shared/components/CustomInfiniteScroll.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
 import { handleError } from 'src/shared/utils/misc';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import type { Ref } from 'vue';

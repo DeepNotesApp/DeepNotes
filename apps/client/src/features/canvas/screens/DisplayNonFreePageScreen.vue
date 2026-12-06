@@ -12,5 +12,7 @@
 </template>
 
 <script setup lang="ts">
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
 import { multiModePath } from 'src/shared/utils/misc';
 </script>

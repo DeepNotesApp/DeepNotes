@@ -59,7 +59,7 @@ function rejectConnection(connection: SocketStream, error: string) {
 function createWebsocketMessageHandler(input: {
   connection: SocketStream;
   ctx: any;
-  acquireLocks: (input) => any;
+  acquireLocks: (input: any) => any;
   procedures: [AnyProcedure, (...args: any) => any][];
 }) {
   let step = 1;
