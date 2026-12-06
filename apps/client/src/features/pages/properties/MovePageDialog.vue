@@ -172,7 +172,7 @@ const groupOptions = computed(() => [
       }
 
       if (
-        groupId !== pages.page.react.groupId &&
+        groupId !== pages.page.groupId &&
         !rolesMap()[groupMemberRoles.value[groupIndex]]?.permissions
           .editGroupPages
       ) {

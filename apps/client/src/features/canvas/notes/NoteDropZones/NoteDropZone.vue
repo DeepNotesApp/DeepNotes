@@ -1,15 +1,15 @@
 <template>
   <div
-    v-if="alwaysVisible || page.dragging.react.active"
+    v-if="alwaysVisible || page.dragging.active"
     class="note-drop-zone"
     :class="{
       active:
-        page.dragging.react.active &&
-        page.dragging.react.dropRegionId == parentNote.id &&
-        page.dragging.react.dropIndex === targetIndex,
+        page.dragging.active &&
+        page.dragging.dropRegionId == parentNote.id &&
+        page.dragging.dropIndex === targetIndex,
     }"
     :style="{
-      'pointer-events': page.arrowCreation.react.active ? 'none' : undefined,
+      'pointer-events': page.arrowCreation.active ? 'none' : undefined,
     }"
     @pointerover="onPointerOver"
     @pointerout="onPointerOut"
@@ -35,25 +35,25 @@ const targetIndex = computed(
 const page = inject<Page>('page')!;
 
 function onPointerOver() {
-  if (!page.dragging.react.active) {
+  if (!page.dragging.active) {
     return;
   }
 
-  page.dragging.react.dropRegionId = props.parentNote.id;
-  page.dragging.react.dropIndex = targetIndex.value;
+  page.dragging.dropRegionId = props.parentNote.id;
+  page.dragging.dropIndex = targetIndex.value;
 }
 
 function onPointerOut() {
-  if (!page.dragging.react.active) {
+  if (!page.dragging.active) {
     return;
   }
 
-  page.dragging.react.dropRegionId = undefined;
-  page.dragging.react.dropIndex = undefined;
+  page.dragging.dropRegionId = undefined;
+  page.dragging.dropIndex = undefined;
 }
 
 async function onLeftPointerUp() {
-  if (!page.dragging.react.active) {
+  if (!page.dragging.active) {
     return;
   }
 

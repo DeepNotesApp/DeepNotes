@@ -60,19 +60,19 @@ function onLeftPointerDown(event: PointerEvent) {
 
   page.pinching.addPointer(event);
 
-  if (page.pinching.react.active) {
+  if (page.pinching.active) {
     event.stopPropagation();
   }
 }
 
 async function onLeftPointerUp(event: PointerEvent) {
   if (
-    page.arrowCreation.react.active &&
+    page.arrowCreation.active &&
     (isCtrlDown(event) || appRuntime.mobileAltKey)
   ) {
     event.stopPropagation();
 
-    page.arrowCreation.react.active = false;
+    page.arrowCreation.active = false;
 
     const clientPos = page.pos.eventToClient(event);
     const worldPos = page.pos.clientToWorld(clientPos);
@@ -95,7 +95,7 @@ function onMiddlePointerDown(event: PointerEvent) {
 }
 
 function onMiddleAuxClick(event: MouseEvent) {
-  if (page.panning.react.active) {
+  if (page.panning.active) {
     event.preventDefault();
   }
 }

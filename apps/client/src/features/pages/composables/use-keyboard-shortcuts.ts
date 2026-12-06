@@ -28,7 +28,7 @@ export function useKeyboardShortcuts(pages: Pages) {
 
     const target = event.target as HTMLElement;
 
-    const isEditingElem = page.editing.react.active && target.isContentEditable;
+    const isEditingElem = page.editing.active && target.isContentEditable;
 
     if (isEditingElem) {
       if (modsMatch(event, []) && event.code === 'Escape') {
@@ -136,16 +136,16 @@ export function useKeyboardShortcuts(pages: Pages) {
     if (
       modsMatch(event, []) &&
       event.code === 'Escape' &&
-      page.findAndReplace.react.active
+      page.findAndReplace.active
     ) {
-      page.findAndReplace.react.active = false;
+      page.findAndReplace.active = false;
       return true;
     }
 
     if (
       modsMatch(event, []) &&
       event.code === 'F3' &&
-      page.findAndReplace.react.active
+      page.findAndReplace.active
     ) {
       await page.findAndReplace.findNext();
       return true;
@@ -154,16 +154,16 @@ export function useKeyboardShortcuts(pages: Pages) {
     if (
       modsMatch(event, ['Shift']) &&
       event.code === 'F3' &&
-      page.findAndReplace.react.active
+      page.findAndReplace.active
     ) {
       await page.findAndReplace.findPrev();
       return true;
     }
 
     if (modsMatch(event, ['Control']) && event.code === 'KeyF') {
-      page.findAndReplace.react.active =
-        !page.findAndReplace.react.active || page.findAndReplace.react.replace;
-      page.findAndReplace.react.replace = false;
+      page.findAndReplace.active =
+        !page.findAndReplace.active || page.findAndReplace.replacing;
+      page.findAndReplace.replacing = false;
       return true;
     }
 
@@ -172,9 +172,9 @@ export function useKeyboardShortcuts(pages: Pages) {
       modsMatch(event, ['Control']) &&
       event.code === 'KeyH'
     ) {
-      page.findAndReplace.react.active =
-        !page.findAndReplace.react.active || !page.findAndReplace.react.replace;
-      page.findAndReplace.react.replace = true;
+      page.findAndReplace.active =
+        !page.findAndReplace.active || !page.findAndReplace.replacing;
+      page.findAndReplace.replacing = true;
       return true;
     }
 
@@ -359,7 +359,7 @@ export function useKeyboardShortcuts(pages: Pages) {
         activeElem != null
       ) {
         await page.editing.start(activeElem);
-        page.editing.react.editor?.commands.deleteSelection();
+        page.editing.editor?.commands.deleteSelection();
         return true;
       }
 

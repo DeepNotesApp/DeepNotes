@@ -1,7 +1,7 @@
 <template>
   <div
     class="arrow-creation"
-    v-if="page.arrowCreation.react.active"
+    v-if="page.arrowCreation.active"
   >
     <SVGDisplay :region="region">
       <DisplayArrow :arrow="page.arrowCreation.fakeArrow" />

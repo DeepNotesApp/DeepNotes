@@ -5,7 +5,7 @@
       left: `${arrow.react.centerPos.x}px`,
       top: `${arrow.react.centerPos.y}px`,
       cursor: arrow.react.editing || page.readOnly ? 'auto' : 'grab',
-      'pointer-events': page.dragging.react.active ? 'none' : undefined,
+      'pointer-events': page.dragging.active ? 'none' : undefined,
     }"
   >
     <div

@@ -5,7 +5,7 @@
     :style="{
       // Arrow creation pointer events only work on Firefox mobile if the handles exist.
       // So we have to use visibility. We can't use v-if or display: none to hide them.
-      visibility: page.arrowCreation.react.active ? 'hidden' : undefined,
+      visibility: page.arrowCreation.active ? 'hidden' : undefined,
     }"
   >
     <NoteArrowHandle

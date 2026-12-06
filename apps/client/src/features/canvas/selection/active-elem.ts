@@ -22,7 +22,7 @@ export interface IActiveElemReact {
 export class PageActiveElem {
   readonly page: PageDeps;
 
-  readonly react: UnwrapNestedRefs<IActiveElemReact>;
+  private readonly react: UnwrapNestedRefs<IActiveElemReact>;
 
   constructor(input: { page: PageDeps }) {
     this.page = input.page;
@@ -45,6 +45,10 @@ export class PageActiveElem {
 
       exists: computed(() => this.react.value != null),
     });
+  }
+
+  get exists() {
+    return this.react.exists;
   }
 
   get value() {

@@ -9,7 +9,7 @@
     <component
       :is="arrow.react.collab.bodyType === 'curve' ? CurveArrow : LineArrow"
       :style="{
-        'pointer-events': page.arrowCreation.react.active ? 'none' : undefined,
+        'pointer-events': page.arrowCreation.active ? 'none' : undefined,
       }"
       @pointerdown.left.stop="onLeftPointerDown"
       @pointerup.left="onLeftPointerUp"
@@ -65,7 +65,7 @@ function onLeftPointerDown(event: PointerEvent) {
 
 async function onLeftPointerUp(event: PointerEvent) {
   if (
-    page.dragging.react.active &&
+    page.dragging.active &&
     page.selection.elems.length === 1 &&
     page.selection.elems[0].type === 'note'
   ) {

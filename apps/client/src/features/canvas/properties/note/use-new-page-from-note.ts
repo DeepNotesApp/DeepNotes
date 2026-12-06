@@ -57,7 +57,7 @@ export function useNewPageFromNote(
 
     const response = await createPage({
       parentPageId: page.value.id,
-      destGroupId: page.value.react.groupId,
+      destGroupId: page.value.groupId,
 
       pageRelativeTitle: initialPageTitle,
     });

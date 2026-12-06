@@ -93,7 +93,7 @@ export class PagePresence {
   setup() {
     this.unwatchUserName = watchEffect(() => {
       const groupIsPublic = this.collab.env.isGroupPublic(
-        this.collab.page.react.groupId,
+        this.collab.page.groupId,
       );
 
       if (groupIsPublic !== false) {
@@ -113,7 +113,7 @@ export class PagePresence {
       } else {
         const userId = this.collab.env.userId();
         const groupMemberName = this.collab.env.groupMemberName(
-          this.page.react.groupId,
+          this.page.groupId,
           userId,
         );
 

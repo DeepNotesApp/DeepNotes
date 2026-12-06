@@ -40,16 +40,12 @@ export class PageClipboard {
   async copy() {
     // Serialize selection
 
-    const clipboardObj = this.page.serialization.serialize(
-      this.page.selection.react,
-    );
+    const clipboardObj = this.page.serialization.serialize(this.page.selection);
 
     // Subtract center
 
     if (this.page.activeRegion.value.type === 'page') {
-      const worldRect = this.page.regions.getWorldRect(
-        this.page.selection.react,
-      );
+      const worldRect = this.page.regions.getWorldRect(this.page.selection);
 
       if (worldRect == null) {
         return;
@@ -80,7 +76,7 @@ export class PageClipboard {
       // Get destination center
 
       const selectionWorldRect = this.page.regions.getWorldRect(
-        this.page.selection.react,
+        this.page.selection,
       );
 
       let destCenter: Vec2;
@@ -155,8 +151,8 @@ export class PageClipboard {
   // What the toolbar buttons do: the text being edited, or else the elements
 
   async copyInContext() {
-    if (this.page.editing.react.editor != null) {
-      const state = this.page.editing.react.editor.view.state;
+    if (this.page.editing.editor != null) {
+      const state = this.page.editing.editor.view.state;
 
       await setClipboardText(
         state.doc.cut(state.selection.from, state.selection.to).textContent,
@@ -166,20 +162,20 @@ export class PageClipboard {
     }
   }
   async cutInContext() {
-    if (this.page.editing.react.editor != null) {
+    if (this.page.editing.editor != null) {
       await this.copyInContext();
 
-      this.page.editing.react.editor.commands.deleteSelection();
+      this.page.editing.editor.commands.deleteSelection();
     } else {
       await this.cut();
     }
   }
   async pasteInContext() {
-    if (this.page.editing.react.editor != null) {
+    if (this.page.editing.editor != null) {
       const text = await getClipboardText();
 
       if (text != null) {
-        this.page.editing.react.editor
+        this.page.editing.editor
           .chain()
           .focus()
           .deleteSelection()

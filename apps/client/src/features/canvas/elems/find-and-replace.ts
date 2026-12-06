@@ -20,7 +20,8 @@ type PageDeps = Pick<Page, 'camera' | 'editing' | 'id' | 'root'>;
 interface IPageFindAndReplaceReact {
   active: boolean;
 
-  replace: boolean;
+  /** The replace field is showing. */
+  replacing: boolean;
 
   resultCount: number;
 }
@@ -28,7 +29,7 @@ interface IPageFindAndReplaceReact {
 export class PageFindAndReplace {
   readonly page: PageDeps;
 
-  readonly react: UnwrapNestedRefs<IPageFindAndReplaceReact>;
+  private readonly react: UnwrapNestedRefs<IPageFindAndReplaceReact>;
 
   elems: (PageNote | PageArrow)[] = [];
   elemInfos: { elem: PageNote | PageArrow; editors: Editor[] }[] = [];
@@ -47,10 +48,26 @@ export class PageFindAndReplace {
     this.react = reactive({
       active: false,
 
-      replace: false,
+      replacing: false,
 
       resultCount: 0,
     });
+  }
+
+  get active() {
+    return this.react.active;
+  }
+  set active(value: PageFindAndReplace['react']['active']) {
+    this.react.active = value;
+  }
+  get replacing() {
+    return this.react.replacing;
+  }
+  set replacing(value: PageFindAndReplace['react']['replacing']) {
+    this.react.replacing = value;
+  }
+  get resultCount() {
+    return this.react.resultCount;
   }
 
   collectElems() {
@@ -180,7 +197,7 @@ export class PageFindAndReplace {
       return;
     }
 
-    if (this.page.editing.react.editor !== editor) {
+    if (this.page.editing.editor !== editor) {
       await this.page.editing.start(
         elemInfo.elem,
         elemInfo.elem.type === 'note' &&

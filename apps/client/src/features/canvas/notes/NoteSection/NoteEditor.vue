@@ -117,7 +117,7 @@ const editor = appRuntime.tiptap().useEditor({
   },
 
   onFocus() {
-    page.editing.react.section = props.section;
+    page.editing.section = props.section;
   },
 });
 

@@ -188,6 +188,6 @@ const ui = uiStore();
 const page = computed(() => pages.page);
 
 function format(func: (chain: ChainedCommands) => ChainedCommands) {
-  func(page.value.editing.react.editor!.chain().focus()).run();
+  func(page.value.editing.editor!.chain().focus()).run();
 }
 </script>

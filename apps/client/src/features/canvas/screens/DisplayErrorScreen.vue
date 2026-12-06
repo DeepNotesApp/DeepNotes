@@ -1,5 +1,5 @@
 <template>
-  {{ page.react.errorMessage }}
+  {{ page.errorMessage }}
 </template>
 
 <script setup lang="ts">

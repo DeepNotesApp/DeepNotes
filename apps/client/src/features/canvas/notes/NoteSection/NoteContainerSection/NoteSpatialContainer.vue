@@ -2,7 +2,7 @@
   <div
     class="note-spatial-container note-container-frame"
     :style="{
-      'z-index': page.arrowCreation.react.active ? undefined : 2147483646,
+      'z-index': page.arrowCreation.active ? undefined : 2147483646,
     }"
     @pointerover.stop="onPointerOver"
     @pointerout.stop="onPointerOut"
@@ -53,8 +53,8 @@
 
     <div
       v-if="
-        page.dragging.react.active &&
-        page.dragging.react.dropRegionId == null &&
+        page.dragging.active &&
+        page.dragging.dropRegionId == null &&
         pointerOver
       "
       class="note-spatial-drop-zone"
@@ -95,14 +95,14 @@ function onLeftPointerDown(event: PointerEvent) {
   page.boxSelection.start(event, note);
 }
 async function onLeftPointerUp(event: PointerEvent) {
-  if (page.dragging.react.active) {
+  if (page.dragging.active) {
     await page.dropping.perform(note);
   }
 
-  if (page.arrowCreation.react.active && isCtrlDown(event)) {
+  if (page.arrowCreation.active && isCtrlDown(event)) {
     event.stopPropagation();
 
-    page.arrowCreation.react.active = false;
+    page.arrowCreation.active = false;
 
     const containerWorldTopLeft = note.getContainerWorldRect()?.topLeft;
 

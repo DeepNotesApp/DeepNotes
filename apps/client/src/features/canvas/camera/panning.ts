@@ -12,7 +12,7 @@ export class PagePanning {
 
   currentPos: Vec2 = new Vec2();
 
-  readonly react = reactive({
+  private readonly react = reactive({
     active: false,
   });
 
@@ -20,6 +20,10 @@ export class PagePanning {
 
   constructor(input: { page: PageDeps }) {
     this.page = input.page;
+  }
+
+  get active() {
+    return this.react.active;
   }
 
   start(event: PointerEvent) {

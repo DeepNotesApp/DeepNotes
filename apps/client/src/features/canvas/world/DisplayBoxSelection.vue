@@ -1,21 +1,21 @@
 <template>
   <div
-    v-if="boxSelection.react.active"
+    v-if="boxSelection.active"
     class="box-selection-display"
   >
     <div
       class="box-selection"
       :style="{
         left: `${Math.min(
-          boxSelection.react.displayRect.topLeft.x,
-          boxSelection.react.displayRect.bottomRight.x,
+          boxSelection.displayRect.topLeft.x,
+          boxSelection.displayRect.bottomRight.x,
         )}px`,
         top: `${Math.min(
-          boxSelection.react.displayRect.topLeft.y,
-          boxSelection.react.displayRect.bottomRight.y,
+          boxSelection.displayRect.topLeft.y,
+          boxSelection.displayRect.bottomRight.y,
         )}px`,
-        width: `${Math.abs(boxSelection.react.displayRect.size.x)}px`,
-        height: `${Math.abs(boxSelection.react.displayRect.size.y)}px`,
+        width: `${Math.abs(boxSelection.displayRect.size.x)}px`,
+        height: `${Math.abs(boxSelection.displayRect.size.y)}px`,
       }"
     ></div>
   </div>

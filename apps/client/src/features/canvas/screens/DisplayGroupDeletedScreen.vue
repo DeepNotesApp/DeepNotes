@@ -50,7 +50,7 @@ const permanentDate = ref<Date>();
 onMounted(async () => {
   permanentDate.value = await appRuntime.realtime.hget(
     'group',
-    page.react.groupId,
+    page.groupId,
     'permanent-deletion-date',
   );
 });
@@ -68,7 +68,7 @@ const realtimeCtx = useRealtimeContext();
 const canRestore = computed(() => {
   const role = realtimeCtx.hget(
     'group-member',
-    `${page.react.groupId}:${authStore().userId}`,
+    `${page.groupId}:${authStore().userId}`,
     'role',
   );
 
@@ -78,7 +78,7 @@ const canRestore = computed(() => {
 async function _restoreGroup() {
   try {
     await restoreGroup({
-      groupId: page.react.groupId,
+      groupId: page.groupId,
     });
 
     $quasar().notify({
@@ -103,7 +103,7 @@ async function deletePermanently() {
     });
 
     await deleteGroupPermanently({
-      groupId: page.react.groupId,
+      groupId: page.groupId,
     });
 
     $quasar().notify({

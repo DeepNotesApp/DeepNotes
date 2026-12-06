@@ -18,7 +18,7 @@ export interface ICameraReact {
 export class PageCamera {
   readonly page: PageDeps;
 
-  readonly react: UnwrapNestedRefs<ICameraReact>;
+  private readonly react: UnwrapNestedRefs<ICameraReact>;
 
   constructor(input: { page: PageDeps }) {
     this.page = input.page;

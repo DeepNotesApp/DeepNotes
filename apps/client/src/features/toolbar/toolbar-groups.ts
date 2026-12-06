@@ -34,14 +34,13 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Cut\n(${getCtrlKeyName()} + X)`,
           icon: 'mdi-content-cut',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) => page.clipboard.cutInContext(),
         },
         {
           tooltip: `Copy\n(${getCtrlKeyName()} + C)`,
           icon: 'mdi-content-copy',
-          disable: (page: Page) => !page.activeElem.react.exists,
+          disable: (page: Page) => !page.activeElem.exists,
           click: (page: Page) => page.clipboard.copyInContext(),
         },
         {
@@ -53,8 +52,7 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Duplicate\n(${getCtrlKeyName()} + D)`,
           icon: 'mdi-content-duplicate',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) => page.cloning.perform(),
         },
       ],
@@ -67,8 +65,7 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Delete\n(Del)',
           icon: 'mdi-delete-outline',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) => page.deleting.perform(),
         },
       ],
@@ -82,36 +79,31 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Bold\n(${getCtrlKeyName()} + B)`,
           icon: 'mdi-format-bold',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) => page.editing.toggleMark('bold'),
         },
         {
           tooltip: `Italic\n(${getCtrlKeyName()} + I)`,
           icon: 'mdi-format-italic',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) => page.editing.toggleMark('italic'),
         },
         {
           tooltip: `Strikethrough\n(${getCtrlKeyName()} + Shift + X)`,
           icon: 'mdi-format-strikethrough',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) => page.editing.toggleMark('strike'),
         },
         {
           tooltip: `Underline\n(${getCtrlKeyName()} + U)`,
           icon: 'mdi-format-underline',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) => page.editing.toggleMark('underline'),
         },
         {
           tooltip: `Clear formatting\n(${getCtrlKeyName()} + Space)`,
           icon: 'mdi-format-clear',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.format((chain) => chain.clearNodes().unsetAllMarks()),
         },
@@ -120,32 +112,28 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Align left\n(${getCtrlKeyName()} + Shift + L)`,
           icon: 'mdi-format-align-left',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.format((chain) => chain.setTextAlign('left')),
         },
         {
           tooltip: `Align center\n(${getCtrlKeyName()} + Shift + E)`,
           icon: 'mdi-format-align-center',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.format((chain) => chain.setTextAlign('center')),
         },
         {
           tooltip: `Align right\n(${getCtrlKeyName()} + Shift + R)`,
           icon: 'mdi-format-align-right',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.format((chain) => chain.setTextAlign('right')),
         },
         {
           tooltip: `Justify\n(${getCtrlKeyName()} + Shift + J)`,
           icon: 'mdi-format-align-justify',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.format((chain) => chain.setTextAlign('justify')),
         },
@@ -153,8 +141,7 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
           tooltip: `Highlight\n(${getCtrlKeyName()} + Shift + H)`,
           icon: 'mdi-marker',
           style: { 'padding-top': '1px' },
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.format((chain) => chain.toggleHighlight()),
         },
@@ -163,38 +150,33 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Subscript\n(${getCtrlKeyName()} + ,)`,
           icon: 'mdi-format-subscript',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) => page.editing.toggleMark('subscript'),
         },
         {
           tooltip: `Superscript\n(${getCtrlKeyName()} + .)`,
           icon: 'mdi-format-superscript',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) => page.editing.toggleMark('superscript'),
         },
         {
           tooltip: `Insert link\n(${getCtrlKeyName()} + K)`,
           icon: 'mdi-link',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (_page: Page) =>
             $quasar().dialog({ component: InsertLinkDialog }),
         },
         {
           tooltip: `Remove link\n(${getCtrlKeyName()} + Shift + K)`,
           icon: 'mdi-link-off',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.format((chain) => chain.unsetMark('link')),
         },
         {
           tooltip: `Code\n(${getCtrlKeyName()} + E)`,
           icon: 'mdi-code-tags',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) => page.editing.toggleMark('code'),
         },
       ],
@@ -202,32 +184,28 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Heading 1\n(${getAltKeyName()} + 1)`,
           icon: 'mdi-format-header-1',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.toggleNode('heading', { level: 1 }),
         },
         {
           tooltip: `Heading 2\n(${getAltKeyName()} + 2)`,
           icon: 'mdi-format-header-2',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.toggleNode('heading', { level: 2 }),
         },
         {
           tooltip: `Heading 3\n(${getAltKeyName()} + 3)`,
           icon: 'mdi-format-header-3',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.toggleNode('heading', { level: 3 }),
         },
         {
           tooltip: `Remove heading\n(${getAltKeyName()} + 0)`,
           icon: 'mdi-format-header-pound',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.format((chain, editor) =>
               unsetNode(appRuntime.tiptap(), editor, chain, 'heading'),
@@ -244,40 +222,35 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Ordered list\n(${getCtrlKeyName()} + Shift + 7)`,
           icon: 'mdi-format-list-numbered',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.format((chain) => chain.toggleOrderedList()),
         },
         {
           tooltip: `Bullet list\n(${getCtrlKeyName()} + Shift + 8)`,
           icon: 'mdi-format-list-bulleted',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.format((chain) => chain.toggleBulletList()),
         },
         {
           tooltip: `Checklist\n(${getCtrlKeyName()} + Shift + 9)`,
           icon: 'mdi-checkbox-marked-outline',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.format((chain) => chain.toggleTaskList()),
         },
         {
           tooltip: `Inline math\n(${getCtrlKeyName()} + M)`,
           icon: 'mdi-sigma-lower',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.format((chain) => chain.addInlineMath()),
         },
         {
           tooltip: `Math block\n(${getCtrlKeyName()} + Shift + M)`,
           icon: 'mdi-sigma',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.format((chain) => chain.addMathBlock()),
         },
@@ -286,37 +259,35 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Blockquote\n(${getAltKeyName()} + Shift + Q)`,
           icon: 'mdi-format-quote-close',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.format((chain) => chain.toggleBlockquote()),
         },
         {
           tooltip: `Codeblock\n(${getAltKeyName()} + Shift + C)`,
           icon: 'mdi-code-braces',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) =>
             page.editing.format((chain) => chain.toggleCodeBlock()),
         },
         {
           tooltip: `Rule\n(${getAltKeyName()} + Shift + R)`,
           icon: 'mdi-minus',
-          disable: (page: Page) => page.readOnly || !page.editing.react.active,
+          disable: (page: Page) => page.readOnly || !page.editing.active,
           click: (page: Page) =>
             page.editing.format((chain) => chain.setHorizontalRule()),
         },
         {
           tooltip: `Image\n(${getAltKeyName()} + Shift + I)`,
           icon: 'mdi-image',
-          disable: (page: Page) => page.readOnly || !page.editing.react.active,
+          disable: (page: Page) => page.readOnly || !page.editing.active,
           click: (_page: Page) =>
             $quasar().dialog({ component: InsertImageDialog }),
         },
         {
           tooltip: `YouTube video\n(${getAltKeyName()} + Shift + Y)`,
           icon: 'mdi-youtube',
-          disable: (page: Page) => page.readOnly || !page.editing.react.active,
+          disable: (page: Page) => page.readOnly || !page.editing.active,
           click: (page: Page) =>
             $quasar()
               .dialog({
@@ -347,7 +318,7 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: `Insert table\n(${getAltKeyName()} + Shift + T)`,
           icon: 'mdi-table-large-plus',
-          disable: (page: Page) => page.readOnly || !page.editing.react.active,
+          disable: (page: Page) => page.readOnly || !page.editing.active,
           click: (page: Page) =>
             page.editing.format((chain) =>
               chain.insertTable({
@@ -360,28 +331,28 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Remove table',
           icon: 'mdi-table-large-remove',
-          disable: (page: Page) => page.readOnly || !page.editing.react.active,
+          disable: (page: Page) => page.readOnly || !page.editing.active,
           click: (page: Page) =>
             page.editing.format((chain) => chain.deleteTable()),
         },
         {
           tooltip: 'Insert column before',
           icon: 'mdi-table-column-plus-before',
-          disable: (page: Page) => page.readOnly || !page.editing.react.active,
+          disable: (page: Page) => page.readOnly || !page.editing.active,
           click: (page: Page) =>
             page.editing.format((chain) => chain.addColumnBefore()),
         },
         {
           tooltip: 'Insert column after',
           icon: 'mdi-table-column-plus-after',
-          disable: (page: Page) => page.readOnly || !page.editing.react.active,
+          disable: (page: Page) => page.readOnly || !page.editing.active,
           click: (page: Page) =>
             page.editing.format((chain) => chain.addColumnAfter()),
         },
         {
           tooltip: 'Remove column',
           icon: 'mdi-table-column-remove',
-          disable: (page: Page) => page.readOnly || !page.editing.react.active,
+          disable: (page: Page) => page.readOnly || !page.editing.active,
           click: (page: Page) =>
             page.editing.format((chain) => chain.deleteColumn()),
         },
@@ -390,35 +361,35 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Merge cells',
           icon: 'mdi-table-merge-cells',
-          disable: (page: Page) => page.readOnly || !page.editing.react.active,
+          disable: (page: Page) => page.readOnly || !page.editing.active,
           click: (page: Page) =>
             page.editing.format((chain) => chain.mergeCells()),
         },
         {
           tooltip: 'Split cell',
           icon: 'mdi-table-split-cell',
-          disable: (page: Page) => page.readOnly || !page.editing.react.active,
+          disable: (page: Page) => page.readOnly || !page.editing.active,
           click: (page: Page) =>
             page.editing.format((chain) => chain.splitCell()),
         },
         {
           tooltip: 'Insert row before',
           icon: 'mdi-table-row-plus-before',
-          disable: (page: Page) => page.readOnly || !page.editing.react.active,
+          disable: (page: Page) => page.readOnly || !page.editing.active,
           click: (page: Page) =>
             page.editing.format((chain) => chain.addRowBefore()),
         },
         {
           tooltip: 'Insert row after',
           icon: 'mdi-table-row-plus-after',
-          disable: (page: Page) => page.readOnly || !page.editing.react.active,
+          disable: (page: Page) => page.readOnly || !page.editing.active,
           click: (page: Page) =>
             page.editing.format((chain) => chain.addRowAfter()),
         },
         {
           tooltip: 'Remove row',
           icon: 'mdi-table-row-remove',
-          disable: (page: Page) => page.readOnly || !page.editing.react.active,
+          disable: (page: Page) => page.readOnly || !page.editing.active,
           click: (page: Page) =>
             page.editing.format((chain) => chain.deleteRow()),
         },
@@ -433,22 +404,19 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
         {
           tooltip: 'Align left',
           icon: 'mdi-align-horizontal-left',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) => page.aligning.alignLeft(),
         },
         {
           tooltip: 'Align center',
           icon: 'mdi-align-horizontal-center',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) => page.aligning.alignCenterHorizontal(),
         },
         {
           tooltip: 'Align right',
           icon: 'mdi-align-horizontal-right',
-          disable: (page: Page) =>
-            page.readOnly || !page.activeElem.react.exists,
+          disable: (page: Page) => page.readOnly || !page.activeElem.exists,
           click: (page: Page) => page.aligning.alignRight(),
         },
       ],

@@ -16,7 +16,7 @@ export interface IActiveRegionReact {
 export class PageActiveRegion {
   readonly page: PageDeps;
 
-  readonly react: UnwrapNestedRefs<IActiveRegionReact>;
+  private readonly react: UnwrapNestedRefs<IActiveRegionReact>;
 
   constructor(input: { page: PageDeps }) {
     this.page = input.page;
@@ -26,6 +26,13 @@ export class PageActiveRegion {
 
       value: computed(() => this.page.regions.fromId(this.react.id)),
     });
+  }
+
+  get id() {
+    return this.react.id;
+  }
+  set id(value: PageActiveRegion['react']['id']) {
+    this.react.id = value;
   }
 
   get value() {
