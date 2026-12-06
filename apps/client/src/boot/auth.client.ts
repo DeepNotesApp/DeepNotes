@@ -16,7 +16,12 @@ export default defineBoot(async ({ store }) => {
   authStore(store).loggedIn = isLoggedInHint();
 
   if (authStore(store).loggedIn && appStorages.current.length === 0) {
-    await sleep(500); // Required for cross-tab sessionStorage to work
+    // Required for cross-tab sessionStorage to work: another tab sends its
+    // copy. A busy tab can be slow, and finding no keys logs the user out of
+    // every tab, so wait for the copy instead of a fixed time
+    for (let i = 0; i < 60 && appStorages.current.length === 0; i++) {
+      await sleep(50);
+    }
   }
 
   authStore(store).userId = appStorages.current.getItem('userId') ?? '';
