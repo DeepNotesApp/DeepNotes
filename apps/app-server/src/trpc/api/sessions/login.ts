@@ -1,8 +1,6 @@
-import type { RateLimitStore } from '@deeplib/data';
 import { hashUserEmail } from '@deeplib/data';
 import type { DeviceModel } from '@deeplib/db';
 import { UserModel } from '@deeplib/db';
-import { bytesToBase64 } from '@stdlib/base64';
 import {
   createPrivateKeyring,
   createSymmetricKeyring,
@@ -31,6 +29,8 @@ import { generateSessionValues } from 'src/utils/sessions';
 import { z } from 'zod';
 
 import { sendRegistrationEmail } from '../users/account/register';
+import type { LoginAttempt } from './login-attempts';
+import { reserveLoginAttempt } from './login-attempts';
 
 const baseProcedure = publicProcedure.input(
   z.object({
@@ -63,27 +63,32 @@ const baseProcedure = publicProcedure.input(
 
 export const loginProcedure = once(() => baseProcedure.mutation(login));
 
-export async function login({
-  ctx,
-  input,
-}: InferProcedureOpts<typeof baseProcedure>) {
+export async function login(
+  opts: InferProcedureOpts<typeof baseProcedure>,
+): Promise<Awaited<ReturnType<typeof _login>>> {
+  // Counted first (and atomically), so that guesses sent at once all count
+
+  const attempt = await reserveLoginAttempt({
+    limits: opts.ctx.rateLimits,
+
+    ip: getClientIp(opts.ctx.req),
+    email: opts.input.email,
+  });
+
+  try {
+    return await _login(opts, attempt);
+  } finally {
+    // Whatever was not a wrong guess (a login, a missing two-factor code, an
+    // unverified address, an error of ours) is not held against the sender
+    await attempt.settle();
+  }
+}
+
+async function _login(
+  { ctx, input }: InferProcedureOpts<typeof baseProcedure>,
+  attempt: LoginAttempt,
+) {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
-    // Check for excessive failed login attempts
-
-    const failedLoginAttempts = await _checkFailedLoginAttempts({
-      limits: ctx.rateLimits,
-
-      ip: getClientIp(ctx.req),
-      email: input.email,
-    });
-
-    if (failedLoginAttempts.excessive) {
-      throw new TRPCError({
-        message: `Too many failed login attempts. Try again in ${failedLoginAttempts.loginBlockTTL} minutes.`,
-        code: 'TOO_MANY_REQUESTS',
-      });
-    }
-
     // Get user data
 
     const user = await UserModel.query()
@@ -114,12 +119,7 @@ export async function login({
       .first();
 
     if (user == null) {
-      await _incrementFailedLoginAttempts({
-        limits: ctx.rateLimits,
-
-        ip: getClientIp(ctx.req),
-        email: input.email,
-      });
+      attempt.keep();
 
       throw new TRPCError({
         message: 'Incorrect email or password.',
@@ -167,12 +167,7 @@ export async function login({
     }
 
     if (!isCorrect) {
-      await _incrementFailedLoginAttempts({
-        limits: ctx.rateLimits,
-
-        ip: getClientIp(ctx.req),
-        email: input.email,
-      });
+      attempt.keep();
 
       throw new TRPCError({
         message: 'Incorrect email or password.',
@@ -210,10 +205,7 @@ export async function login({
       await _checkTwoFactorAuth({
         device,
 
-        email: input.email,
-        ip: getClientIp(ctx.req),
-
-        limits: ctx.rateLimits,
+        attempt,
 
         user,
 
@@ -271,67 +263,20 @@ export async function login({
   });
 }
 
-// Keyed by the same hash the database uses, to keep addresses out of Redis
-function _emailAttemptsKey(email: string) {
-  return `email-failed-login-attempts:${bytesToBase64(hashUserEmail(email))}`;
-}
+async function _checkTwoFactorAuth(input: {
+  device: DeviceModel;
 
-async function _checkFailedLoginAttempts(input: {
-  limits: RateLimitStore;
+  authenticatorToken: string;
+  recoveryCode: string;
 
-  ip: string;
-  email: string;
+  rememberDevice: boolean;
+
+  user: UserModel;
+
+  attempt: LoginAttempt;
+
+  dtrx: DataTransaction;
 }) {
-  const [emailAttempts, ipAttempts] = await Promise.all([
-    input.email === 'demo'
-      ? Promise.resolve({ count: 0, ttlSeconds: 0 })
-      : input.limits.peek(_emailAttemptsKey(input.email)),
-    input.limits.peek(`ip-failed-login-attempts:${input.ip}`),
-  ]);
-
-  const numFailedEmailLoginAttempts = emailAttempts.count;
-  const numFailedIPLoginAttempts = ipAttempts.count;
-
-  const excessive =
-    Math.max(numFailedEmailLoginAttempts, numFailedIPLoginAttempts) >= 4;
-
-  const loginBlockTTL = Math.ceil(
-    Math.max(emailAttempts.ttlSeconds, ipAttempts.ttlSeconds) / 60,
-  );
-
-  return {
-    excessive,
-
-    loginBlockTTL,
-  };
-}
-
-async function _incrementFailedLoginAttempts(input: {
-  limits: RateLimitStore;
-
-  email: string;
-  ip: string;
-}) {
-  await Promise.all([
-    input.limits.hit(_emailAttemptsKey(input.email), 15 * 60, true),
-    input.limits.hit(`ip-failed-login-attempts:${input.ip}`, 15 * 60, true),
-  ]);
-}
-
-async function _checkTwoFactorAuth(
-  input: {
-    device: DeviceModel;
-
-    authenticatorToken: string;
-    recoveryCode: string;
-
-    rememberDevice: boolean;
-
-    user: UserModel;
-
-    dtrx: DataTransaction;
-  } & Parameters<typeof _incrementFailedLoginAttempts>[0],
-) {
   if (input.device.trusted) {
     return;
   }
@@ -355,12 +300,7 @@ async function _checkTwoFactorAuth(
 
       return;
     } else {
-      await _incrementFailedLoginAttempts({
-        limits: input.limits,
-
-        ip: input.ip,
-        email: input.email,
-      });
+      input.attempt.keep();
 
       throw new TRPCError({
         message: 'Invalid authenticator token.',
@@ -388,12 +328,7 @@ async function _checkTwoFactorAuth(
       }
     }
 
-    await _incrementFailedLoginAttempts({
-      limits: input.limits,
-
-      ip: input.ip,
-      email: input.email,
-    });
+    input.attempt.keep();
 
     throw new TRPCError({
       message: 'Invalid recovery code.',

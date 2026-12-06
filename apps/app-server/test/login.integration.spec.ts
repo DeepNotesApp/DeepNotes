@@ -356,6 +356,63 @@ describe.skipIf(!enabled)('login', () => {
       expect((await attempt(user).result).userId).toBe(user.userId);
     });
 
+    it('hold when they all arrive at once: only four guesses are ever checked', async () => {
+      fresh();
+      const user = await createUser();
+
+      const codes = await Promise.all(
+        Array.from({ length: 8 }, () =>
+          rejection(attempt(user, { loginHash: wrong() }).result),
+        ),
+      );
+
+      expect(codes.filter((r) => r?.code === 'UNAUTHORIZED')).toHaveLength(4);
+      expect(codes.filter((r) => r?.code === 'TOO_MANY_REQUESTS')).toHaveLength(
+        4,
+      );
+    }, 30_000);
+
+    it('are not made up by successful logins: signing in again and again is fine', async () => {
+      fresh();
+      const user = await createUser();
+
+      for (let i = 0; i < 7; i++) {
+        expect((await attempt(user).result).userId).toBe(user.userId);
+      }
+
+      // ... and the four guesses are all still there
+      for (let i = 0; i < 4; i++) {
+        expect(
+          (await rejection(attempt(user, { loginHash: wrong() }).result))?.code,
+        ).toBe('UNAUTHORIZED');
+      }
+    });
+
+    it('do not keep the block going: trying while blocked does not extend it', async () => {
+      fresh();
+      const user = await createUser();
+
+      for (let i = 0; i < 4; i++) {
+        await rejection(attempt(user, { loginHash: wrong() }).result);
+      }
+
+      const key = `ip-failed-login-attempts:${defaultIp}`;
+      const before = (await rateLimits.peek(key)).ttlSeconds;
+
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+
+      for (let i = 0; i < 3; i++) {
+        expect((await rejection(attempt(user).result))?.code).toBe(
+          'TOO_MANY_REQUESTS',
+        );
+      }
+
+      const after = await rateLimits.peek(key);
+
+      expect(after.ttlSeconds).toBeLessThan(before);
+      expect(after.count).toBe(4);
+    });
+
     it('follow the address: other accounts are blocked from the same place', async () => {
       fresh();
       const [a, b] = [await createUser(), await createUser()];
