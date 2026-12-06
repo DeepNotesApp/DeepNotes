@@ -19,7 +19,7 @@ import type { ElemEnv, ElemPage } from '../elems/elem';
 import { PageElem } from '../elems/elem';
 import type { PageRegion } from '../regions/region';
 import type { IPageRegion, IRegionReact } from '../regions/region';
-import { getIslandRegions, getIslandRoot } from '../regions/region';
+import { getIslandRegions, getIslandRoot, indexById } from '../regions/region';
 import type { INoteCollabComplete } from './note-collab';
 import { INoteCollabDefault } from './note-collab';
 import type {
@@ -211,7 +211,6 @@ export class PageNote extends PageElem implements IPageRegion {
     page: ElemPage;
     env: ElemEnv;
     id: string;
-    index: number;
     collab?: INoteCollabComplete;
   }) {
     super(args);
@@ -248,6 +247,9 @@ export class PageNote extends PageElem implements IPageRegion {
           this.react.arrows,
         ),
       ),
+
+      noteIndexes: computed(() => indexById(this.react.notes)),
+      arrowIndexes: computed(() => indexById(this.react.arrows)),
 
       islandRoot: computed(() => getIslandRoot(this)),
       islandRegions: computed(() => getIslandRegions(this)),

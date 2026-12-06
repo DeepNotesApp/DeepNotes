@@ -6,7 +6,7 @@ import { computed, reactive } from 'vue';
 import type { PageElem } from '../elems/elem';
 import type { Page } from '../page';
 import type { IPageRegion, IRegionReact, PageRegion } from './region';
-import { getIslandRegions, getIslandRoot } from './region';
+import { getIslandRegions, getIslandRoot, indexById } from './region';
 
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<Page, 'arrows' | 'collab' | 'id' | 'notes' | 'rects'>;
@@ -58,6 +58,9 @@ export class PageRoot implements IPageRegion {
       elems: computed(() =>
         (this.react.notes as PageElem[]).concat(this.react.arrows),
       ),
+
+      noteIndexes: computed(() => indexById(this.react.notes)),
+      arrowIndexes: computed(() => indexById(this.react.arrows)),
 
       islandRoot: computed(() => getIslandRoot(this as PageRegion)),
       islandRegions: computed(() => getIslandRegions(this as PageRegion)),

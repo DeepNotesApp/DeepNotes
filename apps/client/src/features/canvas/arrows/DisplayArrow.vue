@@ -37,7 +37,7 @@ import type { PageArrow } from 'src/features/canvas/arrows/arrow';
 import { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import { createDoubleClickChecker } from 'src/shared/utils/misc';
-import { inject, provide, watchEffect } from 'vue';
+import { inject, provide } from 'vue';
 
 import CurveArrow from './Bodies/CurveArrow.vue';
 import LineArrow from './Bodies/LineArrow.vue';
@@ -45,17 +45,11 @@ import OpenHead from './Heads/OpenHead.vue';
 
 const props = defineProps<{
   arrow: PageArrow;
-  index?: number;
 }>();
 
 const page = inject<Page>('page')!;
 
 provide('arrow', props.arrow);
-
-watchEffect(() => {
-  // eslint-disable-next-line vue/no-mutating-props
-  props.arrow.react.index = props.index ?? 0;
-});
 
 function onLeftPointerDown(event: PointerEvent) {
   page.editing.stop();

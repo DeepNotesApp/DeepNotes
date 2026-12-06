@@ -60,7 +60,6 @@ export class PageArrowCreation {
 
     this.fakeArrow = input.createArrow({
       id: '',
-      index: -1,
       collab: reactive(IArrowCollab().parse({})),
     });
   }

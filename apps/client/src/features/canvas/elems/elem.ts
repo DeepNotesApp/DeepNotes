@@ -32,7 +32,7 @@ export interface IElemReact {
   selected: ComputedRef<boolean>;
   editing: ComputedRef<boolean>;
 
-  index: number;
+  index: ComputedRef<number>;
 }
 
 /** What a note or an arrow needs from the page: its coupling, in one line. */
@@ -87,7 +87,6 @@ export abstract class PageElem {
     page: ElemPage;
     env: ElemEnv;
     id: string;
-    index: number;
     collab?: IElemCollab;
   }) {
     this.page = input.page;
@@ -118,7 +117,13 @@ export abstract class PageElem {
         return this.react.region.react.visible;
       }),
 
-      index: input.index,
+      // Where it is in its region's list: read from the region, never kept
+      index: computed(
+        () =>
+          this.react.region?.react[
+            this.type === 'note' ? 'noteIndexes' : 'arrowIndexes'
+          ][this.id] ?? 0,
+      ),
 
       active: computed(() => this.page.elemState.isActive(this.id)),
       selected: computed(() => this.page.elemState.isSelected(this)),

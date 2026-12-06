@@ -49,7 +49,7 @@ export default {
 <script setup lang="ts">
 /* eslint-disable vue/no-mutating-props */
 import type { PageNote } from 'src/features/canvas/notes/note';
-import { provide, watchEffect } from 'vue';
+import { provide } from 'vue';
 
 import ArrowLinkZones from './ArrowLinkZones/ArrowLinkZones.vue';
 import NoteAnchor from './NoteAnchor.vue';
@@ -69,12 +69,7 @@ const NoteContainerSection_ = NoteContainerSection as any;
 
 const props = defineProps<{
   note: PageNote;
-  index?: number;
 }>();
 
 provide('note', props.note);
-
-watchEffect(() => {
-  props.note.react.index = props.index ?? 0;
-});
 </script>

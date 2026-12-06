@@ -130,7 +130,6 @@ export class PageArrow extends PageElem {
     page: ElemPage;
     env: ElemEnv;
     id: string;
-    index: number;
     collab?: IArrowCollabOutput;
   }) {
     super(args);

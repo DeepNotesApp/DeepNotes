@@ -10,6 +10,7 @@
 import { Vec2 } from '@stdlib/misc';
 
 import type { PageNote } from '../../src/features/canvas/notes/note';
+import { encodeClipboard } from '../../src/features/canvas/elems/clipboard-codec';
 import { createRealPage } from './real-page';
 
 export type Real = ReturnType<typeof createRealPage>;
@@ -272,6 +273,79 @@ export const scenarios: Record<string, () => Promise<Step[]>> = {
     rec.record('clear');
     r.page.selection.activate(null);
     rec.record('activate null');
+    return rec.steps;
+  },
+
+  async 'clicking: plain, Ctrl and Shift'() {
+    const r = createRealPage();
+    const rec = recorder(r);
+    const [holder, a, b, c, d] = place(r, [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 20, y: 0 },
+      { x: 30, y: 0 },
+      { x: 40, y: 0 },
+    ]);
+    holderOf(holder, false);
+    r.page.selection.set(a, b, c, d);
+    r.page.selection.moveToRegion(holder);
+    r.page.selection.clear();
+
+    const [n0, n1, n2, n3] = holder.react.notes;
+    const click = (elem: any, init: object = {}) =>
+      r.page.clickSelection.perform(elem, { ...init } as PointerEvent);
+
+    click(n0);
+    rec.record('click n0');
+    click(n2, { ctrlKey: true });
+    rec.record('ctrl-click n2');
+    click(n2, { ctrlKey: true });
+    rec.record('ctrl-click n2 again');
+    click(n1);
+    rec.record('click n1 clears the rest');
+    click(n3, { shiftKey: true });
+    rec.record('shift-click n3 selects n1..n3');
+    click(n1, { shiftKey: true });
+    rec.record('shift-click the active one');
+    click(holder);
+    rec.record('click the holder (another region)');
+    return rec.steps;
+  },
+
+  async pasting() {
+    const r = createRealPage();
+    const rec = recorder(r);
+    const errors: string[] = [];
+    (r.app.env as any).notifyError = (message: string) => errors.push(message);
+
+    const { source, target } = r.addConnectedNotes();
+    r.page.selection.set(source, target);
+    const text = encodeClipboard(
+      r.page.serialization.serialize(r.page.selection),
+    );
+    r.page.selection.clear();
+
+    await attempt(rec, 'paste a copied pair', () =>
+      r.page.clipboard.paste(text),
+    );
+    await attempt(rec, 'paste on top of the selection', () =>
+      r.page.clipboard.paste(text),
+    );
+    await attempt(rec, 'paste garbage', () =>
+      r.page.clipboard.paste('this is not a clipboard'),
+    );
+    rec.steps.push({ step: 'errors shown', state: errors });
+    r.page.undoRedo.undo();
+    rec.record('undo the last paste');
+
+    const ro = createRealPage({ role: 'reader' });
+    await attempt(rec, 'paste on a read-only page', () =>
+      ro.page.clipboard.paste(text),
+    );
+    rec.steps.push({
+      step: 'read-only notes',
+      state: Object.keys(ro.page.collab.store.notes).length,
+    });
     return rec.steps;
   },
 

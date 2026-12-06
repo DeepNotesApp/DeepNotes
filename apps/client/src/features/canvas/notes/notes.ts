@@ -69,7 +69,7 @@ export class PageNotes {
     return notesArray;
   }
 
-  createAndObserveChildren(noteId: string, index: number): void {
+  createAndObserveChildren(noteId: string): void {
     let note = this.fromId(noteId);
 
     if (note == null) {
@@ -77,7 +77,7 @@ export class PageNotes {
         return;
       }
 
-      note = this._createNote({ id: noteId, index });
+      note = this._createNote({ id: noteId });
 
       this.react.map[note.id] = note;
 
@@ -85,26 +85,18 @@ export class PageNotes {
       this.page.arrows.createAndObserveIds(note.react.collab.arrowIds);
     } else {
       this._onReinserted(note);
-
-      note.react.index = index;
     }
   }
   createAndObserveIds(noteIds: string[]) {
-    for (let index = 0; index < noteIds.length; index++) {
-      this.createAndObserveChildren(noteIds[index], index);
+    for (const noteId of noteIds) {
+      this.createAndObserveChildren(noteId);
     }
 
     (getYjsValue(noteIds) as Y.Array<string>).observe((event) => {
-      let index = 0;
-
       for (const delta of event.changes.delta) {
-        if (delta.retain != null) {
-          index += delta.retain;
-        }
-
         if (delta.insert != null) {
           for (const noteId of delta.insert) {
-            this.createAndObserveChildren(noteId, index);
+            this.createAndObserveChildren(noteId);
           }
         }
       }
