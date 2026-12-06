@@ -11,6 +11,7 @@
 </template>
 
 <script setup lang="ts">
+import Gap from 'src/shared/components/Gap.vue';
 import { useMeta } from 'src/shared/utils/use-meta';
 const title = 'What happens when my subscription expires?';
 

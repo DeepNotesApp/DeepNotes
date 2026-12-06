@@ -16,6 +16,8 @@ interface Props extends /* @vue-ignore */ QCheckboxProps {
 }
 
 defineProps<Props>();
+
+defineEmits<{ 'update:model-value': [value: boolean] }>();
 </script>
 
 <style scoped>

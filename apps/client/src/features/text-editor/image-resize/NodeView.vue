@@ -21,17 +21,12 @@
   </NodeViewWrapper>
 </template>
 
-<script lang="ts">
-export const imageResizing = {
-  active: false,
-};
-</script>
-
 <script setup lang="ts">
 import { listenPointerEvents } from '@stdlib/misc';
 import { nodeViewProps } from '@tiptap/vue-3';
 import { NodeViewWrapper } from '@tiptap/vue-3';
 import { usePages } from 'src/features/pages/use-pages';
+import { imageResizing } from 'src/features/text-editor/resizing';
 import { ref } from 'vue';
 
 const pages = usePages();

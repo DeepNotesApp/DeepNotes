@@ -78,6 +78,8 @@
 </template>
 
 <script setup lang="ts">
+import Gap from 'src/shared/components/Gap.vue';
+import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
 import { useMeta } from 'src/shared/utils/use-meta';
 useMeta(() => ({
   title: 'Help - DeepNotes',

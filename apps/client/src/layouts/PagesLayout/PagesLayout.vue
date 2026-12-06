@@ -40,6 +40,7 @@ import { useTouchscreenPointerCaptureRelease } from 'src/features/pages/composab
 import { useWindowResizeListener } from 'src/features/pages/composables/use-window-resize-listener';
 import LeftSidebar from 'src/features/pages/sidebar/LeftSidebar.vue';
 import TopBar from 'src/features/toolbar/TopBar.vue';
+import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
 import { onBeforeUnmount, onMounted, watch } from 'vue';
 
 import TableContextMenu from './TableContextMenu.vue';

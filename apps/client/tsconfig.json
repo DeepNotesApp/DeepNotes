@@ -23,29 +23,27 @@
     "baseUrl": ".",
 
     "paths": {
-      "src/*": ["src/*"],
+      // The client reads the server's types straight from its source, and
+      // that source imports its own files as `src/...` too: the client's
+      // `src` comes first, the server's is the fallback
+      "src/*": ["src/*", "../app-server/src/*"],
+
+      "#q-app/wrappers": [
+        "node_modules/@quasar/app-vite/types/app-wrappers.d.ts"
+      ],
 
       "@deepnotes/app-server": ["../app-server/src"],
+      "@deepnotes/app-server/*": ["../app-server/*"],
       "@deeplib/*": ["../../packages/@deeplib/*/src"],
       "@stdlib/*": ["../../packages/@stdlib/*/src"]
     },
 
-    "allowSyntheticDefaultImports": true
+    "allowSyntheticDefaultImports": true,
+
+    "skipLibCheck": true
   },
 
-  "references": [
-    { "path": "../app-server/tsconfig.json" },
-    { "path": "../../packages/@deeplib/data/tsconfig.json" },
-    { "path": "../../packages/@deeplib/misc/tsconfig.json" },
-    { "path": "../../packages/@stdlib/base64/tsconfig.json" },
-    { "path": "../../packages/@stdlib/color/tsconfig.json" },
-    { "path": "../../packages/@stdlib/crypto/tsconfig.json" },
-    { "path": "../../packages/@stdlib/data/tsconfig.json" },
-    { "path": "../../packages/@stdlib/misc/tsconfig.json" },
-    { "path": "../../packages/@stdlib/vue/tsconfig.json" }
-  ],
-
-  "include": ["*.ts", "*.js", "src*/**/*.ts", "src/**/*.vue"],
+  "include": ["*.ts", "*.js", "src/**/*.ts", "src/**/*.d.ts", "src/**/*.vue"],
 
   "exclude": ["dist", ".quasar", "node_modules"],
 

@@ -34,6 +34,7 @@
 import { listenPointerEvents } from '@stdlib/misc';
 import { useQuasar } from 'quasar';
 import { appRuntime } from 'src/core/app-runtime-state';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
 
 const $q = useQuasar();
 

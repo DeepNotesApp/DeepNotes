@@ -53,6 +53,10 @@
 
 <script setup lang="ts">
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
+import Gap from 'src/shared/components/Gap.vue';
+import PasswordField from 'src/shared/components/PasswordField.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';
 import type { Ref } from 'vue';

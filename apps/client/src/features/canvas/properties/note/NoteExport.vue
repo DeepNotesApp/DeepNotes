@@ -81,6 +81,7 @@ import { saveAs } from 'file-saver';
 import { $quasar } from 'src/core/helpers';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { handleError } from 'src/shared/utils/misc';
 import TurndownService from 'turndown';
 import type { Ref } from 'vue';

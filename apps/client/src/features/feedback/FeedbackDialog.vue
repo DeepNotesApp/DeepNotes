@@ -111,6 +111,8 @@ import { $quasar } from 'src/core/helpers';
 import { uiStore } from 'src/core/stores';
 import { sendFeedback } from 'src/features/feedback/api/send';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import TurnstileWidget from 'src/shared/components/TurnstileWidget.vue';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';

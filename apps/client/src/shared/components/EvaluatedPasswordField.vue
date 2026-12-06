@@ -60,6 +60,7 @@
 </template>
 
 <script setup lang="ts">
+import PasswordField from 'src/shared/components/PasswordField.vue';
 import { useResizeObserver } from 'src/shared/utils/misc';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';
 import type { ComponentPublicInstance } from 'vue';
@@ -106,7 +107,7 @@ watch(
 
     passwordStrength.value = zxcvbnResult.score;
     passwordFeedback.value = zxcvbnResult.feedback.suggestions;
-    passwordWarning.value = zxcvbnResult.feedback.warning;
+    passwordWarning.value = zxcvbnResult.feedback.warning ?? '';
   },
   { immediate: true },
 );

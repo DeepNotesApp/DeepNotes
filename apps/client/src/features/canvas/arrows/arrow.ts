@@ -292,7 +292,7 @@ export const PageArrow = once(
 
           color: {
             base: computed(() =>
-              colorNameToColorHex('arrows', this.react.collab.color as any),
+              colorNameToColorHex('arrows', this.react.collab.color),
             ),
             light: computed(() =>
               lightenByRatio(new Color(this.react.color.base), 0.3).hex(),

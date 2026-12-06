@@ -87,6 +87,9 @@ import { maxUrlLength } from '@stdlib/misc';
 import { $quasar } from 'src/core/helpers';
 import { usePages } from 'src/features/pages/use-pages';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
+import TextField from 'src/shared/components/TextField.vue';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
 

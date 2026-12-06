@@ -20,6 +20,7 @@
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
 import { appRuntime } from 'src/core/app-runtime-state';
+import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { onMounted, ref } from 'vue';
 

@@ -29,6 +29,7 @@
 </template>
 
 <script setup lang="ts">
+import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
 const TABS = [
   { name: 'account/general', label: 'General', icon: 'mdi-cog' },
   { name: 'account/billing', label: 'Billing', icon: 'mdi-cash-multiple' },

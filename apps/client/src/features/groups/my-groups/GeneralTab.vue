@@ -71,4 +71,6 @@ import { bytesToBase64 } from '@stdlib/base64';
 import { selfUserName } from 'src/core/self-user-name';
 import { authStore } from 'src/core/stores';
 import { userSession } from 'src/core/user-session';
+import Gap from 'src/shared/components/Gap.vue';
+import TextField from 'src/shared/components/TextField.vue';
 </script>

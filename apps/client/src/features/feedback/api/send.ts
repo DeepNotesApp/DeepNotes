@@ -4,6 +4,7 @@ export async function sendFeedback(input: {
   replyEmail?: string;
   pagePath?: string;
   anonymous?: boolean;
+  turnstileToken?: string;
 }) {
   await trpcClient.feedback.send.mutate(input);
 }

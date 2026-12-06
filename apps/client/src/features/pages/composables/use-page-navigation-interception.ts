@@ -1,8 +1,10 @@
 import { useEventListener } from '@vueuse/core';
 import { mainLogger } from 'src/boot/logger.client';
 import type { Pages } from 'src/features/pages/pages';
-import { imageResizing } from 'src/features/text-editor/image-resize/NodeView.vue';
-import { youtubeResizing } from 'src/features/text-editor/youtube-video/NodeView.vue';
+import {
+  imageResizing,
+  youtubeResizing,
+} from 'src/features/text-editor/resizing';
 import { handleError, isCtrlDown } from 'src/shared/utils/misc';
 
 export function usePageNavigationInterception(pages: Pages) {

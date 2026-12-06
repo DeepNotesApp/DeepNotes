@@ -10,7 +10,6 @@ import tailwindcss from '@tailwindcss/vite';
 import dotenv from 'dotenv';
 import dotenvExpand from 'dotenv-expand';
 import path from 'path';
-import VueComponents from 'unplugin-vue-components/vite';
 import { fileURLToPath } from 'url';
 
 import { defineConfig } from '#q-app/wrappers';
@@ -181,12 +180,6 @@ export default defineConfig((ctx) => {
             include: path.resolve(__dirname, './src/i18n/**'),
           },
         ],
-
-        VueComponents({
-          // Only these are registered without an import
-          dirs: ['src/shared/components'],
-          dts: true,
-        }),
       ],
     },
 

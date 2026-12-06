@@ -138,6 +138,8 @@
 
 <script setup lang="ts">
 import { authStore } from 'src/core/stores';
+import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
+import ThemedImage from 'src/shared/components/ThemedImage.vue';
 import Badge from 'src/shared/ui/badge/Badge.vue';
 import Button from 'src/shared/ui/button/Button.vue';
 import Card from 'src/shared/ui/card/Card.vue';

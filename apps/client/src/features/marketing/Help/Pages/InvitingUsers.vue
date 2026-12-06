@@ -58,6 +58,9 @@
 </template>
 
 <script setup lang="ts">
+import ExpandableImage from 'src/shared/components/ExpandableImage.vue';
+import Gap from 'src/shared/components/Gap.vue';
+import InlineGap from 'src/shared/components/InlineGap.vue';
 import { useMeta } from 'src/shared/utils/use-meta';
 const title = 'How to invite users to a group?';
 

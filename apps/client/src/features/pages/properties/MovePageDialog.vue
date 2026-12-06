@@ -122,7 +122,12 @@ import { selfUserName } from 'src/core/self-user-name';
 import { authStore, uiStore } from 'src/core/stores';
 import type { movePage } from 'src/features/pages/api/move';
 import { usePages } from 'src/features/pages/use-pages';
+import Checkbox from 'src/shared/components/Checkbox.vue';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
+import Gap from 'src/shared/components/Gap.vue';
+import TextField from 'src/shared/components/TextField.vue';
 import type { ComponentPublicInstance, Ref } from 'vue';
 import { computed, onMounted, ref } from 'vue';
 

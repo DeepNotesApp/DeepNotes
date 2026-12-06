@@ -377,7 +377,7 @@
 
       <ColorPicker
         type="notes"
-        :model-value="note.react.collab.color.value"
+        :model-value="toColorName(note.react.collab.color.value)"
         :disable="page.react.readOnly"
         @select="
           changeProp($event, (selectedNote, value) => {
@@ -536,12 +536,19 @@
 import { setClipboardText } from '@stdlib/misc';
 import { useIntervalFn } from '@vueuse/core';
 import { appRuntime } from 'src/core/app-runtime-state';
+import { toColorName } from 'src/features/canvas/colors';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import { createPageBacklink } from 'src/features/pages/api/backlinks/create';
 import { usePages } from 'src/features/pages/use-pages';
+import Checkbox from 'src/shared/components/Checkbox.vue';
 import ColorPicker from 'src/shared/components/ColorPicker.vue';
+import Combobox from 'src/shared/components/Combobox.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
+import LinkURL from 'src/shared/components/LinkURL.vue';
 import SplitButton from 'src/shared/components/SplitButton.vue';
+import TextField from 'src/shared/components/TextField.vue';
 import TutorialTooltip from 'src/shared/components/TutorialTooltip.vue';
 import type { Ref } from 'vue';
 import { computed, inject, ref } from 'vue';

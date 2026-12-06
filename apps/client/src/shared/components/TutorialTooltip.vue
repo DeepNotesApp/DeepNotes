@@ -67,6 +67,8 @@
 <script setup lang="ts">
 import { QMenu } from 'quasar';
 import { usePages } from 'src/features/pages/use-pages';
+import Gap from 'src/shared/components/Gap.vue';
+import Indicator from 'src/shared/components/Indicator.vue';
 import type { CSSPosition } from 'src/shared/utils/position';
 import { flipPos, posToBasis } from 'src/shared/utils/position';
 import { computed, ref } from 'vue';

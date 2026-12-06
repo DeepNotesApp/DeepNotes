@@ -23,19 +23,14 @@
   </NodeViewWrapper>
 </template>
 
-<script lang="ts">
-export const youtubeResizing = reactive({
-  active: false,
-});
-</script>
-
 <script setup lang="ts">
 import { listenPointerEvents, Vec2 } from '@stdlib/misc';
 import { nodeViewProps } from '@tiptap/vue-3';
 import { NodeViewWrapper } from '@tiptap/vue-3';
 import { useEventListener } from '@vueuse/core';
 import { usePages } from 'src/features/pages/use-pages';
-import { reactive, ref } from 'vue';
+import { youtubeResizing } from 'src/features/text-editor/resizing';
+import { ref } from 'vue';
 
 import { getEmbedUrlFromYoutubeUrl } from './utils';
 

@@ -44,9 +44,14 @@
 <script setup lang="ts">
 import type { QItemProps, QListProps } from 'quasar';
 import { appRuntime } from 'src/core/app-runtime-state';
+import Checkbox from 'src/shared/components/Checkbox.vue';
+import PassthroughComponent from 'src/shared/components/PassthroughComponent.vue';
 import type { Component } from 'vue';
 
-const emit = defineEmits(['select', 'unselect']);
+const emit = defineEmits<{
+  select: [itemId: string];
+  unselect: [itemId: string];
+}>();
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface Props extends /* @vue-ignore */ QListProps {

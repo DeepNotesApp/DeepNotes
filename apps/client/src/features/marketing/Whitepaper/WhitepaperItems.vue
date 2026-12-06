@@ -119,6 +119,7 @@
 </template>
 
 <script setup lang="ts">
+import Gap from 'src/shared/components/Gap.vue';
 function scrollToAnchor(anchor: string) {
   const targetTop =
     window.scrollY +

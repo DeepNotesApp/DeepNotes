@@ -59,6 +59,9 @@ import { computeGroupPasswordValues } from 'src/core/crypto';
 import { $quasar } from 'src/core/helpers';
 import { pagesStore } from 'src/core/stores';
 import type { Page } from 'src/features/canvas/page';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
+import PasswordField from 'src/shared/components/PasswordField.vue';
 import { GROUP_CONTENT_KEYRING } from 'src/stores/pages';
 import { inject, ref } from 'vue';
 

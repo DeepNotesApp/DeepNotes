@@ -56,6 +56,7 @@
 import { listenPointerEvents } from '@stdlib/misc';
 import { uiStore } from 'src/core/stores';
 import PagesSettingsDialog from 'src/features/groups/my-groups/PagesSettingsDialog.vue';
+import BrandLogo from 'src/shared/components/BrandLogo.vue';
 import { multiModePath } from 'src/shared/utils/misc';
 
 import FavoritePages from './FavoritePages.vue';

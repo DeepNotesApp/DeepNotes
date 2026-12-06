@@ -60,6 +60,8 @@ const replacement = ref('');
 
 <script setup lang="ts">
 import { usePages } from 'src/features/pages/use-pages';
+import TextField from 'src/shared/components/TextField.vue';
+import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
 import { computed, ref, watch } from 'vue';
 
 const pages = usePages();

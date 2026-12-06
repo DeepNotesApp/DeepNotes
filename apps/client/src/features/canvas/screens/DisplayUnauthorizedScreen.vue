@@ -68,6 +68,8 @@ import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore, uiStore } from 'src/core/stores';
 import type { Page } from 'src/features/canvas/page';
 import { cancelJoinRequest } from 'src/features/groups/api/join-requests/cancel';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { multiModePath } from 'src/shared/utils/misc';
 import { computed, inject } from 'vue';

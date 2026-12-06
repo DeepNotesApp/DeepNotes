@@ -72,7 +72,7 @@
   <details
     style="text-align: center; cursor: default; user-select: none"
     :open="additionalOptionsOpen"
-    @toggle="additionalOptionsOpen = $event.target.open"
+    @toggle="additionalOptionsOpen = ($event.target as HTMLDetailsElement).open"
   >
     <summary style="display: list-item">Additional options</summary>
 
@@ -108,6 +108,11 @@ import { maxEmailLength, w3cEmailRegex } from '@stdlib/misc';
 import { appStorages } from 'src/core/app-storages';
 import { enterDemo } from 'src/features/auth/demo';
 import { logInWithPassword } from 'src/features/auth/password-login';
+import Checkbox from 'src/shared/components/Checkbox.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
+import PasswordField from 'src/shared/components/PasswordField.vue';
+import TextField from 'src/shared/components/TextField.vue';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { inject, onMounted, ref, watch } from 'vue';

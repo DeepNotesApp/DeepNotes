@@ -124,6 +124,9 @@ import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore, pagesStore } from 'src/core/stores';
 import { rotateGroupKeys } from 'src/features/groups/api/key-rotation';
 import { removeGroupUser } from 'src/features/groups/api/remove-user';
+import Checklist from 'src/shared/components/Checklist.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { computed, inject, ref } from 'vue';
 

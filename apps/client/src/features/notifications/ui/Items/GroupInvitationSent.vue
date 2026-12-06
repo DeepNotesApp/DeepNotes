@@ -60,6 +60,7 @@ import { rejectJoinInvitation } from 'src/features/groups/api/join-invitations/r
 import GroupSettingsDialog from 'src/features/groups/settings/GroupSettingsDialog.vue';
 import { getGroupInvitationSentNotificationInfo } from 'src/features/notifications/group-invitation-sent';
 import { usePages } from 'src/features/pages/use-pages';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, inject } from 'vue';

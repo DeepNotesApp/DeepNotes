@@ -39,6 +39,9 @@ import { trpcClient } from 'src/core/trpc';
 import { changeEmail } from 'src/features/account/api/change-email';
 import { deriveDeviceUserValues } from 'src/features/auth/derive-user-values';
 import { logout } from 'src/features/auth/logout';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
+import TextField from 'src/shared/components/TextField.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { ref } from 'vue';
 
@@ -70,7 +73,7 @@ async function _changeEmail() {
         type: 'password',
         model: '',
         filled: true,
-        attrs: { autocomplete: 'current-password' },
+        autocomplete: 'current-password',
       },
       style: {
         maxWidth: '350px',

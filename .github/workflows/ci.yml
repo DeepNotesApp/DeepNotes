@@ -84,6 +84,8 @@ jobs:
       - run: pnpm audit --prod --audit-level=high
         continue-on-error: true
       - run: pnpm run lint
+      # Type check of every app, the client's Vue files included (vue-tsc)
+      - run: pnpm -r --parallel run typecheck
       # The client's own lint skips the rules that need type information (it is
       # the slow part); this one adds them (floating promises...)
       - run: pnpm --filter @deepnotes/client run lint:types

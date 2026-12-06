@@ -178,6 +178,7 @@
 <script setup lang="ts">
 import type { ChainedCommands } from '@tiptap/vue-3';
 import { usePages } from 'src/features/pages/use-pages';
+import QMenuHover from 'src/shared/components/QMenuHover.vue';
 import { computed } from 'vue';
 
 const pages = usePages();

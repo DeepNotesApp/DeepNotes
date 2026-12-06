@@ -8,6 +8,7 @@
 
 <script setup lang="ts">
 import { rotateGroupKeys } from 'src/features/groups/api/key-rotation';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { inject } from 'vue';
 

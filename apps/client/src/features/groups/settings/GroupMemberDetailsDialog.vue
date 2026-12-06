@@ -66,6 +66,10 @@ import { createKeyring } from '@stdlib/crypto';
 import { groupMemberNames } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
+import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
+import TextField from 'src/shared/components/TextField.vue';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
 

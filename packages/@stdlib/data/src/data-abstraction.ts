@@ -611,7 +611,10 @@ export class DataAbstraction<
                   model,
                   suffix,
                   dataAbstraction: this,
-                })) ?? model?.[field?.columns?.[0] as any];
+                })) ??
+                (model as Record<string, unknown> | undefined)?.[
+                  field?.columns?.[0] as string
+                ];
             } catch (error) {
               // The value stays undefined
               classLogger.warn(`Failed to read field ${name}: %o`, error);
@@ -718,7 +721,10 @@ export class DataAbstraction<
                 model,
                 suffix,
                 dataAbstraction: this,
-              })) ?? model[fieldInfos.columns?.[0] as any];
+              })) ??
+              (model as Record<string, unknown>)[
+                fieldInfos.columns?.[0] as string
+              ];
           }
         },
       ),
@@ -981,7 +987,7 @@ export class DataAbstraction<
 
     const dtrx = new DataTransaction();
 
-    let result;
+    let result: T | undefined;
     let success = false;
 
     if (params?.db === false) {
@@ -1006,7 +1012,7 @@ export class DataAbstraction<
       await dtrx.commit();
     }
 
-    return result;
+    return result as T;
   }
 
   // Data updates

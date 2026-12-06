@@ -13,9 +13,9 @@ export enum DataLayer {
 
 export interface Wrappable {
   get layers(): DataLayer[];
-  get topLayer();
-  hasLayer(layer: DataLayer);
-  countLayerType(layer: DataLayer);
+  get topLayer(): DataLayer;
+  hasLayer(layer: DataLayer): boolean;
+  countLayerType(layer: DataLayer): number;
 
   wrapSymmetric(
     symmetricKey: SymmetricKey,
@@ -25,7 +25,7 @@ export interface Wrappable {
       associatedData?: object;
       padding?: boolean;
     },
-  );
+  ): Wrappable;
   unwrapSymmetric(
     symmetricKey: SymmetricKey,
     params?: {
@@ -33,14 +33,17 @@ export interface Wrappable {
       associatedData?: object;
       padding?: boolean;
     },
-  );
+  ): Wrappable;
 
   wrapAsymmetric(
     keyPair: KeyPair,
     recipientsPublicKey: PublicKey,
     params?: { padding?: boolean },
-  );
-  unwrapAsymmetric(privateKey: PrivateKey, params?: { padding?: boolean });
+  ): Wrappable;
+  unwrapAsymmetric(
+    privateKey: PrivateKey,
+    params?: { padding?: boolean },
+  ): Wrappable;
 }
 
 export class WrappedData implements Wrappable {

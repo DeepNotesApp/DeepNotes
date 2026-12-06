@@ -72,6 +72,7 @@ import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { changeUserRole } from 'src/features/groups/api/change-user-role';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
@@ -108,7 +109,9 @@ const role = ref<GroupRoleID | null>(null);
 
 async function changeRole() {
   try {
-    if (role.value == null) {
+    const newRole = role.value;
+
+    if (newRole == null) {
       throw new Error('Please select a role.');
     }
 
@@ -118,7 +121,7 @@ async function changeRole() {
         await changeUserRole({
           groupId: props.groupId,
           patientId: userId,
-          role: role.value,
+          role: newRole,
         });
       },
       {

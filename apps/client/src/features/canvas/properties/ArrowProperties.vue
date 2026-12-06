@@ -160,7 +160,7 @@
     <PanelSection title="Color">
       <ColorPicker
         type="arrows"
-        :model-value="arrow.react.collab.color"
+        :model-value="toColorName(arrow.react.collab.color)"
         :disable="page.react.readOnly"
         @select="
           changeProp($event, (arrow, value) => {
@@ -241,11 +241,14 @@ import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { userSession } from 'src/core/user-session';
 import type { PageArrow } from 'src/features/canvas/arrows/arrow';
+import { toColorName } from 'src/features/canvas/colors';
 import type { Page } from 'src/features/canvas/page';
 import type { ISerialArrowInput } from 'src/features/canvas/serialization';
 import { ISerialArrow } from 'src/features/canvas/serialization';
 import { usePages } from 'src/features/pages/use-pages';
 import ColorPicker from 'src/shared/components/ColorPicker.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, inject } from 'vue';

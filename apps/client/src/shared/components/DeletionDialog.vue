@@ -49,6 +49,9 @@
 <script setup lang="ts">
 import type { QDialogProps } from 'quasar';
 import { useDialogPluginComponent } from 'quasar';
+import Checkbox from 'src/shared/components/Checkbox.vue';
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Gap from 'src/shared/components/Gap.vue';
 import { ref } from 'vue';
 
 defineEmits([...useDialogPluginComponent.emits]);
