@@ -5,9 +5,9 @@ export class PageUpdateModel extends Model {
 
   static override idColumn = ['page_id', 'index'];
 
-  page_id!: string;
+  declare page_id: string;
 
-  index!: number;
+  declare index: number;
 
-  encrypted_data!: Uint8Array;
+  declare encrypted_data: Uint8Array;
 }

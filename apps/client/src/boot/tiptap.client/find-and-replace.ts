@@ -23,8 +23,9 @@
 import type { Range } from '@tiptap/core';
 import { Extension } from '@tiptap/core';
 import type { Node as ProsemirrorNode } from 'prosemirror-model';
-import { Plugin, PluginKey } from 'prosemirror-state';
+import { Plugin } from 'prosemirror-state';
 import { Decoration, DecorationSet } from 'prosemirror-view';
+import { findAndReplacePluginKey } from 'src/features/text-editor/find-results';
 
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {
@@ -129,8 +130,6 @@ function processFinds(
   };
 }
 
-export const findAndReplacePluginKey = new PluginKey('findAndReplace');
-
 interface FindAndReplaceOptions {
   findResultClass: string;
   caseSensitive: boolean;
@@ -161,7 +160,12 @@ export const FindAndReplaceExtension = Extension.create<
       setFindTerm:
         (findTerm: string) =>
         ({ editor }) => {
-          (editor.state as any).findAndReplace$.findTerm = findTerm;
+          // The plugin recomputes on the transaction this command dispatches
+          const pluginState = findAndReplacePluginKey.getState(editor.state);
+
+          if (pluginState != null) {
+            pluginState.findTerm = findTerm;
+          }
 
           return false;
         },

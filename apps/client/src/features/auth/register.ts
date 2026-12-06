@@ -7,9 +7,9 @@ import { nanoid } from 'nanoid';
 import type { deriveUserValues } from 'src/core/crypto';
 import { generateGroupValues, generateRandomUserKeys } from 'src/core/crypto';
 import { sealNewPage } from 'src/core/page-crypto';
-import type {
-  ISerialArrowInput,
-  ISerialObjectInput,
+import {
+  INITIAL_DEFAULT_ARROW,
+  INITIAL_DEFAULT_NOTE,
 } from 'src/features/canvas/serial-format';
 
 export async function getRegistrationValues(input: {
@@ -54,25 +54,14 @@ export async function getRegistrationValues(input: {
     userEncryptedName: null,
 
     userEncryptedDefaultNote: randomUserKeys.symmetricKeyring.encrypt(
-      pack({
-        root: { noteIdxs: [0] },
-        notes: [
-          {
-            anchor: {
-              y: 0,
-            },
-          },
-        ],
-      } as ISerialObjectInput),
+      pack(INITIAL_DEFAULT_NOTE),
       {
         padding: true,
         associatedData: cipherContext('UserDefaultNote', { userId }),
       },
     ),
     userEncryptedDefaultArrow: randomUserKeys.symmetricKeyring.encrypt(
-      pack({
-        color: 'blue',
-      } as ISerialArrowInput),
+      pack(INITIAL_DEFAULT_ARROW),
       {
         padding: true,
         associatedData: cipherContext('UserDefaultArrow', { userId }),

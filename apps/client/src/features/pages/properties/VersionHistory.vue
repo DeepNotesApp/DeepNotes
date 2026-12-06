@@ -40,7 +40,7 @@
               <div style="flex: 1">
                 {{
                   groupMemberNames()(
-                    `${page.knownGroupId}:${snapshotInfo.authorId}`,
+                    `${groupId}:${snapshotInfo.authorId}`,
                   ).get().text
                 }}
               </div>
@@ -104,6 +104,8 @@ import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
 
+const props = defineProps<{ groupId: string }>();
+
 const page = injectStrict<Ref<Page>>('page');
 
 const snapshotInfos = computed(
@@ -136,7 +138,7 @@ async function restoreSnapshot(snapshotId: string) {
     await restorePageSnapshot({
       pageId: page.value.id,
       snapshotId,
-      groupId: page.value.knownGroupId,
+      groupId: props.groupId,
       doc: page.value.collab.doc,
     });
 
@@ -163,7 +165,7 @@ async function saveCurrentSnapshot() {
 
     await savePageSnapshot({
       pageId: page.value.id,
-      groupId: page.value.knownGroupId,
+      groupId: props.groupId,
       doc: page.value.collab.doc,
     });
 

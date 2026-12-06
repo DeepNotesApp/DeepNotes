@@ -5,8 +5,8 @@ export class PageLinkModel extends Model {
 
   static override idColumn = ['target_page_id', 'source_page_id'];
 
-  target_page_id!: string;
-  source_page_id!: string;
+  declare target_page_id: string;
+  declare source_page_id: string;
 
-  last_activity_date!: Date;
+  declare last_activity_date: Date;
 }

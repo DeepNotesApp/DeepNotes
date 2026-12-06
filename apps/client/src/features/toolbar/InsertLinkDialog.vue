@@ -94,6 +94,12 @@ function insertLink() {
 }
 
 function createNewPage() {
+  const groupId = page.value.groupId;
+
+  if (groupId == null) {
+    return;
+  }
+
   dialogRef.value.onDialogHide();
 
   $quasar()
@@ -102,6 +108,7 @@ function createNewPage() {
 
       componentProps: {
         initialPageTitle,
+        groupId,
       },
     })
     .onOk(async (newPageUrl: string) => {

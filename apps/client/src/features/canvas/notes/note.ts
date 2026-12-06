@@ -2,7 +2,6 @@ import { hasVertScrollbar } from '@stdlib/misc';
 import { Rect } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
 import type { Editor } from '@tiptap/vue-3';
-import { mainLogger } from 'src/boot/logger.client';
 import { wrapSlim } from 'src/features/pages/slim';
 import { resolveNoteLinkUrl } from 'src/shared/utils/link-url';
 import type {
@@ -116,8 +115,6 @@ export interface INoteReact extends IRegionReact, IElemReact {
   };
 
   editors: ComputedRef<Editor[]>;
-
-  loaded: boolean;
 }
 
 export class PageNote extends PageElem implements IPageRegion {
@@ -413,19 +410,9 @@ export class PageNote extends PageElem implements IPageRegion {
 
         return result;
       }),
-
-      loaded: false,
     };
 
     Object.assign(this.react, react);
-
-    setTimeout(() => {
-      setTimeout(() => {
-        this.react.loaded = true;
-
-        mainLogger.info(`Note loaded (${this.id})`);
-      });
-    });
   }
 
   bringToTop() {
@@ -550,13 +537,7 @@ export class PageNote extends PageElem implements IPageRegion {
         this.id,
       );
 
-      this.react.loaded = false;
-
-      setTimeout(() => {
-        setTimeout(() => {
-          this.react.loaded = true;
-        });
-      });
+      this._awaitRender();
     });
   }
 

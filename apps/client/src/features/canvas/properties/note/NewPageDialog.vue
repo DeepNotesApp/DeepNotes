@@ -160,6 +160,8 @@ const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 
 const props = defineProps<{
   initialPageTitle: string;
+  /** The group of the page the new one is made from. */
+  groupId: string;
 }>();
 
 const page = computed(() => pages.page);
@@ -185,7 +187,7 @@ const groupOptions = computed(() => [
       }
 
       if (
-        groupId !== page.value.knownGroupId &&
+        groupId !== props.groupId &&
         !rolesMap()[groupMemberRoles.value[groupIndex]]?.permissions
           .editGroupPages
       ) {
@@ -218,8 +220,8 @@ const groupMemberName = ref('');
 onMounted(async () => {
   // Initialize group IDs
 
-  destGroupId.value = page.value.knownGroupId;
-  groupIds.value = [page.value.knownGroupId];
+  destGroupId.value = props.groupId;
+  groupIds.value = [props.groupId];
 
   // Focus page title
 
@@ -235,7 +237,7 @@ onMounted(async () => {
         'user',
         authStore().userId,
         'recent-group-ids',
-      )) ?? [page.value.knownGroupId];
+      )) ?? [props.groupId];
 
       groupMemberRoles.value = await Promise.all(
         groupIds.value.map((groupId) =>

@@ -74,8 +74,7 @@ async function onLeftPointerUp(event: PointerEvent) {
 
     const middleNote = page.selection.elems[0];
 
-    // eslint-disable-next-line vue/no-mutating-props
-    props.arrow.react.collab.target = middleNote.id;
+    props.arrow.retarget(middleNote.id);
 
     page.arrowCreation.create({
       sourceNote: middleNote,

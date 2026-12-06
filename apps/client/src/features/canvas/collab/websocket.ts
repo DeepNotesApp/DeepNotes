@@ -366,9 +366,10 @@ export const PageWebsocket = once(
       ) {
         this._logger.info('Doc all updates unmerged message received');
 
+        const groupId = this.page.groupId;
         const pageKeyring = this._pageKeyring();
 
-        if (pageKeyring == null) {
+        if (groupId == null || pageKeyring == null) {
           return;
         }
 
@@ -396,6 +397,7 @@ export const PageWebsocket = once(
           void this._answerRequest(
             message,
             message.requestId,
+            groupId,
             pageKeyring,
           ).catch((error) =>
             this._logger.error('Request answer failed: %o', error),
@@ -412,6 +414,7 @@ export const PageWebsocket = once(
           'rotation' | 'createSnapshot'
         >,
         requestId: Uint8Array,
+        groupId: string,
         pageKeyring: SymmetricKeyring,
       ) {
         let keyring = pageKeyring;
@@ -421,9 +424,8 @@ export const PageWebsocket = once(
           this._logger.info('Rotating page key');
 
           // Loads the keyring if it is not at hand, and fails if the user has none
-          const groupContentKeyring = await groupContentKeyrings()(
-            this.page.knownGroupId,
-          ).getAsync();
+          const groupContentKeyring =
+            await groupContentKeyrings()(groupId).getAsync();
 
           if (groupContentKeyring == null) {
             throw new Error("The group's content keyring is not available");

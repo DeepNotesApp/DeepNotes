@@ -5,12 +5,27 @@
   >
     <DisplayErrorScreen v-if="page.status === 'error'" />
     <DisplayNonExistentScreen v-else-if="page.status === 'page-nonexistent'" />
-    <DisplayPageDeletedScreen v-else-if="page.status === 'page-deleted'" />
-    <DisplayGroupDeletedScreen v-else-if="page.status === 'group-deleted'" />
-    <DisplayInvitedScreen v-else-if="page.status === 'invited'" />
+    <DisplayPageDeletedScreen
+      v-else-if="page.status === 'page-deleted' && page.groupId != null"
+      :group-id="page.groupId"
+    />
+    <DisplayGroupDeletedScreen
+      v-else-if="page.status === 'group-deleted' && page.groupId != null"
+      :group-id="page.groupId"
+    />
+    <DisplayInvitedScreen
+      v-else-if="page.status === 'invited' && page.groupId != null"
+      :group-id="page.groupId"
+    />
     <DisplayRejectedScreen v-else-if="page.status === 'rejected'" />
-    <DisplayUnauthorizedScreen v-else-if="page.status === 'unauthorized'" />
-    <DisplayPasswordScreen v-else-if="page.status === 'password'" />
+    <DisplayUnauthorizedScreen
+      v-else-if="page.status === 'unauthorized' && page.groupId != null"
+      :group-id="page.groupId"
+    />
+    <DisplayPasswordScreen
+      v-else-if="page.status === 'password' && page.groupId != null"
+      :group-id="page.groupId"
+    />
     <DisplayWorld v-else-if="page.status === 'success'" />
   </div>
 </template>

@@ -6,15 +6,15 @@ export class GroupMemberModel extends Model {
 
   static override idColumn = ['group_id', 'user_id'];
 
-  group_id!: string;
-  user_id!: string;
+  declare group_id: string;
+  declare user_id: string;
 
-  role!: GroupRoleID;
+  declare role: GroupRoleID;
 
-  encrypted_access_keyring!: Uint8Array | null;
-  encrypted_internal_keyring!: Uint8Array;
+  declare encrypted_access_keyring: Uint8Array | null;
+  declare encrypted_internal_keyring: Uint8Array;
 
-  encrypted_name!: Uint8Array | null;
+  declare encrypted_name: Uint8Array | null;
 
-  last_activity_date!: Date;
+  declare last_activity_date: Date;
 }

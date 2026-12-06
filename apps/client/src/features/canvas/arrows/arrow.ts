@@ -1,7 +1,6 @@
 import type { Rect } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
 import type { Editor } from '@tiptap/vue-3';
-import { mainLogger } from 'src/boot/logger.client';
 import { wrapSlim } from 'src/features/pages/slim';
 import type { ComputedRef, ShallowRef, UnwrapNestedRefs } from 'vue';
 import { computed, shallowRef } from 'vue';
@@ -52,8 +51,6 @@ export interface IArrowReact extends IElemReact {
 
   editor: ShallowRef<Editor | null>;
   editors: ComputedRef<Editor[]>;
-
-  loaded: boolean;
 }
 
 export const ARROW_WIDTH = 20;
@@ -238,19 +235,9 @@ export class PageArrow extends PageElem {
 
       editor: shallowRef(null),
       editors: computed(() => (this.react.editor ? [this.react.editor] : [])),
-
-      loaded: false,
     };
 
     Object.assign(this.react, react);
-
-    setTimeout(() => {
-      setTimeout(() => {
-        this.react.loaded = true;
-
-        mainLogger.info(`Arrow loaded (${this.id})`);
-      });
-    });
   }
 
   removeFromRegion() {
@@ -270,13 +257,7 @@ export class PageArrow extends PageElem {
 
       region.react.collab.arrowIds.push(this.id);
 
-      this.react.loaded = false;
-
-      setTimeout(() => {
-        setTimeout(() => {
-          this.react.loaded = true;
-        });
-      });
+      this._awaitRender();
     });
   }
 
@@ -298,6 +279,11 @@ export class PageArrow extends PageElem {
   /** The label's editor while it is mounted, `null` once it is gone. */
   reportEditor(editor: Editor | null) {
     this.react.editor = editor;
+  }
+
+  /** Points the arrow at another note: the one dropped in its middle. */
+  retarget(noteId: string) {
+    this.react.collab.target = noteId;
   }
 
   getHitboxElem(): SVGPathElement | null {

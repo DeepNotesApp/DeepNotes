@@ -44,6 +44,8 @@ import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { computed, onMounted, ref } from 'vue';
 
+const props = defineProps<{ groupId: string }>();
+
 const page = injectStrict<Page>('page');
 
 const permanentDate = ref<Date>();
@@ -69,7 +71,7 @@ const realtimeCtx = useRealtimeContext();
 const canRestore = computed(() => {
   const role = realtimeCtx.hget(
     'group-member',
-    `${page.knownGroupId}:${authStore().userId}`,
+    `${props.groupId}:${authStore().userId}`,
     'role',
   );
 

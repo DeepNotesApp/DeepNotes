@@ -1,5 +1,7 @@
 import { once } from 'lodash';
+import { mainLogger } from 'src/boot/logger.client';
 import type { PagesEnv } from 'src/features/pages/pages-env';
+import { afterRender } from 'src/shared/utils/after-render';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
 import { z } from 'zod';
@@ -33,6 +35,9 @@ export interface IElemReact {
   editing: ComputedRef<boolean>;
 
   index: ComputedRef<number>;
+
+  /** The views have had time to draw it where it is now: until then it stays hidden. */
+  loaded: boolean;
 }
 
 /** What a note or an arrow needs from the page: its coupling, in one line. */
@@ -128,6 +133,31 @@ export abstract class PageElem {
       active: computed(() => this.page.elemState.isActive(this.id)),
       selected: computed(() => this.page.elemState.isSelected(this)),
       editing: computed(() => this.page.elemState.isEditing(this.id)),
+
+      loaded: false,
+    });
+
+    this._awaitRender();
+  }
+
+  private _placement = 0;
+
+  /**
+   * Called when the elem is put on the page or in another region: it counts as
+   * loaded once the views have drawn it. Only the latest placement counts, so
+   * a timer from an earlier one cannot show it too soon.
+   */
+  protected _awaitRender() {
+    const placement = ++this._placement;
+
+    this.react.loaded = false;
+
+    afterRender(() => {
+      if (placement === this._placement) {
+        this.react.loaded = true;
+
+        mainLogger.info(`${this.type} loaded (${this.id})`);
+      }
     });
   }
 }

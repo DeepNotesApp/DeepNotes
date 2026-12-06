@@ -62,7 +62,7 @@
         label="Move page"
         icon="mdi-file-move"
         color="primary"
-        :disable="page.readOnly"
+        :disable="page.readOnly || page.groupId == null"
         title="Move page to another group or set as group's main page"
         @click="_movePage"
       />
@@ -71,21 +71,17 @@
         label="Group settings"
         icon="mdi-account-cog"
         color="primary"
-        @click="
-          $q.dialog({
-            component: GroupSettingsDialog,
-
-            componentProps: {
-              groupId: page.knownGroupId,
-            },
-          })
-        "
+        :disable="page.groupId == null"
+        @click="_openGroupSettings"
       />
     </PanelSection>
 
     <PageSelection />
 
-    <VersionHistory />
+    <VersionHistory
+      v-if="page.groupId != null"
+      :group-id="page.groupId"
+    />
 
     <PageBacklinks />
 
@@ -140,14 +136,32 @@ const pages = usePages();
 
 const page = injectStrict<Ref<Page>>('page');
 
+function _openGroupSettings() {
+  const groupId = page.value.groupId;
+
+  if (groupId == null) {
+    return;
+  }
+
+  $quasar().dialog({
+    component: GroupSettingsDialog,
+
+    componentProps: { groupId },
+  });
+}
+
 async function _movePage() {
+  const groupId = page.value.groupId;
+
+  if (groupId == null) {
+    return;
+  }
+
   try {
     const movePageParams: Parameters<typeof movePage>[0] = await asyncDialog({
       component: MovePageDialog,
 
-      componentProps: {
-        groupId: page.value.knownGroupId,
-      },
+      componentProps: { groupId },
     });
 
     await movePage({
