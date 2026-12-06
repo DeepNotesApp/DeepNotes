@@ -2,10 +2,12 @@
 // second browser.
 const {
   BASE,
+  createArrow,
   createNote,
   expectNotes,
   logIn,
   run,
+  waitUntilSaved,
   writeState,
 } = require('./lib');
 
@@ -66,6 +68,61 @@ run('basic', async ({ openPage, check }) => {
     await page.reload({ waitUntil: 'networkidle' });
     await expectNotes(page, notes);
   });
+
+  const world = () => page.locator('.display-world');
+  const countOf = async (locator) => locator.count();
+
+  await check(
+    'an arrow joins the two notes and survives a reload',
+    async () => {
+      const sentBefore = page.saves.sent;
+      await createArrow(page, notes[0], notes[1]);
+      await waitUntilSaved(page, sentBefore);
+      await world()
+        .locator('.display-arrow')
+        .first()
+        .waitFor({ state: 'attached' });
+
+      await page.reload({ waitUntil: 'networkidle' });
+      await expectNotes(page, notes);
+      await world()
+        .locator('.display-arrow')
+        .first()
+        .waitFor({ state: 'attached' });
+    },
+  );
+
+  await check(
+    'deleting a note takes its arrow with it, and undo brings both back',
+    async () => {
+      await world().getByText(notes[0], { exact: true }).first().click();
+      await page.waitForTimeout(400);
+
+      let sentBefore = page.saves.sent;
+      await page.keyboard.press('Delete');
+      await waitUntilSaved(page, sentBefore);
+
+      await page.waitForFunction(
+        (text) =>
+          !document.querySelector('.display-world')?.textContent.includes(text),
+        notes[0],
+        { timeout: 15000 },
+      );
+      if ((await countOf(world().locator('.display-arrow'))) !== 0) {
+        throw new Error('The arrow stayed after its note was deleted');
+      }
+
+      sentBefore = page.saves.sent;
+      await page.keyboard.press('Control+KeyZ');
+      await waitUntilSaved(page, sentBefore);
+
+      await expectNotes(page, notes);
+      await world()
+        .locator('.display-arrow')
+        .first()
+        .waitFor({ state: 'attached' });
+    },
+  );
 
   const pageUrl = page.url();
   await page.context().close();
