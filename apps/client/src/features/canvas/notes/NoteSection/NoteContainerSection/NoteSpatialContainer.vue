@@ -102,24 +102,18 @@ async function onLeftPointerUp(event: PointerEvent) {
   if (page.arrowCreation.active && isCtrlDown(event)) {
     event.stopPropagation();
 
-    page.arrowCreation.active = false;
-
     const containerWorldTopLeft = note.getContainerWorldRect()?.topLeft;
 
     if (containerWorldTopLeft == null) {
+      page.arrowCreation.cancel();
+
       return;
     }
 
-    const newNote = await page.creation.create({
+    await page.arrowCreation.finishInNewNote({
       region: note,
       worldPos: page.pos.eventToWorld(event).sub(containerWorldTopLeft),
     });
-
-    if (newNote != null) {
-      page.arrowCreation.finish({ note: newNote, anchor: null });
-
-      page.selection.set(newNote);
-    }
   }
 }
 

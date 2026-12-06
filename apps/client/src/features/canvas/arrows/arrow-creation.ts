@@ -1,4 +1,4 @@
-import type { IVec2 } from '@stdlib/misc';
+import type { IVec2, Vec2 } from '@stdlib/misc';
 import { listenPointerEvents } from '@stdlib/misc';
 import { cloneDeep } from 'lodash';
 import { nanoid } from 'nanoid';
@@ -13,6 +13,7 @@ import {
 import { roundTimeToMinutes } from '../notes/date';
 import type { PageNote } from '../notes/note';
 import type { Page } from '../page';
+import type { PageRegion } from '../regions/region';
 import { ISerialArrow } from '../serialization';
 import type { IArrowCollabInput, PageArrow } from './arrow';
 import { IArrowCollabDefault } from './arrow';
@@ -26,7 +27,7 @@ type ArrowArgs = Omit<
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<
   Page,
-  'arrows' | 'collab' | 'host' | 'pos' | 'readOnly' | 'selection'
+  'arrows' | 'collab' | 'creation' | 'host' | 'pos' | 'readOnly' | 'selection'
 >;
 
 /** What this needs from the app around the page. */
@@ -62,8 +63,10 @@ export class PageArrowCreation {
   get active() {
     return this.react.active;
   }
-  set active(value: PageArrowCreation['react']['active']) {
-    this.react.active = value;
+
+  /** Gives up the arrow being made. */
+  cancel() {
+    this.react.active = false;
   }
 
   start(input: {
@@ -174,6 +177,22 @@ export class PageArrowCreation {
     this.page.selection.set(arrow);
 
     return arrow;
+  }
+
+  /**
+   * Ends the arrow on a note made on the spot, where the pointer went up:
+   * what ctrl-clicking an empty place does while an arrow is being made.
+   */
+  async finishInNewNote(input: { region: PageRegion; worldPos: Vec2 }) {
+    this.cancel();
+
+    const note = await this.page.creation.create(input);
+
+    if (note != null) {
+      this.finish({ note, anchor: null });
+
+      this.page.selection.set(note);
+    }
   }
 
   create(input: {
