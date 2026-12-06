@@ -47,7 +47,6 @@ export default {
 </script>
 
 <script setup lang="ts">
-/* eslint-disable vue/no-mutating-props */
 import type { PageNote } from 'src/features/canvas/notes/note';
 import { provide } from 'vue';
 
