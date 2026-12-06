@@ -138,7 +138,6 @@ import {
 import { BREAKPOINT_MD_MIN, sleep } from '@stdlib/misc';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { groupNames } from 'src/core/computed/graph';
-import { $quasar } from 'src/core/helpers';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { selfUserName } from 'src/core/self-user-name';
 import { authStore, uiStore } from 'src/core/stores';
@@ -150,6 +149,7 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import { handleError } from 'src/shared/utils/misc';
 import type { ComponentPublicInstance, Ref } from 'vue';
 import { computed, onMounted, ref } from 'vue';

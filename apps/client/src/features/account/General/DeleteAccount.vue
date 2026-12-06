@@ -10,10 +10,10 @@
 
 <script setup lang="ts">
 import { sleep } from '@stdlib/misc';
-import { $quasar } from 'src/core/helpers';
 import { deleteAccount } from 'src/features/account/api/delete-account';
 import { logout } from 'src/features/auth/logout';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 
 async function _deleteAccount() {

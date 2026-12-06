@@ -1,7 +1,7 @@
 import { appRuntime } from 'src/core/app-runtime-state';
-import { $quasar } from 'src/core/helpers';
 import type { Page } from 'src/features/canvas/page';
 import { unsetNode } from 'src/features/text-editor/utils';
+import { $quasar } from 'src/shared/utils/helpers';
 import { getAltKeyName, getCtrlKeyName } from 'src/shared/utils/misc';
 
 import InsertImageDialog from './InsertImageDialog.vue';

@@ -1,10 +1,10 @@
 import { splitStr } from '@stdlib/misc';
-import { $quasar } from 'src/core/helpers';
 import { tutorialStore } from 'src/core/stores';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import { createPage } from 'src/features/pages/api/create';
 import { usePages } from 'src/features/pages/use-pages';
+import { $quasar } from 'src/shared/utils/helpers';
 import type { Ref } from 'vue';
 
 import NewPageDialog from './NewPageDialog.vue';

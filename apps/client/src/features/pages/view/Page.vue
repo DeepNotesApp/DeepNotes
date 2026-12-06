@@ -4,10 +4,10 @@
 
 <script setup lang="ts">
 import { groupNames } from 'src/core/computed/graph';
-import { route } from 'src/core/helpers';
 import { pagesStore } from 'src/core/stores';
 import { getPageTitle } from 'src/features/pages/page-title';
 import { usePages } from 'src/features/pages/use-pages';
+import { route } from 'src/shared/utils/helpers';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { onBeforeUpdate, onMounted } from 'vue';
 

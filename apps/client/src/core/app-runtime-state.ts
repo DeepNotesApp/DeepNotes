@@ -12,9 +12,6 @@ export interface AppRuntime {
   realtime: InstanceType<ReturnType<typeof RealtimeClient>>;
   pages: Pages;
   tiptap: typeof tiptap;
-
-  /** The on-screen Alt button of touch devices is held down. */
-  mobileAltKey: boolean;
 }
 
 export const appRuntime = {} as AppRuntime;

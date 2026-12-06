@@ -11,7 +11,7 @@ import {
 
 const mac = vi.hoisted(() => ({ is: false }));
 
-vi.mock('src/core/helpers', () => ({
+vi.mock('src/shared/utils/helpers', () => ({
   $quasar: () => ({ platform: { is: { mac: mac.is } } }),
 }));
 

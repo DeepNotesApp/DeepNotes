@@ -1,6 +1,6 @@
 import { pluralS } from '@stdlib/misc';
-import { $quasar } from 'src/core/helpers';
 import { trpcClient } from 'src/core/trpc';
+import { $quasar } from 'src/shared/utils/helpers';
 import { handleError } from 'src/shared/utils/misc';
 
 export async function removeFavoritePages(pageIds: string[]) {

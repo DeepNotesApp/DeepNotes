@@ -532,6 +532,7 @@
 import { setClipboardText } from '@stdlib/misc';
 import { useIntervalFn } from '@vueuse/core';
 import { appRuntime } from 'src/core/app-runtime-state';
+import TutorialTooltip from 'src/core/components/TutorialTooltip.vue';
 import { tutorialStore } from 'src/core/stores';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
@@ -545,7 +546,6 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import SplitButton from 'src/shared/components/SplitButton.vue';
 import TextField from 'src/shared/components/TextField.vue';
-import TutorialTooltip from 'src/shared/components/TutorialTooltip.vue';
 import { toColorName } from 'src/shared/utils/colors';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import type { Ref } from 'vue';

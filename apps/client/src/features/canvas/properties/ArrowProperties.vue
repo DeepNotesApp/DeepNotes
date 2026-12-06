@@ -237,7 +237,6 @@
 import { cipherContext } from '@deeplib/misc';
 import { setClipboardText } from '@stdlib/misc';
 import { pack } from 'msgpackr';
-import { $quasar } from 'src/core/helpers';
 import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { userSession } from 'src/core/user-session';
@@ -250,6 +249,7 @@ import ColorPicker from 'src/shared/components/ColorPicker.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import { toColorName } from 'src/shared/utils/colors';
+import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';

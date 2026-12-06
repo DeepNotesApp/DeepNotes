@@ -1,11 +1,11 @@
 // Bulk actions on the pages the user collected in "Selected pages"
-import { $quasar } from 'src/core/helpers';
 import { deletePage } from 'src/features/pages/api/deletion/delete';
 import { deletePagePermanently } from 'src/features/pages/api/deletion/delete-permanently';
 import { movePage } from 'src/features/pages/api/move';
 import type { Pages } from 'src/features/pages/pages';
 import DeletionDialog from 'src/shared/components/DeletionDialog.vue';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
+import { $quasar } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 
 import MovePageDialog from '../properties/MovePageDialog.vue';

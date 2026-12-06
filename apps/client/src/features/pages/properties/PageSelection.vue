@@ -25,10 +25,10 @@
 </template>
 
 <script setup lang="ts">
-import { $quasar } from 'src/core/helpers';
 import type { Page } from 'src/features/canvas/page';
 import PanelSection from 'src/features/canvas/properties/PanelSection.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import type { Ref } from 'vue';

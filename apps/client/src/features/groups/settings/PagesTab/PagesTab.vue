@@ -136,7 +136,6 @@
 <script setup lang="ts">
 import { rolesMap } from '@deeplib/misc';
 import { pluralS } from '@stdlib/misc';
-import { $quasar } from 'src/core/helpers';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
@@ -152,6 +151,7 @@ import type CustomDialog from 'src/shared/components/CustomDialog.vue';
 import CustomInfiniteScroll from 'src/shared/components/CustomInfiniteScroll.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
 import { pageSelectionStore } from 'src/stores/page-selection';

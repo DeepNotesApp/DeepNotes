@@ -29,11 +29,11 @@ import {
   isMouseOverScrollbar,
   isTouchOverScrollbar,
 } from '@stdlib/misc';
-import { appRuntime } from 'src/core/app-runtime-state';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { isCtrlDown } from 'src/shared/utils/misc';
+import { touchModifiers } from 'src/shared/utils/touch-modifiers';
 
 const page = injectStrict<Page>('page');
 const note = injectStrict<PageNote>('note');
@@ -60,7 +60,7 @@ function onLeftPointerDown(event: PointerEvent) {
       note.react.link.url) &&
     !event.altKey &&
     !event.shiftKey &&
-    !appRuntime.mobileAltKey &&
+    !touchModifiers.alt &&
     !note.react.selected
   ) {
     return;

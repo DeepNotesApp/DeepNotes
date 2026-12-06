@@ -143,13 +143,13 @@
 <script setup lang="ts">
 import { useIntervalFn } from '@vueuse/core';
 import showdown from 'showdown';
+import TutorialTooltip from 'src/core/components/TutorialTooltip.vue';
 import { tutorialStore } from 'src/core/stores';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import Checkbox from 'src/shared/components/Checkbox.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
-import TutorialTooltip from 'src/shared/components/TutorialTooltip.vue';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';

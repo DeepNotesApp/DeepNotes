@@ -30,11 +30,11 @@
 </template>
 
 <script setup lang="ts">
-import { appRuntime } from 'src/core/app-runtime-state';
 import { uiStore } from 'src/core/stores';
 import type { Page } from 'src/features/canvas/page';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { createDoubleClickChecker, isCtrlDown } from 'src/shared/utils/misc';
+import { touchModifiers } from 'src/shared/utils/touch-modifiers';
 
 import DisplayGrid from './DisplayGrid.vue';
 
@@ -43,7 +43,7 @@ const page = injectStrict<Page>('page');
 function onLeftPointerDown(event: PointerEvent) {
   page.editing.stop();
 
-  if (!isCtrlDown(event) && !event.shiftKey && !appRuntime.mobileAltKey) {
+  if (!isCtrlDown(event) && !event.shiftKey && !touchModifiers.alt) {
     page.selection.clear(page.root);
   }
 

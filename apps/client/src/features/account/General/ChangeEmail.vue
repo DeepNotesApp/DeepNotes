@@ -33,7 +33,6 @@
 import { maxEmailLength, sleep, w3cEmailRegex } from '@stdlib/misc';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { appStorages } from 'src/core/app-storages';
-import { $quasar } from 'src/core/helpers';
 import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { changeEmail } from 'src/features/account/api/change-email';
@@ -42,6 +41,7 @@ import { logout } from 'src/features/auth/logout';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { ref } from 'vue';
 

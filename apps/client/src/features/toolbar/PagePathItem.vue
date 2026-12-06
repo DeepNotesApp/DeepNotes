@@ -51,13 +51,13 @@
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
 import { appRuntime } from 'src/core/app-runtime-state';
+import TutorialTooltip from 'src/core/components/TutorialTooltip.vue';
 import { groupNames } from 'src/core/computed/graph';
 import { pageGroupIds } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { tutorialStore } from 'src/core/stores';
 import { getPageTitle } from 'src/features/pages/page-title';
 import { usePages } from 'src/features/pages/use-pages';
-import TutorialTooltip from 'src/shared/components/TutorialTooltip.vue';
 import { isCtrlDown } from 'src/shared/utils/misc';
 import { computed, onMounted, ref } from 'vue';
 

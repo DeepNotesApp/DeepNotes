@@ -24,7 +24,6 @@
 import { sleep } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { appRuntime } from 'src/core/app-runtime-state';
-import { $quasar } from 'src/core/helpers';
 import { appStore, pagesStore, tutorialStore, uiStore } from 'src/core/stores';
 import MainContent from 'src/features/canvas/MainContent.vue';
 import RightSidebar from 'src/features/canvas/properties/RightSidebar.vue';
@@ -41,6 +40,7 @@ import { useWindowResizeListener } from 'src/features/pages/composables/use-wind
 import LeftSidebar from 'src/features/pages/sidebar/LeftSidebar.vue';
 import TopBar from 'src/features/toolbar/TopBar.vue';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import { onBeforeUnmount, onMounted, watch } from 'vue';
 
 import TableContextMenu from './TableContextMenu.vue';

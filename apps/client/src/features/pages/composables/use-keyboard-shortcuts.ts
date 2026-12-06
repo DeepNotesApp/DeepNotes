@@ -1,6 +1,5 @@
 import { Vec2 } from '@stdlib/misc';
 import { useEventListener } from '@vueuse/core';
-import { $quasar } from 'src/core/helpers';
 import type { Page } from 'src/features/canvas/page';
 import type { Pages } from 'src/features/pages/pages';
 import type { Scope, ShortcutId } from 'src/features/pages/shortcuts';
@@ -9,6 +8,7 @@ import { unsetNode } from 'src/features/text-editor/utils';
 import InsertImageDialog from 'src/features/toolbar/InsertImageDialog.vue';
 import InsertLinkDialog from 'src/features/toolbar/InsertLinkDialog.vue';
 import TakeScreenshotDialog from 'src/features/toolbar/TakeScreenshotDialog.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import { mainLogger } from 'src/shared/utils/logger';
 import { modsMatch } from 'src/shared/utils/misc';
 

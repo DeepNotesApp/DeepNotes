@@ -125,11 +125,11 @@
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
 import { appRuntime } from 'src/core/app-runtime-state';
+import ViewportLoadingOverlay from 'src/core/components/ViewportLoadingOverlay.vue';
 import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import BillingFrequencyToggle from 'src/shared/components/BillingFrequencyToggle.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
-import ViewportLoadingOverlay from 'src/shared/components/ViewportLoadingOverlay.vue';
 import Button from 'src/shared/ui/button/Button.vue';
 import { handleError } from 'src/shared/utils/misc';
 import { useMeta } from 'src/shared/utils/use-meta';

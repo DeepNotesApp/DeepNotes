@@ -94,13 +94,13 @@
 
 <script setup lang="ts">
 import type { QMenuProps } from 'quasar';
-import { $quasar } from 'src/core/helpers';
 import { addFavoritePages } from 'src/features/account/api/add-favorite-pages';
 import { removeFavoritePages } from 'src/features/account/api/remove-favorite-pages';
 import { removeRecentPages } from 'src/features/account/api/remove-recent-pages';
 import { usePages } from 'src/features/pages/use-pages';
 import type { DeepBtnProps } from 'src/shared/components/DeepBtn.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import { ref } from 'vue';
 

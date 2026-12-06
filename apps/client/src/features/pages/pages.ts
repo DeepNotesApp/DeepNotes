@@ -1,12 +1,12 @@
 import { cipherContext } from '@deeplib/misc';
 import { isNanoID } from '@stdlib/misc';
 import { unpack } from 'msgpackr';
-import { router } from 'src/core/helpers';
 import { pagesStore } from 'src/core/stores';
 import { authStore, tutorialStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { scrollIntoView } from 'src/features/canvas/camera/scroll-into-view';
 import { bumpPage } from 'src/features/pages/api/bump';
+import { router } from 'src/shared/utils/helpers';
 import { mainLogger } from 'src/shared/utils/logger';
 import { multiModePath } from 'src/shared/utils/misc';
 import type { ComputedRef, ShallowRef, UnwrapNestedRefs } from 'vue';

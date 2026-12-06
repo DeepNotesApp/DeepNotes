@@ -24,10 +24,10 @@
 
 <script setup lang="ts">
 import { groupNames } from 'src/core/computed/graph';
-import { $quasar } from 'src/core/helpers';
 import { rejectJoinInvitation } from 'src/features/groups/api/join-invitations/reject';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { computed } from 'vue';
 

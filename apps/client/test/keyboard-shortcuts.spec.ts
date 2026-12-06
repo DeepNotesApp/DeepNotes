@@ -4,7 +4,7 @@ vi.mock('@vueuse/core', () => ({ useEventListener: vi.fn() }));
 vi.mock('src/shared/utils/logger', () => ({
   mainLogger: { info: vi.fn(), sub: () => ({ info: vi.fn() }) },
 }));
-vi.mock('src/core/helpers', () => ({
+vi.mock('src/shared/utils/helpers', () => ({
   $quasar: () => ({ platform: { is: { mac: false } }, dialog: vi.fn() }),
 }));
 vi.mock('src/features/toolbar/InsertImageDialog.vue', () => ({ default: {} }));

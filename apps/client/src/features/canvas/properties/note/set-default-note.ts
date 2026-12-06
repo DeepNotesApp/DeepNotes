@@ -1,11 +1,11 @@
 import { cipherContext } from '@deeplib/misc';
 import { pack } from 'msgpackr';
-import { $quasar } from 'src/core/helpers';
 import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { userSession } from 'src/core/user-session';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Pages } from 'src/features/pages/pages';
+import { $quasar } from 'src/shared/utils/helpers';
 import { handleError } from 'src/shared/utils/misc';
 
 // Saves the active note as the user's default style for new notes

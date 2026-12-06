@@ -160,7 +160,7 @@ module.exports = {
                   'src/core/user-session',
                   'src/core/app-storages',
                   'src/core/stores',
-                  'src/core/helpers',
+                  'src/shared/utils/helpers',
                   'src/core/trpc',
                   'src/core/computed/*',
                   'src/stores/*',

@@ -50,7 +50,6 @@ import { createSmartComputed } from '@stdlib/vue';
 import { unpack } from 'msgpackr';
 import type { QMenu } from 'quasar';
 import { appRuntime } from 'src/core/app-runtime-state';
-import { $quasar, router } from 'src/core/helpers';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { userSession } from 'src/core/user-session';
@@ -61,6 +60,7 @@ import GroupSettingsDialog from 'src/features/groups/settings/GroupSettingsDialo
 import { getGroupInvitationSentNotificationInfo } from 'src/features/notifications/group-invitation-sent';
 import { usePages } from 'src/features/pages/use-pages';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import { $quasar, router } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, inject } from 'vue';

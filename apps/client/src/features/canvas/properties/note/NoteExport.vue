@@ -78,10 +78,10 @@
 import { setClipboardText } from '@stdlib/misc';
 import type { Editor } from '@tiptap/vue-3';
 import { saveAs } from 'file-saver';
-import { $quasar } from 'src/core/helpers';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
 import TurndownService from 'turndown';

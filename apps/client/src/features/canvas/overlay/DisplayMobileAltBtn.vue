@@ -33,13 +33,13 @@
 <script setup lang="ts">
 import { listenPointerEvents } from '@stdlib/misc';
 import { useQuasar } from 'quasar';
-import { appRuntime } from 'src/core/app-runtime-state';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import { touchModifiers } from 'src/shared/utils/touch-modifiers';
 
 const $q = useQuasar();
 
 function onPointerDown(event: PointerEvent) {
-  appRuntime.mobileAltKey = true;
+  touchModifiers.alt = true;
 
   listenPointerEvents(event, {
     up: onPointerUp,
@@ -47,6 +47,6 @@ function onPointerDown(event: PointerEvent) {
 }
 
 function onPointerUp() {
-  appRuntime.mobileAltKey = false;
+  touchModifiers.alt = false;
 }
 </script>

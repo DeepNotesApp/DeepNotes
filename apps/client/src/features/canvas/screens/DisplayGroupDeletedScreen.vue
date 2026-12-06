@@ -32,13 +32,13 @@
 import { rolesMap } from '@deeplib/misc';
 import { relativeTimeStr } from '@stdlib/misc';
 import { appRuntime } from 'src/core/app-runtime-state';
-import { $quasar } from 'src/core/helpers';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { deleteGroupPermanently } from 'src/features/groups/api/deletion/delete-permanently';
 import { restoreGroup } from 'src/features/groups/api/deletion/restore';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { computed, onMounted, ref } from 'vue';
 

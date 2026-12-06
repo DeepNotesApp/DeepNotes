@@ -4,7 +4,7 @@ import type { SymmetricKey } from '@stdlib/crypto';
 import { createPrivateKeyring } from '@stdlib/crypto';
 import { createSymmetricKeyring, wrapSymmetricKey } from '@stdlib/crypto';
 import { appStorages } from 'src/core/app-storages';
-import { $quasar, route } from 'src/core/helpers';
+import { $quasar, route } from 'src/shared/utils/helpers';
 import { multiModePath } from 'src/shared/utils/misc';
 
 import { storeClientTokenExpirations } from './tokens';
