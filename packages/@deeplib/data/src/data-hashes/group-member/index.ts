@@ -1,18 +1,15 @@
 import { validateDataHash } from '@stdlib/data/src/universal';
 import { splitStr } from '@stdlib/misc';
-import { once } from 'lodash';
 
+import { serverModel } from '../../server-model';
 import { encryptedAccessKeyring } from './encrypted-access-keyring';
 import { encryptedInternalKeyring } from './encrypted-internal-keyring';
 import { encryptedName } from './encrypted-name';
 import { exists } from './exists';
 import { role } from './role';
 
-const GroupMemberModel = once(
-  async () =>
-    (process.env.CLIENT
-      ? null
-      : (await import('@deeplib/db')).GroupMemberModel)!,
+const GroupMemberModel = serverModel(async () =>
+  process.env.CLIENT ? null : (await import('@deeplib/db')).GroupMemberModel,
 );
 
 export const groupMember = validateDataHash({

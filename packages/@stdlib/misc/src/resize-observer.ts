@@ -8,7 +8,7 @@ const _getResizeObserver = once(() => {
   if (typeof ResizeObserver !== 'undefined') {
     return new ResizeObserver((entries) => {
       for (const entry of entries) {
-        for (const listener of _getResizeListeners().get(entry.target)!) {
+        for (const listener of _getResizeListeners().get(entry.target) ?? []) {
           listener(entry);
         }
       }

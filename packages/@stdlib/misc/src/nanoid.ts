@@ -1,3 +1,5 @@
+import { required } from './required';
+
 const alphabet =
   'useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict';
 
@@ -9,6 +11,10 @@ for (let i = 0; i < alphabet.length; i++) {
 
 export const nanoidLength = 21;
 
+function charValue(input: string, index: number) {
+  return required(charMap.get(input[index]), `a nanoid character at ${index}`);
+}
+
 export function nanoidToBytes(input: string): Uint8Array {
   const bytes = new Uint8Array(16);
 
@@ -18,14 +24,14 @@ export function nanoidToBytes(input: string): Uint8Array {
   let oldBitOffset = 0;
 
   for (let i = 0; i < nanoidLength; i++) {
-    bytes[bytePos] |= charMap.get(input[i])! << oldBitOffset;
+    bytes[bytePos] |= charValue(input, i) << oldBitOffset;
 
     bitPos += 6;
     bytePos = bitPos >>> 3;
     const newBitOffset = bitPos % 8;
 
     if (oldBitOffset > newBitOffset) {
-      bytes[bytePos] |= charMap.get(input[i])! >>> (8 - oldBitOffset);
+      bytes[bytePos] |= charValue(input, i) >>> (8 - oldBitOffset);
     }
 
     oldBitOffset = newBitOffset;

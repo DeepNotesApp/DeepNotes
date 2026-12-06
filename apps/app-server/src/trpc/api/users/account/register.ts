@@ -1,7 +1,7 @@
 import { hashUserEmail } from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
 import { registrationMail, sendMail } from '@deeplib/mail';
-import { w3cEmailRegex } from '@stdlib/misc';
+import { required, w3cEmailRegex } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
@@ -32,76 +32,81 @@ export async function register({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  let emailVerificationCode: string | null;
+  const emailVerificationCode = await ctx.dataAbstraction.transaction(
+    async (dtrx) => {
+      // Get user
 
-  await ctx.dataAbstraction.transaction(async (dtrx) => {
-    // Get user
+      let user = await UserModel.query()
+        .where('email_hash', Buffer.from(hashUserEmail(input.email)))
+        .where((builder) =>
+          builder
+            .where('email_verified', true)
+            .orWhere('email_verification_expiration_date', '>', new Date()),
+        )
+        .select('email_verified', 'email_verification_code')
+        .first();
 
-    let user = await UserModel.query()
-      .where('email_hash', Buffer.from(hashUserEmail(input.email)))
-      .where((builder) =>
-        builder
-          .where('email_verified', true)
-          .orWhere('email_verification_expiration_date', '>', new Date()),
-      )
-      .select('email_verified', 'email_verification_code')
-      .first();
+      // Check if user already exists
 
-    // Check if user already exists
+      if (user != null) {
+        // User already exists, check if email is verified
 
-    if (user != null) {
-      // User already exists, check if email is verified
+        if (user.email_verified) {
+          throw new TRPCError({
+            message: 'Email already registered.',
+            code: 'CONFLICT',
+          });
+        } else {
+          const resendCode = user.email_verification_code;
 
-      if (user.email_verified) {
-        throw new TRPCError({
-          message: 'Email already registered.',
-          code: 'CONFLICT',
-        });
-      } else {
-        await withVerificationEmailCooldown(ctx.rateLimits, input.email, () =>
-          sendRegistrationEmail({
-            email: input.email,
-            emailVerificationCode: user!.email_verification_code,
-          }),
-        );
+          await withVerificationEmailCooldown(ctx.rateLimits, input.email, () =>
+            sendRegistrationEmail({
+              email: input.email,
+              emailVerificationCode: resendCode,
+            }),
+          );
 
-        throw new TRPCError({
-          message: 'Email awaiting verification. New email sent.',
-          code: 'UNAUTHORIZED',
+          throw new TRPCError({
+            message: 'Email awaiting verification. New email sent.',
+            code: 'UNAUTHORIZED',
+          });
+        }
+      }
+
+      // Create user
+
+      user = await registerUser({
+        ...input,
+
+        ip: getClientIp(ctx.req),
+        userAgent: ctx.req.headers['user-agent'] ?? '',
+
+        passwordValues: derivePasswordValues({ password: input.loginHash }),
+
+        dtrx,
+      });
+
+      // Send email
+
+      if (process.env.SEND_EMAILS !== 'false') {
+        await sendRegistrationEmail({
+          email: input.email,
+          emailVerificationCode: user.email_verification_code,
         });
       }
-    }
 
-    // Create user
-
-    user = await registerUser({
-      ...input,
-
-      ip: getClientIp(ctx.req),
-      userAgent: ctx.req.headers['user-agent'] ?? '',
-
-      passwordValues: derivePasswordValues({ password: input.loginHash }),
-
-      dtrx,
-    });
-
-    // Send email
-
-    if (process.env.SEND_EMAILS !== 'false') {
-      await sendRegistrationEmail({
-        email: input.email,
-        emailVerificationCode: user.email_verification_code,
-      });
-    }
-
-    emailVerificationCode = user.email_verification_code;
-  });
+      return user.email_verification_code;
+    },
+  );
 
   if (process.env.SEND_EMAILS === 'false') {
     await verifyEmail({
       ctx,
       input: {
-        emailVerificationCode: emailVerificationCode!,
+        emailVerificationCode: required(
+          emailVerificationCode,
+          'the verification code of the new user',
+        ),
       },
     });
   }

@@ -88,7 +88,7 @@ export function getClientIp(request: {
   // Everything before it was supplied by the other side.
 
   const forwardedFor = String(request.headers['x-forwarded-for'] ?? '');
-  const lastForwarded = normalize(forwardedFor.split(',').at(-1)!);
+  const lastForwarded = normalize(forwardedFor.split(',').at(-1) ?? '');
 
   if (isIn(privateNetwork, peer) && isIP(lastForwarded) !== 0) {
     peer = lastForwarded;

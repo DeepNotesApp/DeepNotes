@@ -1,9 +1,8 @@
-import { listenPointerEvents } from '@stdlib/misc';
+import { listenPointerEvents, required } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
 import { refProp, watchUntilTrue } from '@stdlib/vue';
 import type { Y } from '@syncedstore/core';
 import { isCtrlDown } from 'src/shared/utils/misc';
-import { required } from 'src/shared/utils/required';
 import type { UnwrapRef } from 'vue';
 import { nextTick } from 'vue';
 

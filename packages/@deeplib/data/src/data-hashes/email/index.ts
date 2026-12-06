@@ -1,12 +1,11 @@
 import { validateDataHash } from '@stdlib/data/src/universal';
-import { once } from 'lodash';
 
 import { hashUserEmail } from '../../emails';
+import { serverModel } from '../../server-model';
 import { userId } from './user-id';
 
-const UserModel = once(
-  async () =>
-    (process.env.CLIENT ? null : (await import('@deeplib/db')).UserModel)!,
+const UserModel = serverModel(async () =>
+  process.env.CLIENT ? null : (await import('@deeplib/db')).UserModel,
 );
 
 export const email = validateDataHash({

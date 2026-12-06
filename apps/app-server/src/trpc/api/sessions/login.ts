@@ -8,7 +8,7 @@ import {
   getPasswordHashValues,
 } from '@stdlib/crypto';
 import type { DataTransaction } from '@stdlib/data';
-import { w3cEmailRegex } from '@stdlib/misc';
+import { required, w3cEmailRegex } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import sodium from 'libsodium-wrappers-sumo';
 import { once } from 'lodash';
@@ -210,9 +210,9 @@ async function _login(
 
         user,
 
-        authenticatorToken: input.authenticatorToken!,
-        recoveryCode: input.recoveryCode!,
-        rememberDevice: input.rememberDevice!,
+        authenticatorToken: input.authenticatorToken,
+        recoveryCode: input.recoveryCode,
+        rememberDevice: input.rememberDevice,
 
         dtrx,
       });
@@ -265,10 +265,10 @@ async function _login(
 async function _checkTwoFactorAuth(input: {
   device: DeviceModel;
 
-  authenticatorToken: string;
-  recoveryCode: string;
+  authenticatorToken?: string;
+  recoveryCode?: string;
 
-  rememberDevice: boolean;
+  rememberDevice?: boolean;
 
   user: UserModel;
 
@@ -287,7 +287,10 @@ async function _checkTwoFactorAuth(input: {
       checkAuthenticatorToken(
         input.authenticatorToken,
         decryptUserAuthenticatorSecret(
-          input.user.encrypted_authenticator_secret!,
+          required(
+            input.user.encrypted_authenticator_secret,
+            'the authenticator secret of a user with two-factor authentication',
+          ),
         ),
       )
     ) {

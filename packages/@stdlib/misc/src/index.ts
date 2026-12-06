@@ -17,6 +17,7 @@ export * from './node-colors';
 export * from './promises';
 export * from './range';
 export * from './rect';
+export * from './required';
 export * from './resize-observer';
 export * from './resolvable';
 export * from './responsive';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { required } from '../src/shared/utils/required';
+import { required } from './required';
 
 describe('required', () => {
   it('answers what is there, falsy values included', () => {

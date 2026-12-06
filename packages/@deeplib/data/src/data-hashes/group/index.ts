@@ -1,6 +1,6 @@
 import { validateDataHash } from '@stdlib/data/src/universal';
-import { once } from 'lodash';
 
+import { serverModel } from '../../server-model';
 import { accessKeyring } from './access-keyring';
 import { areJoinRequestsAllowed } from './are-join-requests-allowed';
 import { encryptedContentKeyring } from './encrypted-content-keyring';
@@ -15,9 +15,8 @@ import { permanentDeletionDate } from './permanent-deletion-date';
 import { publicKeyring } from './public-keyring';
 import { userId } from './user-id';
 
-const GroupModel = once(
-  async () =>
-    (process.env.CLIENT ? null : (await import('@deeplib/db')).GroupModel)!,
+const GroupModel = serverModel(async () =>
+  process.env.CLIENT ? null : (await import('@deeplib/db')).GroupModel,
 );
 
 export const group = validateDataHash({

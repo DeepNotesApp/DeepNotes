@@ -1,11 +1,10 @@
 import { validateDataHash } from '@stdlib/data/src/universal';
-import { once } from 'lodash';
 
+import { serverModel } from '../../server-model';
 import { list } from './list';
 
-const PageLinkModel = once(
-  async () =>
-    (process.env.CLIENT ? null : (await import('@deeplib/db')).PageLinkModel)!,
+const PageLinkModel = serverModel(async () =>
+  process.env.CLIENT ? null : (await import('@deeplib/db')).PageLinkModel,
 );
 
 export const pageBacklinks = validateDataHash({

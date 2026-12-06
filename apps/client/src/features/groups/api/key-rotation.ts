@@ -9,13 +9,12 @@ import {
   createSymmetricKeyring,
   DataLayer,
 } from '@stdlib/crypto';
-import { objEntries, objFromEntries } from '@stdlib/misc';
+import { objEntries, objFromEntries, required } from '@stdlib/misc';
 import sodium from 'libsodium-wrappers-sumo';
 import { computeGroupPasswordValues } from 'src/core/crypto';
 import { rewrapPageKeyring } from 'src/core/page-crypto';
 import { clientServices } from 'src/core/services';
 import { asyncDialog } from 'src/shared/utils/misc';
-import { required } from 'src/shared/utils/required';
 import { createWebsocketRequest } from 'src/shared/utils/websocket-requests';
 
 const services = clientServices();

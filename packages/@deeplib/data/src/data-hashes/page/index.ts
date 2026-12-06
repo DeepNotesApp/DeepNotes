@@ -1,6 +1,6 @@
 import { validateDataHash } from '@stdlib/data/src/universal';
-import { once } from 'lodash';
 
+import { serverModel } from '../../server-model';
 import { encryptedAbsoluteTitle } from './encrypted-absolute-title';
 import { encryptedRelativeTitle } from './encrypted-relative-title';
 import { encryptedSymmetricKeyring } from './encrypted-symmetric-keyring';
@@ -12,9 +12,8 @@ import { nextSnapshotDate } from './next-snapshot-date';
 import { nextSnapshotUpdateIndex } from './next-snapshot-update-index';
 import { permanentDeletionDate } from './permanent-deletion-date';
 
-const PageModel = once(
-  async () =>
-    (process.env.CLIENT ? null : (await import('@deeplib/db')).PageModel)!,
+const PageModel = serverModel(async () =>
+  process.env.CLIENT ? null : (await import('@deeplib/db')).PageModel,
 );
 
 export const page = validateDataHash({

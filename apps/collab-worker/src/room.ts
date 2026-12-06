@@ -1,5 +1,5 @@
 import { createWorkerKnex, withKnex } from '@deeplib/workers/knex';
-import { mainLogger } from '@stdlib/misc';
+import { mainLogger, required } from '@stdlib/misc';
 import type { Locker } from '@stdlib/redlock';
 import { knexRunner, PostgresLocker } from '@stdlib/redlock';
 import { DurableObject } from 'cloudflare:workers';
@@ -47,7 +47,7 @@ export class CollabRoom extends DurableObject {
   }
 
   locker() {
-    return this._locker!;
+    return required(this._locker, 'the locker: run() opens it first');
   }
 
   async fetch(request: Request) {
@@ -56,7 +56,10 @@ export class CollabRoom extends DurableObject {
     }
 
     // Set by the Worker in front, after it verified the session cookie
-    this.pageId = request.headers.get('x-collab-page-id')!;
+    this.pageId = required(
+      request.headers.get('x-collab-page-id'),
+      'the page header the Worker in front sets',
+    );
     const sessionId = request.headers.get('x-collab-session-id') ?? undefined;
 
     const { 0: client, 1: server } = new WebSocketPair();

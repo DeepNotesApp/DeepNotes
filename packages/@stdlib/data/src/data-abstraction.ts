@@ -1,5 +1,5 @@
 import simpleLRUCache from '@deepnotes/simple-lru-cache';
-import { objFromEntries } from '@stdlib/misc';
+import { objFromEntries, required } from '@stdlib/misc';
 import { allSettledResults } from '@stdlib/misc';
 import {
   bytesToText,
@@ -389,8 +389,10 @@ export class DataAbstraction<
       for (let i = 0; i < remainingFields.length; i++) {
         const field = remainingFields[i];
 
-        if (!field.infos?.dontCache && valueBuffers[i] != null) {
-          field.value = unpack(valueBuffers[i]!);
+        const valueBuffer = valueBuffers[i];
+
+        if (!field.infos?.dontCache && valueBuffer != null) {
+          field.value = unpack(valueBuffer);
 
           classLogger
             .sub('hmget')
@@ -781,7 +783,10 @@ export class DataAbstraction<
 
           return this.sub.publish(
             `data-update|${field.fullKey}`,
-            Buffer.concat([getSelfPublisherIdBytes(), field.valueBuffer!]),
+            Buffer.concat([
+              getSelfPublisherIdBytes(),
+              required(field.valueBuffer, 'the packed value'),
+            ]),
           );
         }),
       ),

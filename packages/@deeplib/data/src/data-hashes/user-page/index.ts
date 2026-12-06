@@ -1,12 +1,11 @@
 import { validateDataHash } from '@stdlib/data/src/universal';
 import { splitStr } from '@stdlib/misc';
-import { once } from 'lodash';
 
+import { serverModel } from '../../server-model';
 import { lastParentId } from './last-parent-id';
 
-const UserPageModel = once(
-  async () =>
-    (process.env.CLIENT ? null : (await import('@deeplib/db')).UserPageModel)!,
+const UserPageModel = serverModel(async () =>
+  process.env.CLIENT ? null : (await import('@deeplib/db')).UserPageModel,
 );
 
 export const userPage = validateDataHash({

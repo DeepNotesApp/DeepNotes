@@ -1,6 +1,6 @@
 import type { dataHashes } from '@deeplib/data';
 import type { DataAbstraction } from '@stdlib/data';
-import { isNanoID } from '@stdlib/misc';
+import { isNanoID, required } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
@@ -85,12 +85,15 @@ export async function getCurrentPath({
 
   // Try to get path page IDs again
 
-  return (await _getPathPageIds({
-    userId: ctx.userId,
-    initialPageId: input.initialPageId,
-    mainPageId,
-    dataAbstraction: ctx.dataAbstraction,
-  }))!;
+  return required(
+    await _getPathPageIds({
+      userId: ctx.userId,
+      initialPageId: input.initialPageId,
+      mainPageId,
+      dataAbstraction: ctx.dataAbstraction,
+    }),
+    'the path of the page, which was just completed',
+  );
 }
 
 async function _getPathPageIds(input: {
