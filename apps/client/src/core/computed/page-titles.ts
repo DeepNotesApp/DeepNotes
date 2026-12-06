@@ -2,6 +2,8 @@ import { DataLayer } from '@stdlib/crypto';
 import { bytesToText, textToBytes } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
 import { mainLogger } from 'src/boot/logger.client';
+import type { PageTitleKind } from 'src/core/page-crypto';
+import { decryptPageTitle, encryptPageTitle } from 'src/core/page-crypto';
 import type { ClientServices } from 'src/core/services';
 
 import type { createPageGroupIds } from './page-group-id';
@@ -12,17 +14,11 @@ const _setLogger = mainLogger.sub('pageTitles.set');
 
 /** The two titles of a page: how it is named from the page itself, and from its parent. */
 const KINDS = {
-  absolute: {
-    field: 'encrypted-absolute-title',
-    context: 'PageAbsoluteTitle',
-  },
-  relative: {
-    field: 'encrypted-relative-title',
-    context: 'PageRelativeTitle',
-  },
+  absolute: { field: 'encrypted-absolute-title' },
+  relative: { field: 'encrypted-relative-title' },
 } as const;
 
-export type PageTitleKind = keyof typeof KINDS;
+export type { PageTitleKind };
 
 export const createPageTitles = (
   kind: PageTitleKind,
@@ -106,13 +102,7 @@ export const createPageTitles = (
 
       try {
         const title = bytesToText(
-          pageKeyring.decrypt(encryptedTitle, {
-            padding: true,
-            associatedData: {
-              context: KINDS[kind].context,
-              pageId,
-            },
-          }),
+          decryptPageTitle(pageKeyring, pageId, kind, encryptedTitle),
         );
 
         _getLogger.info(`${pageId}: ${title}`);
@@ -153,13 +143,12 @@ export const createPageTitles = (
         return;
       }
 
-      const encryptedTitle = pageKeyring.encrypt(textToBytes(value), {
-        padding: true,
-        associatedData: {
-          context: KINDS[kind].context,
-          pageId,
-        },
-      });
+      const encryptedTitle = encryptPageTitle(
+        pageKeyring,
+        pageId,
+        kind,
+        textToBytes(value),
+      );
 
       services.realtime.hset('page', pageId, KINDS[kind].field, encryptedTitle);
 

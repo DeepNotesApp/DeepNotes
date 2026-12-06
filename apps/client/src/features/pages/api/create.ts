@@ -1,5 +1,4 @@
 import type { Keyring, SymmetricKeyring } from '@stdlib/crypto';
-import { createSymmetricKeyring } from '@stdlib/crypto';
 import { DataLayer } from '@stdlib/crypto';
 import { textToBytes } from '@stdlib/misc';
 import { nanoid } from 'nanoid';
@@ -8,6 +7,7 @@ import {
   generateGroupValues,
   unlockGroupContentKeyring,
 } from 'src/core/crypto';
+import { sealNewPage } from 'src/core/page-crypto';
 import {
   assertGroupDisplayName,
   rememberSelfUserName,
@@ -146,46 +146,21 @@ export async function createPage(input: {
     throw new Error('Invalid group content keyring.');
   }
 
-  const pageKeyring = createSymmetricKeyring();
-
-  const pageEncryptedSymmetricKeyring = pageKeyring.wrapSymmetric(
+  const sealed = sealNewPage({
+    pageId,
     groupContentKeyring,
-    {
-      associatedData: {
-        context: 'PageKeyring',
-        pageId,
-      },
-    },
-  ).wrappedValue;
-  const pageEncryptedRelativeTitle = pageKeyring.encrypt(
-    textToBytes(input.pageRelativeTitle),
-    {
-      padding: true,
-      associatedData: {
-        context: 'PageRelativeTitle',
-        pageId,
-      },
-    },
-  );
-  const pageEncryptedAbsoluteTitle = pageKeyring.encrypt(
-    textToBytes(input.pageAbsoluteTitle ?? ''),
-    {
-      padding: true,
-      associatedData: {
-        context: 'PageAbsoluteTitle',
-        pageId,
-      },
-    },
-  );
+    relativeTitle: textToBytes(input.pageRelativeTitle),
+    absoluteTitle: textToBytes(input.pageAbsoluteTitle ?? ''),
+  });
 
   const result = await trpcClient.pages.create.mutate({
     parentPageId: input.parentPageId,
     groupId,
     pageId,
 
-    pageEncryptedSymmetricKeyring,
-    pageEncryptedRelativeTitle,
-    pageEncryptedAbsoluteTitle,
+    pageEncryptedSymmetricKeyring: sealed.encryptedKeyring,
+    pageEncryptedRelativeTitle: sealed.encryptedRelativeTitle,
+    pageEncryptedAbsoluteTitle: sealed.encryptedAbsoluteTitle,
 
     groupCreation,
   });

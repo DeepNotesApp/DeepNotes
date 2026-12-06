@@ -1,6 +1,7 @@
 import { createSymmetricKeyring, DataLayer } from '@stdlib/crypto';
 import { splitStr } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
+import { unwrapPageKeyring } from 'src/core/page-crypto';
 import type { ClientServices } from 'src/core/services';
 
 import type { createGroupContentKeyrings } from './group-content-keyrings';
@@ -42,12 +43,11 @@ export const createPageKeyrings = (
         pageKeyring?.topLayer === DataLayer.Symmetric
       ) {
         try {
-          pageKeyring = pageKeyring.unwrapSymmetric(groupContentKeyring, {
-            associatedData: {
-              context: 'PageKeyring',
-              pageId,
-            },
-          });
+          pageKeyring = unwrapPageKeyring(
+            pageKeyring,
+            groupContentKeyring,
+            pageId,
+          );
         } catch (error) {
           // Not unwrappable with our keys: it stays wrapped, and callers treat
           // a wrapped keyring as locked

@@ -1,6 +1,6 @@
-import { wrapSymmetricKey } from '@stdlib/crypto';
 import { Y } from '@syncedstore/core';
 import { pageKeyrings } from 'src/core/computed/graph';
+import { createSnapshot } from 'src/core/page-crypto';
 import { trpcClient } from 'src/core/trpc';
 
 export async function savePageSnapshot(input: {
@@ -14,23 +14,13 @@ export async function savePageSnapshot(input: {
     throw new Error('Page keyring not found.');
   }
 
-  const symmetricKey = wrapSymmetricKey();
-
   await trpcClient.pages.snapshots.save.mutate({
     pageId: input.pageId,
 
-    encryptedSymmetricKey: pageKeyring.encrypt(symmetricKey.value, {
-      associatedData: {
-        context: 'PageSnapshotSymmetricKey',
-        pageId: input.pageId,
-      },
-    }),
-    encryptedData: symmetricKey.encrypt(Y.encodeStateAsUpdateV2(input.doc), {
-      padding: true,
-      associatedData: {
-        context: 'PageSnapshotData',
-        pageId: input.pageId,
-      },
+    ...createSnapshot({
+      pageId: input.pageId,
+      pageKeyring,
+      document: Y.encodeStateAsUpdateV2(input.doc),
     }),
   });
 }

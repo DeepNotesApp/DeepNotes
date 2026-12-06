@@ -11,6 +11,7 @@ import {
 import { objEntries, objFromEntries } from '@stdlib/misc';
 import sodium from 'libsodium-wrappers-sumo';
 import { computeGroupPasswordValues } from 'src/core/crypto';
+import { rewrapPageKeyring } from 'src/core/page-crypto';
 import { clientServices } from 'src/core/services';
 import { asyncDialog } from 'src/shared/utils/misc';
 import { createWebsocketRequest } from 'src/shared/utils/websocket-requests';
@@ -280,21 +281,14 @@ export async function processGroupKeyRotationValues(
       objEntries(input.groupPages).map(([pageId, groupPage]) => [
         pageId,
         {
-          encryptedSymmetricKeyring: createSymmetricKeyring(
-            groupPage.encryptedSymmetricKeyring,
-          )
-            .unwrapSymmetric(oldGroupContentKeyring, {
-              associatedData: {
-                context: 'PageKeyring',
-                pageId,
-              },
-            })
-            .wrapSymmetric(newGroupContentKeyring, {
-              associatedData: {
-                context: 'PageKeyring',
-                pageId,
-              },
-            }).wrappedValue,
+          encryptedSymmetricKeyring: rewrapPageKeyring({
+            encrypted: createSymmetricKeyring(
+              groupPage.encryptedSymmetricKeyring,
+            ),
+            oldGroupContentKeyring,
+            newGroupContentKeyring,
+            pageId,
+          }).wrappedValue,
         },
       ]),
     ),

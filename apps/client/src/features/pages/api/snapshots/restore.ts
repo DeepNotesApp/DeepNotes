@@ -1,6 +1,6 @@
-import { wrapSymmetricKey } from '@stdlib/crypto';
 import { Y } from '@syncedstore/core';
 import { pageKeyrings } from 'src/core/computed/graph';
+import { createSnapshot, openSnapshot } from 'src/core/page-crypto';
 import { trpcClient } from 'src/core/trpc';
 import { revertToSnapshot } from 'src/features/canvas/page-doc';
 
@@ -23,54 +23,27 @@ export async function restorePageSnapshot(input: {
     snapshotId: input.snapshotId,
   });
 
-  // Encrypt pre-restore data
+  // Keep the page as it is now, then restore the snapshot
 
-  const newSnapshotSymmetricKey = wrapSymmetricKey();
-
-  const encryptedData = newSnapshotSymmetricKey.encrypt(
-    Y.encodeStateAsUpdateV2(input.doc),
-    {
-      padding: true,
-      associatedData: {
-        context: 'PageSnapshotData',
-        pageId: input.pageId,
-      },
-    },
-  );
-
-  // Restore snapshot
-
-  const oldSnapshotSymmetricKey = wrapSymmetricKey(
-    pageKeyring.decrypt(response.encryptedSymmetricKey, {
-      associatedData: {
-        context: 'PageSnapshotSymmetricKey',
-        pageId: input.pageId,
-      },
-    }),
-  );
-
-  const snapshotData = oldSnapshotSymmetricKey.decrypt(response.encryptedData, {
-    padding: true,
-    associatedData: {
-      context: 'PageSnapshotData',
-      pageId: input.pageId,
-    },
+  const preRestore = createSnapshot({
+    pageId: input.pageId,
+    pageKeyring,
+    document: Y.encodeStateAsUpdateV2(input.doc),
   });
 
-  revertToSnapshot(input.doc, snapshotData);
-
-  // Save pre-restore data
+  revertToSnapshot(
+    input.doc,
+    openSnapshot({
+      pageId: input.pageId,
+      pageKeyring,
+      snapshot: response,
+    }),
+  );
 
   await trpcClient.pages.snapshots.save.mutate({
     pageId: input.pageId,
 
-    encryptedSymmetricKey: pageKeyring.encrypt(newSnapshotSymmetricKey.value, {
-      associatedData: {
-        context: 'PageSnapshotSymmetricKey',
-        pageId: input.pageId,
-      },
-    }),
-    encryptedData,
+    ...preRestore,
 
     preRestore: true,
   });
