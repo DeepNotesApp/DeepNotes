@@ -1,6 +1,8 @@
 import type { tiptap } from 'src/boot/tiptap.client';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import type { ClientServices } from 'src/core/services';
+import type { PageCollab } from 'src/features/canvas/collab/collab';
+import type { PageWebsocket } from 'src/features/canvas/collab/websocket';
 
 /**
  * What the page and note code needs from the app around it. `Pages` receives
@@ -20,6 +22,9 @@ export interface PagesEnv {
 
   /** A realtime context for one page, released when the page is destroyed. */
   createRealtimeContext(): InstanceType<ReturnType<typeof RealtimeContext>>;
+
+  /** The connection that syncs a page's document with the server. */
+  createPageWebsocket(collab: PageCollab): PageWebsocket;
 
   /** The id of the page's group, once known. */
   pageGroupId(pageId: string): string | undefined;

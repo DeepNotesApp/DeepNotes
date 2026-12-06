@@ -4,16 +4,18 @@ import type { Page } from '../page';
 import { boundingRect } from './bounding-rect';
 import type { IRegionElemsOutput, PageRegion } from './region';
 
-export class PageRegions {
-  readonly page: Page;
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'notes'>;
 
-  constructor(input: { page: Page }) {
-    this.page = input.page;
-  }
+export class PageRegions {
+  readonly page: PageDeps;
 
   /** The page, as the region at the top of the tree. */
-  get root(): PageRegion {
-    return this.page;
+  readonly root: PageRegion;
+
+  constructor(input: { page: PageDeps; root: PageRegion }) {
+    this.page = input.page;
+    this.root = input.root;
   }
 
   fromId(regionId: string): PageRegion {
@@ -22,7 +24,7 @@ export class PageRegions {
     if (note != null) {
       return note;
     } else {
-      return this.page;
+      return this.root;
     }
   }
 

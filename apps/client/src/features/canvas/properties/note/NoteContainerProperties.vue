@@ -188,7 +188,7 @@ async function createChildFromFile(file: File) {
   fileReader.onload = async (event) => {
     const content = String(event.target?.result ?? '');
 
-    const childNote = await page.value.notes.create({
+    const childNote = await page.value.creation.create({
       region: note.value,
       center: false,
       edit: false,

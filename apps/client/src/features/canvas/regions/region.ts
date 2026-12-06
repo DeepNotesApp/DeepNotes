@@ -29,6 +29,11 @@ export const IRegionCollab = once(() =>
 export type IRegionCollabInput = z.input<ReturnType<typeof IRegionCollab>>;
 export type IRegionCollabOutput = z.output<ReturnType<typeof IRegionCollab>>;
 
+/** The data of the page: its region's. */
+export const IPageCollab = once(() => IRegionCollab());
+export type IPageCollabInput = z.input<ReturnType<typeof IPageCollab>>;
+export type IPageCollabOutput = z.output<ReturnType<typeof IPageCollab>>;
+
 export const IRegionElems = once(() =>
   z.object({
     notes: (z.any() as ZodType<PageNote>).array().default([]),

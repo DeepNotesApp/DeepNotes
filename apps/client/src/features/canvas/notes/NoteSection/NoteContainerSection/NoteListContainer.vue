@@ -147,7 +147,7 @@ async function onLeftClick(event: MouseEvent, destIndex?: number) {
 
     const worldPos = page.sizes.screenToWorld2D(clientPos.sub(clientTopLeft));
 
-    await page.notes.create({
+    await page.creation.create({
       region: note,
       worldPos,
       center: false,

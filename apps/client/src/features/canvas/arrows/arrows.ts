@@ -1,17 +1,21 @@
 import type { Y } from '@syncedstore/core';
 import { getYjsValue } from '@syncedstore/core';
 import { isString } from 'lodash';
-import type { Factories } from 'src/core/factories';
 import { computed, reactive, shallowReactive } from 'vue';
 
 import type { Page } from '../page';
 import type { IArrowCollabOutput } from './arrow';
 import type { PageArrow } from './arrow';
 
-export class PageArrows {
-  readonly factories: Factories;
+type ArrowArgs = Omit<ConstructorParameters<typeof PageArrow>[0], 'page'>;
 
-  readonly page: Page;
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'collab'>;
+
+export class PageArrows {
+  readonly page: PageDeps;
+
+  private readonly _createArrow: (args: ArrowArgs) => PageArrow;
 
   readonly react = reactive({
     map: shallowReactive({} as Record<string, PageArrow>),
@@ -41,10 +45,12 @@ export class PageArrows {
     }),
   });
 
-  constructor(input: { factories: Factories; page: Page }) {
-    this.factories = input.factories;
-
+  constructor(input: {
+    page: PageDeps;
+    createArrow: (args: ArrowArgs) => PageArrow;
+  }) {
     this.page = input.page;
+    this._createArrow = input.createArrow;
   }
 
   fromId(arrowId: string | null): PageArrow | null {
@@ -85,11 +91,7 @@ export class PageArrows {
       return arrow;
     }
 
-    arrow = this.factories.PageArrow({
-      page: this.page,
-      id: arrowId,
-      index,
-    });
+    arrow = this._createArrow({ id: arrowId, index });
 
     this.react.map[arrow.id] = arrow;
 
