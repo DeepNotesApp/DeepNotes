@@ -35,4 +35,4 @@ Copy/paste (`serialization.ts`) keeps an arrow in the region it lived in: inside
 - Marketing says "Spatial note-taking"; the code's unit is the note on a page. Prefer "notes" and "pages" over "documents".
 
 ## Source
-`apps/client/src/features/canvas/**` (`notes/note-collab.ts`, `arrows/arrow.ts`), `features/canvas/serialization.ts`, `features/text-editor/`, `features/toolbar/toolbar-groups.ts`, `features/canvas/properties/`, `features/toolbar/InsertImageDialog.vue`, `features/canvas/colors.ts`
+`apps/client/src/features/canvas/**` (`notes/note-collab.ts`, `arrows/arrow.ts`), `features/canvas/serialization.ts`, `features/text-editor/`, `features/toolbar/toolbar-groups.ts`, `features/properties/`, `features/toolbar/InsertImageDialog.vue`, `shared/utils/colors.ts`

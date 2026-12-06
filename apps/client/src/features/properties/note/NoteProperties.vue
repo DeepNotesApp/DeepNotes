@@ -551,11 +551,11 @@ import { injectStrict } from 'src/shared/utils/inject-strict';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
 
+import { useNewPageFromNote } from '../../pages/ui/use-new-page-from-note';
 import PanelSection from '../PanelSection.vue';
 import NoteContainerProperties from './NoteContainerProperties.vue';
 import NoteExport from './NoteExport.vue';
 import { setAsDefault } from './set-default-note';
-import { useNewPageFromNote } from './use-new-page-from-note';
 
 const pages = usePages();
 const tutorial = tutorialStore();

@@ -2,7 +2,7 @@ import { Vec2 } from '@stdlib/misc';
 import { getClipboardText, setClipboardText } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { every } from 'lodash';
-import type { PagesEnv } from 'src/features/pages/pages-env';
+import type { PageEnv } from 'src/features/canvas/page-env';
 import { mainLogger } from 'src/shared/utils/logger';
 import { nextTick } from 'vue';
 
@@ -30,9 +30,9 @@ type PageDeps = Pick<
 
 export class PageClipboard {
   readonly page: PageDeps;
-  readonly env: Pick<PagesEnv, 'notifyError'>;
+  readonly env: Pick<PageEnv, 'notifyError'>;
 
-  constructor(input: { page: PageDeps; env: Pick<PagesEnv, 'notifyError'> }) {
+  constructor(input: { page: PageDeps; env: Pick<PageEnv, 'notifyError'> }) {
     this.page = input.page;
     this.env = input.env;
   }

@@ -1,5 +1,5 @@
 import { Vec2 } from '@stdlib/misc';
-import type { PagesEnv } from 'src/features/pages/pages-env';
+import type { PageEnv } from 'src/features/canvas/page-env';
 
 import type { Page } from '../page';
 import { getDisplayRect } from './display';
@@ -8,7 +8,7 @@ import { getDisplayRect } from './display';
 type PageDeps = Pick<Page, 'camera'>;
 
 /** What this needs from the app around the page. */
-type Env = Pick<PagesEnv, 'dom'>;
+type Env = Pick<PageEnv, 'dom'>;
 
 export class PagePos {
   readonly page: PageDeps;

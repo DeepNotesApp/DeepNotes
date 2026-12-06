@@ -1,6 +1,6 @@
 import { getClosestPathPointPercent, listenPointerEvents } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
-import type { PagesEnv } from 'src/features/pages/pages-env';
+import type { PageEnv } from 'src/features/canvas/page-env';
 
 import type { PageClickSelection } from '../selection/click-selection';
 import type { PagePos } from '../space/pos';
@@ -16,7 +16,7 @@ export interface ArrowGrabbingPage {
 }
 
 /** What it needs from the app around the page. */
-type Env = Pick<PagesEnv, 'dom'>;
+type Env = Pick<PageEnv, 'dom'>;
 
 /**
  * Pressing on an arrow selects it, and dragging from near one of its ends

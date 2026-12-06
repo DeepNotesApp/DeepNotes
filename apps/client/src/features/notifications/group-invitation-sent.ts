@@ -1,5 +1,5 @@
-import AcceptInvitationDialog from 'src/features/canvas/screens/AcceptInvitationDialog.vue';
 import { rejectJoinInvitation } from 'src/features/groups/api/join-invitations/reject';
+import AcceptInvitationDialog from 'src/features/groups/my-groups/AcceptInvitationDialog.vue';
 import type { Pages } from 'src/features/pages/pages';
 import { $quasar } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';

@@ -14,7 +14,7 @@ vi.mock('src/features/toolbar/TakeScreenshotDialog.vue', () => ({
 }));
 vi.mock('src/features/text-editor/utils', () => ({ unsetNode: vi.fn() }));
 
-import { handleKeyDown } from '../src/features/pages/composables/use-keyboard-shortcuts';
+import { handleKeyDown } from '../src/features/toolbar/use-keyboard-shortcuts';
 
 function setup(
   options: {

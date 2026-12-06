@@ -139,11 +139,11 @@ import { pluralS } from '@stdlib/misc';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
-import { getPageTitle } from 'src/features/pages/page-title';
 import {
   deletePages as deletePagesAction,
   movePages as movePagesAction,
-} from 'src/features/pages/sidebar/selected-pages-actions';
+} from 'src/features/pages/bulk-actions';
+import { getPageTitle } from 'src/features/pages/page-title';
 import { usePages } from 'src/features/pages/use-pages';
 import Checkbox from 'src/shared/components/Checkbox.vue';
 import Checklist from 'src/shared/components/Checklist.vue';

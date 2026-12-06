@@ -13,6 +13,7 @@ import type { ComputedRef, ShallowRef, UnwrapNestedRefs } from 'vue';
 import { computed, nextTick, reactive, shallowRef } from 'vue';
 
 import { Page } from '../canvas/page';
+import type { PageEnv } from '../canvas/page-env';
 import type {
   ISerialArrowInput,
   ISerialObjectInput,
@@ -24,7 +25,6 @@ import {
 import { OptimisticIds } from './optimistic-ids';
 import { PageCache } from './page-cache';
 import { PagePath } from './page-path';
-import type { PagesEnv } from './pages-env';
 
 export interface IAppReact {
   page: ShallowRef<Page>;
@@ -57,9 +57,9 @@ export class Pages {
   /** The breadcrumb. */
   readonly path: PagePath;
 
-  readonly env: PagesEnv;
+  readonly env: PageEnv;
 
-  constructor(input: { env: PagesEnv }) {
+  constructor(input: { env: PageEnv }) {
     this.env = input.env;
 
     this.pageCache = new PageCache({ app: this });

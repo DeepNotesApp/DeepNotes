@@ -26,7 +26,7 @@
 
 <script setup lang="ts">
 import type { Page } from 'src/features/canvas/page';
-import PanelSection from 'src/features/canvas/properties/PanelSection.vue';
+import PanelSection from 'src/features/properties/PanelSection.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';

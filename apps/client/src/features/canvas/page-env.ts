@@ -11,7 +11,7 @@ import type { tiptap } from 'src/features/text-editor/tiptap';
  * the real app), so this code never reaches for the app's global state and
  * tests can pass a small fake.
  */
-export interface PagesEnv {
+export interface PageEnv {
   /** The signed-in session: realtime client, keys, user. */
   services: ClientServices;
 

@@ -1,17 +1,69 @@
-// The app is built in layers: `shared` and `core` are what the features stand
-// on, so they must not know any feature. A dependency that points up makes a
-// cycle, and the feature can no longer be changed or tested alone.
+// The app is built in layers, and a layer may import only from the layers
+// below it (and from itself). A dependency that points up, or sideways to a
+// feature of the same layer, makes a cycle in the making: the feature can no
+// longer be changed or tested alone. This spec reads every import (static,
+// dynamic, `import type`) of every file in `src`, so a new dependency that
+// breaks the order fails here, with the file that made it.
 import { readdirSync, readFileSync, statSync } from 'fs';
 import path from 'path';
 import { describe, expect, it } from 'vitest';
 
 const SRC = path.resolve(__dirname, '../src');
 
-/** Where the layers meet the features: the app is put together here. */
+/**
+ * From the bottom up. Features of one layer know nothing of each other.
+ *
+ * - `shared`: UI and utilities that know nothing of the app (not its stores,
+ *   not its runtime, not its server).
+ * - `core`: what every feature stands on (realtime client, services, the
+ *   computed data graph, the Pinia stores in `src/stores`).
+ * - `text-editor`, `feedback`: leaf features.
+ * - `canvas`: the page editor's model and views. It declares what it needs
+ *   from the app around it (`page-env.ts`, `page-host.ts`), so it does not
+ *   know the page system that owns it.
+ * - `pages`: the page system (cache, navigation, recents, favourites) and the
+ *   API calls and dialogs about a page. `auth`: sessions and registration.
+ * - `groups`: group management; `account`: the user's own settings.
+ * - `notifications`: shows what happened in the user's groups.
+ * - `toolbar`: the top bar and the commands (shortcuts, dialogs).
+ * - `page-view`, `properties`, `sidebar`, `marketing`: the screens that put
+ *   the features below together.
+ */
+const LAYERS: string[][] = [
+  ['shared', 'i18n'],
+  ['core'],
+  ['features/text-editor', 'features/feedback'],
+  ['features/canvas'],
+  ['features/pages', 'features/auth'],
+  ['features/groups', 'features/account'],
+  ['features/notifications'],
+  ['features/toolbar'],
+  [
+    'features/page-view',
+    'features/properties',
+    'features/sidebar',
+    'features/marketing',
+  ],
+];
+
+/**
+ * The app is wired together on top (startup, routes, the page shell): it may
+ * import anything, and nothing below may import it.
+ */
+const WIRING = ['App.vue', 'boot', 'layouts', 'pages', 'router'];
+
+/**
+ * Where the layers meet the features: `appRuntime` names the types of the
+ * objects the app creates at startup, and `initAppRuntime` creates them.
+ */
 const COMPOSITION_ROOTS = new Set([
-  'core/app-runtime.ts', // creates the page system and the realtime client
-  'core/app-runtime-state.ts', // names their types
+  'core/app-runtime.ts',
+  'core/app-runtime-state.ts',
 ]);
+
+const RANK = new Map<string, number>(
+  LAYERS.flatMap((areas, rank) => areas.map((area) => [area, rank] as const)),
+);
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -19,10 +71,22 @@ function sourceFiles(dir: string): string[] {
 
     return statSync(file).isDirectory()
       ? sourceFiles(file)
-      : /\.(ts|vue)$/.test(file)
+      : /\.(ts|vue)$/.test(file) && !file.endsWith('.d.ts')
       ? [file]
       : [];
   });
+}
+
+/** The folder of the layer or the feature a file belongs to. */
+function areaOf(file: string): string {
+  const [first, second] = path.relative(SRC, file).split(path.sep);
+
+  // The Pinia stores are core's state, kept where Quasar looks for them
+  return first === 'features'
+    ? `features/${second}`
+    : first === 'stores'
+    ? 'core'
+    : first;
 }
 
 function importsOf(file: string): string[] {
@@ -30,27 +94,62 @@ function importsOf(file: string): string[] {
     ...readFileSync(file, 'utf8').matchAll(
       /(?:from|import)\s*\(?\s*'([^']+)'/g,
     ),
-  ].map((match) => match[1]);
+  ].flatMap((match) => {
+    const spec = match[1];
+
+    if (spec.startsWith('src/')) {
+      return [path.join(SRC, spec.slice('src/'.length))];
+    }
+
+    return spec.startsWith('.') ? [path.resolve(path.dirname(file), spec)] : [];
+  });
 }
 
 describe('layers', () => {
-  it.each(['shared', 'core'])('%s knows no feature', (layer) => {
+  it('places every folder of src and every feature', () => {
+    const areas = [
+      ...readdirSync(SRC).filter(
+        (name) => name !== 'features' && name !== 'stores',
+      ),
+      ...readdirSync(path.join(SRC, 'features')).map(
+        (name) => `features/${name}`,
+      ),
+    ].filter((name) => !/\.(d\.ts|scss|css)$/.test(name) && !['assets', 'css'].includes(name));
+
+    const unplaced = areas.filter(
+      (area) => !RANK.has(area) && !WIRING.includes(area),
+    );
+
+    expect(unplaced).toEqual([]);
+  });
+
+  it('only imports from its own layer or the ones below', () => {
     const offenders: string[] = [];
 
-    for (const file of sourceFiles(path.join(SRC, layer))) {
+    for (const file of sourceFiles(SRC)) {
+      const area = areaOf(file);
+      const rank = RANK.get(area);
       const relative = path.relative(SRC, file).split(path.sep).join('/');
 
-      if (COMPOSITION_ROOTS.has(relative)) {
+      if (rank == null || COMPOSITION_ROOTS.has(relative)) {
         continue;
       }
 
       for (const target of importsOf(file)) {
-        if (target.startsWith('src/features/')) {
-          offenders.push(`${relative} -> ${target}`);
+        const targetArea = areaOf(target);
+
+        if (targetArea === area) {
+          continue;
+        }
+
+        const targetRank = RANK.get(targetArea);
+
+        if (targetRank == null || targetRank >= rank) {
+          offenders.push(`${relative} -> ${targetArea}`);
         }
       }
     }
 
-    expect(offenders).toEqual([]);
+    expect([...new Set(offenders)].sort()).toEqual([]);
   });
 });

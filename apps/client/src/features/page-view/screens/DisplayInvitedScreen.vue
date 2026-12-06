@@ -31,7 +31,7 @@ import { $quasar } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { computed } from 'vue';
 
-import AcceptInvitationDialog from './AcceptInvitationDialog.vue';
+import AcceptInvitationDialog from '../../groups/my-groups/AcceptInvitationDialog.vue';
 
 const props = defineProps<{ groupId: string }>();
 

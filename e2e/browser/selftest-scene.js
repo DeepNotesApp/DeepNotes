@@ -27,7 +27,7 @@ const { encodeClipboard } = require('./scene');
 const scenes = require('./scenes');
 
 // The extensions that the scenes use, with the options of
-// apps/client/src/boot/tiptap.client/extensions.ts that change the schema
+// apps/client/src/features/text-editor/tiptap/extensions.ts that change the schema
 const schema = getSchema([
   StarterKit.configure({ history: false, heading: { levels: [1, 2, 3] } }),
   Underline,

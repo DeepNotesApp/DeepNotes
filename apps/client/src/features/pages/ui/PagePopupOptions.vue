@@ -94,9 +94,9 @@
 
 <script setup lang="ts">
 import type { QMenuProps } from 'quasar';
-import { addFavoritePages } from 'src/features/account/api/add-favorite-pages';
-import { removeFavoritePages } from 'src/features/account/api/remove-favorite-pages';
-import { removeRecentPages } from 'src/features/account/api/remove-recent-pages';
+import { addFavoritePages } from 'src/features/pages/api/add-favorite-pages';
+import { removeFavoritePages } from 'src/features/pages/api/remove-favorite-pages';
+import { removeRecentPages } from 'src/features/pages/api/remove-recent-pages';
 import { usePages } from 'src/features/pages/use-pages';
 import type { DeepBtnProps } from 'src/shared/components/DeepBtn.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';

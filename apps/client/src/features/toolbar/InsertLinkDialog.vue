@@ -59,7 +59,7 @@ import { $quasar } from 'src/shared/utils/helpers';
 import type { ComponentPublicInstance, Ref } from 'vue';
 import { computed, onMounted, ref } from 'vue';
 
-import NewPageDialog from '../canvas/properties/note/NewPageDialog.vue';
+import NewPageDialog from '../pages/ui/NewPageDialog.vue';
 
 const pages = usePages();
 

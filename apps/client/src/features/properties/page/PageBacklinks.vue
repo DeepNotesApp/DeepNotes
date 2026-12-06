@@ -57,10 +57,10 @@
 <script setup lang="ts">
 import { trpcClient } from 'src/core/trpc';
 import type { Page } from 'src/features/canvas/page';
-import PanelSection from 'src/features/canvas/properties/PanelSection.vue';
 import PageItem from 'src/features/pages/ui/PageItem.vue';
 import PagePopupOptions from 'src/features/pages/ui/PagePopupOptions.vue';
 import { usePages } from 'src/features/pages/use-pages';
+import PanelSection from 'src/features/properties/PanelSection.vue';
 import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';

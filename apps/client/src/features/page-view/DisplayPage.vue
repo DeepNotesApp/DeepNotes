@@ -29,8 +29,8 @@ import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
 import { mainLogger } from 'src/shared/utils/logger';
 import { provide, watchEffect } from 'vue';
 
+import DOMDisplay from '../canvas/world/DOMDisplay.vue';
 import DisplayScreens from './screens/DisplayScreens.vue';
-import DOMDisplay from './world/DOMDisplay.vue';
 
 const props = defineProps<{
   page: Page;

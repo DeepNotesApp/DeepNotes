@@ -31,8 +31,8 @@
 
 <script setup lang="ts">
 import { uiStore } from 'src/core/stores';
-import PageProperties from 'src/features/pages/properties/PageProperties.vue';
 import { usePages } from 'src/features/pages/use-pages';
+import PageProperties from 'src/features/properties/page/PageProperties.vue';
 import { computed, provide } from 'vue';
 
 import ArrowProperties from './ArrowProperties.vue';

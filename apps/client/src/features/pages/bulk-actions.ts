@@ -8,7 +8,7 @@ import { runBulkAction } from 'src/shared/utils/bulk-action';
 import { $quasar } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 
-import MovePageDialog from '../properties/MovePageDialog.vue';
+import MovePageDialog from './ui/MovePageDialog.vue';
 
 // The ids come from the caller: they depend on the realtime context of a component
 export async function movePages(

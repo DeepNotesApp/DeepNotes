@@ -56,9 +56,9 @@ import { usePages } from 'src/features/pages/use-pages';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import { computed } from 'vue';
 
+import { deletePages, movePages } from '../pages/bulk-actions';
 import PageList from './PageList.vue';
 import SectionMenu from './SectionMenu.vue';
-import { deletePages, movePages } from './selected-pages-actions';
 import SidebarSection from './SidebarSection.vue';
 
 const pages = usePages();

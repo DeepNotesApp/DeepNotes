@@ -1,5 +1,5 @@
 import { Vec2 } from '@stdlib/misc';
-import type { PagesEnv } from 'src/features/pages/pages-env';
+import type { PageEnv } from 'src/features/canvas/page-env';
 
 import type { Page } from '../page';
 
@@ -7,7 +7,7 @@ import type { Page } from '../page';
 type PageDeps = Pick<Page, 'camera' | 'id' | 'sizes'>;
 
 /** What this needs from the app around the page. */
-type Env = Pick<PagesEnv, 'dom'>;
+type Env = Pick<PageEnv, 'dom'>;
 
 /**
  * Keeps the camera true to what is on screen: when the page's world element

@@ -1,7 +1,7 @@
 import type { Y } from '@syncedstore/core';
 import { getYjsDoc } from '@syncedstore/core';
 import type { PageWebsocket } from 'src/features/canvas/collab/websocket';
-import type { PagesEnv } from 'src/features/pages/pages-env';
+import type { PageEnv } from 'src/features/canvas/page-env';
 import { mainLogger } from 'src/shared/utils/logger';
 
 import type { IArrowCollabOutput } from '../arrows/arrow-collab';
@@ -20,7 +20,7 @@ export interface IAppCollabStore {
 
 /** What syncing a page needs from the app around it. */
 type CollabEnv = Pick<
-  PagesEnv,
+  PageEnv,
   'createPageWebsocket' | 'groupMemberName' | 'isGroupPublic' | 'userId'
 >;
 

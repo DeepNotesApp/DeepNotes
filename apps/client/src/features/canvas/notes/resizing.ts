@@ -1,7 +1,7 @@
 import { listenPointerEvents } from '@stdlib/misc';
 import { Rect } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
-import type { PagesEnv } from 'src/features/pages/pages-env';
+import type { PageEnv } from 'src/features/canvas/page-env';
 import { isCtrlDown } from 'src/shared/utils/misc';
 import { nextTick, reactive } from 'vue';
 
@@ -19,7 +19,7 @@ import type { NoteResizeState } from './resize-state';
 type PageDeps = Pick<Page, 'activeElem' | 'pos' | 'readOnly' | 'selection'>;
 
 /** What this needs from the app around the page. */
-type Env = Pick<PagesEnv, 'isMobileAltKeyDown'>;
+type Env = Pick<PageEnv, 'isMobileAltKeyDown'>;
 
 export class NoteResizing {
   readonly page: PageDeps;

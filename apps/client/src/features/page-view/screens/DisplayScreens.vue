@@ -34,7 +34,7 @@
 import type { Page } from 'src/features/canvas/page';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 
-import DisplayWorld from '../world/DisplayWorld.vue';
+import DisplayWorld from '../../canvas/world/DisplayWorld.vue';
 import DisplayErrorScreen from './DisplayErrorScreen.vue';
 import DisplayGroupDeletedScreen from './DisplayGroupDeletedScreen.vue';
 import DisplayInvitedScreen from './DisplayInvitedScreen.vue';
