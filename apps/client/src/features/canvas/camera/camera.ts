@@ -2,11 +2,6 @@ import { minmax, Vec2 } from '@stdlib/misc';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
 
-import type { Page } from '../page';
-
-/** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<Page, 'fixDisplay'>;
-
 export interface ICameraReact {
   pos: Vec2;
 
@@ -16,13 +11,9 @@ export interface ICameraReact {
 }
 
 export class PageCamera {
-  readonly page: PageDeps;
-
   private readonly react: UnwrapNestedRefs<ICameraReact>;
 
-  constructor(input: { page: PageDeps }) {
-    this.page = input.page;
-
+  constructor() {
     this.react = reactive({
       pos: new Vec2(),
 
@@ -49,11 +40,5 @@ export class PageCamera {
   /** How much to scale the handles so they stay easy to grab when zoomed out. */
   get handleScale() {
     return this.react.handleScale;
-  }
-
-  resetZoom() {
-    this.react.zoom = 1;
-
-    this.page.fixDisplay();
   }
 }

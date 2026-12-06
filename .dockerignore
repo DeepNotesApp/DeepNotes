@@ -19,3 +19,7 @@ e2e
 
 # Uncommitted working notes
 .notes
+
+# The local database (owned by the database's user, so unreadable) and local Worker state
+postgres_data
+.wrangler

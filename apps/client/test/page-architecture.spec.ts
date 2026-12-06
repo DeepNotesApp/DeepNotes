@@ -108,7 +108,7 @@ describe('the parts of a page', () => {
  */
 const layers: Record<string, string[]> = {
   document: ['collab'],
-  space: ['pos', 'rects', 'sizes', 'camera'],
+  space: ['camera', 'sizes', 'pos', 'rects', 'display'],
   entities: ['root', 'regions', 'notes', 'arrows', 'elems'],
   state: ['selection', 'activeElem', 'activeRegion', 'editing', 'undoRedo'],
   controllers: [
@@ -147,6 +147,23 @@ describe('the layers of the page', () => {
     const order = [...parts.keys()].map((p) => rank.get(p)!);
 
     expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it('use of the page itself only what is its own: no behaviour of the page', () => {
+    // What the page is (its id, whether it can be edited, the answers about
+    // its elems) and not what it does: that belongs to a part
+    const own = new Set(['id', 'groupId', 'readOnly', 'elemState']);
+    const foreign: string[] = [];
+
+    for (const [prop, deps] of declared) {
+      for (const dep of deps.keys()) {
+        if (!rank.has(dep) && !own.has(dep)) {
+          foreign.push(`${prop} -> ${dep}`);
+        }
+      }
+    }
+
+    expect(foreign.sort()).toEqual([]);
   });
 
   it('depend only downwards', () => {

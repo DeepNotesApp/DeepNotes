@@ -3,16 +3,22 @@ import { watchUntilTrue } from '@stdlib/vue';
 import { nextTick } from 'vue';
 
 import type { Page } from '../page';
+import type { PageHost } from '../page-host';
 import type { PageRegion } from '../regions/region';
 
 /** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<Page, 'editing' | 'host' | 'readOnly' | 'serialization'>;
+type PageDeps = Pick<Page, 'editing' | 'readOnly' | 'serialization'>;
+
+/** The note new ones are made from. */
+type Defaults = Pick<PageHost, 'defaultNote'>;
 
 export class NoteCreation {
   readonly page: PageDeps;
+  readonly defaults: Defaults;
 
-  constructor(input: { page: PageDeps }) {
+  constructor(input: { page: PageDeps; defaults: Defaults }) {
     this.page = input.page;
+    this.defaults = input.defaults;
   }
 
   /** Makes a note from the default one, and starts editing it. */
@@ -28,7 +34,7 @@ export class NoteCreation {
     }
 
     const note = this.page.serialization.deserialize(
-      this.page.host.defaultNote,
+      this.defaults.defaultNote,
       params.region,
       params?.destIndex,
     ).notes[0];

@@ -799,6 +799,9 @@ importers:
       '@stdlib/misc':
         specifier: workspace:*
         version: link:../../@stdlib/misc
+      lib0:
+        specifier: ^0.2.87
+        version: 0.2.87
 
   packages/@deeplib/tsconfig: {}
 

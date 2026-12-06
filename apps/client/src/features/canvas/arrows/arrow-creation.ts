@@ -13,6 +13,7 @@ import {
 import { roundTimeToMinutes } from '../notes/date';
 import type { PageNote } from '../notes/note';
 import type { Page } from '../page';
+import type { PageHost } from '../page-host';
 import type { PageRegion } from '../regions/region';
 import { ISerialArrow } from '../serialization';
 import type { IArrowCollabInput, PageArrow } from './arrow';
@@ -27,7 +28,7 @@ type ArrowArgs = Omit<
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<
   Page,
-  'arrows' | 'collab' | 'creation' | 'host' | 'pos' | 'readOnly' | 'selection'
+  'arrows' | 'collab' | 'creation' | 'pos' | 'readOnly' | 'selection'
 >;
 
 /** What this needs from the app around the page. */
@@ -36,6 +37,7 @@ type Env = Pick<PagesEnv, 'tiptap'>;
 export class PageArrowCreation {
   readonly page: PageDeps;
   readonly env: Env;
+  readonly defaults: Pick<PageHost, 'defaultArrow'>;
 
   private readonly react = reactive({
     active: false,
@@ -48,10 +50,12 @@ export class PageArrowCreation {
   constructor(input: {
     page: PageDeps;
     env: Env;
+    defaults: Pick<PageHost, 'defaultArrow'>;
     createArrow: (args: ArrowArgs) => PageArrow;
   }) {
     this.page = input.page;
     this.env = input.env;
+    this.defaults = input.defaults;
 
     this.fakeArrow = input.createArrow({
       id: '',
@@ -96,7 +100,7 @@ export class PageArrowCreation {
               input.baseArrow.react.collab.label,
             ),
           })
-        : ISerialArrow().parse(this.page.host.defaultArrow);
+        : ISerialArrow().parse(this.defaults.defaultArrow);
 
     const fixedEndpoint =
       input.looseEndpoint === 'source' ? 'target' : 'source';

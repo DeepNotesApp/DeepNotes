@@ -7,7 +7,7 @@ import type { Page } from '../page';
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<
   Page,
-  'activeElem' | 'activeRegion' | 'collab' | 'fixDisplay' | 'selection'
+  'activeElem' | 'activeRegion' | 'collab' | 'display' | 'selection'
 >;
 
 /** What this needs from the app around the page. */
@@ -66,7 +66,7 @@ export class PageClickSelection {
         this.page.selection.add(elem);
       }
 
-      this.page.fixDisplay();
+      this.page.display.fix();
     });
   }
 }
