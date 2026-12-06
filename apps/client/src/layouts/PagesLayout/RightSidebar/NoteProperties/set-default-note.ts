@@ -1,18 +1,18 @@
 import { pack } from 'msgpackr';
-import { appRuntime } from 'src/code/app-runtime-state';
 import type { PageNote } from 'src/code/pages/page/notes/note';
+import type { Pages } from 'src/code/pages/pages';
 import { userSession } from 'src/code/user-session';
 import { handleError } from 'src/code/utils/misc';
 
 // Saves the active note as the user's default style for new notes
-export async function setAsDefault() {
+export async function setAsDefault(pages: Pages) {
   try {
-    const serialObject = appRuntime.pages.serialization.serialize({
-      notes: [appRuntime.pages.react.page.activeElem.react.value as PageNote],
+    const serialObject = pages.serialization.serialize({
+      notes: [pages.react.page.activeElem.react.value as PageNote],
       arrows: [],
     });
 
-    appRuntime.pages.defaultNote = serialObject;
+    pages.defaultNote = serialObject;
 
     await trpcClient.users.pages.setEncryptedDefaultNote.mutate(
       userSession.symmetricKeyring.encrypt(pack(serialObject), {

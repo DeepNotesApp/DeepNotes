@@ -6,16 +6,16 @@
     :title="`${groupNameInfo.text} / ${pageTitleInfo.text}`"
     @click.prevent.stop="
       (event) => {
-        appRuntime.pages.goToPage(pageId, {
+        pages.goToPage(pageId, {
           openInNewTab: isCtrlDown(event as MouseEvent),
         });
 
         if (
-          pageId === appRuntime.pages.react.pathPageIds[0] &&
-          appRuntime.pages.react.isNewUser &&
-          appRuntime.pages.react.tutorialStep === 5
+          pageId === pages.react.pathPageIds[0] &&
+          pages.react.isNewUser &&
+          pages.react.tutorialStep === 5
         ) {
-          appRuntime.pages.react.tutorialStep++;
+          pages.react.tutorialStep++;
         }
       }
     "
@@ -39,9 +39,9 @@
 
     <TutorialTooltip
       v-if="
-        pageId === appRuntime.pages.react.pathPageIds[0] &&
-        appRuntime.pages.react.isNewUser &&
-        appRuntime.pages.react.tutorialStep === 5
+        pageId === pages.react.pathPageIds[0] &&
+        pages.react.isNewUser &&
+        pages.react.tutorialStep === 5
       "
       pos="bottom"
     >
@@ -57,7 +57,10 @@ import { useRealtimeContext } from 'src/code/areas/realtime/context';
 import { groupNames } from 'src/code/pages/computed/graph';
 import { pageGroupIds } from 'src/code/pages/computed/graph';
 import { getPageTitle } from 'src/code/pages/page-title';
+import { usePages } from 'src/code/pages/use-pages';
 import { isCtrlDown } from 'src/code/utils/misc';
+
+const pages = usePages();
 
 const props = defineProps<{
   pageId: string;

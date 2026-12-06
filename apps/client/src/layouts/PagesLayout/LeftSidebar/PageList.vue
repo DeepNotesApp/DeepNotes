@@ -15,7 +15,7 @@
       :key="pageId"
       icon
       :page-id="pageId"
-      :active="pageId === appRuntime.pages.react.pageId"
+      :active="pageId === pages.react.pageId"
       prefer="absolute"
       group-first
     >
@@ -27,9 +27,11 @@
 </template>
 
 <script setup lang="ts">
-import { appRuntime } from 'src/code/app-runtime-state';
+import { usePages } from 'src/code/pages/use-pages';
 import PageItem from 'src/components/PageItem.vue';
 import PagePopupOptions from 'src/components/PagePopupOptions.vue';
+
+const pages = usePages();
 
 defineProps<{
   pageIds: string[];

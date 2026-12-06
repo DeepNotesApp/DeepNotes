@@ -27,18 +27,20 @@
 </template>
 
 <script setup lang="ts">
-import { appRuntime } from 'src/code/app-runtime-state';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
+import { usePages } from 'src/code/pages/use-pages';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 
 import PageList from './PageList.vue';
 import SectionMenu from './SectionMenu.vue';
 import SidebarSection from './SidebarSection.vue';
 
+const pages = usePages();
+
 const realtimeCtx = useRealtimeContext();
 
 const recentPageIds = computed(() =>
-  appRuntime.pages.react.recentPageIds.filter((pageId) =>
+  pages.react.recentPageIds.filter((pageId) =>
     realtimeCtx.hget('page', pageId, 'exists'),
   ),
 );
@@ -57,8 +59,8 @@ async function clearRecentPages() {
 
     await trpcClient.users.pages.clearRecentPages.mutate();
 
-    appRuntime.pages.recentPageIdsKeepOverride = true;
-    appRuntime.pages.react.recentPageIdsOverride = [];
+    pages.recentPageIdsKeepOverride = true;
+    pages.react.recentPageIdsOverride = [];
   } catch (error) {
     handleError(error);
   }

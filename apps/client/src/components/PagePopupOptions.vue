@@ -14,10 +14,10 @@
     >
       <q-list>
         <q-item
-          v-if="appRuntime.pages.react.recentPageIds.includes(pageId)"
+          v-if="pages.react.recentPageIds.includes(pageId)"
           clickable
           v-ripple
-          @click="removeRecentPages(appRuntime.pages, [pageId])"
+          @click="removeRecentPages(pages, [pageId])"
         >
           <q-item-section avatar>
             <q-icon name="mdi-trash-can" />
@@ -94,13 +94,15 @@
 
 <script setup lang="ts">
 import type { QMenuProps } from 'quasar';
-import { appRuntime } from 'src/code/app-runtime-state';
 import { addFavoritePages } from 'src/code/areas/api-interface/users/add-favorite-pages';
 import { removeFavoritePages } from 'src/code/areas/api-interface/users/remove-favorite-pages';
 import { removeRecentPages } from 'src/code/areas/api-interface/users/remove-recent-pages';
+import { usePages } from 'src/code/pages/use-pages';
 import { pageSelectionStore } from 'src/stores/page-selection';
 
 import type { DeepBtnProps } from './DeepBtn.vue';
+
+const pages = usePages();
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface Props extends /* @vue-ignore */ DeepBtnProps {
@@ -115,9 +117,7 @@ const pageFavorited = ref(false);
 const pageSelected = ref(false);
 
 function beforeShow() {
-  pageFavorited.value = appRuntime.pages.react.favoritePageIds.includes(
-    props.pageId,
-  );
+  pageFavorited.value = pages.react.favoritePageIds.includes(props.pageId);
   pageSelected.value = pageSelectionStore().selectedPages.has(props.pageId);
 }
 

@@ -3,12 +3,14 @@
 </template>
 
 <script setup lang="ts">
-import { appRuntime } from 'src/code/app-runtime-state';
 import { groupNames } from 'src/code/pages/computed/graph';
 import { getPageTitle } from 'src/code/pages/page-title';
+import { usePages } from 'src/code/pages/use-pages';
+
+const pages = usePages();
 
 useMeta(() => {
-  const page = appRuntime.pages?.react.page;
+  const page = pages?.react.page;
 
   if (page == null) {
     return { title: 'DeepNotes' };
@@ -21,12 +23,12 @@ useMeta(() => {
 });
 
 onMounted(async () => {
-  await appRuntime.pages.setupPage(route().value.params.pageId as string);
+  await pages.setupPage(route().value.params.pageId as string);
 
   pagesStore().loading = false;
 });
 
 onBeforeUpdate(async () => {
-  await appRuntime.pages.setupPage(route().value.params.pageId as string);
+  await pages.setupPage(route().value.params.pageId as string);
 });
 </script>

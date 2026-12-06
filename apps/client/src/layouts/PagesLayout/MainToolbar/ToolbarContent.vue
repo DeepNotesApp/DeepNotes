@@ -83,13 +83,15 @@
 </template>
 
 <script setup lang="ts">
-import { appRuntime } from 'src/code/app-runtime-state';
+import { usePages } from 'src/code/pages/use-pages';
 import { useResizeObserver } from 'src/code/utils/misc';
 
 import { toolbarGroups } from './toolbar-groups';
 import { computeToolbarStructure } from './toolbar-layout';
 
-const page = computed(() => appRuntime.pages.react.page);
+const pages = usePages();
+
+const page = computed(() => pages.react.page);
 
 const toolbarRef = ref<HTMLElement>();
 const toolbarWidth = ref(0);

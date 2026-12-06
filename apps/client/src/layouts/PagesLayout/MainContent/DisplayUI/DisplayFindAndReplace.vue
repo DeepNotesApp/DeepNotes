@@ -59,8 +59,10 @@ const replacement = ref('');
 </script>
 
 <script setup lang="ts">
-import { appRuntime } from 'src/code/app-runtime-state';
-const page = computed(() => appRuntime.pages.react.page);
+import { usePages } from 'src/code/pages/use-pages';
+
+const pages = usePages();
+const page = computed(() => pages.react.page);
 
 watch(
   [() => page.value.findAndReplace.react.active, find, replacement],

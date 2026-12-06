@@ -1,5 +1,6 @@
 import type { DeepNotesNotification } from '@deeplib/misc';
 import type { QNotifyCreateOptions } from 'quasar';
+import type { Pages } from 'src/code/pages/pages';
 
 import { getGroupInvitationAcceptedNotificationInfo } from './group-invitation-accepted';
 import { getGroupInvitationCanceledNotificationInfo } from './group-invitation-canceled';
@@ -17,9 +18,10 @@ export type NotificationInfo = QNotifyCreateOptions;
 export async function getNotificationInfo(
   notifObj: DeepNotesNotification,
   content: any,
+  pages: Pages,
 ) {
   if (notifObj.type === 'group-request-sent') {
-    return await getGroupRequestSentNotificationInfo(content);
+    return await getGroupRequestSentNotificationInfo(content, pages);
   } else if (notifObj.type === 'group-request-canceled') {
     return await getGroupRequestCanceledNotificationInfo(content);
   } else if (notifObj.type === 'group-request-accepted') {
@@ -27,7 +29,7 @@ export async function getNotificationInfo(
   } else if (notifObj.type === 'group-request-rejected') {
     return await getGroupRequestRejectedNotificationInfo(content);
   } else if (notifObj.type === 'group-invitation-sent') {
-    return await getGroupInvitationSentNotificationInfo(content);
+    return await getGroupInvitationSentNotificationInfo(content, pages);
   } else if (notifObj.type === 'group-invitation-canceled') {
     return await getGroupInvitationCanceledNotificationInfo(content);
   } else if (notifObj.type === 'group-invitation-rejected') {

@@ -27,18 +27,20 @@
 </template>
 
 <script setup lang="ts">
-import { appRuntime } from 'src/code/app-runtime-state';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
+import { usePages } from 'src/code/pages/use-pages';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 
 import PageList from './PageList.vue';
 import SectionMenu from './SectionMenu.vue';
 import SidebarSection from './SidebarSection.vue';
 
+const pages = usePages();
+
 const realtimeCtx = useRealtimeContext();
 
 const favoritePageIds = computed(() =>
-  appRuntime.pages.react.favoritePageIds.filter((pageId) =>
+  pages.react.favoritePageIds.filter((pageId) =>
     realtimeCtx.hget('page', pageId, 'exists'),
   ),
 );
@@ -57,8 +59,8 @@ async function clearFavoritePages() {
 
     await trpcClient.users.pages.clearFavoritePages.mutate();
 
-    appRuntime.pages.favoritePageIdsKeepOverride = true;
-    appRuntime.pages.react.favoritePageIdsOverride = [];
+    pages.favoritePageIdsKeepOverride = true;
+    pages.react.favoritePageIdsOverride = [];
   } catch (error) {
     handleError(error);
   }

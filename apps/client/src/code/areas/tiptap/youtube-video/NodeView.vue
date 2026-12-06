@@ -13,13 +13,11 @@
     ></iframe>
 
     <div
-      v-if="!appRuntime.pages.react.page.react.readOnly"
+      v-if="!pages.react.page.react.readOnly"
       class="resize-handle"
       @pointerdown.left.stop.prevent="onResizeHandleLeftPointerDown"
       :style="{
-        transform: `scale(${
-          1 / appRuntime.pages.react.page.camera.react.zoom
-        })`,
+        transform: `scale(${1 / pages.react.page.camera.react.zoom})`,
       }"
     ></div>
   </NodeViewWrapper>
@@ -36,9 +34,11 @@ import { listenPointerEvents, Vec2 } from '@stdlib/misc';
 import { nodeViewProps } from '@tiptap/vue-3';
 import { NodeViewWrapper } from '@tiptap/vue-3';
 import { useEventListener } from '@vueuse/core';
-import { appRuntime } from 'src/code/app-runtime-state';
+import { usePages } from 'src/code/pages/use-pages';
 
 import { getEmbedUrlFromYoutubeUrl } from './utils';
+
+const pages = usePages();
 
 const props = defineProps(nodeViewProps);
 
@@ -69,12 +69,10 @@ function onResizeHandleLeftPointerDown(event: PointerEvent) {
       props.updateAttributes({
         width:
           startSize.x +
-          (event.clientX - startPos.x) /
-            appRuntime.pages.react.page.camera.react.zoom,
+          (event.clientX - startPos.x) / pages.react.page.camera.react.zoom,
         height:
           startSize.y +
-          (event.clientY - startPos.y) /
-            appRuntime.pages.react.page.camera.react.zoom,
+          (event.clientY - startPos.y) / pages.react.page.camera.react.zoom,
       });
     },
     up: () => {

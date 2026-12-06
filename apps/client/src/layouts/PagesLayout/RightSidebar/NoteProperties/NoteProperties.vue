@@ -44,10 +44,7 @@
 
         <template #label>
           <TutorialTooltip
-            v-if="
-              appRuntime.pages.react.isNewUser &&
-              appRuntime.pages.react.tutorialStep === 4
-            "
+            v-if="pages.react.isNewUser && pages.react.tutorialStep === 4"
             ref="newPageTooltip"
             pos="bottom"
           >
@@ -88,17 +85,14 @@
                 selectedNote.react.collab.body.enabled = value;
               });
 
-              if (appRuntime.pages.react.tutorialStep === 1) {
-                appRuntime.pages.react.tutorialStep++;
+              if (pages.react.tutorialStep === 1) {
+                pages.react.tutorialStep++;
               }
             }
           "
         >
           <TutorialTooltip
-            v-if="
-              appRuntime.pages.react.isNewUser &&
-              appRuntime.pages.react.tutorialStep === 1
-            "
+            v-if="pages.react.isNewUser && pages.react.tutorialStep === 1"
             ref="bodyTooltip"
             pos="bottom"
           >
@@ -202,7 +196,7 @@
         icon="mdi-content-save"
         color="primary"
         title="Set this note as the default note"
-        @click="setAsDefault()"
+        @click="setAsDefault(pages)"
         :disable="page.react.readOnly"
       />
     </PanelSection>
@@ -412,17 +406,14 @@
                 selectedNote.react.collab.collapsing.enabled = value;
               });
 
-              if (appRuntime.pages.react.tutorialStep === 2) {
-                appRuntime.pages.react.tutorialStep++;
+              if (pages.react.tutorialStep === 2) {
+                pages.react.tutorialStep++;
               }
             }
           "
         >
           <TutorialTooltip
-            v-if="
-              appRuntime.pages.react.isNewUser &&
-              appRuntime.pages.react.tutorialStep === 2
-            "
+            v-if="pages.react.isNewUser && pages.react.tutorialStep === 2"
             ref="collapsibleTooltip"
             pos="bottom"
           >
@@ -548,6 +539,7 @@ import { appRuntime } from 'src/code/app-runtime-state';
 import { createPageBacklink } from 'src/code/areas/api-interface/pages/backlinks/create';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
+import { usePages } from 'src/code/pages/use-pages';
 import ColorPicker from 'src/components/ColorPicker.vue';
 import SplitButton from 'src/components/SplitButton.vue';
 import TutorialTooltip from 'src/components/TutorialTooltip.vue';
@@ -558,6 +550,8 @@ import NoteContainerProperties from './NoteContainerProperties.vue';
 import NoteExport from './NoteExport.vue';
 import { setAsDefault } from './set-default-note';
 import { useNewPageFromNote } from './use-new-page-from-note';
+
+const pages = usePages();
 
 const page = inject<Ref<Page>>('page')!;
 
@@ -574,7 +568,7 @@ const bodyTooltip = ref<InstanceType<typeof TutorialTooltip>>();
 const collapsibleTooltip = ref<InstanceType<typeof TutorialTooltip>>();
 
 useIntervalFn(() => {
-  if (appRuntime.pages.react.isNewUser) {
+  if (pages.react.isNewUser) {
     newPageTooltip.value?.updatePosition();
     bodyTooltip.value?.updatePosition();
     collapsibleTooltip.value?.updatePosition();

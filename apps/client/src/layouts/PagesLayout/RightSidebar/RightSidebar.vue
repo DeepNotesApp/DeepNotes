@@ -32,13 +32,15 @@
 </template>
 
 <script setup lang="ts">
-import { appRuntime } from 'src/code/app-runtime-state';
+import { usePages } from 'src/code/pages/use-pages';
 
 import ArrowProperties from './ArrowProperties.vue';
 import NoteProperties from './NoteProperties/NoteProperties.vue';
 import PageProperties from './PageProperties/PageProperties.vue';
 
-const page = computed(() => appRuntime.pages.react.page);
+const pages = usePages();
+
+const page = computed(() => pages.react.page);
 
 provide('page', page);
 </script>

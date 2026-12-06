@@ -54,6 +54,8 @@ import { cancelJoinInvitation } from 'src/code/areas/api-interface/groups/join-i
 import { rejectJoinInvitation } from 'src/code/areas/api-interface/groups/join-invitations/reject';
 import type { RealtimeContext } from 'src/code/areas/realtime/context';
 import { getGroupInvitationSentNotificationInfo } from 'src/code/pages/notifications/group-invitation-sent';
+import { usePages } from 'src/code/pages/use-pages';
+import { usePages } from 'src/code/pages/use-pages';
 import { userSession } from 'src/code/user-session';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import AcceptInvitationDialog from 'src/layouts/PagesLayout/MainContent/DisplayPage/DisplayScreens/AcceptInvitationDialog.vue';
@@ -61,6 +63,9 @@ import GroupSettingsDialog from 'src/layouts/PagesLayout/RightSidebar/PageProper
 import type { Ref } from 'vue';
 
 import NotificationItem from '../NotificationItem.vue';
+
+const pages = usePages();
+const pages = usePages();
 
 const props = defineProps<{
   notification: DeepNotesNotification;
@@ -108,7 +113,8 @@ const notificationContent = computed(() => {
 });
 
 const notificationInfo = createSmartComputed({
-  get: () => getGroupInvitationSentNotificationInfo(notificationContent.value),
+  get: () =>
+    getGroupInvitationSentNotificationInfo(notificationContent.value, pages),
 });
 
 async function onClick() {
@@ -189,7 +195,7 @@ async function _acceptJoinInvitation() {
         'main-page-id',
       );
 
-      await appRuntime.pages.goToPage(mainPageId, { fromParent: true });
+      await pages.goToPage(mainPageId, { fromParent: true });
     })
     .onDismiss(() => {
       notificationsMenu.value.hide();

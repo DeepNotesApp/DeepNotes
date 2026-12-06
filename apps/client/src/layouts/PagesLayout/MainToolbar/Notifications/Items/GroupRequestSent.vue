@@ -51,6 +51,7 @@ import { cancelJoinRequest } from 'src/code/areas/api-interface/groups/join-requ
 import { rejectJoinRequest } from 'src/code/areas/api-interface/groups/join-requests/reject';
 import type { RealtimeContext } from 'src/code/areas/realtime/context';
 import { getGroupRequestSentNotificationInfo } from 'src/code/pages/notifications/group-request-sent';
+import { usePages } from 'src/code/pages/use-pages';
 import { userSession } from 'src/code/user-session';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import GroupSettingsDialog from 'src/layouts/PagesLayout/RightSidebar/PageProperties/GroupSettingsDialog/GroupSettingsDialog.vue';
@@ -59,6 +60,7 @@ import type { Ref } from 'vue';
 
 import NotificationItem from '../NotificationItem.vue';
 
+const pages = usePages();
 const props = defineProps<{
   notification: DeepNotesNotification;
 }>();
@@ -109,7 +111,8 @@ const notificationContent = computed(() => {
 });
 
 const notificationInfo = createSmartComputed({
-  get: () => getGroupRequestSentNotificationInfo(notificationContent.value),
+  get: () =>
+    getGroupRequestSentNotificationInfo(notificationContent.value, pages),
 });
 
 async function onClick() {

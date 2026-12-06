@@ -27,7 +27,7 @@
 
       <div style="display: flex">
         <a
-          v-if="appRuntime.pages.react.tutorialStep > 1"
+          v-if="pages.react.tutorialStep > 1"
           href="javascript:undefined"
           style="
             color: var(--primary-foreground);
@@ -35,10 +35,7 @@
             font-size: 12px;
           "
           @click="
-            appRuntime.pages.react.tutorialStep = Math.max(
-              1,
-              appRuntime.pages.react.tutorialStep - 1,
-            )
+            pages.react.tutorialStep = Math.max(1, pages.react.tutorialStep - 1)
           "
         >
           Previous
@@ -53,7 +50,7 @@
             text-decoration: underline;
             font-size: 12px;
           "
-          @click="appRuntime.pages.react.tutorialStep++"
+          @click="pages.react.tutorialStep++"
         >
           Next
         </a>
@@ -69,9 +66,11 @@
 
 <script setup lang="ts">
 import { QMenu } from 'quasar';
-import { appRuntime } from 'src/code/app-runtime-state';
+import { usePages } from 'src/code/pages/use-pages';
 import type { CSSPosition } from 'src/code/utils/position';
 import { flipPos, posToBasis } from 'src/code/utils/position';
+
+const pages = usePages();
 
 const props = defineProps<{
   pos: CSSPosition;

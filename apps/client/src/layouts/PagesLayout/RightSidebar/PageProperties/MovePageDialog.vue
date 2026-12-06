@@ -119,8 +119,11 @@ import { appRuntime } from 'src/code/app-runtime-state';
 import type { movePage } from 'src/code/areas/api-interface/pages/move';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
 import { groupNames } from 'src/code/pages/computed/graph';
+import { usePages } from 'src/code/pages/use-pages';
 import { selfUserName } from 'src/code/self-user-name';
 import type { ComponentPublicInstance, Ref } from 'vue';
+
+const pages = usePages();
 
 const props = defineProps<{
   groupId: string;
@@ -161,7 +164,7 @@ const groupOptions = computed(() => [
       }
 
       if (
-        groupId !== appRuntime.pages.react.page.react.groupId &&
+        groupId !== pages.react.page.react.groupId &&
         !rolesMap()[groupMemberRoles.value[groupIndex]]?.permissions
           .editGroupPages
       ) {

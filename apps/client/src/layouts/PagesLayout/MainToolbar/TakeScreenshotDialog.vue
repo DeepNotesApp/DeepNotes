@@ -61,13 +61,15 @@ const scale = ref(100);
 <script setup lang="ts">
 import download from 'downloadjs';
 import html2canvas from 'html2canvas';
-import { appRuntime } from 'src/code/app-runtime-state';
 import type { IRegionElemsOutput } from 'src/code/pages/page/regions/region';
+import { usePages } from 'src/code/pages/use-pages';
 import type { Ref } from 'vue';
+
+const pages = usePages();
 
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 
-const page = computed(() => appRuntime.pages.react.page);
+const page = computed(() => pages.react.page);
 
 async function takeScreenshot() {
   let regionElems: IRegionElemsOutput;

@@ -1,11 +1,11 @@
 <template>
   <q-menu
     :target="false"
-    v-model="appRuntime.pages.react.tableContextMenu"
+    v-model="pages.react.tableContextMenu"
     style="visibility: visible"
     :style="{
-      left: `${appRuntime.pages.react.tableContextMenuPos.x}px`,
-      top: `${appRuntime.pages.react.tableContextMenuPos.y}px`,
+      left: `${pages.react.tableContextMenuPos.x}px`,
+      top: `${pages.react.tableContextMenuPos.y}px`,
     }"
   >
     <q-list>
@@ -177,9 +177,11 @@
 
 <script setup lang="ts">
 import type { ChainedCommands } from '@tiptap/vue-3';
-import { appRuntime } from 'src/code/app-runtime-state';
+import { usePages } from 'src/code/pages/use-pages';
 
-const page = computed(() => appRuntime.pages.react.page);
+const pages = usePages();
+
+const page = computed(() => pages.react.page);
 
 function format(func: (chain: ChainedCommands) => ChainedCommands) {
   func(page.value.editing.react.editor!.chain().focus()).run();

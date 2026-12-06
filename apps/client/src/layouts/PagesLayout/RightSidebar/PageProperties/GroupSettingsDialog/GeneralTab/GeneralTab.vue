@@ -146,7 +146,7 @@
       color="primary"
       @click="
         async (event) => {
-          await appRuntime.pages.goToGroup(groupId, {
+          await pages.goToGroup(groupId, {
             openInNewTab: isCtrlDown(event as MouseEvent),
           });
 
@@ -278,6 +278,7 @@ import { appRuntime } from 'src/code/app-runtime-state';
 import type { RealtimeContext } from 'src/code/areas/realtime/context';
 import { groupMemberNames } from 'src/code/pages/computed/graph';
 import { groupNames } from 'src/code/pages/computed/graph';
+import { usePages } from 'src/code/pages/use-pages';
 import { userSession } from 'src/code/user-session';
 import { isCtrlDown } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
@@ -290,6 +291,8 @@ import ChangePasswordBtn from './Protection/ChangePasswordBtn.vue';
 import DisablePasswordProtectionBtn from './Protection/DisablePasswordProtectionBtn.vue';
 import EnablePasswordProtectionBtn from './Protection/EnablePasswordProtectionBtn.vue';
 import RotateGroupKeys from './RotateGroupKeys.vue';
+
+const pages = usePages();
 
 const dialog = inject<Ref<InstanceType<typeof CustomDialog>>>('dialog')!;
 

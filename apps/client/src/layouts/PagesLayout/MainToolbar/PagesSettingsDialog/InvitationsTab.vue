@@ -98,14 +98,16 @@
 import { rolesMap } from '@deeplib/misc';
 import { pluralS } from '@stdlib/misc';
 import type { QNotifyUpdateOptions } from 'quasar';
-import { appRuntime } from 'src/code/app-runtime-state';
 import { rejectJoinInvitation } from 'src/code/areas/api-interface/groups/join-invitations/reject';
 import type { RealtimeContext } from 'src/code/areas/realtime/context';
 import { groupNames } from 'src/code/pages/computed/graph';
+import { usePages } from 'src/code/pages/use-pages';
 import { asyncDialog, handleError, isCtrlDown } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
 
 import AcceptInvitationDialog from '../../MainContent/DisplayPage/DisplayScreens/AcceptInvitationDialog.vue';
+
+const pages = usePages();
 
 const dialog = inject<Ref<InstanceType<typeof CustomDialog>>>('dialog')!;
 
@@ -231,7 +233,7 @@ async function rejectSelectedInvitations() {
 }
 
 async function goToMainPage(event: MouseEvent) {
-  await appRuntime.pages.goToGroup(activeGroupId.value!, {
+  await pages.goToGroup(activeGroupId.value!, {
     openInNewTab: isCtrlDown(event),
   });
 

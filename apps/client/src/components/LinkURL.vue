@@ -17,10 +17,12 @@
 </template>
 
 <script setup lang="ts">
-import { appRuntime } from 'src/code/app-runtime-state';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
+import { usePages } from 'src/code/pages/use-pages';
 
 import type { ComboboxProps } from './Combobox.vue';
+
+const pages = usePages();
 
 interface Props extends /* @vue-ignore */ ComboboxProps {
   modelValue: any;
@@ -28,12 +30,12 @@ interface Props extends /* @vue-ignore */ ComboboxProps {
 
 defineProps<Props>();
 
-const page = computed(() => appRuntime.pages.react.page);
+const page = computed(() => pages.react.page);
 
 const realtimeCtx = useRealtimeContext();
 
 const linkOptions = computed(() =>
-  appRuntime.pages.react.recentPageIds
+  pages.react.recentPageIds
     .map((pageId) => {
       const groupId = realtimeCtx.hget('page', pageId, 'group-id');
 

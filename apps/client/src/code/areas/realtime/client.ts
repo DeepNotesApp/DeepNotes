@@ -461,7 +461,11 @@ export const RealtimeClient = once(
           );
         }
 
-        const notifInfo = await getNotificationInfo(notifObj, notifContent);
+        const notifInfo = await getNotificationInfo(
+          notifObj,
+          notifContent,
+          appRuntime.pages,
+        );
 
         $quasar().notify({
           ...notifInfo,

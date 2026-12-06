@@ -100,6 +100,7 @@ export default defineConfig((ctx) => {
       { path: 'sodium.universal' },
       { path: 'i18n.universal' },
       { path: 'vue.universal' },
+      { path: 'pages.universal' },
       { path: 'icons.universal' },
 
       { path: 'http-headers/disable-cache.universal' },
