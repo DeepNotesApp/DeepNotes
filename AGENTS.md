@@ -8,7 +8,7 @@
 - Schema changes are SQL files in `packages/@deeplib/data/migrations/` (README, "Contribute"): never edit a merged one; they must work with the code already live (expand, then contract).
 - Before merging code changes, run `bash scripts/test-integration.sh`.
 - After changing dependencies, verify from nothing: `pnpm run clean`, delete every `node_modules`, `pnpm install --frozen-lockfile`, then build, lint, type-check and `pnpm --filter @deepnotes/client run build:static`. Leftovers hide a missing package, and `tsc --build` skips what looks up to date.
-- Browser E2E tests (`e2e/run.sh`): run them locally when a change can affect the browser (once per subject, before merging; never in a loop or to re-check what a unit test covers), and check the result in CI too.
+- Browser E2E tests (`e2e/run.sh`) run in CI only, never locally (CI is free and spares local resources): to test a change, push its branch (not `dev` or `main`) and check the CI result there.
 - Once the required local tests pass, merge into `dev` and delete the branch without asking: that is the standing workflow. Ask only about pushing `dev` or `main`, or what these rules do not cover.
 - Pushing `main` deploys production: never push unless asked.
 - Docker disk: a full C: once hung WSL. `e2e/run.sh` checks free space and prunes after itself; never bypass it, never loop rebuilds, and check `docker system df` after heavy Docker work.
