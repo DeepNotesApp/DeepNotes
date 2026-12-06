@@ -365,7 +365,7 @@ export class PageArrow extends PageElem {
   }
 
   getHitboxElem(): SVGPathElement | null {
-    return this.page.app.env.dom.query<SVGPathElement>(
+    return this.page.env.dom.query<SVGPathElement>(
       `#arrow-${this.id} > .arrow-hitbox`,
     );
   }
@@ -412,7 +412,7 @@ export class PageArrow extends PageElem {
       return;
     }
 
-    const path = this.page.app.env.dom.query<SVGPathElement>(
+    const path = this.page.env.dom.query<SVGPathElement>(
       `#arrow-${this.id} .arrow`,
     );
 

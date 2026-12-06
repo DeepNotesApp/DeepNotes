@@ -22,7 +22,7 @@ type ArrowArgs = Omit<ConstructorParameters<typeof PageArrow>[0], 'page'>;
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<
   Page,
-  'app' | 'arrows' | 'collab' | 'pos' | 'readOnly' | 'selection'
+  'arrows' | 'collab' | 'env' | 'host' | 'pos' | 'readOnly' | 'selection'
 >;
 
 export class PageArrowCreation {
@@ -76,7 +76,7 @@ export class PageArrowCreation {
               input.baseArrow.react.collab.label,
             ),
           })
-        : ISerialArrow().parse(this.page.app.defaultArrow);
+        : ISerialArrow().parse(this.page.host.defaultArrow);
 
     const fixedEndpoint =
       input.looseEndpoint === 'source' ? 'target' : 'source';
@@ -133,7 +133,7 @@ export class PageArrowCreation {
     newCollab[`${this.fakeArrow.react.looseEndpoint!}Anchor`] = input.anchor;
 
     newCollab.label = prosemirrorJSONToYXmlFragment(
-      this.page.app.env.tiptap().schema,
+      this.page.env.tiptap().schema,
       this.fakeArrow.react.collab.label,
     );
 

@@ -1,7 +1,7 @@
 /**
  * The smallest page that `Serialization` can work on: a real Yjs-backed page
  * store (the one the app uses) behind the handful of members
- * it reads (`app.react.page`, `app.env`). No Vue, no DOM, no network, and no
+ * it reads (`page.notes`, `page.arrows`, `page.collab`, `page.env`). No Vue, no DOM, no network, and no
  * global `internals`.
  */
 import { getYjsDoc } from '@syncedstore/core';
@@ -125,22 +125,18 @@ export function createFakePage() {
     arrows: { react: { collab: store.arrows }, fromIds: arrowsFromIds },
   };
 
-  const app = {
-    react: { page },
-    page,
-    env: {
-      // Page logic that needs the session fails loudly here
-      services: {} as any,
-      tiptap: () => ({ schema }),
-      createRealtimeContext: () => ({}) as any,
-      pageGroupId: () => undefined,
-      routeElemId: () => '',
-      isGroupPublic: () => true,
-      isMobileAltKeyDown: () => false,
-    },
+  // Page logic that needs the session fails loudly here
+  page.env = {
+    services: {} as any,
+    tiptap: () => ({ schema }),
+    createRealtimeContext: () => ({}) as any,
+    pageGroupId: () => undefined,
+    routeElemId: () => '',
+    isGroupPublic: () => true,
+    isMobileAltKeyDown: () => false,
   };
 
-  const serialization = new Serialization({ app: app as any });
+  const serialization = new Serialization({ page: page as any });
 
   return {
     store,

@@ -10,7 +10,7 @@ import { getIslandRegions, getIslandRoot } from './region';
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<
   Page,
-  'app' | 'arrows' | 'collab' | 'id' | 'notes' | 'rects'
+  'arrows' | 'collab' | 'env' | 'id' | 'notes' | 'rects'
 >;
 
 /**
@@ -62,7 +62,7 @@ export class PageRoot implements IPageRegion {
   }
 
   getContainerClientRect() {
-    const pageElem = this.page.app.env.dom.query(
+    const pageElem = this.page.env.dom.query(
       `.display-page[data-page-id="${this.id}"]`,
     );
 
@@ -83,7 +83,7 @@ export class PageRoot implements IPageRegion {
   }
 
   getOriginClientPos() {
-    const originElem = this.page.app.env.dom.query(
+    const originElem = this.page.env.dom.query(
       `.display-page[data-page-id="${this.id}"] .dom-viewbox`,
     );
 

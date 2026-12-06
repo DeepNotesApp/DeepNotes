@@ -94,7 +94,7 @@ export class PagePresence {
 
   setup() {
     this.unwatchUserName = watchEffect(() => {
-      const groupIsPublic = this.page.app.env.isGroupPublic(
+      const groupIsPublic = this.page.env.isGroupPublic(
         this.collab.page.react.groupId,
       );
 

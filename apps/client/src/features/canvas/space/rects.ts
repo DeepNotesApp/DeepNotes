@@ -5,7 +5,7 @@ import type { Page } from '../page';
 import { getDisplayRect } from './display';
 
 /** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<Page, 'app' | 'pos'>;
+type PageDeps = Pick<Page, 'env' | 'pos'>;
 
 export class PageRects {
   readonly page: PageDeps;
@@ -19,7 +19,7 @@ export class PageRects {
   }
 
   fromDisplay() {
-    return getDisplayRect(this.page.app.env.dom);
+    return getDisplayRect(this.page.env.dom);
   }
   fromDOM(domRect: DOMRect) {
     return new Rect(

@@ -1,6 +1,6 @@
 /**
  * A real `Page` with every subsystem of the canvas (selection, notes, arrows,
- * clipboard, undo...) over a real Yjs document, and a fake app around it. No
+ * clipboard, undo...) over a real Yjs document, and a fake host (the set of pages) around it. No
  * DOM, no network. Use it to test behaviour that spans subsystems.
  */
 import { enableVueBindings } from '@syncedstore/core';
@@ -13,7 +13,6 @@ import type { CanvasDom } from '../../src/features/canvas/dom';
 import { emptyDom } from '../../src/features/canvas/dom';
 import { PageNote } from '../../src/features/canvas/notes/note';
 import { Page } from '../../src/features/canvas/page';
-import { Serialization } from '../../src/features/canvas/serialization';
 
 // What the app's `syncedstore` boot file does: the document drives Vue
 enableVueBindings(Vue);
@@ -55,9 +54,7 @@ export function createRealPage(
     pageCache: { bump: noop },
     defaultNote: undefined,
   };
-  app.serialization = new Serialization({ app });
-
-  const page = new Page({ app, id: 'page-1' });
+  const page = new Page({ host: app, id: 'page-1' });
   app.react.page = page;
   Object.defineProperty(app, 'page', { get: () => app.react.page });
 
@@ -67,7 +64,7 @@ export function createRealPage(
 
   /** Adds `count` notes to a region (the page by default); returns them. */
   function addNotes(count: number, region: any = page.root) {
-    const result = app.serialization.deserialize(
+    const result = page.serialization.deserialize(
       {
         root: { noteIdxs: Array.from({ length: count }, (_, i) => i) },
         notes: Array.from({ length: count }, () => ({})),
@@ -80,7 +77,7 @@ export function createRealPage(
 
   /** Two new notes with an arrow from the first to the second. */
   function addConnectedNotes(region: any = page.root) {
-    const result = app.serialization.deserialize(
+    const result = page.serialization.deserialize(
       {
         root: { noteIdxs: [0, 1], arrowIdxs: [0] },
         notes: [{}, {}],

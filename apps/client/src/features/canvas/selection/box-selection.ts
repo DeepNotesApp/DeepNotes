@@ -10,7 +10,7 @@ import type { PageRegion } from '../regions/region';
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<
   Page,
-  'app' | 'collab' | 'panning' | 'pos' | 'rects' | 'regions' | 'selection'
+  'collab' | 'env' | 'panning' | 'pos' | 'rects' | 'regions' | 'selection'
 >;
 
 export interface IBoxSelectionReact {
@@ -127,7 +127,7 @@ export class PageBoxSelection {
         if (
           note.react.selected &&
           !event.shiftKey &&
-          !this.page.app.env.isMobileAltKeyDown()
+          !this.page.env.isMobileAltKeyDown()
         ) {
           this.page.selection.remove(note);
         } else {
@@ -149,7 +149,7 @@ export class PageBoxSelection {
         if (
           arrow.react.selected &&
           !event.shiftKey &&
-          !this.page.app.env.isMobileAltKeyDown()
+          !this.page.env.isMobileAltKeyDown()
         ) {
           this.page.selection.remove(arrow);
         } else {

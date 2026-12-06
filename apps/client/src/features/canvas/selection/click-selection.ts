@@ -6,7 +6,7 @@ import type { Page } from '../page';
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<
   Page,
-  'activeElem' | 'activeRegion' | 'app' | 'collab' | 'fixDisplay' | 'selection'
+  'activeElem' | 'activeRegion' | 'collab' | 'env' | 'fixDisplay' | 'selection'
 >;
 
 export class PageClickSelection {
@@ -42,7 +42,7 @@ export class PageClickSelection {
       if (
         !isCtrlDown(event) &&
         !event.shiftKey &&
-        !this.page.app.env.isMobileAltKeyDown() &&
+        !this.page.env.isMobileAltKeyDown() &&
         !elem.react.selected
       ) {
         this.page.selection.clear(elem.react.region);
@@ -52,7 +52,7 @@ export class PageClickSelection {
       // Else, just change the active element
 
       if (
-        (isCtrlDown(event) || this.page.app.env.isMobileAltKeyDown()) &&
+        (isCtrlDown(event) || this.page.env.isMobileAltKeyDown()) &&
         elem.react.selected
       ) {
         this.page.selection.remove(elem);

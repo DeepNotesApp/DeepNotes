@@ -4,7 +4,10 @@ import type { PageElem } from '../elems/elem';
 import type { Page } from '../page';
 
 /** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<Page, 'activeRegion' | 'app' | 'readOnly' | 'selection'>;
+type PageDeps = Pick<
+  Page,
+  'activeRegion' | 'readOnly' | 'selection' | 'serialization'
+>;
 
 export class NoteCloning {
   readonly page: PageDeps;
@@ -20,7 +23,7 @@ export class NoteCloning {
 
     // Serialize selection
 
-    const serialObject = this.page.app.serialization.serialize(
+    const serialObject = this.page.serialization.serialize(
       this.page.selection.react,
     );
 
@@ -43,7 +46,7 @@ export class NoteCloning {
 
     const destRegion = this.page.activeRegion.value;
 
-    const { notes, arrows } = this.page.app.serialization.deserialize(
+    const { notes, arrows } = this.page.serialization.deserialize(
       serialObject,
       destRegion,
       destIndex,

@@ -2,7 +2,7 @@ import { isNanoID, sleep, Vec2 } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { mainLogger } from 'src/boot/logger.client';
 import type { RealtimeContext } from 'src/core/realtime/context';
-import type { Pages } from 'src/features/pages/pages';
+import type { PagesEnv } from 'src/features/pages/pages-env';
 import { scrollIntoView } from 'src/shared/utils/scroll-into-view';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
@@ -28,6 +28,7 @@ import { NoteDropping } from './notes/dropping';
 import { PageNote } from './notes/note';
 import { PageNotes } from './notes/notes';
 import { NoteResizing } from './notes/resizing';
+import type { PageHost } from './page-host';
 import { isPageReadOnly } from './page-permissions';
 import { PageRoot } from './regions/page-root';
 import { PageRegions } from './regions/regions';
@@ -36,6 +37,7 @@ import { PageActiveRegion } from './selection/active-region';
 import { PageBoxSelection } from './selection/box-selection';
 import { PageClickSelection } from './selection/click-selection';
 import { PageSelection } from './selection/selection';
+import { Serialization } from './serialization';
 import { PagePos } from './space/pos';
 import { PageRects } from './space/rects';
 import { PageSizes } from './space/sizes';
@@ -68,7 +70,8 @@ export interface IAppPageReact {
 }
 
 export class Page {
-  readonly app: Pages;
+  readonly host: PageHost;
+  readonly env: PagesEnv;
   readonly id: string;
 
   readonly realtimeCtx: InstanceType<ReturnType<typeof RealtimeContext>>;
@@ -77,6 +80,8 @@ export class Page {
 
   /** The region at the top: the page's own notes and arrows. */
   readonly root: PageRoot;
+
+  readonly serialization: Serialization;
 
   readonly collab: PageCollab;
   readonly undoRedo: PageUndoRedo;
@@ -115,22 +120,23 @@ export class Page {
   readonly arrows: PageArrows;
   readonly arrowCreation: PageArrowCreation;
 
-  constructor(input: { app: Pages; id: string }) {
-    this.app = input.app;
+  constructor(input: { host: PageHost; id: string }) {
+    this.host = input.host;
+    this.env = input.host.env;
     this.id = input.id;
 
-    this.realtimeCtx = input.app.env.createRealtimeContext();
+    this.realtimeCtx = this.env.createRealtimeContext();
 
     this.react = reactive({
       // Page
 
-      active: computed(() => this.app.page === this),
+      active: computed(() => this.host.page === this),
 
-      groupId: computed(() => this.app.env.pageGroupId(this.id)!),
+      groupId: computed(() => this.env.pageGroupId(this.id)!),
 
       readOnly: computed(() => {
         const ctx = this.realtimeCtx;
-        const userId = this.app.env.services.userId;
+        const userId = this.env.services.userId;
 
         return isPageReadOnly({
           userId,
@@ -200,6 +206,8 @@ export class Page {
       page: this,
       createArrow: (args) => new PageArrow({ page: this, ...args }),
     });
+    this.serialization = new Serialization({ page: this });
+
     this.arrowCreation = new PageArrowCreation({
       page: this,
       createArrow: (args) => new PageArrow({ page: this, ...args }),
@@ -241,7 +249,7 @@ export class Page {
 
       mainLogger.sub('page.finishSetup').info('All notes loaded');
 
-      const elemId = this.app.env.routeElemId();
+      const elemId = this.env.routeElemId();
 
       if (isNanoID(elemId)) {
         const elem = this.notes.fromId(elemId) ?? this.arrows.fromId(elemId);
@@ -255,7 +263,7 @@ export class Page {
               : elem.getHitboxElem();
 
           if (elemElem != null) {
-            scrollIntoView(this.app, elemElem, {
+            scrollIntoView(this, elemElem, {
               animate: false,
               centerCamera: true,
             });
@@ -278,7 +286,7 @@ export class Page {
   }
 
   activate(parentPageId?: string) {
-    void this.app.bump(this.id, parentPageId);
+    void this.host.bump(this.id, parentPageId);
 
     this.collab.websocket.enableLocalAwareness();
   }
@@ -287,10 +295,10 @@ export class Page {
   }
 
   fixDisplay() {
-    const pageElem = this.app.env.dom.query(
+    const pageElem = this.env.dom.query(
       `.display-screens[data-page-id="${this.id}"]`,
     );
-    const worldElem = this.app.env.dom.query(
+    const worldElem = this.env.dom.query(
       `.display-world[data-page-id="${this.id}"]`,
     );
 

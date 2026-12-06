@@ -154,7 +154,7 @@ export class PageNote extends PageElem implements IPageRegion {
   }
 
   getContainerClientRect() {
-    const frameElem = this.page.app.env.dom.query(
+    const frameElem = this.page.env.dom.query(
       `#note-${this.id} .note-container-frame`,
     );
 
@@ -489,16 +489,16 @@ export class PageNote extends PageElem implements IPageRegion {
 
   getElem(part: string | null): HTMLElement | null {
     if (part == null) {
-      return this.page.app.env.dom.query(`#note-${this.id}`);
+      return this.page.env.dom.query(`#note-${this.id}`);
     } else {
-      return this.page.app.env.dom.query(`#note-${this.id} .${part}`);
+      return this.page.env.dom.query(`#note-${this.id} .${part}`);
     }
   }
   getElems(part: string | null): HTMLElement[] {
     if (part == null) {
-      return this.page.app.env.dom.queryAll(`#note-${this.id}`);
+      return this.page.env.dom.queryAll(`#note-${this.id}`);
     } else {
-      return this.page.app.env.dom.queryAll(`#note-${this.id} .${part}`);
+      return this.page.env.dom.queryAll(`#note-${this.id} .${part}`);
     }
   }
 

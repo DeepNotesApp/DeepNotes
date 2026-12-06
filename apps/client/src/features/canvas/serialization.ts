@@ -6,7 +6,6 @@ import {
 } from 'y-prosemirror';
 import { z } from 'zod';
 
-import type { Pages } from '../pages/pages';
 import { makeSlim } from '../pages/slim';
 import type { IArrowCollabInput, PageArrow } from './arrows/arrow';
 import { IArrowCollabDefault } from './arrows/arrow';
@@ -15,6 +14,7 @@ import { roundTimeToMinutes } from './notes/date';
 import type { PageNote } from './notes/note';
 import type { INoteCollabPartial } from './notes/note-collab';
 import { INoteCollab, INoteCollabDefault } from './notes/note-collab';
+import type { Page } from './page';
 import type {
   IRegionCollabOutput,
   IRegionElemsOutput,
@@ -175,11 +175,15 @@ export interface DeserializationAux {
   noteMap: Map<number, PageNote>;
 }
 
-export class Serialization {
-  readonly app: Pages;
+/** What this needs from the page: its coupling, in one line. */
+type PageDeps = Pick<Page, 'arrows' | 'collab' | 'env' | 'notes'>;
 
-  constructor(input: { app: Pages }) {
-    this.app = input.app;
+/** Turns the elements of one page to plain data and back. */
+export class Serialization {
+  readonly page: PageDeps;
+
+  constructor(input: { page: PageDeps }) {
+    this.page = input.page;
   }
 
   serialize(input: IRegionElemsOutput): ISerialObjectOutput {
@@ -253,8 +257,8 @@ export class Serialization {
     for (const arrow of [
       ...region.arrows,
 
-      ...this.app.page.arrows.fromIds(Array.from(note?.incomingArrowIds ?? [])),
-      ...this.app.page.arrows.fromIds(Array.from(note?.outgoingArrowIds ?? [])),
+      ...this.page.arrows.fromIds(Array.from(note?.incomingArrowIds ?? [])),
+      ...this.page.arrows.fromIds(Array.from(note?.outgoingArrowIds ?? [])),
     ]) {
       this._serializeArrow(arrow, aux);
     }
@@ -326,7 +330,7 @@ export class Serialization {
       nextZIndex: destRegion.react.nextZIndex,
     });
 
-    this.app.page.collab.doc.transact(() => {
+    this.page.collab.doc.transact(() => {
       this._deserializeRegionNotes(
         serialObj.root,
         serialObj,
@@ -355,11 +359,8 @@ export class Serialization {
     });
 
     return {
-      notes: this.app.page.notes.fromIds(
-        fakeRegionCollab.noteIds,
-        destRegion.id,
-      ),
-      arrows: this.app.page.arrows.fromIds(fakeRegionCollab.arrowIds),
+      notes: this.page.notes.fromIds(fakeRegionCollab.noteIds, destRegion.id),
+      arrows: this.page.arrows.fromIds(fakeRegionCollab.arrowIds),
     };
   }
   private _deserializeRegionNotes(
@@ -401,7 +402,7 @@ export class Serialization {
           ...serialNote.head,
 
           value: prosemirrorJSONToYXmlFragment(
-            this.app.env.tiptap().schema,
+            this.page.env.tiptap().schema,
             serialNote.head.value,
           ),
         },
@@ -409,7 +410,7 @@ export class Serialization {
           ...serialNote.body,
 
           value: prosemirrorJSONToYXmlFragment(
-            this.app.env.tiptap().schema,
+            this.page.env.tiptap().schema,
             serialNote.body.value,
           ),
         },
@@ -439,7 +440,7 @@ export class Serialization {
       noteCollab,
     );
 
-    this.app.page.notes.react.collab[noteId] = noteCollab;
+    this.page.notes.react.collab[noteId] = noteCollab;
   }
 
   private _deserializeRegionArrows(
@@ -460,7 +461,7 @@ export class Serialization {
 
     for (const noteIndex of serialRegion.noteIdxs) {
       const noteId = noteMap.get(noteIndex)!;
-      const noteCollab = this.app.page.notes.react.collab[noteId];
+      const noteCollab = this.page.notes.react.collab[noteId];
 
       this._deserializeRegionArrows(
         serialObj.notes[noteIndex],
@@ -487,7 +488,7 @@ export class Serialization {
         target: noteMap.get(serialArrow.target as any),
 
         label: prosemirrorJSONToYXmlFragment(
-          this.app.env.tiptap().schema,
+          this.page.env.tiptap().schema,
           serialArrow.label,
         ),
       } as IArrowCollabInput),
@@ -501,6 +502,6 @@ export class Serialization {
 
     destRegionCollab.arrowIds.push(arrowId);
 
-    this.app.page.arrows.react.collab[arrowId] = arrowCollab;
+    this.page.arrows.react.collab[arrowId] = arrowCollab;
   }
 }

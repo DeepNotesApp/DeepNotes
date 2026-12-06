@@ -6,7 +6,7 @@ import type { Page } from '../page';
 import type { PageRegion } from '../regions/region';
 
 /** What this needs from the page: its coupling, in one line. */
-type PageDeps = Pick<Page, 'app' | 'editing' | 'readOnly'>;
+type PageDeps = Pick<Page, 'editing' | 'host' | 'readOnly' | 'serialization'>;
 
 export class NoteCreation {
   readonly page: PageDeps;
@@ -27,8 +27,8 @@ export class NoteCreation {
       return;
     }
 
-    const note = this.page.app.serialization.deserialize(
-      this.page.app.defaultNote,
+    const note = this.page.serialization.deserialize(
+      this.page.host.defaultNote,
       params.region,
       params?.destIndex,
     ).notes[0];

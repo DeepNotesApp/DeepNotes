@@ -16,7 +16,7 @@ import {
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<
   Page,
-  'activeElem' | 'app' | 'pos' | 'readOnly' | 'selection'
+  'activeElem' | 'env' | 'pos' | 'readOnly' | 'selection'
 >;
 
 /** A note being resized: where it was and where the pointer put it. */
@@ -116,7 +116,7 @@ export class NoteResizing {
       active.oldResizeRect,
       this.side,
       this.page.pos.eventToWorld(event),
-      isCtrlDown(event) || this.page.app.env.isMobileAltKeyDown(),
+      isCtrlDown(event) || this.page.env.isMobileAltKeyDown(),
     );
 
     for (const selectedNote of this.page.selection.notes) {

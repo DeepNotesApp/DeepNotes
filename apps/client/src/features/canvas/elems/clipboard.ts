@@ -18,7 +18,6 @@ import type { PageElem } from './elem';
 type PageDeps = Pick<
   Page,
   | 'activeRegion'
-  | 'app'
   | 'camera'
   | 'collab'
   | 'deleting'
@@ -26,6 +25,7 @@ type PageDeps = Pick<
   | 'readOnly'
   | 'regions'
   | 'selection'
+  | 'serialization'
 >;
 
 export class PageClipboard {
@@ -38,7 +38,7 @@ export class PageClipboard {
   async copy() {
     // Serialize selection
 
-    const clipboardObj = this.page.app.serialization.serialize(
+    const clipboardObj = this.page.serialization.serialize(
       this.page.selection.react,
     );
 
@@ -107,7 +107,7 @@ export class PageClipboard {
 
       const destRegion = this.page.activeRegion.value;
 
-      const { notes, arrows } = this.page.app.serialization.deserialize(
+      const { notes, arrows } = this.page.serialization.deserialize(
         clipboardObj,
         destRegion,
         destIndex,

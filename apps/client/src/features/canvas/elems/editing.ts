@@ -14,7 +14,7 @@ import type { Page } from '../page';
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<
   Page,
-  'app' | 'arrows' | 'collab' | 'notes' | 'readOnly' | 'selection'
+  'arrows' | 'collab' | 'env' | 'notes' | 'readOnly' | 'selection'
 >;
 
 export interface IEditingReact {
@@ -129,7 +129,7 @@ export class PageEditing {
     if (
       every(this.page.selection.elems, (elem) =>
         every(elem.react.editors, (editor) =>
-          this.page.app.env.tiptap().isMarkActive(editor.state, name),
+          this.page.env.tiptap().isMarkActive(editor.state, name),
         ),
       )
     ) {
@@ -142,12 +142,12 @@ export class PageEditing {
     if (
       every(this.page.selection.elems, (elem) =>
         every(elem.react.editors, (editor) =>
-          this.page.app.env.tiptap().isNodeActive(editor.state, name, attribs),
+          this.page.env.tiptap().isNodeActive(editor.state, name, attribs),
         ),
       )
     ) {
       this.format((chain, editor) =>
-        unsetNode(this.page.app.env.tiptap(), editor, chain, name, attribs),
+        unsetNode(this.page.env.tiptap(), editor, chain, name, attribs),
       );
     } else {
       this.format((chain) => chain.setNode(name, attribs));
