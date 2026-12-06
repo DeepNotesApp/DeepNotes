@@ -23,7 +23,7 @@ browser (Vue 3 + Quasar, static files)
 
 ## Ideas that explain the code
 - **Data abstraction**: reads and writes go through named "hashes" (`user`, `group`, `page`, `group-member`…) with per-field read permissions (`userGettable`). Clients subscribe to fields through the realtime hub; the server decides which fields a user may read.
-- **Backends are switchable** (`*_BACKEND` settings): production sets every one to `postgres` (locks, page updates, pub/sub via LISTEN/NOTIFY, awareness, rate limits) or `none` (cache). The Redis paths remain in code and are exercised only by `scripts/test-integration.sh`.
+- **Backends are switchable** (`*_BACKEND` settings): production sets every one to `postgres` (locks, page updates, pub/sub via LISTEN/NOTIFY, awareness, rate limits) or `none` (cache). The Redis paths stay in code on purpose, as an optional backend (Valkey or Upstash later, to take read load off Postgres), and `scripts/test-integration.sh` keeps them tested; they have not been run on Workers. Workers KV is eventually consistent, so it fits only the data cache, never locks, rate limits, messaging or page updates.
 - **Locks** serialize multi-step operations per user, group and page.
 - **Multi-step WebSockets** (password/email change, key rotation, invitations, moving pages) let the browser decrypt, re-encrypt and send back while the server holds locks.
 - **Page storage**: each edit is one encrypted row in `page_updates`; snapshots compact history ([pages.md](pages.md)).
@@ -38,11 +38,11 @@ Session secrets (`ACCESS_SECRET`, `REFRESH_SECRET`), email pepper (`USER_EMAIL_E
 ## Client page and note code
 - The rules of a note or arrow are plain functions of plain data in their own files (`notes/note-layout.ts`, `notes/alignment.ts`, `notes/resize-math.ts`, `notes/dragging-math.ts`, `arrows/arrow-geometry.ts`, `elems/find-navigation.ts`, `utils/link-url.ts`); `PageNote` and `PageArrow` only read their state and call them. New rules go there, with a spec in `apps/client/test/`.
 - Page code takes what it needs from its `Pages` (`app.react.page`, `app.env`, see `pages/pages-env.ts`), never from the global `internals`; `app-runtime.ts` is the one place that binds `app.env` to the real app. A spec passes a fake: `test/support/fake-page.ts` is a real Yjs page store behind a fake page.
+- Arrows between regions that sit inside a scrolling (overflow) list are not drawn, on purpose (the maintainer's decision; `isArrowValid` compares island roots). The client imports only types from `@deepnotes/app-server` (a lint rule enforces `import type`), so the server never enters the browser bundle.
 - `deserialize` validates the whole payload before it writes (a pasted clipboard is untrusted): indexes in range, every note and arrow placed once, no cycles, arrows only between placed notes.
 
 ## Gaps
 - Most of the client still reads the global `internals` (realtime, keys, router, stores: about 130 files), and the models use Vue's auto-imported `computed`/`reactive`; only the page and note core above is free of them.
-- Fastify remnants (types only) still sit in the `apps/app-server` WebSocket handlers next to Worker code.
 - Durable Objects with open sockets do not hibernate, so they are billed for their open time.
 
 ## Source

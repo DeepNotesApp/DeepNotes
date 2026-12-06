@@ -121,7 +121,7 @@ if (!env.CLIENT_PORT || !env.CLIENT_URL) {
 
 // 3. .dev.vars -------------------------------------------------------------
 
-// Same variables as each apps/*-worker/Dockerfile passes to its Worker
+// Same variables as each Worker gets in e2e/compose.yml (DEV_VARS) to its Worker
 const POSTGRES = [
   'POSTGRES_HOST',
   'POSTGRES_PORT',

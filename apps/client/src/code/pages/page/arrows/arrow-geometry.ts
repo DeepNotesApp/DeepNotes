@@ -73,6 +73,8 @@ export function isArrowValid(facts: ArrowFacts): boolean {
     return false;
   }
 
+  // Arrows across regions inside a scrolling (overflow) list are not drawn,
+  // on purpose (maintainer's decision), so the island roots must match
   return source.islandRoot === target.islandRoot;
 }
 

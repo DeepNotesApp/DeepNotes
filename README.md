@@ -37,7 +37,7 @@ Layout: `apps/client` (Vue 3 + Quasar), `apps/{app,realtime,collab,scheduler}-wo
 
 - `pnpm test`: unit tests (after `pnpm run repo:build`).
 - `pnpm check`: build, lint, type-check and unit tests, about 17 s (everything the fast loop needs). `pnpm check:full` adds the client's type-aware lint, which takes about a minute and which CI runs.
-- `bash scripts/test-integration.sh`: also the tests that need Postgres and KeyDB, in throwaway containers (the KeyDB paths exist only for these tests; production uses Postgres alone). Add `REDIS_SERVER=valkey` to use Valkey. Each test file runs in its own clone of the migrated database, so files run in parallel.
+- `bash scripts/test-integration.sh`: also the tests that need Postgres and KeyDB, in throwaway containers (production uses Postgres alone, but the Redis backends are kept as supported options and these tests keep them working). Add `REDIS_SERVER=valkey` to use Valkey. Each test file runs in its own clone of the migrated database, so files run in parallel.
 - `bash e2e/run.sh`: the production stack (static client plus the four Workers in workerd, Postgres only) driven by a real browser. Needs only Docker. CI runs it on every push.
 
 ## Self-hosting
@@ -53,7 +53,7 @@ DeepNotes runs on **Cloudflare Workers and one Postgres database**. That is what
 | `apps/scheduler-worker` | Clean-up jobs and the daily feedback digest mail (cron triggers) |
 | Postgres 15+ | All persistent data: Neon, Supabase, Aiven, Render, RDS, your own |
 
-There is no Redis in this setup: every backend (locks, page updates, messaging, awareness, rate limits) is Postgres, pinned in each `wrangler.jsonc`, and the data cache is off. Don't change them: Workers can't reach Redis.
+There is no Redis in this setup: every backend (locks, page updates, messaging, awareness, rate limits) is Postgres, pinned in each `wrangler.jsonc`, and the data cache is off. Redis (or Valkey, Upstash) stays supported as an optional backend for the day the database needs relief (`*_BACKEND=redis`, see `template.env`), but that path has not been run on Workers: try it in a preview deploy first. Workers KV is eventually consistent, so it could serve at most the data cache, never locks, rate limits, messaging or page updates.
 
 If you modify DeepNotes and run it as a service, the AGPL-3.0 requires you to offer your users the source.
 
