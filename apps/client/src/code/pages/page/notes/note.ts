@@ -1,10 +1,8 @@
 import { hasVertScrollbar } from '@stdlib/misc';
 import { Rect } from '@stdlib/misc';
-import { isNumeric } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
 import type { Editor } from '@tiptap/vue-3';
 import { resolveNoteLinkUrl } from 'src/code/utils/link-url';
-import { sizeToCSS } from 'src/code/utils/misc';
 import type {
   ComputedRef,
   ShallowRef,
@@ -21,17 +19,41 @@ import type { PageRegion } from '../regions/region';
 import type { IPageRegion, IRegionReact } from '../regions/region';
 import { getIslandRegions, getIslandRoot } from '../regions/region';
 import type { INoteCollabComplete } from './note-collab';
+import type {
+  NoteSection,
+  NoteSectionsEnabled,
+  NoteSizeProp,
+  NoteWidthInput,
+} from './note-layout';
+import {
+  bottomSection,
+  collapsesLocally,
+  isCollapsed,
+  isExternalLink,
+  isSectionVisible,
+  isWidthPinned,
+  isWidthStretched,
+  noteCursor,
+  numEnabledSections,
+  sectionHeightCSS,
+  sizeProp,
+  topSection,
+  widthFinalCSS,
+  widthMinCSS,
+  widthSelf,
+  widthTargetCSS,
+} from './note-layout';
+
+export type { NoteSection, NoteSizeProp } from './note-layout';
 
 export type NoteSide = 'nw' | 'n' | 'ne' | 'w' | 'e' | 'sw' | 's' | 'se';
 
-export type NoteSection = 'head' | 'body' | 'container';
 export type NoteTextSection = 'head' | 'body';
 
 export interface INoteSize {
   expanded: WritableComputedRef<string>;
   collapsed: WritableComputedRef<string>;
 }
-export type NoteSizeProp = keyof INoteSize;
 
 export interface INoteVec2React {
   x: WritableComputedRef<number>;
@@ -86,8 +108,6 @@ export interface INoteReact extends IRegionReact, IElemReact {
 
   width: {
     stretched: ComputedRef<boolean>;
-    parentPinned: ComputedRef<boolean>;
-    selfPinned: ComputedRef<boolean>;
     pinned: ComputedRef<boolean>;
 
     self: ComputedRef<string>;
@@ -117,30 +137,6 @@ export interface INoteReact extends IRegionReact, IElemReact {
   editors: ComputedRef<Editor[]>;
 
   loaded: boolean;
-}
-
-function makeSectionHeightCSS(note: PageNote, section: NoteSection) {
-  return computed(() => {
-    if (
-      note.react.resizing?.active &&
-      note.react.resizing.section === section
-    ) {
-      return `${note.react.resizing.newResizeRect.size.y}px`;
-    }
-
-    if (
-      note.react.collapsing.collapsed &&
-      !isNumeric(note.react.collab[section].height.collapsed)
-    ) {
-      if (note.react.numEnabledSections === 1) {
-        return '0px';
-      } else {
-        return sizeToCSS(note.react.collab[section].height.expanded);
-      }
-    }
-
-    return sizeToCSS(note.react.collab[section].height[note.react.sizeProp]);
-  });
 }
 
 export class PageNote extends PageElem() implements IPageRegion {
@@ -177,6 +173,56 @@ export class PageNote extends PageElem() implements IPageRegion {
   }
   getOriginWorldPos() {
     return this.getContainerWorldRect()?.topLeft;
+  }
+
+  /** The enabled sections, in the shape the layout rules take. */
+  private _sectionsEnabled(): NoteSectionsEnabled {
+    const collab = this.react.collab;
+
+    return {
+      head: collab.head.enabled,
+      body: collab.body.enabled,
+      container: collab.container.enabled,
+    };
+  }
+
+  private _sectionHeightCSS(section: NoteSection) {
+    const resizing = this.react.resizing;
+
+    return sectionHeightCSS({
+      resizingHeight:
+        resizing?.active && resizing.section === section
+          ? resizing.newResizeRect.size.y
+          : undefined,
+      collapsed: this.react.collapsing.collapsed,
+      numEnabledSections: this.react.numEnabledSections,
+      heights: this.react.collab[section].height,
+    });
+  }
+
+  /** Everything the width rules need, read from the reactive state. */
+  private _widthInput(): NoteWidthInput {
+    const region = this.react.region;
+    const parent = region.type === 'note' ? region : undefined;
+
+    return {
+      collapsed: this.react.collapsing.collapsed,
+      widths: this.react.collab.width,
+      floating: this.react.floating,
+      parent:
+        parent != null
+          ? {
+              horizontal: parent.react.collab.container.horizontal,
+              stretchChildren: parent.react.collab.container.stretchChildren,
+              pinned: parent.react.width.pinned,
+            }
+          : undefined,
+      resizingWidth: this.react.resizing?.active
+        ? this.react.resizing.newResizeRect.size.x
+        : undefined,
+      hasContainer: this.react.collab.container.enabled,
+      numChildren: this.react.notes.length,
+    };
   }
 
   constructor(args: {
@@ -235,27 +281,35 @@ export class PageNote extends PageElem() implements IPageRegion {
 
       head: {
         editor: shallowRef(null),
-        visible: computed(() => this.react.collab.head.enabled),
-        heightCSS: makeSectionHeightCSS(this, 'head'),
+        visible: computed(() =>
+          isSectionVisible(
+            'head',
+            this._sectionsEnabled(),
+            this.react.collapsing.collapsed,
+          ),
+        ),
+        heightCSS: computed(() => this._sectionHeightCSS('head')),
       },
       body: {
         editor: shallowRef(null),
-        visible: computed(
-          () =>
-            this.react.collab.body.enabled &&
-            (!this.react.collapsing.collapsed ||
-              this.react.topSection === 'body'),
+        visible: computed(() =>
+          isSectionVisible(
+            'body',
+            this._sectionsEnabled(),
+            this.react.collapsing.collapsed,
+          ),
         ),
-        heightCSS: makeSectionHeightCSS(this, 'body'),
+        heightCSS: computed(() => this._sectionHeightCSS('body')),
       },
       container: {
-        visible: computed(
-          () =>
-            this.react.collab.container.enabled &&
-            (!this.react.collapsing.collapsed ||
-              this.react.topSection === 'container'),
+        visible: computed(() =>
+          isSectionVisible(
+            'container',
+            this._sectionsEnabled(),
+            this.react.collapsing.collapsed,
+          ),
         ),
-        heightCSS: makeSectionHeightCSS(this, 'container'),
+        heightCSS: computed(() => this._sectionHeightCSS('container')),
 
         spatial: computed(
           () =>
@@ -270,24 +324,20 @@ export class PageNote extends PageElem() implements IPageRegion {
 
       collapsing: {
         collapsed: computed({
-          get: () => {
-            if (!this.react.collab.collapsing.enabled) {
-              return false;
-            }
-
-            if (
-              this.page.react.readOnly ||
-              this.react.collab.collapsing.localCollapsing
-            ) {
-              return this.react.collapsing.locallyCollapsed;
-            }
-
-            return this.react.collab.collapsing.collapsed;
-          },
+          get: () =>
+            isCollapsed({
+              enabled: this.react.collab.collapsing.enabled,
+              shared: this.react.collab.collapsing.collapsed,
+              localCollapsing: this.react.collab.collapsing.localCollapsing,
+              local: this.react.collapsing.locallyCollapsed,
+              readOnly: this.page.react.readOnly,
+            }),
           set: (val) => {
             if (
-              this.page.react.readOnly ||
-              this.react.collab.collapsing.localCollapsing
+              collapsesLocally({
+                readOnly: this.page.react.readOnly,
+                localCollapsing: this.react.collab.collapsing.localCollapsing,
+              })
             ) {
               this.react.collapsing.locallyCollapsed = val;
             } else {
@@ -298,9 +348,7 @@ export class PageNote extends PageElem() implements IPageRegion {
         locallyCollapsed: this.react.collab.collapsing.collapsed,
       },
 
-      sizeProp: computed(() =>
-        this.react.collapsing.collapsed ? 'collapsed' : 'expanded',
-      ),
+      sizeProp: computed(() => sizeProp(this.react.collapsing.collapsed)),
 
       floating: computed(
         () =>
@@ -309,114 +357,22 @@ export class PageNote extends PageElem() implements IPageRegion {
       ),
 
       width: {
-        stretched: computed(() => {
-          return (
-            this.react.region.type === 'note' &&
-            !this.react.floating &&
-            !this.react.region.react.collab.container.horizontal &&
-            this.react.region.react.collab.container.stretchChildren
-          );
-        }),
-        parentPinned: computed(() => {
-          return (
-            this.react.width.stretched &&
-            this.react.region.type === 'note' &&
-            this.react.region.react.width.pinned
-          );
-        }),
-        selfPinned: computed(() => {
-          return (
-            (!this.react.width.stretched && isNumeric(this.react.width.self)) ||
-            !!this.react.resizing?.active
-          );
-        }),
-        pinned: computed(() => {
-          return this.react.width.parentPinned || this.react.width.selfPinned;
-        }),
+        stretched: computed(() => isWidthStretched(this._widthInput())),
+        pinned: computed(() => isWidthPinned(this._widthInput())),
 
-        self: computed(() => {
-          if (
-            this.react.collapsing.collapsed &&
-            !isNumeric(this.react.collab.width.collapsed) &&
-            this.react.collab.width.collapsed !== 'Minimum'
-          ) {
-            return this.react.collab.width.expanded;
-          }
-
-          return this.react.collab.width[this.react.sizeProp];
-        }),
-        minCSS: computed(() => {
-          if (
-            // Is empty container with unpinned width:
-            this.react.collab.container.enabled &&
-            this.react.notes.length === 0
-          ) {
-            return '167px';
-          } else if (this.react.floating) {
-            return '20px';
-          } else {
-            return undefined;
-          }
-        }),
-        finalCSS: computed(() => {
-          if (this.react.resizing?.active) {
-            return `${this.react.resizing.newResizeRect.size.x}px`;
-          }
-
-          if (this.react.width.stretched) {
-            return undefined;
-          }
-
-          if (isNumeric(this.react.width.self)) {
-            return `${this.react.width.self}px`;
-          }
-
-          return 'max-content';
-        }),
-        targetCSS: computed(() => {
-          return this.react.width.pinned ? '0px' : undefined;
-        }),
+        self: computed(() => widthSelf(this._widthInput())),
+        minCSS: computed(() => widthMinCSS(this._widthInput())),
+        finalCSS: computed(() => widthFinalCSS(this._widthInput())),
+        targetCSS: computed(() => widthTargetCSS(this._widthInput())),
       },
 
-      topSection: computed(() => {
-        if (this.react.collab.head.enabled) {
-          return 'head';
-        } else if (this.react.collab.body.enabled) {
-          return 'body';
-        } else if (this.react.collab.container.enabled) {
-          return 'container';
-        } else {
-          throw new Error('No sections enabled');
-        }
-      }),
-      bottomSection: computed(() => {
-        if (this.react.collapsing.collapsed) {
-          return this.react.topSection;
-        } else if (this.react.collab.container.enabled) {
-          return 'container';
-        } else if (this.react.collab.body.enabled) {
-          return 'body';
-        } else if (this.react.collab.head.enabled) {
-          return 'head';
-        } else {
-          throw new Error('No sections enabled');
-        }
-      }),
-      numEnabledSections: computed(() => {
-        let numSections = 0;
-
-        if (this.react.collab.head.enabled) {
-          ++numSections;
-        }
-        if (this.react.collab.body.enabled) {
-          ++numSections;
-        }
-        if (this.react.collab.container.enabled) {
-          ++numSections;
-        }
-
-        return numSections;
-      }),
+      topSection: computed(() => topSection(this._sectionsEnabled())),
+      bottomSection: computed(() =>
+        bottomSection(this._sectionsEnabled(), this.react.collapsing.collapsed),
+      ),
+      numEnabledSections: computed(() =>
+        numEnabledSections(this._sectionsEnabled()),
+      ),
 
       size: new Vec2(),
       offsetInList: new Vec2(),
@@ -458,29 +414,14 @@ export class PageNote extends PageElem() implements IPageRegion {
         return new Rect(topLeft, topLeft.add(this.react.size));
       }),
 
-      cursor: computed(() => {
-        if (this.page.react.readOnly) {
-          if (this.react.link.url) {
-            return 'pointer';
-          } else {
-            return 'auto';
-          }
-        }
-
-        if (this.react.editing) {
-          return 'auto';
-        }
-
-        if (this.react.selected) {
-          return 'default';
-        }
-
-        if (this.react.link.url) {
-          return 'pointer';
-        }
-
-        return 'default';
-      }),
+      cursor: computed(() =>
+        noteCursor({
+          readOnly: this.page.react.readOnly,
+          editing: this.react.editing,
+          selected: this.react.selected,
+          hasLink: !!this.react.link.url,
+        }),
+      ),
 
       color: computed(() =>
         this.react.region.type === 'note' &&
@@ -492,9 +433,7 @@ export class PageNote extends PageElem() implements IPageRegion {
 
       link: {
         url: computed(() => resolveNoteLinkUrl(this.react.collab.link)),
-        external: computed(
-          () => !this.react.link.url.startsWith('https://deepnotes.app/pages/'),
-        ),
+        external: computed(() => isExternalLink(this.react.link.url)),
       },
 
       editors: computed(() => {
