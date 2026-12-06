@@ -30,6 +30,12 @@ export interface RateLimitStore {
   peek(key: string): Promise<{ count: number; ttlSeconds: number }>;
 
   clear(key: string): Promise<void>;
+
+  /**
+   * Takes back one use that was counted (a use that turned out not to count).
+   * Never goes below zero, and leaves an expired or missing counter alone.
+   */
+  release(key: string): Promise<void>;
 }
 
 export class RedisRateLimitStore implements RateLimitStore {
@@ -62,6 +68,16 @@ export class RedisRateLimitStore implements RateLimitStore {
 
   async clear(key: string) {
     await this.redis().del(key);
+  }
+
+  async release(key: string) {
+    // One step, so that a counter that expired meanwhile is not left at -1
+    await this.redis().eval(
+      `local count = tonumber(redis.call('get', KEYS[1]))
+       if count ~= nil and count > 0 then redis.call('decr', KEYS[1]) end`,
+      1,
+      key,
+    );
   }
 }
 
@@ -156,6 +172,16 @@ export class PostgresRateLimitStore implements RateLimitStore {
     await this.ensureTable();
 
     await this.run('DELETE FROM rate_limits WHERE key = $1', [key]);
+  }
+
+  async release(key: string) {
+    await this.ensureTable();
+
+    await this.run(
+      `UPDATE rate_limits SET count = count - 1
+       WHERE key = $1 AND expires_at > now() AND count > 0`,
+      [key],
+    );
   }
 }
 

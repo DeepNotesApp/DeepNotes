@@ -45,6 +45,46 @@ describe.skipIf(!enabled)('rate limit', () => {
       expect(await mod.consumeRateLimit(store, key, 3, 60)).toBe(false);
     });
 
+    it('takes back a use with release, never below zero', async () => {
+      const store = create();
+      const key = newKey();
+
+      await store.hit(key, 60);
+      await store.hit(key, 60);
+      await store.release(key);
+
+      expect((await store.peek(key)).count).toBe(1);
+
+      await store.release(key);
+      await store.release(key);
+
+      expect((await store.peek(key)).count).toBe(0);
+      expect(await store.hit(key, 60)).toBe(1);
+    });
+
+    it('release leaves a key that does not exist alone', async () => {
+      const store = create();
+      const key = newKey();
+
+      await store.release(key);
+
+      expect(await store.peek(key)).toEqual({ count: 0, ttlSeconds: 0 });
+      expect(await store.hit(key, 60)).toBe(1);
+    });
+
+    it('release keeps the window it was counted in', async () => {
+      const store = create();
+      const key = newKey();
+
+      await store.hit(key, 60);
+      const before = (await store.peek(key)).ttlSeconds;
+
+      await store.release(key);
+
+      expect((await store.peek(key)).ttlSeconds).toBeLessThanOrEqual(before);
+      expect((await store.peek(key)).ttlSeconds).toBeGreaterThan(0);
+    });
+
     it('counts each key on its own', async () => {
       const store = create();
       const [a, b] = [newKey(), newKey()];
