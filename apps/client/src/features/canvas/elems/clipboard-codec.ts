@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 /**
  * What copying puts on the clipboard, and how it is read back.
  *
@@ -21,7 +22,7 @@ export const CLIPBOARD_KEY = new Uint8Array([
 
 const ENCRYPTION_OPTIONS = {
   padding: true,
-  associatedData: { context: 'Clipboard' },
+  associatedData: cipherContext('Clipboard'),
 } as const;
 
 export function encodeClipboard(serialObj: ISerialObjectInput): string {

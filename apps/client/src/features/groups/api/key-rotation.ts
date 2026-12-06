@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import type {
   rotateKeysProcedureStep1,
   rotateKeysProcedureStep2,
@@ -78,19 +79,17 @@ export async function processGroupKeyRotationValues(
   const oldGroupPrivateKeyring = createPrivateKeyring(
     input.groupEncryptedPrivateKeyring,
   ).unwrapSymmetric(oldGroupInternalKeyring, {
-    associatedData: {
-      context: 'GroupPrivateKeyring',
+    associatedData: cipherContext('GroupPrivateKeyring', {
       groupId: input.groupId,
-    },
+    }),
   });
 
   let oldGroupContentKeyring = createSymmetricKeyring(
     input.groupEncryptedContentKeyring,
   ).unwrapSymmetric(oldGroupAccessKeyring, {
-    associatedData: {
-      context: 'GroupContentKeyring',
+    associatedData: cipherContext('GroupContentKeyring', {
       groupId: input.groupId,
-    },
+    }),
   });
 
   let groupPasswordValues: Awaited<
@@ -126,10 +125,10 @@ export async function processGroupKeyRotationValues(
       oldGroupContentKeyring = oldGroupContentKeyring.unwrapSymmetric(
         groupPasswordValues.passwordKey,
         {
-          associatedData: {
-            context: 'GroupContentKeyringPasswordProtection',
-            groupId: input.groupId,
-          },
+          associatedData: cipherContext(
+            'GroupContentKeyringPasswordProtection',
+            { groupId: input.groupId },
+          ),
         },
       );
     } catch (error) {
@@ -161,41 +160,37 @@ export async function processGroupKeyRotationValues(
         : newGroupAccessKeyring.encrypt(
             oldGroupAccessKeyring.decrypt(input.groupEncryptedName, {
               padding: true,
-              associatedData: {
-                context: 'GroupName',
+              associatedData: cipherContext('GroupName', {
                 groupId: input.groupId,
-              },
+              }),
             }),
             {
               padding: true,
-              associatedData: {
-                context: 'GroupName',
+              associatedData: cipherContext('GroupName', {
                 groupId: input.groupId,
-              },
+              }),
             },
           ),
     groupEncryptedContentKeyring: (passwordProtected
       ? newGroupContentKeyring.wrapSymmetric(groupPasswordValues!.passwordKey, {
-          associatedData: {
-            context: 'GroupContentKeyringPasswordProtection',
-            groupId: input.groupId,
-          },
+          associatedData: cipherContext(
+            'GroupContentKeyringPasswordProtection',
+            { groupId: input.groupId },
+          ),
         })
       : newGroupContentKeyring
     ).wrapSymmetric(newGroupAccessKeyring, {
-      associatedData: {
-        context: 'GroupContentKeyring',
+      associatedData: cipherContext('GroupContentKeyring', {
         groupId: input.groupId,
-      },
+      }),
     }).wrappedValue,
     groupPublicKeyring: newGroupPublicKeyring.wrappedValue,
     groupEncryptedPrivateKeyring: newGroupPrivateKeyring.wrapSymmetric(
       newGroupInternalKeyring,
       {
-        associatedData: {
-          context: 'GroupPrivateKeyring',
+        associatedData: cipherContext('GroupPrivateKeyring', {
           groupId: input.groupId,
-        },
+        }),
       },
     ).wrappedValue,
 

@@ -1,3 +1,5 @@
+import type { CipherContexts } from '@deeplib/misc';
+import { cipherContext } from '@deeplib/misc';
 import type { SymmetricKeyring } from '@stdlib/crypto';
 import { createSymmetricKeyring, wrapSymmetricKey } from '@stdlib/crypto';
 
@@ -7,10 +9,16 @@ import { createSymmetricKeyring, wrapSymmetricKey } from '@stdlib/crypto';
  * associated data of the ciphertext), so a name here may never change.
  */
 
-const bound = (context: string, pageId: string) => ({
-  associatedData: { context, pageId },
+type PageContext = {
+  [K in keyof CipherContexts]: CipherContexts[K] extends { pageId: string }
+    ? K
+    : never;
+}[keyof CipherContexts];
+
+const bound = (context: PageContext, pageId: string) => ({
+  associatedData: cipherContext(context, { pageId }),
 });
-const boundPadded = (context: string, pageId: string) => ({
+const boundPadded = (context: PageContext, pageId: string) => ({
   padding: true,
   ...bound(context, pageId),
 });
@@ -63,8 +71,8 @@ export function rotatePageKey(input: {
 
   const reencrypt = (
     encrypted: Uint8Array,
-    options: (context: string, pageId: string) => object,
-    context: string,
+    options: (context: PageContext, pageId: string) => object,
+    context: PageContext,
   ) =>
     keyring.encrypt(
       oldKeyring.decrypt(encrypted, options(context, pageId)),
@@ -75,7 +83,7 @@ export function rotatePageKey(input: {
     keyring,
 
     encryptedKeyring: keyring.wrapSymmetric(input.groupContentKeyring, {
-      associatedData: { context: 'PageKeyring', pageId },
+      associatedData: cipherContext('PageKeyring', { pageId }),
     }).wrappedValue,
 
     encryptedRelativeTitle: reencrypt(
@@ -138,7 +146,7 @@ export function sealNewPage(input: {
     keyring,
 
     encryptedKeyring: keyring.wrapSymmetric(input.groupContentKeyring, {
-      associatedData: { context: 'PageKeyring', pageId },
+      associatedData: cipherContext('PageKeyring', { pageId }),
     }).wrappedValue,
     encryptedRelativeTitle: encryptPageTitle(
       keyring,
@@ -258,7 +266,7 @@ export const unwrapPageKeyring = (
   pageId: string,
 ) =>
   encrypted.unwrapSymmetric(groupContentKeyring, {
-    associatedData: { context: 'PageKeyring', pageId },
+    associatedData: cipherContext('PageKeyring', { pageId }),
   });
 
 /** The same page keyring, wrapped by another content keyring of the group. */
@@ -273,7 +281,7 @@ export const rewrapPageKeyring = (input: {
     input.oldGroupContentKeyring,
     input.pageId,
   ).wrapSymmetric(input.newGroupContentKeyring, {
-    associatedData: { context: 'PageKeyring', pageId: input.pageId },
+    associatedData: cipherContext('PageKeyring', { pageId: input.pageId }),
   });
 
 /** The two titles of a page: how it is named from the page itself, and from its parent. */

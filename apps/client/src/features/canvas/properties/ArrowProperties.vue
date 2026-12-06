@@ -234,6 +234,7 @@
 </template>
 
 <script setup lang="ts">
+import { cipherContext } from '@deeplib/misc';
 import { setClipboardText } from '@stdlib/misc';
 import { pack } from 'msgpackr';
 import { $quasar } from 'src/core/helpers';
@@ -286,10 +287,9 @@ async function setAsDefault() {
     await trpcClient.users.pages.setEncryptedDefaultArrow.mutate(
       userSession.symmetricKeyring.encrypt(pack(serialArrow), {
         padding: true,
-        associatedData: {
-          context: 'UserDefaultArrow',
+        associatedData: cipherContext('UserDefaultArrow', {
           userId: authStore().userId,
-        },
+        }),
       }),
     );
 

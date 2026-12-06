@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import type {
   finishProcedureStep1,
   finishProcedureStep2,
@@ -42,31 +43,27 @@ export async function changeEmail(input: {
       input_.encryptedPrivateKeyring,
     )
       .unwrapSymmetric(input.oldDerivedUserValues.masterKey, {
-        associatedData: {
-          context: 'UserPrivateKeyring',
+        associatedData: cipherContext('UserPrivateKeyring', {
           userId: authStore().userId,
-        },
+        }),
       })
       .wrapSymmetric(newDerivedUserValues.masterKey, {
-        associatedData: {
-          context: 'UserPrivateKeyring',
+        associatedData: cipherContext('UserPrivateKeyring', {
           userId: authStore().userId,
-        },
+        }),
       }).wrappedValue;
     const newEncryptedSymmetricKeyring = createSymmetricKeyring(
       input_.encryptedSymmetricKeyring,
     )
       .unwrapSymmetric(input.oldDerivedUserValues.masterKey, {
-        associatedData: {
-          context: 'UserSymmetricKeyring',
+        associatedData: cipherContext('UserSymmetricKeyring', {
           userId: authStore().userId,
-        },
+        }),
       })
       .wrapSymmetric(newDerivedUserValues.masterKey, {
-        associatedData: {
-          context: 'UserSymmetricKeyring',
+        associatedData: cipherContext('UserSymmetricKeyring', {
           userId: authStore().userId,
-        },
+        }),
       }).wrappedValue;
 
     return {

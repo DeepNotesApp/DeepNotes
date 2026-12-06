@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import type { UserRegistrationSchema } from '@deepnotes/app-server/src/utils/users';
 import type { Keyring } from '@stdlib/crypto';
 import { textToBytes } from '@stdlib/misc';
@@ -65,10 +66,7 @@ export async function getRegistrationValues(input: {
       } as ISerialObjectInput),
       {
         padding: true,
-        associatedData: {
-          context: 'UserDefaultNote',
-          userId,
-        },
+        associatedData: cipherContext('UserDefaultNote', { userId }),
       },
     ),
     userEncryptedDefaultArrow: randomUserKeys.symmetricKeyring.encrypt(
@@ -77,10 +75,7 @@ export async function getRegistrationValues(input: {
       } as ISerialArrowInput),
       {
         padding: true,
-        associatedData: {
-          context: 'UserDefaultArrow',
-          userId,
-        },
+        associatedData: cipherContext('UserDefaultArrow', { userId }),
       },
     ),
 

@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import type {
   changePasswordProcedureStep1,
   changePasswordProcedureStep2,
@@ -58,31 +59,27 @@ export async function changePassword(input: {
       input_.encryptedPrivateKeyring,
     )
       .unwrapSymmetric(oldDerivedUserValues.masterKey, {
-        associatedData: {
-          context: 'UserPrivateKeyring',
+        associatedData: cipherContext('UserPrivateKeyring', {
           userId: authStore().userId,
-        },
+        }),
       })
       .wrapSymmetric(newDerivedUserValues.masterKey, {
-        associatedData: {
-          context: 'UserPrivateKeyring',
+        associatedData: cipherContext('UserPrivateKeyring', {
           userId: authStore().userId,
-        },
+        }),
       }).wrappedValue;
     const newEncryptedSymmetricKeyring = createSymmetricKeyring(
       input_.encryptedSymmetricKeyring,
     )
       .unwrapSymmetric(oldDerivedUserValues.masterKey, {
-        associatedData: {
-          context: 'UserSymmetricKeyring',
+        associatedData: cipherContext('UserSymmetricKeyring', {
           userId: authStore().userId,
-        },
+        }),
       })
       .wrapSymmetric(newDerivedUserValues.masterKey, {
-        associatedData: {
-          context: 'UserSymmetricKeyring',
+        associatedData: cipherContext('UserSymmetricKeyring', {
           userId: authStore().userId,
-        },
+        }),
       }).wrappedValue;
 
     return {

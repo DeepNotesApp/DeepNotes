@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import type { Keyring, SymmetricKeyring } from '@stdlib/crypto';
 import { DataLayer } from '@stdlib/crypto';
 import { textToBytes } from '@stdlib/misc';
@@ -86,10 +87,9 @@ export async function createPage(input: {
         textToBytes(input.createGroup.groupName),
         {
           padding: true,
-          associatedData: {
-            context: 'GroupName',
+          associatedData: cipherContext('GroupName', {
             groupId: groupValues.groupId,
-          },
+          }),
         },
       ),
 

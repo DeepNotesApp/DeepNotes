@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import { createPrivateKeyring } from '@stdlib/crypto';
 import { createSmartComputedDict } from '@stdlib/vue';
 import { once } from 'lodash';
@@ -50,10 +51,7 @@ export const createGroupPrivateKeyrings = (
         return createPrivateKeyring(encryptedPrivateKeyring).unwrapSymmetric(
           groupInternalKeyring,
           {
-            associatedData: {
-              context: 'GroupPrivateKeyring',
-              groupId,
-            },
+            associatedData: cipherContext('GroupPrivateKeyring', { groupId }),
           },
         );
       } catch (error) {

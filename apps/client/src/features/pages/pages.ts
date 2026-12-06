@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import { isNanoID } from '@stdlib/misc';
 import { unpack } from 'msgpackr';
 import { mainLogger } from 'src/boot/logger.client';
@@ -120,19 +121,17 @@ export class Pages {
         this.defaultNote = unpack(
           this.env.services.symmetricKeyring.decrypt(encryptedDefaultNote, {
             padding: true,
-            associatedData: {
-              context: 'UserDefaultNote',
+            associatedData: cipherContext('UserDefaultNote', {
               userId: this.env.services.userId,
-            },
+            }),
           }),
         );
         this.defaultArrow = unpack(
           this.env.services.symmetricKeyring.decrypt(encryptedDefaultArrow, {
             padding: true,
-            associatedData: {
-              context: 'UserDefaultArrow',
+            associatedData: cipherContext('UserDefaultArrow', {
               userId: this.env.services.userId,
-            },
+            }),
           }),
         );
 

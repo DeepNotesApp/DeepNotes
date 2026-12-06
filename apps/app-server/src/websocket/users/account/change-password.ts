@@ -1,4 +1,5 @@
 import { UserModel } from '@deeplib/db';
+import { cipherContext } from '@deeplib/misc';
 import {
   createPrivateKeyring,
   createSymmetricKeyring,
@@ -101,18 +102,16 @@ export async function changePasswordStep1({
     encryptedPrivateKeyring: createPrivateKeyring(
       user.encrypted_private_keyring,
     ).unwrapSymmetric(passwordValues.key, {
-      associatedData: {
-        context: 'UserEncryptedPrivateKeyring',
+      associatedData: cipherContext('UserEncryptedPrivateKeyring', {
         userId: ctx.userId,
-      },
+      }),
     }).wrappedValue,
     encryptedSymmetricKeyring: createSymmetricKeyring(
       user.encrypted_symmetric_keyring,
     ).unwrapSymmetric(passwordValues.key, {
-      associatedData: {
-        context: 'UserEncryptedSymmetricKeyring',
+      associatedData: cipherContext('UserEncryptedSymmetricKeyring', {
         userId: ctx.userId,
-      },
+      }),
     }).wrappedValue,
   };
 }
@@ -137,18 +136,16 @@ export async function changePasswordStep2({
         encrypted_private_keyring: createPrivateKeyring(
           input.newEncryptedPrivateKeyring,
         ).wrapSymmetric(passwordValues.key, {
-          associatedData: {
-            context: 'UserEncryptedPrivateKeyring',
+          associatedData: cipherContext('UserEncryptedPrivateKeyring', {
             userId: ctx.userId,
-          },
+          }),
         }).wrappedValue,
         encrypted_symmetric_keyring: createSymmetricKeyring(
           input.newEncryptedSymmetricKeyring,
         ).wrapSymmetric(passwordValues.key, {
-          associatedData: {
-            context: 'UserEncryptedSymmetricKeyring',
+          associatedData: cipherContext('UserEncryptedSymmetricKeyring', {
             userId: ctx.userId,
-          },
+          }),
         }).wrappedValue,
       },
       { dtrx },

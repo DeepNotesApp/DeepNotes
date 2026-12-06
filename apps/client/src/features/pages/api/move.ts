@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import type {
   moveProcedureStep1,
   moveProcedureStep2,
@@ -106,10 +107,9 @@ export async function movePage(input: {
         textToBytes(input.groupCreation.groupName),
         {
           padding: true,
-          associatedData: {
-            context: 'GroupName',
+          associatedData: cipherContext('GroupName', {
             groupId: groupValues.groupId,
-          },
+          }),
         },
       );
 

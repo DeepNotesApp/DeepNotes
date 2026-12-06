@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import { bytesToText, textToBytes } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
 import { mainLogger } from 'src/boot/logger.client';
@@ -71,10 +72,7 @@ export const createGroupNames = (
         const groupName = bytesToText(
           accessKeyring.decrypt(groupEncryptedName, {
             padding: true,
-            associatedData: {
-              context: 'GroupName',
-              groupId,
-            },
+            associatedData: cipherContext('GroupName', { groupId }),
           }),
         );
 
@@ -102,10 +100,7 @@ export const createGroupNames = (
 
       const groupEncryptedName = accessKeyring.encrypt(textToBytes(value), {
         padding: true,
-        associatedData: {
-          context: 'GroupName',
-          groupId,
-        },
+        associatedData: cipherContext('GroupName', { groupId }),
       });
 
       services.realtime.hset(

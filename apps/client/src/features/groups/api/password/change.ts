@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import { DataLayer } from '@stdlib/crypto';
 import { groupAccessKeyrings } from 'src/core/computed/graph';
 import { groupContentKeyrings } from 'src/core/computed/graph';
@@ -28,10 +29,9 @@ export async function changeGroupPasswordProtection(input: {
     groupContentKeyring = groupContentKeyring.unwrapSymmetric(
       currentGroupPasswordValues.passwordKey,
       {
-        associatedData: {
-          context: 'GroupContentKeyringPasswordProtection',
+        associatedData: cipherContext('GroupContentKeyringPasswordProtection', {
           groupId: input.groupId,
-        },
+        }),
       },
     );
   } else if (groupContentKeyring.topLayer !== DataLayer.Raw) {
@@ -48,10 +48,9 @@ export async function changeGroupPasswordProtection(input: {
   groupContentKeyring = groupContentKeyring.wrapSymmetric(
     newGroupPasswordValues.passwordKey,
     {
-      associatedData: {
-        context: 'GroupContentKeyringPasswordProtection',
+      associatedData: cipherContext('GroupContentKeyringPasswordProtection', {
         groupId: input.groupId,
-      },
+      }),
     },
   );
 
@@ -64,10 +63,9 @@ export async function changeGroupPasswordProtection(input: {
   }
 
   groupContentKeyring = groupContentKeyring.wrapSymmetric(accessKeyring, {
-    associatedData: {
-      context: 'GroupContentKeyring',
+    associatedData: cipherContext('GroupContentKeyring', {
       groupId: input.groupId,
-    },
+    }),
   });
 
   // Send password change request

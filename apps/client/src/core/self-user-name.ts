@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import { bytesToText, textToBytes } from '@stdlib/misc';
 import { createSmartComputed } from '@stdlib/vue';
 import { once } from 'lodash';
@@ -29,10 +30,9 @@ export const selfUserName = once(() =>
       return bytesToText(
         services.symmetricKeyring.decrypt(userEncryptedName, {
           padding: true,
-          associatedData: {
-            context: 'UserName',
+          associatedData: cipherContext('UserName', {
             userId: authStore().userId,
-          },
+          }),
         }),
       );
     },
@@ -44,10 +44,9 @@ export const selfUserName = once(() =>
         'encrypted-name',
         services.symmetricKeyring.encrypt(textToBytes(value), {
           padding: true,
-          associatedData: {
-            context: 'UserName',
+          associatedData: cipherContext('UserName', {
             userId: authStore().userId,
-          },
+          }),
         }),
       );
     },

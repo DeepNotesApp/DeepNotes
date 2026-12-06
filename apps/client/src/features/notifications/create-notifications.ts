@@ -1,3 +1,4 @@
+import { cipherContext } from '@deeplib/misc';
 import { createKeyring } from '@stdlib/crypto';
 import { wrapSymmetricKey } from '@stdlib/crypto';
 import { objEntries, objFromEntries } from '@stdlib/misc';
@@ -52,7 +53,7 @@ export async function createNotifications(input: {
               }),
               {
                 padding: true,
-                associatedData: { context: 'UserNotificationContent' },
+                associatedData: cipherContext('UserNotificationContent'),
               },
             ),
           },
@@ -85,7 +86,7 @@ export async function createNotifications(input: {
               }),
               {
                 padding: true,
-                associatedData: { context: 'UserNotificationContent' },
+                associatedData: cipherContext('UserNotificationContent'),
               },
             ),
           },
@@ -123,7 +124,7 @@ export async function createNotifications(input: {
               }),
               {
                 padding: true,
-                associatedData: { context: 'UserNotificationContent' },
+                associatedData: cipherContext('UserNotificationContent'),
               },
             ),
           },
