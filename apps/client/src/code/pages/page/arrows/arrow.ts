@@ -1,9 +1,7 @@
 import { lightenByRatio } from '@stdlib/color';
 import type { Rect } from '@stdlib/misc';
 import { getClosestPathPointPercent, listenPointerEvents } from '@stdlib/misc';
-import { Line } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
-import { getLineRectIntersection } from '@stdlib/misc';
 import { Y } from '@syncedstore/core';
 import type { Editor } from '@tiptap/vue-3';
 import Color from 'color';
@@ -17,6 +15,14 @@ import { IElemCollab, PageElem } from '../elems/elem';
 import type { PageNote } from '../notes/note';
 import type { Page } from '../page';
 import type { PageRegion } from '../regions/region';
+import type { ArrowFacts, ArrowNoteFacts } from './arrow-geometry';
+import {
+  arrowAngles,
+  arrowHeadPos,
+  arrowNormals,
+  isArrowInterregional,
+  isArrowValid,
+} from './arrow-geometry';
 
 export const IArrowCollab = once(() =>
   IElemCollab().extend({
@@ -109,11 +115,9 @@ export interface IArrowReact extends IElemReact {
   loaded: boolean;
 }
 
-const _coordArray = ['x', 'y'] as const;
-
 export const ARROW_WIDTH = 20;
 
-export const ARROW_OFFSET = 4;
+export { ARROW_OFFSET } from './arrow-geometry';
 
 export const PageArrow = once(
   () =>
@@ -121,6 +125,58 @@ export const PageArrow = once(
       readonly type = 'arrow';
 
       declare readonly react: UnwrapNestedRefs<IArrowReact>;
+
+      /** What decides if the arrow can be drawn, as plain data. */
+      private _facts(): ArrowFacts {
+        const noteFacts = (note?: PageNote): ArrowNoteFacts | undefined =>
+          note && {
+            id: note.id,
+            loaded: note.react.loaded,
+            visible: note.react.visible,
+            dragging: note.react.dragging,
+            region: note.react.region,
+            islandRoot: note.react.islandRoot,
+          };
+
+        return {
+          exists: this.react.collab != null,
+          looseEnd:
+            this.react.fakePos != null ? this.react.looseEndpoint : undefined,
+          source: noteFacts(this.react.sourceNote),
+          target: noteFacts(this.react.targetNote),
+          region: this.react.region,
+        };
+      }
+
+      private _headPos(end: 'source' | 'target'): Vec2 {
+        const other = end === 'source' ? 'target' : 'source';
+        const note = this.react[`${end}Note`] as PageNote | undefined;
+
+        return arrowHeadPos({
+          bodyType: this.react.collab.bodyType,
+          pos: this.react[`${end}Pos`],
+          otherPos: this.react[`${other}Pos`],
+          halfSize: this.react.halfSizes[end],
+          anchor: this.react.collab[`${end}Anchor`],
+          normal: this.react.normals[end],
+          noteRect: note
+            ? this.react.interregional
+              ? note.react.islandRect
+              : note.react.relativeRect
+            : undefined,
+        });
+      }
+
+      private _angles() {
+        return arrowAngles({
+          bodyType: this.react.collab.bodyType,
+          normals: this.react.normals,
+          headPos: {
+            source: this.react.sourceHeadPos,
+            target: this.react.targetHeadPos,
+          },
+        });
+      }
 
       constructor(args: {
         page: Page;
@@ -131,82 +187,14 @@ export const PageArrow = once(
         super(args);
 
         const react: Omit<IArrowReact, keyof IElemReact> = {
-          interregional: computed(() => {
-            if (!this.react.valid) {
-              return false;
-            }
+          interregional: computed(() =>
+            isArrowInterregional({
+              ...this._facts(),
+              valid: this.react.valid,
+            }),
+          ),
 
-            if (this.react.fakePos != null) {
-              return true;
-            }
-
-            if (
-              this.react.sourceNote.react.dragging ||
-              this.react.targetNote.react.dragging
-            ) {
-              return true;
-            }
-
-            return (
-              this.react.sourceNote.react.region !==
-              this.react.targetNote.react.region
-            );
-          }),
-
-          valid: computed(() => {
-            if (this.react.collab == null) {
-              return false;
-            }
-
-            if (this.react.fakePos != null) {
-              if (this.react.looseEndpoint === 'source') {
-                return this.react.targetNote != null;
-              } else if (this.react.looseEndpoint === 'target') {
-                return this.react.sourceNote != null;
-              }
-            }
-
-            if (
-              this.react.sourceNote == null ||
-              this.react.targetNote == null
-            ) {
-              return false;
-            }
-
-            if (
-              !this.react.sourceNote.react.loaded ||
-              !this.react.targetNote.react.loaded
-            ) {
-              return false;
-            }
-
-            if (
-              !this.react.sourceNote.react.visible ||
-              !this.react.targetNote.react.visible
-            ) {
-              return false;
-            }
-
-            if (this.react.sourceNote === this.react.targetNote) {
-              return false;
-            }
-
-            if (
-              this.react.region !== this.react.sourceNote.react.region &&
-              this.react.region !== this.react.targetNote.react.region
-            ) {
-              return false;
-            }
-
-            if (
-              this.react.sourceNote.react.islandRoot !==
-              this.react.targetNote.react.islandRoot
-            ) {
-              return false;
-            }
-
-            return true;
-          }),
+          valid: computed(() => isArrowValid(this._facts())),
 
           sourceNote: computed(
             () => this.page.notes.react.map[this.react.collab.source as string],
@@ -278,131 +266,27 @@ export const PageArrow = once(
             return { source: sourceSize, target: targetSize };
           }),
 
-          normals: computed(() => {
-            const direction = this.react.targetPos
-              .sub(this.react.sourcePos)
-              .sign();
+          normals: computed(() =>
+            arrowNormals({
+              pos: {
+                source: this.react.sourcePos,
+                target: this.react.targetPos,
+              },
+              halfSize: this.react.halfSizes,
+              anchor: {
+                source: this.react.collab.sourceAnchor,
+                target: this.react.collab.targetAnchor,
+              },
+            }),
+          ),
 
-            const options: { source: Vec2; target: Vec2 }[] = [];
-
-            for (
-              let i = 0;
-              i < (this.react.collab.sourceAnchor != null ? 1 : 2);
-              i++
-            ) {
-              for (
-                let j = 0;
-                j < (this.react.collab.targetAnchor != null ? 1 : 2);
-                j++
-              ) {
-                const sourceNormal = new Vec2(
-                  this.react.collab.sourceAnchor ?? {
-                    x: 0,
-                    y: 0,
-                    [_coordArray[i]]: direction[_coordArray[i]],
-                  },
-                );
-                const targetNormal = new Vec2(
-                  this.react.collab.targetAnchor ?? {
-                    x: 0,
-                    y: 0,
-                    [_coordArray[j]]: direction[_coordArray[j]] * -1,
-                  },
-                );
-
-                options.push({ source: sourceNormal, target: targetNormal });
-              }
-            }
-
-            // Find the option with the smallest distance
-
-            let minDistance = Infinity;
-            let minOption = options[0];
-
-            for (const option of options) {
-              const sourcePos = this.react.sourcePos.add(
-                option.source.mul(this.react.halfSizes.source),
-              );
-              const targetPos = this.react.targetPos.add(
-                option.target.mul(this.react.halfSizes.target),
-              );
-
-              const distance = sourcePos.distSqr(targetPos);
-
-              if (distance < minDistance) {
-                minDistance = distance;
-                minOption = option;
-              }
-            }
-
-            return minOption;
-          }),
-
-          sourceHeadPos: computed(() => {
-            if (this.react.collab.bodyType === 'line') {
-              return (
-                getLineRectIntersection(
-                  new Line(this.react.targetPos, this.react.sourcePos),
-                  (this.react.interregional
-                    ? this.react.sourceNote.react.islandRect
-                    : this.react.sourceNote.react.relativeRect
-                  ).grow(new Vec2(ARROW_OFFSET)),
-                ) ?? this.react.sourcePos
-              );
-            } else {
-              return this.react.sourcePos.add(
-                this.react.halfSizes.source
-                  .mul(
-                    this.react.collab.sourceAnchor != null
-                      ? new Vec2(this.react.collab.sourceAnchor)
-                      : this.react.normals.source,
-                  )
-                  .grow(new Vec2(ARROW_OFFSET)),
-              );
-            }
-          }),
-          targetHeadPos: computed(() => {
-            if (this.react.collab.bodyType === 'line') {
-              return this.react.targetNote != null
-                ? getLineRectIntersection(
-                    new Line(this.react.sourcePos, this.react.targetPos),
-                    (this.react.interregional
-                      ? this.react.targetNote.react.islandRect
-                      : this.react.targetNote.react.relativeRect
-                    ).grow(new Vec2(ARROW_OFFSET)),
-                  ) ?? this.react.targetPos
-                : this.react.targetPos;
-            } else {
-              return this.react.targetPos.add(
-                this.react.halfSizes.target
-                  .mul(
-                    this.react.collab.targetAnchor != null
-                      ? new Vec2(this.react.collab.targetAnchor)
-                      : this.react.normals.target,
-                  )
-                  .grow(new Vec2(ARROW_OFFSET)),
-              );
-            }
-          }),
+          sourceHeadPos: computed(() => this._headPos('source')),
+          targetHeadPos: computed(() => this._headPos('target')),
 
           centerPos: new Vec2(),
 
-          sourceAngle: computed(() => {
-            if (this.react.collab.bodyType === 'line') {
-              return this.react.targetAngle + Math.PI;
-            } else {
-              return this.react.normals.source.angle() + Math.PI;
-            }
-          }),
-          targetAngle: computed(() => {
-            if (this.react.collab.bodyType === 'line') {
-              return this.react.targetHeadPos
-                .sub(this.react.sourceHeadPos)
-                .angle();
-            } else {
-              return this.react.normals.target.angle() + Math.PI;
-            }
-          }),
+          sourceAngle: computed(() => this._angles().source),
+          targetAngle: computed(() => this._angles().target),
 
           color: {
             base: computed(() =>
