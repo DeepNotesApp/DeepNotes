@@ -90,8 +90,8 @@ export function modsMatch(
   modifiers: (typeof _modifiers)[number][],
 ) {
   if (modifiers.includes('Control') && $quasar().platform.is.mac) {
-    pull(modifiers, 'Control');
-    modifiers.push('Meta');
+    // A copy: the caller's array (a key map is shared) stays as it was
+    modifiers = [...pull([...modifiers], 'Control'), 'Meta'];
   }
 
   for (const modifier of _modifiers) {
