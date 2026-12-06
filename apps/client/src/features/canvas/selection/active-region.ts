@@ -31,8 +31,10 @@ export class PageActiveRegion {
   get id() {
     return this.react.id;
   }
-  set id(value: PageActiveRegion['react']['id']) {
-    this.react.id = value;
+
+  /** Makes it the region the selection works in. */
+  set(region: PageRegion) {
+    this.react.id = region.id;
   }
 
   get value() {

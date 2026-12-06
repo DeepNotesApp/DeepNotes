@@ -75,3 +75,36 @@ describe('undo, on a real page', () => {
     expect(page.notes.fromId(b.id)).not.toBeNull();
   });
 });
+
+describe('undo and redo, on a real page: restoring the selection', () => {
+  it('redoes what was undone, and leaves no history of its own', () => {
+    const { page, addNotes } = createRealPage();
+    const [holder, a, b] = addNotes(3);
+
+    holder.react.collab.container.enabled = true;
+
+    page.selection.set(a, b);
+    page.undoRedo.resetCapturing();
+    page.selection.moveToRegion(holder);
+
+    const stacks = () => ({
+      undo: page.undoRedo.undoManager.undoStack.length,
+      redo: page.undoRedo.undoManager.redoStack.length,
+    });
+    const before = stacks();
+
+    page.undoRedo.undo();
+
+    // Selecting the notes again (which brings them to the front) is not a
+    // step: only the one undone can be redone
+    expect(stacks()).toEqual({ undo: before.undo - 1, redo: 1 });
+    expect(holder.react.notes).toEqual([]);
+
+    page.undoRedo.redo();
+
+    expect(stacks()).toEqual({ undo: before.undo, redo: 0 });
+    expect(holder.react.notes.map((n) => n.id).sort()).toEqual(
+      [a.id, b.id].sort(),
+    );
+  });
+});

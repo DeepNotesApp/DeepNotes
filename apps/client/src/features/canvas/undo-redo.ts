@@ -8,6 +8,9 @@ import type { Page } from './page';
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<Page, 'arrows' | 'collab' | 'notes' | 'selection'>;
 
+/** The origin of the transactions that restore the selection: not tracked. */
+const SELECTION_RESTORE = Symbol('selection-restore');
+
 const _moduleLogger = mainLogger.sub('UndoRedo');
 
 export class PageUndoRedo {
@@ -89,12 +92,19 @@ export class PageUndoRedo {
 
       this.updateReactiveData();
 
-      this.page.selection.set(
-        ...this.page.notes.fromIds(event.stackItem.meta.get('selectedNoteIds')),
-        ...this.page.arrows.fromIds(
-          event.stackItem.meta.get('selectedArrowIds'),
-        ),
-      );
+      // Selecting writes to the document (it brings the elems to the front):
+      // under an origin the history does not track, or that write would be a
+      // step of its own, and the next redo would redo it instead of the change
+      this.page.collab.doc.transact(() => {
+        this.page.selection.set(
+          ...this.page.notes.fromIds(
+            event.stackItem.meta.get('selectedNoteIds'),
+          ),
+          ...this.page.arrows.fromIds(
+            event.stackItem.meta.get('selectedArrowIds'),
+          ),
+        );
+      }, SELECTION_RESTORE);
     });
   }
 

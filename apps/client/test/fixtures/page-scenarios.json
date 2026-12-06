@@ -2126,36 +2126,34 @@
               "x": 0,
               "y": 0
             },
-            "children": []
-          },
-          {
-            "label": "n1",
-            "pos": {
-              "x": 300,
-              "y": 200
-            },
-            "children": []
-          },
-          {
-            "label": "n2",
-            "pos": {
-              "x": 320,
-              "y": 220
-            },
-            "children": []
+            "children": [
+              {
+                "label": "n0.0",
+                "pos": {
+                  "x": 250,
+                  "y": 260
+                },
+                "children": []
+              },
+              {
+                "label": "n0.1",
+                "pos": {
+                  "x": 230,
+                  "y": 240
+                },
+                "children": []
+              }
+            ]
           }
         ],
         "arrows": [],
         "noteCount": 3,
-        "selectedNotes": [
-          "n1",
-          "n2"
-        ],
+        "selectedNotes": [],
         "selectedArrows": 0,
-        "active": "n2",
+        "active": null,
         "activeRegion": "unplaced",
         "canUndo": true,
-        "canRedo": true
+        "canRedo": false
       }
     },
     {
@@ -2165,35 +2163,36 @@
           {
             "label": "n0",
             "pos": {
-              "x": 0,
-              "y": 0
+              "x": 330,
+              "y": 240
             },
             "children": []
           },
           {
             "label": "n1",
             "pos": {
-              "x": 400,
-              "y": 200
+              "x": 0,
+              "y": 0
             },
-            "children": []
-          },
-          {
-            "label": "n2",
-            "pos": {
-              "x": 320,
-              "y": 220
-            },
-            "children": []
+            "children": [
+              {
+                "label": "n1.0",
+                "pos": {
+                  "x": 250,
+                  "y": 260
+                },
+                "children": []
+              }
+            ]
           }
         ],
         "arrows": [],
         "noteCount": 3,
         "selectedNotes": [
-          "n1"
+          "n0"
         ],
         "selectedArrows": 0,
-        "active": "n1",
+        "active": "n0",
         "activeRegion": "unplaced",
         "canUndo": true,
         "canRedo": false
@@ -2206,35 +2205,36 @@
           {
             "label": "n0",
             "pos": {
-              "x": 0,
-              "y": 0
+              "x": 310,
+              "y": 245
             },
             "children": []
           },
           {
             "label": "n1",
             "pos": {
-              "x": 380,
-              "y": 205
+              "x": 0,
+              "y": 0
             },
-            "children": []
-          },
-          {
-            "label": "n2",
-            "pos": {
-              "x": 320,
-              "y": 220
-            },
-            "children": []
+            "children": [
+              {
+                "label": "n1.0",
+                "pos": {
+                  "x": 250,
+                  "y": 260
+                },
+                "children": []
+              }
+            ]
           }
         ],
         "arrows": [],
         "noteCount": 3,
         "selectedNotes": [
-          "n1"
+          "n0"
         ],
         "selectedArrows": 0,
-        "active": "n1",
+        "active": "n0",
         "activeRegion": "unplaced",
         "canUndo": true,
         "canRedo": false

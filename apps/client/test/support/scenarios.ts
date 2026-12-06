@@ -233,7 +233,7 @@ export const scenarios: Record<string, () => Promise<Step[]>> = {
       r.page.selection.moveToRegion(r.page.root);
     });
     await attempt(rec, 'select all inside a', () => {
-      r.page.activeRegion.id = a.id;
+      r.page.activeRegion.set(a);
       r.page.selection.selectAll();
     });
     await attempt(rec, 'clone inside a', () => {

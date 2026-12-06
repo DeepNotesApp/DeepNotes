@@ -146,7 +146,7 @@ export const gestures: Record<string, () => Promise<Step[]>> = {
 
     // Out of the container
     r.page.selection.set(a);
-    r.page.activeRegion.id = holder.id;
+    r.page.activeRegion.set(holder);
     r.page.dragging.start({ note: a, event: ev(0, 0) });
     await attempt(rec, 'drag start inside the holder', () =>
       pointer.options.dragStart(),
