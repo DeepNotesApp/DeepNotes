@@ -1,11 +1,12 @@
-import { isNanoID, sleep } from '@stdlib/misc';
+import { isNanoID } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { mainLogger } from 'src/boot/logger.client';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import type { PagesEnv } from 'src/features/pages/pages-env';
+import { nextRender } from 'src/shared/utils/after-render';
 import { scrollIntoView } from 'src/shared/utils/scroll-into-view';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
-import { computed, reactive, toRaw } from 'vue';
+import { computed, nextTick, reactive, toRaw } from 'vue';
 
 import { PageArrow } from './arrows/arrow';
 import { PageArrowCreation } from './arrows/arrow-creation';
@@ -283,7 +284,9 @@ export class Page {
 
       this.react.status = 'success';
 
-      await sleep();
+      // The views mount the notes, which start their own wait to be loaded
+      await nextTick();
+
       await watchUntilTrue(() => {
         for (const note of this.root.react.notes) {
           if (!note.react.loaded) {
@@ -293,7 +296,9 @@ export class Page {
 
         return true;
       });
-      await sleep();
+
+      // Every note has its final size
+      await nextRender();
 
       mainLogger.sub('page.finishSetup').info('All notes loaded');
 
@@ -321,7 +326,8 @@ export class Page {
 
       this.zooming.fitToScreen();
 
-      await sleep();
+      // The camera is in place: only now take the loading screen away
+      await nextRender();
     } catch (error) {
       mainLogger.error(error);
     }
