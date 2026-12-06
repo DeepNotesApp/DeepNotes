@@ -1,21 +1,17 @@
-import { base64ToBytes, bytesToBase64 } from '@stdlib/base64';
-import { wrapSymmetricKey } from '@stdlib/crypto';
 import type { Vec2 } from '@stdlib/misc';
 import { getClipboardText, setClipboardText } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { every } from 'lodash';
-import { pack, unpack } from 'msgpackr';
 
-import { ISerialObject } from '../../serialization';
 import type { Page } from '../page';
+import {
+  decodeClipboard,
+  encodeClipboard,
+  shiftRootNotes,
+} from './clipboard-codec';
 import type { PageElem } from './elem';
 
 export class PageClipboard {
-  static readonly encryptionKey = new Uint8Array([
-    69, 81, 22, 76, 49, 33, 121, 37, 173, 129, 122, 252, 249, 34, 8, 159, 139,
-    239, 81, 9, 54, 150, 47, 180, 154, 134, 236, 198, 23, 130, 39, 195,
-  ]);
-
   readonly page: Page;
 
   constructor(input: { page: Page }) {
@@ -42,27 +38,12 @@ export class PageClipboard {
 
       const worldCenter = worldRect.center;
 
-      for (const noteIndex of clipboardObj.root.noteIdxs) {
-        const clipboardNote = clipboardObj.notes[noteIndex];
-
-        clipboardNote.pos.x -= worldCenter.x;
-        clipboardNote.pos.y -= worldCenter.y;
-      }
+      shiftRootNotes(clipboardObj, worldCenter.mulScalar(-1));
     }
 
     // Copy to clipboard
 
-    const encryptedClipboardText = bytesToBase64(
-      wrapSymmetricKey(PageClipboard.encryptionKey).encrypt(
-        pack(clipboardObj),
-        {
-          padding: true,
-          associatedData: { context: 'Clipboard' },
-        },
-      ),
-    );
-
-    await setClipboardText(encryptedClipboardText);
+    await setClipboardText(encodeClipboard(clipboardObj));
   }
 
   async paste(text?: string) {
@@ -73,22 +54,9 @@ export class PageClipboard {
     try {
       // Get from clipboard
 
-      const encryptedClipboardText = text ?? (await getClipboardText());
-
-      const clipboardData =
-        process.env.DEV && encryptedClipboardText.startsWith('{')
-          ? JSON.parse(encryptedClipboardText)
-          : unpack(
-              wrapSymmetricKey(PageClipboard.encryptionKey).decrypt(
-                base64ToBytes(encryptedClipboardText),
-                {
-                  padding: true,
-                  associatedData: { context: 'Clipboard' },
-                },
-              ),
-            );
-
-      const clipboardObj = ISerialObject().parse(clipboardData);
+      const clipboardObj = decodeClipboard(text ?? (await getClipboardText()), {
+        allowJson: !!process.env.DEV,
+      });
 
       // Get destination center
 
@@ -99,11 +67,7 @@ export class PageClipboard {
       let destCenter: Vec2;
 
       if (selectionWorldRect != null) {
-        if (this.page.activeRegion.react.value.type === 'page') {
-          destCenter = selectionWorldRect.center.addScalar(8);
-        } else {
-          destCenter = selectionWorldRect.center.addScalar(8);
-        }
+        destCenter = selectionWorldRect.center.addScalar(8);
       } else {
         if (this.page.activeRegion.react.value.type === 'page') {
           destCenter = this.page.camera.react.pos;
@@ -116,12 +80,7 @@ export class PageClipboard {
 
       // Center notes around destination center
 
-      for (const noteIndex of clipboardObj.root.noteIdxs) {
-        const clipboardNote = clipboardObj.notes[noteIndex];
-
-        clipboardNote.pos.x += destCenter.x;
-        clipboardNote.pos.y += destCenter.y;
-      }
+      shiftRootNotes(clipboardObj, destCenter);
 
       // Deserialize into structure
 
