@@ -39,9 +39,7 @@
 
     <TutorialTooltip
       v-if="
-        pageId === pages.path.first &&
-        tutorial.isNewUser &&
-        tutorial.step === 5
+        pageId === pages.path.first && tutorial.isNewUser && tutorial.step === 5
       "
       pos="bottom"
     >
