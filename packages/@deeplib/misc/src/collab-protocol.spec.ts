@@ -9,12 +9,12 @@ import {
 import {
   decodeClientMessage,
   decodeServerMessage,
-  encodeAllUpdatesUnmergedResponseMessage,
-  encodeSingleUpdateFromClientMessage,
   encodeAllUpdatesUnmergedMessage,
+  encodeAllUpdatesUnmergedResponseMessage,
   encodeAwarenessMessage,
   encodeKeyRotationValues,
   encodeSingleUpdateAckMessage,
+  encodeSingleUpdateFromClientMessage,
   encodeSingleUpdateMessage,
 } from './collab-protocol';
 
