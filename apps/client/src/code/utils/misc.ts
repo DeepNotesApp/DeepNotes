@@ -9,6 +9,10 @@ import { isString, pull } from 'lodash';
 import { nanoid } from 'nanoid';
 import type { Cookies } from 'quasar';
 import type { QDialogOptions } from 'quasar';
+import { mainLogger } from 'src/boot/logger.client';
+import { $quasar } from 'src/code/helpers';
+import { appStore } from 'src/code/stores';
+import { nextTick, onBeforeUnmount, onMounted } from 'vue';
 
 export async function asyncDialog<T = any>(opts: QDialogOptions): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -41,10 +45,10 @@ export function handleError(error: any, logger = mainLogger) {
   logger.error(error);
 }
 
-export function shouldRememberSession() {
+export function shouldRememberSession(local: Pick<Storage, 'getItem'>) {
   return (
-    internals.localStorage.getItem('rememberSession') === 'true' &&
-    internals.localStorage.getItem('demo') !== 'true'
+    local.getItem('rememberSession') === 'true' &&
+    local.getItem('demo') !== 'true'
   );
 }
 

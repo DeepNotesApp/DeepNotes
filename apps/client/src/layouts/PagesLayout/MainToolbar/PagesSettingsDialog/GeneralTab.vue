@@ -56,7 +56,7 @@
 
     <TextField
       label="User public key"
-      :model-value="bytesToBase64(internals.keyPair.publicKey.value)"
+      :model-value="bytesToBase64(userSession.keyPair.publicKey.value)"
       dense
       style="max-width: 300px"
       readonly
@@ -69,4 +69,6 @@
 import { maxNameLength } from '@deeplib/misc';
 import { bytesToBase64 } from '@stdlib/base64';
 import { selfUserName } from 'src/code/self-user-name';
+import { authStore } from 'src/code/stores';
+import { userSession } from 'src/code/user-session';
 </script>

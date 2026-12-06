@@ -27,11 +27,12 @@
 
 <script setup lang="ts">
 /* eslint-disable vue/no-mutating-props */
-
 import { rejectJoinInvitation } from 'src/code/areas/api-interface/groups/join-invitations/reject';
-import { groupNames } from 'src/code/pages/computed/group-names';
+import { $quasar } from 'src/code/helpers';
+import { groupNames } from 'src/code/pages/computed/graph';
 import type { Page } from 'src/code/pages/page/page';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import { computed, inject } from 'vue';
 
 import AcceptInvitationDialog from './AcceptInvitationDialog.vue';
 

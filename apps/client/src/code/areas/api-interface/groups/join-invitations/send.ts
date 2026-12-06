@@ -5,12 +5,16 @@ import type {
 } from '@deepnotes/app-server/src/websocket/groups/join-invitations/send';
 import { createKeyring } from '@stdlib/crypto';
 import { textToBytes } from '@stdlib/misc';
-import { groupAccessKeyrings } from 'src/code/pages/computed/group-access-keyrings';
-import { groupInternalKeyrings } from 'src/code/pages/computed/group-internal-keyrings';
-import { groupMemberNames } from 'src/code/pages/computed/group-member-names';
-import { groupNames } from 'src/code/pages/computed/group-names';
+import { groupAccessKeyrings } from 'src/code/pages/computed/graph';
+import { groupInternalKeyrings } from 'src/code/pages/computed/graph';
+import { groupMemberNames } from 'src/code/pages/computed/graph';
+import { groupNames } from 'src/code/pages/computed/graph';
 import { createNotifications } from 'src/code/pages/notifications/create-notifications';
+import { clientServices } from 'src/code/services';
+import { authStore } from 'src/code/stores';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
+
+const services = clientServices();
 
 export async function sendJoinInvitation(input: {
   groupId: string;
@@ -30,7 +34,7 @@ export async function sendJoinInvitation(input: {
   ] = await Promise.all([
     (async () =>
       createKeyring(
-        await internals.realtime.hget(
+        await services.realtime.hget(
           'user',
           input.inviteeUserId,
           'public-keyring',
@@ -38,7 +42,7 @@ export async function sendJoinInvitation(input: {
       ))(),
     (async () =>
       createKeyring(
-        await internals.realtime.hget('group', input.groupId, 'public-keyring'),
+        await services.realtime.hget('group', input.groupId, 'public-keyring'),
       ))(),
 
     groupAccessKeyrings()(input.groupId).getAsync(),
@@ -71,20 +75,20 @@ export async function sendJoinInvitation(input: {
       invitationRole: input.inviteeRole,
 
       encryptedAccessKeyring: accessKeyring.wrapAsymmetric(
-        internals.keyPair,
+        services.keyPair,
         inviteePublicKeyring,
       ).wrappedValue,
       encryptedInternalKeyring: groupInternalKeyring.wrapAsymmetric(
-        internals.keyPair,
+        services.keyPair,
         inviteePublicKeyring,
       ).wrappedValue,
 
-      userEncryptedName: internals.keyPair.encrypt(
+      userEncryptedName: services.keyPair.encrypt(
         textToBytes(input.inviteeUserName),
         groupPublicKeyring,
         { padding: true },
       ),
-      userEncryptedNameForUser: internals.keyPair.encrypt(
+      userEncryptedNameForUser: services.keyPair.encrypt(
         textToBytes(input.inviteeUserName),
         inviteePublicKeyring,
         { padding: true },

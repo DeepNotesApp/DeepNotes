@@ -1,13 +1,10 @@
 import 'vue';
 
-import type { DeepNotesInternals } from './boot/internals.universal';
+import type { appStore, authStore, pagesStore, uiStore } from 'src/code/stores';
 
 declare module 'vue' {
   interface ComponentCustomProperties {
     global: typeof globalThis;
-    internals: DeepNotesInternals;
-
-    api: typeof api;
 
     appStore: typeof appStore;
     authStore: typeof authStore;

@@ -33,8 +33,10 @@
 
 <script setup lang="ts">
 import { isMouseOverScrollbar } from '@stdlib/misc';
+import { appRuntime } from 'src/code/app-runtime-state';
 import type { Page } from 'src/code/pages/page/page';
 import { isCtrlDown } from 'src/code/utils/misc';
+import { inject } from 'vue';
 
 import ArrowCreation from './ArrowCreation.vue';
 import DisplayArrows from './DisplayArrows.vue';
@@ -66,7 +68,7 @@ function onLeftPointerDown(event: PointerEvent) {
 async function onLeftPointerUp(event: PointerEvent) {
   if (
     page.arrowCreation.react.active &&
-    (isCtrlDown(event) || internals.mobileAltKey)
+    (isCtrlDown(event) || appRuntime.mobileAltKey)
   ) {
     event.stopPropagation();
 

@@ -13,8 +13,11 @@ import { wrapSymmetricKey } from '@stdlib/crypto';
 import { createSmartComputed } from '@stdlib/vue';
 import { unpack } from 'msgpackr';
 import type { QMenu } from 'quasar';
+import { router } from 'src/code/helpers';
 import { getGroupRequestRejectedNotificationInfo } from 'src/code/pages/notifications/group-request-rejected';
+import { userSession } from 'src/code/user-session';
 import type { Ref } from 'vue';
+import { computed, inject } from 'vue';
 
 import NotificationItem from '../NotificationItem.vue';
 
@@ -24,7 +27,7 @@ const props = defineProps<{
 
 const notificationContent = computed(() => {
   const symmetricKey = wrapSymmetricKey(
-    internals.keyPair.decrypt(props.notification.encryptedSymmetricKey),
+    userSession.keyPair.decrypt(props.notification.encryptedSymmetricKey),
   );
 
   return unpack(

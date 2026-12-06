@@ -1,3 +1,5 @@
+import { mainLogger } from 'src/boot/logger.client';
+
 import { defineBoot } from '#q-app/wrappers';
 
 // Registers the service worker (public/sw.js) in production builds only: in dev

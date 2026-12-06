@@ -1,12 +1,15 @@
 import { Vec2 } from '@stdlib/misc';
 import { useEventListener } from '@vueuse/core';
+import { mainLogger } from 'src/boot/logger.client';
 import { unsetNode } from 'src/code/areas/tiptap/utils';
+import { $quasar } from 'src/code/helpers';
+import type { Pages } from 'src/code/pages/pages';
 import { modsMatch } from 'src/code/utils/misc';
 import InsertImageDialog from 'src/layouts/PagesLayout/MainToolbar/InsertImageDialog.vue';
 import InsertLinkDialog from 'src/layouts/PagesLayout/MainToolbar/InsertLinkDialog.vue';
 import TakeScreenshotDialog from 'src/layouts/PagesLayout/MainToolbar/TakeScreenshotDialog.vue';
 
-export function useKeyboardShortcuts() {
+export function useKeyboardShortcuts(pages: Pages) {
   useEventListener('keydown', async (event) => {
     if (await onKeyDown(event)) {
       event.preventDefault();
@@ -17,7 +20,7 @@ export function useKeyboardShortcuts() {
   async function onKeyDown(event: KeyboardEvent): Promise<any> {
     mainLogger.info(`Keydown: ${event.code}`);
 
-    const page = internals.pages?.react?.page;
+    const page = pages?.react?.page;
 
     if (page == null) {
       return;
@@ -52,7 +55,7 @@ export function useKeyboardShortcuts() {
       }
       if (modsMatch(event, ['Alt']) && event.code === 'Digit3') {
         page.selection.format((chain, editor) =>
-          unsetNode(editor, chain, 'heading'),
+          unsetNode(pages.env.tiptap(), editor, chain, 'heading'),
         );
         return true;
       }
@@ -308,7 +311,7 @@ export function useKeyboardShortcuts() {
       }
       if (modsMatch(event, ['Alt']) && event.code === 'Digit0') {
         page.selection.format((chain, editor) =>
-          unsetNode(editor, chain, 'heading'),
+          unsetNode(pages.env.tiptap(), editor, chain, 'heading'),
         );
         return true;
       }
@@ -347,7 +350,7 @@ export function useKeyboardShortcuts() {
         event.code === 'Backspace' &&
         activeElem == null
       ) {
-        await internals.pages.goBackward();
+        await pages.goBackward();
         return true;
       }
       if (

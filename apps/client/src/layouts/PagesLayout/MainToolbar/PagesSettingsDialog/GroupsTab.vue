@@ -89,9 +89,16 @@ import { pluralS } from '@stdlib/misc';
 import type { QNotifyUpdateOptions } from 'quasar';
 import { removeGroupUser } from 'src/code/areas/api-interface/groups/remove-user';
 import type { RealtimeContext } from 'src/code/areas/realtime/context';
-import { groupNames } from 'src/code/pages/computed/group-names';
+import { $quasar } from 'src/code/helpers';
+import { groupNames } from 'src/code/pages/computed/graph';
+import { usePages } from 'src/code/pages/use-pages';
+import { authStore } from 'src/code/stores';
 import { asyncDialog, handleError, isCtrlDown } from 'src/code/utils/misc';
+import type CustomDialog from 'src/components/CustomDialog.vue';
 import type { Ref } from 'vue';
+import { computed, inject, ref } from 'vue';
+
+const pages = usePages();
 
 const dialog = inject<Ref<InstanceType<typeof CustomDialog>>>('dialog')!;
 
@@ -211,7 +218,7 @@ async function leaveSelectedGroups() {
 }
 
 async function goToMainPage(event: MouseEvent) {
-  await internals.pages.goToGroup(activeGroupId.value!, {
+  await pages.goToGroup(activeGroupId.value!, {
     openInNewTab: isCtrlDown(event),
   });
 

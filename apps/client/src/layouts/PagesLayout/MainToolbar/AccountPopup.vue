@@ -142,6 +142,7 @@
 <script setup lang="ts">
 import { logout } from 'src/code/areas/auth/logout';
 import { selfUserEmail } from 'src/code/self-user-name';
+import { uiStore } from 'src/code/stores';
 import { multiModePath } from 'src/code/utils/misc';
 import { openFeedbackDialog } from 'src/code/utils/open-feedback-dialog';
 import ThemeSegments from 'src/components/ThemeSegments.vue';

@@ -11,6 +11,7 @@
 </template>
 
 <script setup lang="ts">
+import { useMeta } from 'src/code/utils/use-meta';
 const title = 'What happens when my subscription expires?';
 
 useMeta(() => ({

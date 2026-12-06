@@ -18,8 +18,12 @@
 
 <script setup lang="ts">
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
+import { usePages } from 'src/code/pages/use-pages';
+import { computed } from 'vue';
 
 import type { ComboboxProps } from './Combobox.vue';
+
+const pages = usePages();
 
 interface Props extends /* @vue-ignore */ ComboboxProps {
   modelValue: any;
@@ -27,12 +31,12 @@ interface Props extends /* @vue-ignore */ ComboboxProps {
 
 defineProps<Props>();
 
-const page = computed(() => internals.pages.react.page);
+const page = computed(() => pages.react.page);
 
 const realtimeCtx = useRealtimeContext();
 
 const linkOptions = computed(() =>
-  internals.pages.react.recentPageIds
+  pages.react.recentPageIds
     .map((pageId) => {
       const groupId = realtimeCtx.hget('page', pageId, 'group-id');
 

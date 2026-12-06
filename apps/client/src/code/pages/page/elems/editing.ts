@@ -1,6 +1,7 @@
 import { watchUntilTrue } from '@stdlib/vue';
 import type { Editor } from '@tiptap/vue-3';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
+import { computed, nextTick, reactive } from 'vue';
 
 import type { PageArrow } from '../arrows/arrow';
 import type { NoteTextSection } from '../notes/note';

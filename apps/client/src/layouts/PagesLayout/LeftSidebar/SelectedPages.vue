@@ -9,7 +9,7 @@
       <SectionMenu label="Selected pages options">
         <q-item
           clickable
-          @click="movePages(selectedPageIds)"
+          @click="movePages(pages, selectedPageIds)"
         >
           <q-item-section avatar>
             <q-icon name="mdi-file-move" />
@@ -51,13 +51,17 @@
 
 <script setup lang="ts">
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
+import { usePages } from 'src/code/pages/use-pages';
+import { uiStore } from 'src/code/stores';
 import { pageSelectionStore } from 'src/stores/page-selection';
+import { computed } from 'vue';
 
 import PageList from './PageList.vue';
 import SectionMenu from './SectionMenu.vue';
 import { deletePages, movePages } from './selected-pages-actions';
 import SidebarSection from './SidebarSection.vue';
 
+const pages = usePages();
 const realtimeCtx = useRealtimeContext();
 
 const selectedPageIds = computed(() =>

@@ -1,7 +1,8 @@
 import { DataLayer } from '@stdlib/crypto';
 import { computeGroupPasswordValues } from 'src/code/crypto';
-import { groupAccessKeyrings } from 'src/code/pages/computed/group-access-keyrings';
-import { groupContentKeyrings } from 'src/code/pages/computed/group-content-keyrings';
+import { groupAccessKeyrings } from 'src/code/pages/computed/graph';
+import { groupContentKeyrings } from 'src/code/pages/computed/graph';
+import { trpcClient } from 'src/code/trpc';
 
 export async function disableGroupPasswordProtection(input: {
   groupId: string;

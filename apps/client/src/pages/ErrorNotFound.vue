@@ -25,6 +25,7 @@ export default defineComponent({
 
 <script setup lang="ts">
 import Button from 'src/ui/button/Button.vue';
+import { defineComponent } from 'vue';
 import { RouterLink } from 'vue-router';
 </script>
 

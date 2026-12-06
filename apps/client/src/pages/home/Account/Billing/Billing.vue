@@ -6,7 +6,7 @@
     <div>
       <DeepBtn
         v-if="
-          internals.realtime.globalCtx.hget(
+          appRuntime.realtime.globalCtx.hget(
             'user',
             authStore().userId,
             'plan',
@@ -32,7 +32,12 @@
 
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
+import { appRuntime } from 'src/code/app-runtime-state';
+import { authStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { handleError } from 'src/code/utils/misc';
+import { useMeta } from 'src/code/utils/use-meta';
+import { onMounted, ref } from 'vue';
 
 import SettingsSection from '../SettingsSection.vue';
 
@@ -43,7 +48,7 @@ useMeta(() => ({
 const loading = ref(true);
 
 onMounted(async () => {
-  await watchUntilTrue(() => !internals.realtime.globalCtx.loading);
+  await watchUntilTrue(() => !appRuntime.realtime.globalCtx.loading);
 
   loading.value = false;
 });

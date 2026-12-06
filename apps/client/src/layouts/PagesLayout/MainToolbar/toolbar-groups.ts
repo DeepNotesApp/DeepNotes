@@ -1,4 +1,6 @@
+import { appRuntime } from 'src/code/app-runtime-state';
 import { unsetNode } from 'src/code/areas/tiptap/utils';
+import { $quasar } from 'src/code/helpers';
 import type { Page } from 'src/code/pages/page/page';
 import { getAltKeyName, getCtrlKeyName } from 'src/code/utils/misc';
 
@@ -230,7 +232,7 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
             page.react.readOnly || !page.activeElem.react.exists,
           click: (page: Page) =>
             page.selection.format((chain, editor) =>
-              unsetNode(editor, chain, 'heading'),
+              unsetNode(appRuntime.tiptap(), editor, chain, 'heading'),
             ),
         },
       ],

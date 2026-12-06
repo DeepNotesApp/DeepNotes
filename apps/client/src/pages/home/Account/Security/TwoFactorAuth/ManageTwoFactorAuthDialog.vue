@@ -112,8 +112,13 @@
 <script setup lang="ts">
 import { BREAKPOINT_SM_MIN, sleep } from '@stdlib/misc';
 import QRCode from 'qrcode';
+import { $quasar } from 'src/code/helpers';
+import { uiStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import CustomDialog from 'src/components/CustomDialog.vue';
 import type { Ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 import RecoveryCodeDialog from './RecoveryCodeDialog.vue';
 

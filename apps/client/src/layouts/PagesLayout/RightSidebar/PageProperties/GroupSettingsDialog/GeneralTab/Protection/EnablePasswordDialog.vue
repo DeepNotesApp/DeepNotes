@@ -54,7 +54,9 @@
 <script setup lang="ts">
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import { zxcvbn } from 'src/code/utils/zxcvbn';
+import CustomDialog from 'src/components/CustomDialog.vue';
 import type { Ref } from 'vue';
+import { ref } from 'vue';
 
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 

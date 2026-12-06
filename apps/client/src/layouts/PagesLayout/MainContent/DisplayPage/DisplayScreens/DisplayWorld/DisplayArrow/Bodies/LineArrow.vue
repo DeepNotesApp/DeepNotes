@@ -31,6 +31,7 @@ export default {
 <script setup lang="ts">
 import { Vec2 } from '@stdlib/misc';
 import type { PageArrow } from 'src/code/pages/page/arrows/arrow';
+import { inject, nextTick, ref, watchEffect } from 'vue';
 
 const arrow = inject<PageArrow>('arrow')!;
 

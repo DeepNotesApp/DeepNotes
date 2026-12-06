@@ -2,10 +2,11 @@ import type {
   rejectProcedureStep1,
   rejectProcedureStep2,
 } from '@deepnotes/app-server/src/websocket/groups/join-requests/reject';
-import { groupMemberNames } from 'src/code/pages/computed/group-member-names';
-import { groupNames } from 'src/code/pages/computed/group-names';
-import { groupRequestNames } from 'src/code/pages/computed/group-request-names';
+import { groupMemberNames } from 'src/code/pages/computed/graph';
+import { groupNames } from 'src/code/pages/computed/graph';
+import { groupRequestNames } from 'src/code/pages/computed/graph';
 import { createNotifications } from 'src/code/pages/notifications/create-notifications';
+import { authStore } from 'src/code/stores';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
 
 export async function rejectJoinRequest(input: {

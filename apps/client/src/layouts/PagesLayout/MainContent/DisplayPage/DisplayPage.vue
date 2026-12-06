@@ -19,13 +19,15 @@
 
 <script setup lang="ts">
 /* eslint-disable vue/no-mutating-props */
-
 import { DataLayer } from '@stdlib/crypto';
+import { mainLogger } from 'src/boot/logger.client';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
-import { groupContentKeyrings } from 'src/code/pages/computed/group-content-keyrings';
-import { pageGroupIds } from 'src/code/pages/computed/page-group-id';
-import { pageKeyrings } from 'src/code/pages/computed/page-keyrings';
+import { groupContentKeyrings } from 'src/code/pages/computed/graph';
+import { pageGroupIds } from 'src/code/pages/computed/graph';
+import { pageKeyrings } from 'src/code/pages/computed/graph';
 import type { Page } from 'src/code/pages/page/page';
+import { authStore } from 'src/code/stores';
+import { provide, toRaw, watchEffect } from 'vue';
 
 import DisplayScreens from './DisplayScreens/DisplayScreens.vue';
 import DOMDisplay from './DisplayScreens/DisplayWorld/DOMDisplay.vue';

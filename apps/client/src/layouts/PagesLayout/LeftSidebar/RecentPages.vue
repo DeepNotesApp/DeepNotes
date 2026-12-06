@@ -28,16 +28,22 @@
 
 <script setup lang="ts">
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
+import { usePages } from 'src/code/pages/use-pages';
+import { uiStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import { computed } from 'vue';
 
 import PageList from './PageList.vue';
 import SectionMenu from './SectionMenu.vue';
 import SidebarSection from './SidebarSection.vue';
 
+const pages = usePages();
+
 const realtimeCtx = useRealtimeContext();
 
 const recentPageIds = computed(() =>
-  internals.pages.react.recentPageIds.filter((pageId) =>
+  pages.react.recentPageIds.filter((pageId) =>
     realtimeCtx.hget('page', pageId, 'exists'),
   ),
 );
@@ -56,8 +62,8 @@ async function clearRecentPages() {
 
     await trpcClient.users.pages.clearRecentPages.mutate();
 
-    internals.pages.recentPageIdsKeepOverride = true;
-    internals.pages.react.recentPageIdsOverride = [];
+    pages.recentPageIdsKeepOverride = true;
+    pages.react.recentPageIdsOverride = [];
   } catch (error) {
     handleError(error);
   }

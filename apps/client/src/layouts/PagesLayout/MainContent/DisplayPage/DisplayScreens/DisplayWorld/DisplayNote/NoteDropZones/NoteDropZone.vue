@@ -20,6 +20,7 @@
 <script setup lang="ts">
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
+import { computed, inject } from 'vue';
 
 const props = defineProps<{
   parentNote: PageNote;

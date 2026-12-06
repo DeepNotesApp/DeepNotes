@@ -4,13 +4,17 @@ import type {
   acceptProcedureStep2,
 } from '@deepnotes/app-server/src/websocket/groups/join-requests/accept';
 import { createKeyring } from '@stdlib/crypto';
-import { groupAccessKeyrings } from 'src/code/pages/computed/group-access-keyrings';
-import { groupInternalKeyrings } from 'src/code/pages/computed/group-internal-keyrings';
-import { groupMemberNames } from 'src/code/pages/computed/group-member-names';
-import { groupNames } from 'src/code/pages/computed/group-names';
-import { groupRequestNames } from 'src/code/pages/computed/group-request-names';
+import { groupAccessKeyrings } from 'src/code/pages/computed/graph';
+import { groupInternalKeyrings } from 'src/code/pages/computed/graph';
+import { groupMemberNames } from 'src/code/pages/computed/graph';
+import { groupNames } from 'src/code/pages/computed/graph';
+import { groupRequestNames } from 'src/code/pages/computed/graph';
 import { createNotifications } from 'src/code/pages/notifications/create-notifications';
+import { clientServices } from 'src/code/services';
+import { authStore } from 'src/code/stores';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
+
+const services = clientServices();
 
 export async function acceptJoinRequest(input: {
   groupId: string;
@@ -32,11 +36,7 @@ export async function acceptJoinRequest(input: {
 
     (async () =>
       createKeyring(
-        await internals.realtime.hget(
-          'user',
-          input.patientId,
-          'public-keyring',
-        ),
+        await services.realtime.hget('user', input.patientId, 'public-keyring'),
       ))(),
 
     groupNames()(input.groupId).getAsync(),
@@ -67,11 +67,11 @@ export async function acceptJoinRequest(input: {
       targetRole: input.targetRole,
 
       encryptedAccessKeyring: accessKeyring.wrapAsymmetric(
-        internals.keyPair,
+        services.keyPair,
         userPublicKeyring,
       ).wrappedValue,
       encryptedInternalKeyring: groupInternalKeyring.wrapAsymmetric(
-        internals.keyPair,
+        services.keyPair,
         userPublicKeyring,
       ).wrappedValue,
     };

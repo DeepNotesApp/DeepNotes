@@ -42,7 +42,7 @@
       />
 
       <DeepBtn
-        v-if="internals.pages.react.favoritePageIds.includes(page.id)"
+        v-if="pages.react.favoritePageIds.includes(page.id)"
         label="Remove from favorites"
         icon="mdi-star"
         color="primary"
@@ -117,12 +117,15 @@ import { deletePagePermanently } from 'src/code/areas/api-interface/pages/deleti
 import { movePage } from 'src/code/areas/api-interface/pages/move';
 import { addFavoritePages } from 'src/code/areas/api-interface/users/add-favorite-pages';
 import { removeFavoritePages } from 'src/code/areas/api-interface/users/remove-favorite-pages';
-import { pageAbsoluteTitles } from 'src/code/pages/computed/page-absolute-titles';
-import { pageRelativeTitles } from 'src/code/pages/computed/page-relative-titles';
+import { $quasar } from 'src/code/helpers';
+import { pageAbsoluteTitles } from 'src/code/pages/computed/graph';
+import { pageRelativeTitles } from 'src/code/pages/computed/graph';
 import type { Page } from 'src/code/pages/page/page';
+import { usePages } from 'src/code/pages/use-pages';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import DeletionDialog from 'src/components/DeletionDialog.vue';
 import type { Ref } from 'vue';
+import { inject } from 'vue';
 
 import PanelSection from '../PanelSection.vue';
 import GroupSettingsDialog from './GroupSettingsDialog/GroupSettingsDialog.vue';
@@ -130,6 +133,8 @@ import MovePageDialog from './MovePageDialog.vue';
 import PageBacklinks from './PageBacklinks.vue';
 import PageSelection from './PageSelection.vue';
 import VersionHistory from './VersionHistory.vue';
+
+const pages = usePages();
 
 const page = inject<Ref<Page>>('page')!;
 

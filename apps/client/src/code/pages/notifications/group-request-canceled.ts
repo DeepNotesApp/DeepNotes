@@ -1,4 +1,4 @@
-import { groupNames } from '../computed/group-names';
+import { groupNames } from '../computed/graph';
 import type { NotificationInfo } from './notifications';
 
 export async function getGroupRequestCanceledNotificationInfo({

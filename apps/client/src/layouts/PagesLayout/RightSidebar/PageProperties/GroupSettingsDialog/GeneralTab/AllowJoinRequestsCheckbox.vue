@@ -2,7 +2,7 @@
   <Checkbox
     @update:model-value="(value) => setJoinRequestsAllowed(value)"
     :model-value="
-      internals.realtime.globalCtx.hget(
+      appRuntime.realtime.globalCtx.hget(
         'group',
         groupId,
         'are-join-requests-allowed',
@@ -13,7 +13,11 @@
 </template>
 
 <script setup lang="ts">
+import { appRuntime } from 'src/code/app-runtime-state';
+import { $quasar } from 'src/code/helpers';
+import { trpcClient } from 'src/code/trpc';
 import { handleError } from 'src/code/utils/misc';
+import { inject } from 'vue';
 
 const groupId = inject<string>('groupId')!;
 

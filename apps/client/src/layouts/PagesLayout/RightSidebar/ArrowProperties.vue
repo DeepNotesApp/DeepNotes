@@ -236,16 +236,24 @@
 <script setup lang="ts">
 import { setClipboardText } from '@stdlib/misc';
 import { pack } from 'msgpackr';
+import { $quasar } from 'src/code/helpers';
 import type { PageArrow } from 'src/code/pages/page/arrows/arrow';
 import type { Page } from 'src/code/pages/page/page';
 import type { ISerialArrowInput } from 'src/code/pages/serialization';
 import { ISerialArrow } from 'src/code/pages/serialization';
+import { usePages } from 'src/code/pages/use-pages';
+import { authStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
+import { userSession } from 'src/code/user-session';
 import { handleError } from 'src/code/utils/misc';
 import ColorPicker from 'src/components/ColorPicker.vue';
 import type { Ref } from 'vue';
+import { computed, inject } from 'vue';
 import { yXmlFragmentToProsemirrorJSON } from 'y-prosemirror';
 
 import PanelSection from './PanelSection.vue';
+
+const pages = usePages();
 
 const page = inject<Ref<Page>>('page')!;
 
@@ -270,10 +278,10 @@ async function setAsDefault() {
       label: yXmlFragmentToProsemirrorJSON(arrow.value.react.collab.label),
     } as ISerialArrowInput);
 
-    internals.pages.defaultArrow = serialArrow;
+    pages.defaultArrow = serialArrow;
 
     await trpcClient.users.pages.setEncryptedDefaultArrow.mutate(
-      internals.symmetricKeyring.encrypt(pack(serialArrow), {
+      userSession.symmetricKeyring.encrypt(pack(serialArrow), {
         padding: true,
         associatedData: {
           context: 'UserDefaultArrow',

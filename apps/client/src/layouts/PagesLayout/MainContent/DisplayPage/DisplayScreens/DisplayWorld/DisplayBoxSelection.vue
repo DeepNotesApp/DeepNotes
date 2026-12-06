@@ -23,6 +23,7 @@
 
 <script setup lang="ts">
 import type { Page } from 'src/code/pages/page/page';
+import { inject } from 'vue';
 
 const page = inject<Page>('page')!;
 const boxSelection = page.boxSelection;

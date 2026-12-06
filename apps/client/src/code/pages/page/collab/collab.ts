@@ -1,5 +1,6 @@
 import type { Y } from '@syncedstore/core';
 import { getYjsDoc } from '@syncedstore/core';
+import { mainLogger } from 'src/boot/logger.client';
 import type { Factories } from 'src/code/factories';
 import type { PageWebsocket } from 'src/code/pages/page/collab/websocket';
 

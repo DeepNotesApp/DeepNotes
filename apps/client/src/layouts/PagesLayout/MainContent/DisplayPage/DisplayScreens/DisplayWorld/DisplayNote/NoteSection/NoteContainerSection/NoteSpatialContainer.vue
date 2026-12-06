@@ -63,9 +63,11 @@
 </template>
 
 <script setup lang="ts">
+import { appRuntime } from 'src/code/app-runtime-state';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
 import { createDoubleClickChecker, isCtrlDown } from 'src/code/utils/misc';
+import { inject, ref } from 'vue';
 
 import DisplayArrows from '../../../DisplayArrows.vue';
 import DOMDisplay from '../../../DOMDisplay.vue';
@@ -87,7 +89,7 @@ function onPointerOut() {
 function onLeftPointerDown(event: PointerEvent) {
   page.editing.stop();
 
-  if (!isCtrlDown(event) && !event.shiftKey && !internals.mobileAltKey) {
+  if (!isCtrlDown(event) && !event.shiftKey && !appRuntime.mobileAltKey) {
     page.selection.clear(note);
   }
 

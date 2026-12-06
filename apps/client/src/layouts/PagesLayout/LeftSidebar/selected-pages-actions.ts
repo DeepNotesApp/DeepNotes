@@ -4,19 +4,21 @@ import type { QNotifyUpdateOptions } from 'quasar';
 import { deletePage } from 'src/code/areas/api-interface/pages/deletion/delete';
 import { deletePagePermanently } from 'src/code/areas/api-interface/pages/deletion/delete-permanently';
 import { movePage } from 'src/code/areas/api-interface/pages/move';
+import { $quasar } from 'src/code/helpers';
+import type { Pages } from 'src/code/pages/pages';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import DeletionDialog from 'src/components/DeletionDialog.vue';
 
 import MovePageDialog from '../RightSidebar/PageProperties/MovePageDialog.vue';
 
 // The ids come from the caller: they depend on the realtime context of a component
-export async function movePages(selectedPageIds: string[]) {
+export async function movePages(pages: Pages, selectedPageIds: string[]) {
   try {
     const movePageParams: Parameters<typeof movePage>[0] = await asyncDialog({
       component: MovePageDialog,
 
       componentProps: {
-        groupId: internals.pages.react.page.react.groupId,
+        groupId: pages.react.page.react.groupId,
       },
     });
 

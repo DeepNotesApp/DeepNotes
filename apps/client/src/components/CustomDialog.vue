@@ -21,6 +21,7 @@
 
 <script setup lang="ts">
 import type { QDialogProps } from 'quasar';
+import { useDialogPluginComponent } from 'quasar';
 
 defineEmits([...useDialogPluginComponent.emits]);
 

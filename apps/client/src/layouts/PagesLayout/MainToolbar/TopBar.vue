@@ -12,21 +12,16 @@
         tooltip="Go backward"
         icon="mdi-arrow-left"
         class="nav-btn"
-        :disable="
-          internals.pages.react.pageId === internals.pages.react.pathPageIds[0]
-        "
-        @click="internals.pages.goBackward()"
+        :disable="pages.react.pageId === pages.react.pathPageIds[0]"
+        @click="pages.goBackward()"
       />
 
       <ToolbarBtn
         tooltip="Go forward"
         icon="mdi-arrow-right"
         class="nav-btn"
-        :disable="
-          internals.pages.react.pageId ===
-          internals.pages.react.pathPageIds.at(-1)
-        "
-        @click="internals.pages.goForward()"
+        :disable="pages.react.pageId === pages.react.pathPageIds.at(-1)"
+        @click="pages.goForward()"
       />
 
       <PagePath />
@@ -60,11 +55,15 @@
 </template>
 
 <script setup lang="ts">
+import { usePages } from 'src/code/pages/use-pages';
+import { uiStore } from 'src/code/stores';
 import ThemeToggle from 'src/components/ThemeToggle.vue';
 
 import AccountPopup from './AccountPopup.vue';
 import NotificationsBtn from './Notifications/NotificationsBtn.vue';
 import PagePath from './PagePath.vue';
+
+const pages = usePages();
 </script>
 
 <style scoped>

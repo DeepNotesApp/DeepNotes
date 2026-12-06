@@ -58,7 +58,9 @@ import { maxNameLength } from '@deeplib/misc';
 import { sendJoinRequest } from 'src/code/areas/api-interface/groups/join-requests/send';
 import { selfUserName } from 'src/code/self-user-name';
 import { handleError } from 'src/code/utils/misc';
+import CustomDialog from 'src/components/CustomDialog.vue';
 import type { Ref } from 'vue';
+import { onMounted, ref } from 'vue';
 
 const props = defineProps<{
   groupId: string;

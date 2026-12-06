@@ -14,17 +14,14 @@
               selectedNote.react.collab.container.enabled = value;
             });
 
-            if (internals.pages.react.tutorialStep === 3) {
-              internals.pages.react.tutorialStep++;
+            if (pages.react.tutorialStep === 3) {
+              pages.react.tutorialStep++;
             }
           }
         "
       >
         <TutorialTooltip
-          v-if="
-            internals.pages.react.isNewUser &&
-            internals.pages.react.tutorialStep === 3
-          "
+          v-if="pages.react.isNewUser && pages.react.tutorialStep === 3"
           ref="containerTooltip"
           pos="bottom"
         >
@@ -148,10 +145,14 @@ import { useIntervalFn } from '@vueuse/core';
 import showdown from 'showdown';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
+import { usePages } from 'src/code/pages/use-pages';
 import TutorialTooltip from 'src/components/TutorialTooltip.vue';
 import type { Ref } from 'vue';
+import { computed, inject, ref } from 'vue';
 
 import PanelSection from '../PanelSection.vue';
+
+const pages = usePages();
 
 const page = inject<Ref<Page>>('page')!;
 
@@ -163,7 +164,7 @@ const containerTooltipHTML =
 const containerTooltip = ref<InstanceType<typeof TutorialTooltip>>();
 
 useIntervalFn(() => {
-  if (internals.pages.react.isNewUser) {
+  if (pages.react.isNewUser) {
     containerTooltip.value?.updatePosition();
   }
 }, 1);

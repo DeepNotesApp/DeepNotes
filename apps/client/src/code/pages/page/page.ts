@@ -2,15 +2,19 @@ import { rolesMap } from '@deeplib/misc';
 import { isNanoID, sleep, Vec2 } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { once, pull } from 'lodash';
+import { mainLogger } from 'src/boot/logger.client';
 import { bumpPage } from 'src/code/areas/api-interface/pages/bump';
 import { RealtimeContext } from 'src/code/areas/realtime/context';
 import type { Factories } from 'src/code/factories';
+import { route } from 'src/code/helpers';
 import type { Pages } from 'src/code/pages/pages';
+import { authStore } from 'src/code/stores';
 import { scrollIntoView } from 'src/code/utils/scroll-into-view';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
+import { computed, reactive } from 'vue';
 import type { z } from 'zod';
 
-import { pageGroupIds } from '../computed/page-group-id';
+import { pageGroupIds } from '../computed/graph';
 import type { PageArrowCreation } from './arrows/arrow-creation';
 import type { PageArrows } from './arrows/arrows';
 import type { PageCamera } from './camera/camera';
@@ -324,7 +328,7 @@ export class Page implements IPageRegion {
               : elem.getHitboxElem();
 
           if (elemElem != null) {
-            scrollIntoView(elemElem, {
+            scrollIntoView(this.app, elemElem, {
               animate: false,
               centerCamera: true,
             });

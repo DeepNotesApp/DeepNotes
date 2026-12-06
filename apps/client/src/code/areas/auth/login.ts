@@ -2,6 +2,8 @@ import { bytesToBase64 } from '@stdlib/base64';
 import type { SymmetricKey } from '@stdlib/crypto';
 import { createPrivateKeyring } from '@stdlib/crypto';
 import { createSymmetricKeyring, wrapSymmetricKey } from '@stdlib/crypto';
+import { appStorages } from 'src/code/app-storages';
+import { $quasar, route } from 'src/code/helpers';
 
 import { multiModePath } from '../../utils/misc';
 import { storeClientTokenExpirations } from './tokens';
@@ -27,36 +29,36 @@ export async function login(input: {
   caseSensitiveEmail?: string;
 }) {
   if (input.demo) {
-    internals.localStorage.setItem('demo', 'true');
+    appStorages.local.setItem('demo', 'true');
   } else {
-    internals.localStorage.removeItem('demo');
+    appStorages.local.removeItem('demo');
   }
 
   if (input.rememberSession) {
-    internals.storage = internals.localStorage;
+    appStorages.current = appStorages.local;
   } else {
-    internals.storage = internals.sessionStorage;
+    appStorages.current = appStorages.session;
   }
 
-  internals.storage.setItem('loggedIn', 'true');
+  appStorages.current.setItem('loggedIn', 'true');
 
   if (input.caseSensitiveEmail != null) {
-    internals.storage.setItem('caseSensitiveEmail', input.caseSensitiveEmail);
+    appStorages.current.setItem('caseSensitiveEmail', input.caseSensitiveEmail);
   } else {
-    internals.storage.removeItem('caseSensitiveEmail');
+    appStorages.current.removeItem('caseSensitiveEmail');
   }
 
-  internals.storage.setItem('userId', input.userId);
-  internals.storage.setItem(
+  appStorages.current.setItem('userId', input.userId);
+  appStorages.current.setItem(
     'publicKeyring',
     bytesToBase64(input.publicKeyring),
   );
-  internals.storage.setItem('sessionId', input.sessionId);
-  internals.storage.setItem('personalGroupId', input.personalGroupId);
+  appStorages.current.setItem('sessionId', input.sessionId);
+  appStorages.current.setItem('personalGroupId', input.personalGroupId);
 
   const wrappedSessionKey = wrapSymmetricKey(input.sessionKey);
 
-  internals.storage.setItem(
+  appStorages.current.setItem(
     'encryptedPrivateKeyring',
     bytesToBase64(
       createPrivateKeyring(input.encryptedPrivateKeyring)
@@ -74,7 +76,7 @@ export async function login(input: {
         }).wrappedValue,
     ),
   );
-  internals.storage.setItem(
+  appStorages.current.setItem(
     'encryptedSymmetricKeyring',
     bytesToBase64(
       createSymmetricKeyring(input.encryptedSymmetricKeyring)

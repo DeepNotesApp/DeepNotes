@@ -25,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+import { useMeta } from 'src/code/utils/use-meta';
 const title = "I've forgotten my password. What can I do?";
 
 useMeta(() => ({

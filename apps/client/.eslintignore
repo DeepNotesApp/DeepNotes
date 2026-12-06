@@ -5,6 +5,5 @@
 /node_modules
 .eslintrc.cjs
 /src-ssr
-auto-imports.d.ts
 components.d.ts
 /public

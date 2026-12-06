@@ -9,9 +9,12 @@
 <script setup lang="ts">
 import { deleteGroup } from 'src/code/areas/api-interface/groups/deletion/delete';
 import { deleteGroupPermanently } from 'src/code/areas/api-interface/groups/deletion/delete-permanently';
+import { $quasar } from 'src/code/helpers';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import type CustomDialog from 'src/components/CustomDialog.vue';
 import DeletionDialog from 'src/components/DeletionDialog.vue';
 import type { Ref } from 'vue';
+import { inject } from 'vue';
 
 const groupId = inject<string>('groupId')!;
 

@@ -49,16 +49,24 @@ import { wrapSymmetricKey } from '@stdlib/crypto';
 import { createSmartComputed } from '@stdlib/vue';
 import { unpack } from 'msgpackr';
 import type { QMenu } from 'quasar';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { cancelJoinInvitation } from 'src/code/areas/api-interface/groups/join-invitations/cancel';
 import { rejectJoinInvitation } from 'src/code/areas/api-interface/groups/join-invitations/reject';
 import type { RealtimeContext } from 'src/code/areas/realtime/context';
+import { $quasar, router } from 'src/code/helpers';
 import { getGroupInvitationSentNotificationInfo } from 'src/code/pages/notifications/group-invitation-sent';
+import { usePages } from 'src/code/pages/use-pages';
+import { authStore } from 'src/code/stores';
+import { userSession } from 'src/code/user-session';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import AcceptInvitationDialog from 'src/layouts/PagesLayout/MainContent/DisplayPage/DisplayScreens/AcceptInvitationDialog.vue';
 import GroupSettingsDialog from 'src/layouts/PagesLayout/RightSidebar/PageProperties/GroupSettingsDialog/GroupSettingsDialog.vue';
 import type { Ref } from 'vue';
+import { computed, inject } from 'vue';
 
 import NotificationItem from '../NotificationItem.vue';
+
+const pages = usePages();
 
 const props = defineProps<{
   notification: DeepNotesNotification;
@@ -94,7 +102,7 @@ const canAcceptInvitation = computed(() =>
 
 const notificationContent = computed(() => {
   const symmetricKey = wrapSymmetricKey(
-    internals.keyPair.decrypt(props.notification.encryptedSymmetricKey),
+    userSession.keyPair.decrypt(props.notification.encryptedSymmetricKey),
   );
 
   return unpack(
@@ -106,7 +114,8 @@ const notificationContent = computed(() => {
 });
 
 const notificationInfo = createSmartComputed({
-  get: () => getGroupInvitationSentNotificationInfo(notificationContent.value),
+  get: () =>
+    getGroupInvitationSentNotificationInfo(notificationContent.value, pages),
 });
 
 async function onClick() {
@@ -181,13 +190,13 @@ async function _acceptJoinInvitation() {
       },
     })
     .onOk(async () => {
-      const mainPageId = await internals.realtime.hget(
+      const mainPageId = await appRuntime.realtime.hget(
         'group',
         notificationContent.value.groupId,
         'main-page-id',
       );
 
-      await internals.pages.goToPage(mainPageId, { fromParent: true });
+      await pages.goToPage(mainPageId, { fromParent: true });
     })
     .onDismiss(() => {
       notificationsMenu.value.hide();

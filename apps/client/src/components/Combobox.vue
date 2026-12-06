@@ -41,6 +41,7 @@ export interface ComboboxProps extends /* @vue-ignore */ QSelectProps {
 </script>
 
 <script setup lang="ts">
+import { ref } from 'vue';
 defineProps<ComboboxProps>();
 
 const combobox = ref();

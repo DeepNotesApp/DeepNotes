@@ -50,14 +50,20 @@ import type { QMenu } from 'quasar';
 import { cancelJoinRequest } from 'src/code/areas/api-interface/groups/join-requests/cancel';
 import { rejectJoinRequest } from 'src/code/areas/api-interface/groups/join-requests/reject';
 import type { RealtimeContext } from 'src/code/areas/realtime/context';
+import { $quasar, router } from 'src/code/helpers';
 import { getGroupRequestSentNotificationInfo } from 'src/code/pages/notifications/group-request-sent';
+import { usePages } from 'src/code/pages/use-pages';
+import { authStore } from 'src/code/stores';
+import { userSession } from 'src/code/user-session';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import GroupSettingsDialog from 'src/layouts/PagesLayout/RightSidebar/PageProperties/GroupSettingsDialog/GroupSettingsDialog.vue';
 import AcceptRequestDialog from 'src/layouts/PagesLayout/RightSidebar/PageProperties/GroupSettingsDialog/RequestsTab/AcceptRequestDialog.vue';
 import type { Ref } from 'vue';
+import { computed, inject } from 'vue';
 
 import NotificationItem from '../NotificationItem.vue';
 
+const pages = usePages();
 const props = defineProps<{
   notification: DeepNotesNotification;
 }>();
@@ -96,7 +102,7 @@ const canAcceptRequest = computed(() => {
 
 const notificationContent = computed(() => {
   const symmetricKey = wrapSymmetricKey(
-    internals.keyPair.decrypt(props.notification.encryptedSymmetricKey),
+    userSession.keyPair.decrypt(props.notification.encryptedSymmetricKey),
   );
 
   return unpack(
@@ -108,7 +114,8 @@ const notificationContent = computed(() => {
 });
 
 const notificationInfo = createSmartComputed({
-  get: () => getGroupRequestSentNotificationInfo(notificationContent.value),
+  get: () =>
+    getGroupRequestSentNotificationInfo(notificationContent.value, pages),
 });
 
 async function onClick() {

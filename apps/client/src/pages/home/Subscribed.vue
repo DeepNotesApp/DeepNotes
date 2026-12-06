@@ -36,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+import { useMeta } from 'src/code/utils/use-meta';
 useMeta(() => ({
   title: 'Thanks for choosing the Pro Plan! - DeepNotes',
 }));

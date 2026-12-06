@@ -2,6 +2,7 @@ import { hasVertScrollbar } from '@stdlib/misc';
 import { Rect } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
 import type { Editor } from '@tiptap/vue-3';
+import { mainLogger } from 'src/boot/logger.client';
 import { resolveNoteLinkUrl } from 'src/code/utils/link-url';
 import type {
   ComputedRef,
@@ -9,6 +10,7 @@ import type {
   UnwrapNestedRefs,
   WritableComputedRef,
 } from 'vue';
+import { computed, shallowRef } from 'vue';
 
 import { colorNameToColorHex } from '../../colors';
 import type { PageArrow } from '../arrows/arrow';

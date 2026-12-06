@@ -1,5 +1,6 @@
 import type { DeepNotesNotification } from '@deeplib/misc';
 import { defineStore } from 'pinia';
+import { reactive, toRefs } from 'vue';
 
 export const GROUP_CONTENT_KEYRING = 'group-content-keyring';
 

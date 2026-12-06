@@ -9,13 +9,17 @@ import {
   wrapKeyPair,
 } from '@stdlib/crypto';
 import sodium from 'libsodium-wrappers-sumo';
-import { deriveUserValues } from 'src/code/crypto';
+import { deriveDeviceUserValues } from 'src/code/areas/auth/derive-user-values';
+import { clientServices } from 'src/code/services';
+import { authStore } from 'src/code/stores';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
+
+const services = clientServices();
 
 export async function rotateUserKeys(input: { password: string }) {
   // Get user email
 
-  const email = await internals.realtime.hget(
+  const email = await services.realtime.hget(
     'user',
     authStore().userId,
     'email',
@@ -23,7 +27,7 @@ export async function rotateUserKeys(input: { password: string }) {
 
   // Compute derived keys
 
-  const derivedUserValues = await deriveUserValues({
+  const derivedUserValues = await deriveDeviceUserValues({
     email,
     password: input.password,
   });

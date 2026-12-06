@@ -56,6 +56,7 @@ import { logInWithPassword } from 'src/code/areas/auth/password-login';
 import { handleError } from 'src/code/utils/misc';
 import DeepBtn from 'src/components/DeepBtn.vue';
 import type { Ref } from 'vue';
+import { inject, ref } from 'vue';
 
 const authType = inject('authType') as Ref<string>;
 const email = inject('email') as Ref<string>;

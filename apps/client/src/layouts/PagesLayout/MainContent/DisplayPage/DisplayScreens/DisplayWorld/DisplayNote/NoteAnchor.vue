@@ -41,6 +41,7 @@
 
 <script setup lang="ts">
 import type { PageNote } from 'src/code/pages/page/notes/note';
+import { inject } from 'vue';
 
 const note = inject<PageNote>('note')!;
 </script>

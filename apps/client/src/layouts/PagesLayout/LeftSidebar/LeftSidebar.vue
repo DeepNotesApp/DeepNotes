@@ -54,6 +54,7 @@
 
 <script setup lang="ts">
 import { listenPointerEvents } from '@stdlib/misc';
+import { uiStore } from 'src/code/stores';
 import { multiModePath } from 'src/code/utils/misc';
 
 import PagesSettingsDialog from '../MainToolbar/PagesSettingsDialog/PagesSettingsDialog.vue';

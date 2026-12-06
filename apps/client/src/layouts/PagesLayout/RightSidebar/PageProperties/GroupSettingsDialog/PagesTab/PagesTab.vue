@@ -141,14 +141,22 @@ import { deletePage } from 'src/code/areas/api-interface/pages/deletion/delete';
 import { deletePagePermanently } from 'src/code/areas/api-interface/pages/deletion/delete-permanently';
 import { movePage } from 'src/code/areas/api-interface/pages/move';
 import type { RealtimeContext } from 'src/code/areas/realtime/context';
+import { $quasar } from 'src/code/helpers';
 import { getPageTitle } from 'src/code/pages/page-title';
+import { usePages } from 'src/code/pages/use-pages';
+import { authStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import type CustomDialog from 'src/components/CustomDialog.vue';
 import CustomInfiniteScroll from 'src/components/CustomInfiniteScroll.vue';
 import DeletionDialog from 'src/components/DeletionDialog.vue';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import type { Ref } from 'vue';
+import { computed, inject, ref } from 'vue';
 
 import MovePageDialog from '../../MovePageDialog.vue';
+
+const pages = usePages();
 
 const dialog = inject<Ref<InstanceType<typeof CustomDialog>>>('dialog')!;
 
@@ -208,7 +216,7 @@ async function onLoad(index: number, done: (stop?: boolean) => void) {
 }
 
 async function goToPage(pageId: string) {
-  await internals.pages.goToPage(pageId);
+  await pages.goToPage(pageId);
 
   dialog.value.onDialogOK();
 }

@@ -7,6 +7,7 @@
 
 <script setup lang="ts">
 import type { PageNote } from 'src/code/pages/page/notes/note';
+import { inject } from 'vue';
 
 import NoteSection from '../NoteSection.vue';
 import NoteListContainer from './NoteListContainer.vue';

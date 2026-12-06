@@ -84,10 +84,14 @@ import type { GroupRoleID } from '@deeplib/misc';
 import { canManageRole } from '@deeplib/misc';
 import { maxNameLength, roles, rolesMap } from '@deeplib/misc';
 import { isNanoID, maxEmailLength, w3cEmailRegex } from '@stdlib/misc';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { sendJoinInvitation } from 'src/code/areas/api-interface/groups/join-invitations/send';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
+import { authStore } from 'src/code/stores';
 import { handleError } from 'src/code/utils/misc';
+import CustomDialog from 'src/components/CustomDialog.vue';
 import type { Ref } from 'vue';
+import { computed, ref } from 'vue';
 import { z } from 'zod';
 
 const props = defineProps<{
@@ -145,7 +149,7 @@ async function inviteUser() {
     if (isNanoID(identity.value)) {
       inviteeUserId = identity.value;
     } else {
-      inviteeUserId = await internals.realtime.hget(
+      inviteeUserId = await appRuntime.realtime.hget(
         'email',
         identity.value,
         'user-id',

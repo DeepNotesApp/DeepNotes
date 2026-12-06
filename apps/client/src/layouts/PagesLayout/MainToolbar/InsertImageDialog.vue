@@ -84,11 +84,17 @@
 
 <script setup lang="ts">
 import { maxUrlLength } from '@stdlib/misc';
+import { $quasar } from 'src/code/helpers';
+import { usePages } from 'src/code/pages/use-pages';
+import CustomDialog from 'src/components/CustomDialog.vue';
 import type { Ref } from 'vue';
+import { computed, ref } from 'vue';
+
+const pages = usePages();
 
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 
-const page = computed(() => internals.pages.react.page);
+const page = computed(() => pages.react.page);
 
 const fileType = ref('local');
 

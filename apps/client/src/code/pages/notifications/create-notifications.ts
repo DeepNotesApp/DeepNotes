@@ -2,6 +2,10 @@ import { createKeyring } from '@stdlib/crypto';
 import { wrapSymmetricKey } from '@stdlib/crypto';
 import { objEntries, objFromEntries } from '@stdlib/misc';
 import { pack } from 'msgpackr';
+import { clientServices } from 'src/code/services';
+import { authStore } from 'src/code/stores';
+
+const services = clientServices();
 
 export async function createNotifications(input: {
   recipients: Record<string, { publicKeyring: Uint8Array }>;
@@ -33,9 +37,9 @@ export async function createNotifications(input: {
           {
             recipients: {
               [agentId]: {
-                encryptedSymmetricKey: internals.keyPair.encrypt(
+                encryptedSymmetricKey: services.keyPair.encrypt(
                   agentSymmetricKey.value,
-                  internals.keyPair.publicKey,
+                  services.keyPair.publicKey,
                 ),
               },
             },
@@ -64,7 +68,7 @@ export async function createNotifications(input: {
           {
             recipients: {
               [input.patientId]: {
-                encryptedSymmetricKey: internals.keyPair.encrypt(
+                encryptedSymmetricKey: services.keyPair.encrypt(
                   targetSymmetricKey.value,
                   createKeyring(
                     input.recipients[input.patientId].publicKeyring,
@@ -103,7 +107,7 @@ export async function createNotifications(input: {
                 .map(([recipientUserId, { publicKeyring }]) => [
                   recipientUserId,
                   {
-                    encryptedSymmetricKey: internals.keyPair.encrypt(
+                    encryptedSymmetricKey: services.keyPair.encrypt(
                       observersSymmetricKey.value,
                       createKeyring(publicKeyring),
                     ),

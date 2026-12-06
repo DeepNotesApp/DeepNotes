@@ -23,6 +23,7 @@
 
 <script setup lang="ts">
 import type { PageNote } from 'src/code/pages/page/notes/note';
+import { inject } from 'vue';
 
 import NoteResizeBar from './NoteResizeBar.vue';
 import NoteResizeHandle from './NoteResizeHandle.vue';

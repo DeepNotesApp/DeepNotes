@@ -11,6 +11,8 @@
 </template>
 
 <script setup lang="ts">
+import { uiStore } from 'src/code/stores';
+
 import NotificationsBadge from './NotificationsBadge.vue';
 import NotificationsPopup from './NotificationsPopup.vue';
 </script>

@@ -92,10 +92,12 @@ import { capitalize } from 'lodash';
 import { deletePageSnapshot } from 'src/code/areas/api-interface/pages/snapshots/delete';
 import { restorePageSnapshot } from 'src/code/areas/api-interface/pages/snapshots/restore';
 import { savePageSnapshot } from 'src/code/areas/api-interface/pages/snapshots/save';
-import { groupMemberNames } from 'src/code/pages/computed/group-member-names';
+import { $quasar } from 'src/code/helpers';
+import { groupMemberNames } from 'src/code/pages/computed/graph';
 import type { Page } from 'src/code/pages/page/page';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
+import { computed, inject, ref } from 'vue';
 
 import PanelSection from '../PanelSection.vue';
 

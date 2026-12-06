@@ -25,6 +25,7 @@
 
 <script setup lang="ts">
 import type { Page } from 'src/code/pages/page/page';
+import { inject } from 'vue';
 
 import DisplayErrorScreen from './DisplayErrorScreen.vue';
 import DisplayGroupDeletedScreen from './DisplayGroupDeletedScreen.vue';

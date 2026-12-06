@@ -36,6 +36,7 @@ import type {
 } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
 import { createDoubleClickChecker } from 'src/code/utils/misc';
+import { computed, inject } from 'vue';
 
 const props = defineProps<{
   side: NoteSide;

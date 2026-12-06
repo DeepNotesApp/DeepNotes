@@ -8,20 +8,24 @@ import { createSymmetricKeyring } from '@stdlib/crypto';
 import { DataLayer } from '@stdlib/crypto';
 import { objEntries, objFromEntries, textToBytes } from '@stdlib/misc';
 import { Y } from '@syncedstore/core';
+import { mainLogger } from 'src/boot/logger.client';
 import {
   generateGroupValues,
   unlockGroupContentKeyring,
 } from 'src/code/crypto';
-import { groupContentKeyrings } from 'src/code/pages/computed/group-content-keyrings';
-import { pageKeyrings } from 'src/code/pages/computed/page-keyrings';
+import { groupContentKeyrings } from 'src/code/pages/computed/graph';
+import { pageKeyrings } from 'src/code/pages/computed/graph';
 import { createPageDoc } from 'src/code/pages/page-doc';
 import {
   assertGroupDisplayName,
   rememberSelfUserName,
 } from 'src/code/self-user-name';
+import { clientServices } from 'src/code/services';
 import { asyncDialog } from 'src/code/utils/misc';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
 import { zxcvbn } from 'src/code/utils/zxcvbn';
+
+const services = clientServices();
 
 export async function movePage(input: {
   pageId: string;
@@ -36,7 +40,7 @@ export async function movePage(input: {
     groupPassword?: string;
   };
 }) {
-  const sourceGroupId = await internals.realtime.hget(
+  const sourceGroupId = await services.realtime.hget(
     'page',
     input.pageId,
     'group-id',
@@ -87,7 +91,7 @@ export async function movePage(input: {
       }
 
       const groupValues = await generateGroupValues({
-        userKeyPair: internals.keyPair,
+        userKeyPair: services.keyPair,
         isPublic: input.groupCreation.groupIsPublic,
         password:
           input.groupCreation.groupPassword != null
@@ -123,7 +127,7 @@ export async function movePage(input: {
       const groupEncryptedPrivateKeyring =
         groupValues.encryptedPrivateKeyring.wrappedValue;
 
-      const groupOwnerEncryptedName = internals.keyPair.encrypt(
+      const groupOwnerEncryptedName = services.keyPair.encrypt(
         textToBytes(input.groupCreation.groupMemberName),
         groupValues.keyPair.publicKey,
         { padding: true },
@@ -189,7 +193,7 @@ export async function movePage(input: {
   async function step2(
     input_: (typeof moveProcedureStep1)['_def']['_output_out'],
   ): Promise<(typeof moveProcedureStep2)['_def']['_input_in']> {
-    const sourceGroupId = await internals.realtime.hget(
+    const sourceGroupId = await services.realtime.hget(
       'page',
       input.pageId,
       'group-id',

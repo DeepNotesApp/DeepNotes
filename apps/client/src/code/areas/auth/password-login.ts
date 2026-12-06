@@ -1,4 +1,5 @@
-import { deriveUserValues } from '../../crypto';
+import { deriveDeviceUserValues } from 'src/code/areas/auth/derive-user-values';
+
 import { trpcClient } from '../../trpc';
 import { login } from './login';
 
@@ -15,7 +16,7 @@ export async function logInWithPassword(input: {
 }) {
   const { password, ...loginInput } = input;
 
-  const derivedKeys = await deriveUserValues({
+  const derivedKeys = await deriveDeviceUserValues({
     email: input.email,
     password,
     keepEmailCase: false,
@@ -27,7 +28,7 @@ export async function logInWithPassword(input: {
   const caseSensitiveKeys =
     input.email === input.email.toLowerCase()
       ? undefined
-      : await deriveUserValues({
+      : await deriveDeviceUserValues({
           email: input.email,
           password,
           keepEmailCase: true,

@@ -51,13 +51,19 @@
 <script setup lang="ts">
 import { sleep, splitStr } from '@stdlib/misc';
 import { createPageBacklink } from 'src/code/areas/api-interface/pages/backlinks/create';
+import { $quasar } from 'src/code/helpers';
+import { usePages } from 'src/code/pages/use-pages';
+import CustomDialog from 'src/components/CustomDialog.vue';
 import type { ComponentPublicInstance, Ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 import NewPageDialog from '../RightSidebar/NoteProperties/NewPageDialog.vue';
 
+const pages = usePages();
+
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 
-const page = computed(() => internals.pages.react.page);
+const page = computed(() => pages.react.page);
 
 const url = ref('');
 const urlElem = ref<ComponentPublicInstance>();

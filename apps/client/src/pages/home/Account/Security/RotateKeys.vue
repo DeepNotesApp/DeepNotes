@@ -12,6 +12,7 @@
 <script setup lang="ts">
 import { rotateUserKeys } from 'src/code/areas/api-interface/users/rotate-keys';
 import { logout } from 'src/code/areas/auth/logout';
+import { $quasar } from 'src/code/helpers';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 
 async function _rotateKeys() {

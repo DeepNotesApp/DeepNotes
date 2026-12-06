@@ -4,7 +4,7 @@
       label="Current email"
       dense
       :model-value="
-        internals.realtime.globalCtx.hget('user', authStore().userId, 'email')
+        appRuntime.realtime.globalCtx.hget('user', authStore().userId, 'email')
       "
       readonly
     />
@@ -31,16 +31,22 @@
 
 <script setup lang="ts">
 import { maxEmailLength, sleep, w3cEmailRegex } from '@stdlib/misc';
+import { appRuntime } from 'src/code/app-runtime-state';
+import { appStorages } from 'src/code/app-storages';
 import { changeEmail } from 'src/code/areas/api-interface/users/change-email';
+import { deriveDeviceUserValues } from 'src/code/areas/auth/derive-user-values';
 import { logout } from 'src/code/areas/auth/logout';
-import { deriveUserValues } from 'src/code/crypto';
+import { $quasar } from 'src/code/helpers';
+import { authStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import { ref } from 'vue';
 
 const newEmail = ref('');
 
 async function _changeEmail() {
   try {
-    const currentEmail = await internals.realtime.hget(
+    const currentEmail = await appRuntime.realtime.hget(
       'user',
       authStore().userId,
       'email',
@@ -74,7 +80,7 @@ async function _changeEmail() {
 
     // Request email change
 
-    const oldDerivedUserValues = await deriveUserValues({
+    const oldDerivedUserValues = await deriveDeviceUserValues({
       email: currentEmail,
       password,
     });
@@ -122,8 +128,8 @@ async function _changeEmail() {
       emailVerificationCode,
     });
 
-    if (internals.localStorage.getItem('email') != null) {
-      internals.localStorage.setItem('email', newEmail.value);
+    if (appStorages.local.getItem('email') != null) {
+      appStorages.local.setItem('email', newEmail.value);
     }
 
     $quasar().notify({

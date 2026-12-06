@@ -40,6 +40,7 @@
 <script setup lang="ts">
 import { keyDown } from 'src/code/pages/composables/use-key-state-tracking';
 import type { Page } from 'src/code/pages/page/page';
+import { inject } from 'vue';
 
 import ArrowLinkZone from './ArrowLinkZone.vue';
 

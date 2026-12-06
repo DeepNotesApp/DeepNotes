@@ -25,11 +25,14 @@
 
 <script setup lang="ts">
 import { Y } from '@syncedstore/core';
+import { mainLogger } from 'src/boot/logger.client';
+import { appRuntime } from 'src/code/app-runtime-state';
 import { isTiptapEditorEmpty } from 'src/code/areas/tiptap/utils';
 import type { PageArrow } from 'src/code/pages/page/arrows/arrow';
 import { roundTimeToMinutes } from 'src/code/pages/page/notes/date';
 import type { Page } from 'src/code/pages/page/page';
 import { createDoubleClickChecker } from 'src/code/utils/misc';
+import { computed, inject } from 'vue';
 
 const props = defineProps<{
   arrow: PageArrow;
@@ -37,7 +40,7 @@ const props = defineProps<{
 
 const page = inject<Page>('page')!;
 
-const editor = internals.tiptap().useEditor({
+const editor = appRuntime.tiptap().useEditor({
   content:
     props.arrow.react.collab.label instanceof Y.XmlFragment
       ? undefined
@@ -46,14 +49,14 @@ const editor = internals.tiptap().useEditor({
   editable: false,
 
   extensions: [
-    ...internals.tiptap().extensions(),
+    ...appRuntime.tiptap().extensions(),
 
     ...(props.arrow.react.collab.label instanceof Y.XmlFragment
       ? [
-          internals.tiptap().Collaboration.configure({
+          appRuntime.tiptap().Collaboration.configure({
             fragment: props.arrow.react.collab.label,
           }),
-          internals.tiptap().CollaborationCursor.configure({
+          appRuntime.tiptap().CollaborationCursor.configure({
             provider: page.collab.websocket,
           }),
         ]

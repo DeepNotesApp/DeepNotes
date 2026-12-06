@@ -34,6 +34,7 @@
 
 <script setup lang="ts">
 import type { NoteSection, PageNote } from 'src/code/pages/page/notes/note';
+import { inject } from 'vue';
 
 import NoteCollapseBtn from './NoteCollapseBtn.vue';
 

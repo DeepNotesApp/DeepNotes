@@ -63,6 +63,7 @@
 import { useResizeObserver } from 'src/code/utils/misc';
 import { zxcvbn } from 'src/code/utils/zxcvbn';
 import type { ComponentPublicInstance } from 'vue';
+import { ref, watch } from 'vue';
 
 import type { PasswordFieldProps } from './PasswordField.vue';
 

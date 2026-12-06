@@ -1,11 +1,14 @@
 import { createSymmetricKeyring, DataLayer } from '@stdlib/crypto';
 import { splitStr } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
-import { once } from 'lodash';
+import type { ClientServices } from 'src/code/services';
 
-import { groupContentKeyrings } from './group-content-keyrings';
+import type { createGroupContentKeyrings } from './group-content-keyrings';
 
-export const pageKeyrings = once(() =>
+export const createPageKeyrings = (
+  services: ClientServices,
+  deps: { groupContentKeyrings: ReturnType<typeof createGroupContentKeyrings> },
+) =>
   createSmartComputedDict({
     get: async (key) => {
       if (key == null) {
@@ -17,9 +20,9 @@ export const pageKeyrings = once(() =>
       // Get the page keyring
 
       const [groupContentKeyring, pageKeyringBytes] = await Promise.all([
-        groupContentKeyrings()(groupId).getAsync(),
+        deps.groupContentKeyrings(groupId).getAsync(),
 
-        internals.realtime.globalCtx.hgetAsync(
+        services.realtime.globalCtx.hgetAsync(
           'page',
           pageId,
           'encrypted-symmetric-keyring',
@@ -54,5 +57,4 @@ export const pageKeyrings = once(() =>
     },
 
     defaultValue: undefined,
-  }),
-);
+  });

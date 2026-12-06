@@ -8,7 +8,9 @@
 
 <script setup lang="ts">
 import { makeGroupPublic } from 'src/code/areas/api-interface/groups/privacy/make-public';
+import { $quasar } from 'src/code/helpers';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import { inject } from 'vue';
 
 const groupId = inject<string>('groupId')!;
 

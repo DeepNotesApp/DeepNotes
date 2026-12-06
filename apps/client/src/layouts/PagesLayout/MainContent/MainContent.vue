@@ -4,12 +4,11 @@
   >
     <q-page style="background-color: var(--canvas)">
       <DisplayPage
-        v-for="page in internals.pages?.pageCache.react.cache"
+        v-for="page in pages?.pageCache.react.cache"
         :key="page.id"
         :page="page"
         :style="{
-          visibility:
-            page === internals.pages.react.page ? undefined : 'hidden',
+          visibility: page === pages.react.page ? undefined : 'hidden',
         }"
       />
 
@@ -19,6 +18,11 @@
 </template>
 
 <script setup lang="ts">
+import { usePages } from 'src/code/pages/use-pages';
+import { pagesStore } from 'src/code/stores';
+
 import DisplayPage from './DisplayPage/DisplayPage.vue';
 import DisplayUI from './DisplayUI/DisplayUI.vue';
+
+const pages = usePages();
 </script>

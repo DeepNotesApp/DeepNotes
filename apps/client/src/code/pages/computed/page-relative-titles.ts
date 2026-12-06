@@ -1,15 +1,22 @@
 import { DataLayer } from '@stdlib/crypto';
 import { bytesToText, textToBytes } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
-import { once } from 'lodash';
+import { mainLogger } from 'src/boot/logger.client';
+import type { ClientServices } from 'src/code/services';
 
-import { pageGroupIds } from './page-group-id';
-import { pageKeyrings } from './page-keyrings';
+import type { createPageGroupIds } from './page-group-id';
+import type { createPageKeyrings } from './page-keyrings';
 
 const _getLogger = mainLogger.sub('pageRelativeTitles.get');
 const _setLogger = mainLogger.sub('pageRelativeTitles.set');
 
-export const pageRelativeTitles = once(() =>
+export const createPageRelativeTitles = (
+  services: ClientServices,
+  deps: {
+    pageGroupIds: ReturnType<typeof createPageGroupIds>;
+    pageKeyrings: ReturnType<typeof createPageKeyrings>;
+  },
+) =>
   createSmartComputedDict<
     string,
     {
@@ -24,21 +31,21 @@ export const pageRelativeTitles = once(() =>
         return { text: '[Unknown page]', status: 'unknown' };
       }
 
-      const pageEncryptedRelativeTitle = internals.realtime.globalCtx.hget(
+      const pageEncryptedRelativeTitle = services.realtime.globalCtx.hget(
         'page',
         pageId,
         'encrypted-relative-title',
       );
 
-      const pagePermanentDeletionDate = internals.realtime.globalCtx.hget(
+      const pagePermanentDeletionDate = services.realtime.globalCtx.hget(
         'page',
         pageId,
         'permanent-deletion-date',
       );
 
-      const groupId = pageGroupIds()(pageId).get();
+      const groupId = deps.pageGroupIds(pageId).get();
 
-      const groupPermanentDeletionDate = internals.realtime.globalCtx.hget(
+      const groupPermanentDeletionDate = services.realtime.globalCtx.hget(
         'group',
         groupId,
         'permanent-deletion-date',
@@ -74,7 +81,7 @@ export const pageRelativeTitles = once(() =>
         return { text: `[Page ${pageId}]`, status: 'unknown' };
       }
 
-      const pageKeyring = pageKeyrings()(`${groupId}:${pageId}`).get();
+      const pageKeyring = deps.pageKeyrings(`${groupId}:${pageId}`).get();
 
       if (pageKeyring?.topLayer !== DataLayer.Raw) {
         _getLogger.info(`${pageId}: No valid page keyring found`);
@@ -109,7 +116,7 @@ export const pageRelativeTitles = once(() =>
         return;
       }
 
-      const groupId = await internals.realtime.globalCtx.hgetAsync(
+      const groupId = await services.realtime.globalCtx.hgetAsync(
         'page',
         pageId,
         'group-id',
@@ -121,9 +128,9 @@ export const pageRelativeTitles = once(() =>
         return;
       }
 
-      const pageKeyring = await pageKeyrings()(
-        `${groupId}:${pageId}`,
-      ).getAsync();
+      const pageKeyring = await deps
+        .pageKeyrings(`${groupId}:${pageId}`)
+        .getAsync();
 
       if (pageKeyring == null) {
         _setLogger.info(`${pageId}: No valid page keyring found`);
@@ -142,7 +149,7 @@ export const pageRelativeTitles = once(() =>
         },
       );
 
-      internals.realtime.hset(
+      services.realtime.hset(
         'page',
         pageId,
         'encrypted-relative-title',
@@ -153,5 +160,4 @@ export const pageRelativeTitles = once(() =>
     },
 
     initialValue: { text: '[Unknown page]', status: 'unknown' },
-  }),
-);
+  });

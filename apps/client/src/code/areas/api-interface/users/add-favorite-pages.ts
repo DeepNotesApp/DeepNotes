@@ -1,4 +1,6 @@
 import { pluralS } from '@stdlib/misc';
+import { $quasar } from 'src/code/helpers';
+import { trpcClient } from 'src/code/trpc';
 import { handleError } from 'src/code/utils/misc';
 
 export async function addFavoritePages(pageIds: string[]) {

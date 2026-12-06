@@ -12,6 +12,7 @@
 import { sleep } from '@stdlib/misc';
 import { deleteAccount } from 'src/code/areas/api-interface/users/delete-account';
 import { logout } from 'src/code/areas/auth/logout';
+import { $quasar } from 'src/code/helpers';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 
 async function _deleteAccount() {

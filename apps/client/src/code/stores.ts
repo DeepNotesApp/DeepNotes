@@ -3,6 +3,7 @@ import { useAppStore } from 'src/stores/app';
 import { useAuthStore } from 'src/stores/auth';
 import { usePagesStore } from 'src/stores/pages';
 import { useUIStore } from 'src/stores/ui';
+import { getCurrentInstance } from 'vue';
 
 export function makeStoreFunc<T extends (...args: any[]) => any>(
   storeDefinition: T,

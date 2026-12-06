@@ -1,5 +1,6 @@
 import { once } from 'lodash';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
+import { computed, reactive } from 'vue';
 import { z } from 'zod';
 
 import { wrapSlim } from '../../slim';

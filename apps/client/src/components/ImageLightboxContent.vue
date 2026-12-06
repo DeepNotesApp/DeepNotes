@@ -118,6 +118,7 @@ import {
   wheelFactor,
   zoomAt,
 } from 'src/code/zoom/zoom-math';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 const props = defineProps<{
   src: string;

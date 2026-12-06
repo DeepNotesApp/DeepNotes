@@ -2,7 +2,7 @@
   <div>
     <DeepBtn
       v-if="
-        internals.realtime.globalCtx.hget(
+        appRuntime.realtime.globalCtx.hget(
           'user',
           authStore().userId,
           'two-factor-auth-enabled',
@@ -23,7 +23,11 @@
 </template>
 
 <script setup lang="ts">
-import { deriveUserValues } from 'src/code/crypto';
+import { appRuntime } from 'src/code/app-runtime-state';
+import { deriveDeviceUserValues } from 'src/code/areas/auth/derive-user-values';
+import { $quasar } from 'src/code/helpers';
+import { authStore } from 'src/code/stores';
+import { trpcClient } from 'src/code/trpc';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
 
 import EnableTwoFactorAuthDialog from './EnableTwoFactorAuthDialog.vue';
@@ -46,13 +50,14 @@ async function enableTwoFactorAuth() {
       cancel: true,
     });
 
-    const email = await internals.realtime.hget(
+    const email = await appRuntime.realtime.hget(
       'user',
       authStore().userId,
       'email',
     );
 
-    const loginHash = (await deriveUserValues({ email, password })).loginHash;
+    const loginHash = (await deriveDeviceUserValues({ email, password }))
+      .loginHash;
 
     const response =
       await trpcClient.users.account.twoFactorAuth.enable.request.mutate({
@@ -92,13 +97,14 @@ async function manageTwoFactorAuth() {
       cancel: true,
     });
 
-    const email = await internals.realtime.hget(
+    const email = await appRuntime.realtime.hget(
       'user',
       authStore().userId,
       'email',
     );
 
-    const loginHash = (await deriveUserValues({ email, password })).loginHash;
+    const loginHash = (await deriveDeviceUserValues({ email, password }))
+      .loginHash;
 
     const response = await trpcClient.users.account.twoFactorAuth.load.query({
       loginHash,

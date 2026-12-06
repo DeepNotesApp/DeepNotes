@@ -1,5 +1,5 @@
 // The app removes the global localStorage/sessionStorage once it has booted and
-// keeps its own copy in `internals` (src/boot/internals.universal.ts). Code that
+// keeps its own copy in `appStorages` (src/boot/app-state.universal.ts). Code that
 // runs later and still reads window.localStorage finds `undefined`: it fails
 // quietly in the production build, which is the only place it happens.
 import { readdirSync, readFileSync, statSync } from 'fs';
@@ -21,14 +21,14 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe('storage access', () => {
-  it('goes through internals, not the global that the app removes', () => {
+  it('goes through appStorages, not the global that the app removes', () => {
     const offenders: string[] = [];
 
     for (const file of sourceFiles(SRC)) {
       const relative = path.relative(SRC, file).split(path.sep).join('/');
 
-      // Where the copies in `internals` are made
-      if (relative === 'boot/internals.universal.ts') {
+      // Where the copies in `appStorages` are made
+      if (relative === 'boot/app-state.universal.ts') {
         continue;
       }
 
@@ -38,7 +38,7 @@ describe('storage access', () => {
         // Comments may talk about it
         const code = line
           .replace(/\/\/.*$/, '')
-          .replace(/internals\.(local|session)Storage/g, '');
+          .replace(/appStorages\.(local|session)/g, '');
 
         if (
           /(?<![.\w])(window\.|globalThis\.)?(localStorage|sessionStorage)\b(?!\s*:)/.test(

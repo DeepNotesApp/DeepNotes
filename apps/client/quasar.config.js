@@ -10,7 +10,6 @@ import tailwindcss from '@tailwindcss/vite';
 import dotenv from 'dotenv';
 import dotenvExpand from 'dotenv-expand';
 import path from 'path';
-import AutoImport from 'unplugin-auto-import/vite';
 import VueComponents from 'unplugin-vue-components/vite';
 import { fileURLToPath } from 'url';
 
@@ -95,11 +94,12 @@ export default defineConfig((ctx) => {
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
     boot: [
-      { path: 'internals.universal' },
+      { path: 'app-state.universal' },
       { path: 'helpers.universal' },
       { path: 'sodium.universal' },
       { path: 'i18n.universal' },
       { path: 'vue.universal' },
+      { path: 'pages.universal' },
       { path: 'icons.universal' },
 
       { path: 'http-headers/disable-cache.universal' },
@@ -181,64 +181,6 @@ export default defineConfig((ctx) => {
             include: path.resolve(__dirname, './src/i18n/**'),
           },
         ],
-
-        AutoImport({
-          // targets to transform
-          include: [
-            /\.[tj]sx?$/, // .ts, .tsx, .js, .jsx
-            /\.vue$/,
-            /\.vue\?vue/, // .vue
-            /\.md$/, // .md
-          ],
-
-          // global imports to register
-          imports: [
-            // presets
-            'vue',
-            'vue-router',
-            {
-              'src/boot/logger.client': ['mainLogger'],
-
-              'src/code/trpc': ['trpcClient'],
-
-              'src/code/internals': ['internals'],
-
-              'src/code/stores': [
-                'appStore',
-                'authStore',
-                'uiStore',
-                'pagesStore',
-              ],
-              'src/code/helpers': ['router', 'route', '$quasar'],
-
-              'src/code/utils/use-meta': ['useMeta'],
-
-              'src/components/CustomDialog.vue': [['default', 'CustomDialog']],
-
-              quasar: [
-                'useQuasar',
-                'Notify',
-                'Cookies',
-                'Dialog',
-                'useDialogPluginComponent',
-              ],
-            },
-          ],
-
-          // Auto import for module exports under directories
-          // by default it only scan one level of modules under the directory
-          dirs: [
-            // './hooks',
-            // './composables' // only root modules
-            // './composables/**', // all nested modules
-            // ...
-          ],
-
-          // Filepath to generate corresponding .d.ts file.
-          // Defaults to './auto-imports.d.ts' when `typescript` is installed locally.
-          // Set `false` to disable.
-          dts: './auto-imports.d.ts',
-        }),
 
         VueComponents({
           dts: true,

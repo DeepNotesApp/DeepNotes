@@ -73,8 +73,11 @@ import { canManageRole } from '@deeplib/misc';
 import { roles, rolesMap } from '@deeplib/misc';
 import { acceptJoinRequest } from 'src/code/areas/api-interface/groups/join-requests/accept';
 import { useRealtimeContext } from 'src/code/areas/realtime/context';
+import { authStore } from 'src/code/stores';
 import { handleError } from 'src/code/utils/misc';
+import CustomDialog from 'src/components/CustomDialog.vue';
 import type { Ref } from 'vue';
+import { computed, ref } from 'vue';
 
 const props = defineProps<{
   groupId: string;

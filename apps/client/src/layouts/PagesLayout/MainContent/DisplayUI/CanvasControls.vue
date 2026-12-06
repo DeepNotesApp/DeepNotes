@@ -56,9 +56,14 @@
 </template>
 
 <script setup lang="ts">
+import { usePages } from 'src/code/pages/use-pages';
+import { computed } from 'vue';
+
 import TakeScreenshotDialog from '../../MainToolbar/TakeScreenshotDialog.vue';
 
-const page = computed(() => internals.pages.react.page);
+const pages = usePages();
+
+const page = computed(() => pages.react.page);
 
 function toggleFindAndReplace() {
   page.value.findAndReplace.react.active =

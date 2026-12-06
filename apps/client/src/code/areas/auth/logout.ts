@@ -1,3 +1,7 @@
+import { mainLogger } from 'src/boot/logger.client';
+import { appStorages } from 'src/code/app-storages';
+import { authStore } from 'src/code/stores';
+
 import { clearCookie } from '../../cookies';
 import { trpcClient } from '../../trpc';
 import { multiModePath } from '../../utils/misc';
@@ -12,16 +16,16 @@ export async function logout() {
 
   // Clear storage
 
-  internals.sessionStorage.removeItem('demo');
+  appStorages.session.removeItem('demo');
 
-  internals.storage.removeItem('caseSensitiveEmail');
-  internals.storage.removeItem('userId');
-  internals.storage.removeItem('sessionId');
-  internals.storage.removeItem('personalGroupId');
+  appStorages.current.removeItem('caseSensitiveEmail');
+  appStorages.current.removeItem('userId');
+  appStorages.current.removeItem('sessionId');
+  appStorages.current.removeItem('personalGroupId');
 
-  internals.storage.removeItem('publicKeyring');
-  internals.storage.removeItem('encryptedPrivateKeyring');
-  internals.storage.removeItem('encryptedSymmetricKeyring');
+  appStorages.current.removeItem('publicKeyring');
+  appStorages.current.removeItem('encryptedPrivateKeyring');
+  appStorages.current.removeItem('encryptedSymmetricKeyring');
 
   // Clear token expirations
 
@@ -31,7 +35,7 @@ export async function logout() {
 
   clearCookie('loggedIn');
 
-  internals.storage.removeItem('loggedIn');
+  appStorages.current.removeItem('loggedIn');
 
   try {
     await logoutPromise;

@@ -137,6 +137,7 @@
 </template>
 
 <script setup lang="ts">
+import { authStore } from 'src/code/stores';
 import Badge from 'src/ui/badge/Badge.vue';
 import Button from 'src/ui/button/Button.vue';
 import Card from 'src/ui/card/Card.vue';

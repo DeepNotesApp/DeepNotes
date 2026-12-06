@@ -5,6 +5,7 @@ import type { ChainedCommands, Editor } from '@tiptap/vue-3';
 import { every } from 'lodash';
 import { unsetNode } from 'src/code/areas/tiptap/utils';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
+import { computed, reactive } from 'vue';
 
 import type { PageArrow } from '../arrows/arrow';
 import type { PageElem } from '../elems/elem';
@@ -239,7 +240,9 @@ export class PageSelection {
         ),
       )
     ) {
-      this.format((chain, editor) => unsetNode(editor, chain, name, attribs));
+      this.format((chain, editor) =>
+        unsetNode(this.page.app.env.tiptap(), editor, chain, name, attribs),
+      );
     } else {
       this.format((chain) => chain.setNode(name, attribs));
     }

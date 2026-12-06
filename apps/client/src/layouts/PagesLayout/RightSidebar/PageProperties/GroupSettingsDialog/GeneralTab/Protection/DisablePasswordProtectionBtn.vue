@@ -8,7 +8,9 @@
 
 <script setup lang="ts">
 import { disableGroupPasswordProtection } from 'src/code/areas/api-interface/groups/password/disable';
+import { $quasar } from 'src/code/helpers';
 import { asyncDialog, handleError } from 'src/code/utils/misc';
+import { inject } from 'vue';
 
 const groupId = inject<string>('groupId')!;
 

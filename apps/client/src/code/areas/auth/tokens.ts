@@ -2,6 +2,7 @@ import {
   ACCESS_TOKEN_DURATION,
   getRefreshTokenExpiration,
 } from '@deeplib/misc';
+import { appStorages } from 'src/code/app-storages';
 
 import { shouldRememberSession } from '../../utils/misc';
 
@@ -9,7 +10,7 @@ export function getClientTokenExpirationDate(
   token: 'access' | 'refresh',
 ): Date | null {
   const tokenExpiration = parseInt(
-    internals.storage.getItem(`${token}TokenExpiration`) ?? '',
+    appStorages.current.getItem(`${token}TokenExpiration`) ?? '',
   );
 
   if (isNaN(tokenExpiration)) {
@@ -47,7 +48,7 @@ export function areClientTokensExpiring(): boolean {
     isClientTokenExpiring('access', ACCESS_TOKEN_DURATION) ||
     isClientTokenExpiring(
       'refresh',
-      getRefreshTokenExpiration(shouldRememberSession()),
+      getRefreshTokenExpiration(shouldRememberSession(appStorages.local)),
     )
   );
 }
@@ -56,7 +57,7 @@ export function storeClientTokenExpiration(
   token: 'access' | 'refresh',
   duration: number,
 ): void {
-  internals.storage.setItem(
+  appStorages.current.setItem(
     `${token}TokenExpiration`,
     (Date.now() + duration).toString(),
   );
@@ -66,13 +67,13 @@ export function storeClientTokenExpirations(): void {
   storeClientTokenExpiration('access', ACCESS_TOKEN_DURATION);
   storeClientTokenExpiration(
     'refresh',
-    getRefreshTokenExpiration(shouldRememberSession()),
+    getRefreshTokenExpiration(shouldRememberSession(appStorages.local)),
   );
 }
 
 export function clearClientTokenExpirations(): void {
-  internals.storage.removeItem('accessTokenExpiration');
-  internals.storage.removeItem('refreshTokenExpiration');
+  appStorages.current.removeItem('accessTokenExpiration');
+  appStorages.current.removeItem('refreshTokenExpiration');
 }
 
 export function isTokenExpiring(

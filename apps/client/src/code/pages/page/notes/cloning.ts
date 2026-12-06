@@ -1,3 +1,5 @@
+import { nextTick } from 'vue';
+
 import type { PageElem } from '../elems/elem';
 import type { Page } from '../page';
 

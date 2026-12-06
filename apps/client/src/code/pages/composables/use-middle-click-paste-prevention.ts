@@ -1,4 +1,5 @@
 import { useEventListener } from '@vueuse/core';
+import { mainLogger } from 'src/boot/logger.client';
 
 export function useMiddleClickPastePrevention() {
   useEventListener('auxclick', (event) => {

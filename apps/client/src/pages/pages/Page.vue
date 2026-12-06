@@ -3,11 +3,18 @@
 </template>
 
 <script setup lang="ts">
-import { groupNames } from 'src/code/pages/computed/group-names';
+import { route } from 'src/code/helpers';
+import { groupNames } from 'src/code/pages/computed/graph';
 import { getPageTitle } from 'src/code/pages/page-title';
+import { usePages } from 'src/code/pages/use-pages';
+import { pagesStore } from 'src/code/stores';
+import { useMeta } from 'src/code/utils/use-meta';
+import { onBeforeUpdate, onMounted } from 'vue';
+
+const pages = usePages();
 
 useMeta(() => {
-  const page = internals.pages?.react.page;
+  const page = pages?.react.page;
 
   if (page == null) {
     return { title: 'DeepNotes' };
@@ -20,12 +27,12 @@ useMeta(() => {
 });
 
 onMounted(async () => {
-  await internals.pages.setupPage(route().value.params.pageId as string);
+  await pages.setupPage(route().value.params.pageId as string);
 
   pagesStore().loading = false;
 });
 
 onBeforeUpdate(async () => {
-  await internals.pages.setupPage(route().value.params.pageId as string);
+  await pages.setupPage(route().value.params.pageId as string);
 });
 </script>

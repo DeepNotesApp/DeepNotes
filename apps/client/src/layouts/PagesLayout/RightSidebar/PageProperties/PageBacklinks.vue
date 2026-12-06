@@ -25,9 +25,7 @@
           :icon="false"
           :page-id="backlinkPageId"
           prefer="absolute"
-          @click="
-            internals.pages.goToPage(backlinkPageId, { fromParent: true })
-          "
+          @click="pages.goToPage(backlinkPageId, { fromParent: true })"
           style="padding-right: 8px"
         >
           <q-item-section side>
@@ -57,11 +55,17 @@
 </template>
 
 <script setup lang="ts">
+import { $quasar } from 'src/code/helpers';
 import type { Page } from 'src/code/pages/page/page';
+import { usePages } from 'src/code/pages/use-pages';
+import { trpcClient } from 'src/code/trpc';
 import { handleError } from 'src/code/utils/misc';
 import type { Ref } from 'vue';
+import { computed, inject } from 'vue';
 
 import PanelSection from '../PanelSection.vue';
+
+const pages = usePages();
 
 const page = inject<Ref<Page>>('page')!;
 

@@ -6,7 +6,9 @@ import { Y } from '@syncedstore/core';
 import type { Editor } from '@tiptap/vue-3';
 import Color from 'color';
 import { once } from 'lodash';
+import { mainLogger } from 'src/boot/logger.client';
 import type { ComputedRef, ShallowRef, UnwrapNestedRefs } from 'vue';
+import { computed, shallowRef } from 'vue';
 import { z } from 'zod';
 
 import { colorNameToColorHex } from '../../colors';

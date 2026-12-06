@@ -1,6 +1,9 @@
 import { useEventListener } from '@vueuse/core';
+import { mainLogger } from 'src/boot/logger.client';
+import { $quasar } from 'src/code/helpers';
+import type { Pages } from 'src/code/pages/pages';
 
-export function useImagePasting() {
+export function useImagePasting(pages: Pages) {
   useEventListener(
     'paste' as any,
     async (event: ClipboardEvent) => {
@@ -31,7 +34,7 @@ export function useImagePasting() {
         const reader = new FileReader();
 
         reader.addEventListener('loadend', (event) => {
-          internals.pages.react.page.selection.format((chain) =>
+          pages.react.page.selection.format((chain) =>
             chain.setImage({
               src: event.target!.result as string,
             }),

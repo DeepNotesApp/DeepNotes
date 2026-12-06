@@ -1,5 +1,5 @@
-import { pageAbsoluteTitles } from './computed/page-absolute-titles';
-import { pageRelativeTitles } from './computed/page-relative-titles';
+import { pageAbsoluteTitles } from './computed/graph';
+import { pageRelativeTitles } from './computed/graph';
 
 export function getPageTitle(
   pageId: string,

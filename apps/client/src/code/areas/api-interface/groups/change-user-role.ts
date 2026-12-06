@@ -4,9 +4,10 @@ import type {
   changeUserRoleProcedureStep1,
   changeUserRoleProcedureStep2,
 } from '@deepnotes/app-server/src/websocket/groups/change-user-role';
-import { groupMemberNames } from 'src/code/pages/computed/group-member-names';
-import { groupNames } from 'src/code/pages/computed/group-names';
+import { groupMemberNames } from 'src/code/pages/computed/graph';
+import { groupNames } from 'src/code/pages/computed/graph';
 import { createNotifications } from 'src/code/pages/notifications/create-notifications';
+import { authStore } from 'src/code/stores';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
 
 export async function changeUserRole(input: {

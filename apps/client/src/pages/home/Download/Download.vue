@@ -57,6 +57,7 @@
 
 <script setup lang="ts">
 import { multiModePath } from 'src/code/utils/misc';
+import { useMeta } from 'src/code/utils/use-meta';
 
 useMeta(() => ({
   title: 'Apps discontinued - DeepNotes',

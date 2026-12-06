@@ -3,6 +3,9 @@ import { RealtimeCommandType } from '@deeplib/misc';
 import { getFullKey } from '@stdlib/misc';
 import { Resolvable, splitStr } from '@stdlib/misc';
 import { once } from 'lodash';
+import { mainLogger } from 'src/boot/logger.client';
+import { appRuntime } from 'src/code/app-runtime-state';
+import { onBeforeUnmount, reactive } from 'vue';
 
 export const RealtimeContext = once(
   () =>
@@ -18,7 +21,7 @@ export const RealtimeContext = once(
       }
 
       async mhgetCoalesceAsync(items: [DataPrefix, string, string][]) {
-        internals.realtime.markAsDependencies(
+        appRuntime.realtime.markAsDependencies(
           items.map((item) => getFullKey(...item)),
         );
 
@@ -48,18 +51,18 @@ export const RealtimeContext = once(
 
         const fullKey = getFullKey(prefix, suffix, field);
 
-        if (internals.realtime.isSynced(prefix as any, suffix, field)) {
-          return internals.realtime.values[fullKey];
+        if (appRuntime.realtime.isSynced(prefix as any, suffix, field)) {
+          return appRuntime.realtime.values[fullKey];
         }
 
-        return await internals.realtime.pending.get(fullKey);
+        return await appRuntime.realtime.pending.get(fullKey);
       }
 
       mhgetCoalesce(items: [DataPrefix, string, string][]) {
         for (const item of items) {
           const value = this.hget(item[0] as any, item[1], item[2]);
 
-          if (!internals.realtime.isSynced(item[0] as any, item[1], item[2])) {
+          if (!appRuntime.realtime.isSynced(item[0] as any, item[1], item[2])) {
             return;
           }
 
@@ -95,7 +98,7 @@ export const RealtimeContext = once(
 
         this._subscribe(prefix, suffix, field);
 
-        return internals.realtime.values[getFullKey(prefix, suffix, field)];
+        return appRuntime.realtime.values[getFullKey(prefix, suffix, field)];
       }
 
       private _subscribe(prefix: DataPrefix, suffix: string, field: string) {
@@ -109,16 +112,16 @@ export const RealtimeContext = once(
 
         this.subscriptions.add(fullKey);
 
-        if (!internals.realtime.isSynced(prefix as any, suffix, field)) {
-          internals.realtime.pending.set(fullKey, new Resolvable());
+        if (!appRuntime.realtime.isSynced(prefix as any, suffix, field)) {
+          appRuntime.realtime.pending.set(fullKey, new Resolvable());
           this.pending.add(fullKey);
         }
 
-        internals.realtime.subscriptions[fullKey] ??= new Set();
-        internals.realtime.subscriptions[fullKey].add(this);
+        appRuntime.realtime.subscriptions[fullKey] ??= new Set();
+        appRuntime.realtime.subscriptions[fullKey].add(this);
 
-        if (internals.realtime.subscriptions[fullKey].size === 1) {
-          internals.realtime.pushCommand({
+        if (appRuntime.realtime.subscriptions[fullKey].size === 1) {
+          appRuntime.realtime.pushCommand({
             type: RealtimeCommandType.SUBSCRIBE,
             args: [prefix, suffix, field],
           });
@@ -137,17 +140,17 @@ export const RealtimeContext = once(
 
         this.pending.delete(fullKey);
 
-        internals.realtime.subscriptions[fullKey].delete(this);
+        appRuntime.realtime.subscriptions[fullKey].delete(this);
 
-        if (internals.realtime.subscriptions[fullKey].size === 0) {
-          delete internals.realtime.subscriptions[fullKey];
+        if (appRuntime.realtime.subscriptions[fullKey].size === 0) {
+          delete appRuntime.realtime.subscriptions[fullKey];
 
-          internals.realtime.pending.get(fullKey)?.resolve(undefined);
-          internals.realtime.pending.delete(fullKey);
+          appRuntime.realtime.pending.get(fullKey)?.resolve(undefined);
+          appRuntime.realtime.pending.delete(fullKey);
 
-          delete internals.realtime.values[fullKey];
+          delete appRuntime.realtime.values[fullKey];
 
-          internals.realtime.pushCommand({
+          appRuntime.realtime.pushCommand({
             type: RealtimeCommandType.UNSUBSCRIBE,
             args: [prefix, suffix, field],
           });

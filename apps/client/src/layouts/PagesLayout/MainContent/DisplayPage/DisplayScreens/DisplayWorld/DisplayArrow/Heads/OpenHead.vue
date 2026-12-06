@@ -12,6 +12,7 @@
 <script setup lang="ts">
 import type { Vec2 } from '@stdlib/misc';
 import type { PageArrow } from 'src/code/pages/page/arrows/arrow';
+import { inject } from 'vue';
 
 defineProps<{
   pos: Vec2;

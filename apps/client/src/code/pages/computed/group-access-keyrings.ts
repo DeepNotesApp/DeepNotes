@@ -2,10 +2,12 @@ import { hget } from '@deeplib/data/src/universal';
 import { createSymmetricKeyring, DataLayer } from '@stdlib/crypto';
 import { createSmartComputedDict } from '@stdlib/vue';
 import { once } from 'lodash';
+import { mainLogger } from 'src/boot/logger.client';
+import type { ClientServices } from 'src/code/services';
 
 const _moduleLogger = once(() => mainLogger.sub('groupAccessKeyrings'));
 
-export const groupAccessKeyrings = once(() =>
+export const createGroupAccessKeyrings = (services: ClientServices) =>
   createSmartComputedDict({
     get: async (groupId) => {
       if (groupId == null) {
@@ -17,10 +19,10 @@ export const groupAccessKeyrings = once(() =>
       // Get keyring bytes
 
       const accessKeyringBytes =
-        await internals.realtime.globalCtx.mhgetCoalesceAsync([
+        await services.realtime.globalCtx.mhgetCoalesceAsync([
           hget(
             'group-member',
-            `${groupId}:${authStore().userId}`,
+            `${groupId}:${services.userId}`,
             'encrypted-access-keyring',
           ),
           hget('group', groupId, 'access-keyring'),
@@ -37,7 +39,7 @@ export const groupAccessKeyrings = once(() =>
       if (accessKeyring.topLayer === DataLayer.Asymmetric) {
         try {
           accessKeyring = accessKeyring.unwrapAsymmetric(
-            internals.keyPair.privateKey,
+            services.keyPair.privateKey,
           );
         } catch (error) {
           //
@@ -52,5 +54,4 @@ export const groupAccessKeyrings = once(() =>
     },
 
     defaultValue: undefined,
-  }),
-);
+  });

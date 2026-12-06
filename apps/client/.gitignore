@@ -32,5 +32,4 @@ yarn-error.log*
 *.njsproj
 *.sln
 
-/auto-imports.d.ts
 /components.d.ts

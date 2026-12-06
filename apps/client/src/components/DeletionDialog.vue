@@ -48,6 +48,8 @@
 
 <script setup lang="ts">
 import type { QDialogProps } from 'quasar';
+import { useDialogPluginComponent } from 'quasar';
+import { ref } from 'vue';
 
 defineEmits([...useDialogPluginComponent.emits]);
 

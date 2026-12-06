@@ -114,6 +114,7 @@
 </template>
 
 <script setup lang="ts">
+import { mainLogger } from 'src/boot/logger.client';
 import type { PageNote } from 'src/code/pages/page/notes/note';
 import type { Page } from 'src/code/pages/page/page';
 import {
@@ -121,6 +122,7 @@ import {
   debounceTick,
   useResizeObserver,
 } from 'src/code/utils/misc';
+import { inject, nextTick, ref } from 'vue';
 
 import DisplayArrows from '../../../DisplayArrows.vue';
 import InterregionalArrows from '../../../InterregionalArrows.vue';

@@ -9,7 +9,11 @@ import {
   assertGroupDisplayName,
   rememberSelfUserName,
 } from 'src/code/self-user-name';
+import { clientServices } from 'src/code/services';
+import { authStore } from 'src/code/stores';
 import { createWebsocketRequest } from 'src/code/utils/websocket-requests';
+
+const services = clientServices();
 
 export async function sendJoinRequest(input: {
   groupId: string;
@@ -30,18 +34,18 @@ export async function sendJoinRequest(input: {
     (typeof sendProcedureStep1)['_def']['_input_in']
   > {
     const groupPublicKeyring = createKeyring(
-      await internals.realtime.hget('group', input.groupId, 'public-keyring'),
+      await services.realtime.hget('group', input.groupId, 'public-keyring'),
     );
 
     return {
       groupId: input.groupId,
 
-      encryptedUserName: internals.keyPair.encrypt(
+      encryptedUserName: services.keyPair.encrypt(
         textToBytes(input.userName),
         groupPublicKeyring,
         { padding: true },
       ),
-      encryptedUserNameForUser: internals.symmetricKeyring.encrypt(
+      encryptedUserNameForUser: services.symmetricKeyring.encrypt(
         textToBytes(input.userName),
         {
           padding: true,

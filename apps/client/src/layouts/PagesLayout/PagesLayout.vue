@@ -23,6 +23,8 @@
 <script setup lang="ts">
 import { sleep } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
+import { appRuntime } from 'src/code/app-runtime-state';
+import { $quasar } from 'src/code/helpers';
 import { useEditingOnTyping } from 'src/code/pages/composables/use-editing-on-typing';
 import { useElementPasting } from 'src/code/pages/composables/use-element-pasting';
 import { useImagePasting } from 'src/code/pages/composables/use-image-pasting';
@@ -33,10 +35,12 @@ import { usePageNavigationInterception } from 'src/code/pages/composables/use-pa
 import { useTableContextMenu } from 'src/code/pages/composables/use-table-context-menu';
 import { useTouchscreenPointerCaptureRelease } from 'src/code/pages/composables/use-touchscreen-pointer-capture-release';
 import { useWindowResizeListener } from 'src/code/pages/composables/use-window-resize-listener';
+import { appStore, pagesStore, uiStore } from 'src/code/stores';
 import LeftSidebar from 'src/layouts/PagesLayout/LeftSidebar/LeftSidebar.vue';
 import MainContent from 'src/layouts/PagesLayout/MainContent/MainContent.vue';
 import TopBar from 'src/layouts/PagesLayout/MainToolbar/TopBar.vue';
 import RightSidebar from 'src/layouts/PagesLayout/RightSidebar/RightSidebar.vue';
+import { onBeforeUnmount, onMounted, watch } from 'vue';
 
 import TableContextMenu from './TableContextMenu.vue';
 
@@ -45,52 +49,52 @@ import TableContextMenu from './TableContextMenu.vue';
 onMounted(async () => {
   await watchUntilTrue(() => !appStore().loading);
 
-  await internals.pages.loadUserData();
+  await appRuntime.pages.loadUserData();
 });
 
 onBeforeUnmount(() => {
-  internals.pages.destroy();
-  internals.pages = undefined as any;
+  appRuntime.pages.destroy();
+  appRuntime.pages = undefined as any;
 });
 
 if (process.env.CLIENT) {
   useTouchscreenPointerCaptureRelease();
-  useKeyboardShortcuts();
-  useEditingOnTyping();
-  useElementPasting();
-  useImagePasting();
-  usePageNavigationInterception();
+  useKeyboardShortcuts(appRuntime.pages);
+  useEditingOnTyping(appRuntime.pages);
+  useElementPasting(appRuntime.pages);
+  useImagePasting(appRuntime.pages);
+  usePageNavigationInterception(appRuntime.pages);
   useMiddleClickPastePrevention();
-  useTableContextMenu();
+  useTableContextMenu(appRuntime.pages);
   useWindowResizeListener();
   useKeyStateTracking();
 }
 
 const stopWatch = watch(
   [
-    () => internals.pages.react.tutorialStep,
+    () => appRuntime.pages.react.tutorialStep,
     () => uiStore().rightSidebarExpanded,
   ],
   async () => {
     await sleep();
 
-    if (internals.pages.react.isNewUser) {
-      if (internals.pages.react.tutorialStep === 2) {
+    if (appRuntime.pages.react.isNewUser) {
+      if (appRuntime.pages.react.tutorialStep === 2) {
         document.querySelector('.collapsible-checkbox')?.scrollIntoView({
           behavior: 'smooth',
           block: 'center',
         });
-      } else if (internals.pages.react.tutorialStep === 3) {
+      } else if (appRuntime.pages.react.tutorialStep === 3) {
         document.querySelector('.container-checkbox')?.scrollIntoView({
           behavior: 'smooth',
           block: 'center',
         });
-      } else if (internals.pages.react.tutorialStep === 4) {
+      } else if (appRuntime.pages.react.tutorialStep === 4) {
         document.querySelector('.new-page-button')?.scrollIntoView({
           behavior: 'smooth',
           block: 'center',
         });
-      } else if (internals.pages.react.tutorialStep === 6) {
+      } else if (appRuntime.pages.react.tutorialStep === 6) {
         $quasar().notify({
           html: true,
           message: "These were the basics of DeepNotes.<br/>You're good to go!",

@@ -59,7 +59,11 @@ const replacement = ref('');
 </script>
 
 <script setup lang="ts">
-const page = computed(() => internals.pages.react.page);
+import { usePages } from 'src/code/pages/use-pages';
+import { computed, ref, watch } from 'vue';
+
+const pages = usePages();
+const page = computed(() => pages.react.page);
 
 watch(
   [() => page.value.findAndReplace.react.active, find, replacement],

@@ -1,10 +1,12 @@
 import { createSymmetricKeyring, DataLayer } from '@stdlib/crypto';
 import { createSmartComputedDict } from '@stdlib/vue';
 import { once } from 'lodash';
+import { mainLogger } from 'src/boot/logger.client';
+import type { ClientServices } from 'src/code/services';
 
 const _moduleLogger = once(() => mainLogger.sub('groupInternalKeyrings'));
 
-export const groupInternalKeyrings = once(() =>
+export const createGroupInternalKeyrings = (services: ClientServices) =>
   createSmartComputedDict({
     get: async (groupId) => {
       if (groupId == null) {
@@ -15,9 +17,9 @@ export const groupInternalKeyrings = once(() =>
 
       // Get keyring bytes
 
-      const accessKeyringBytes = await internals.realtime.globalCtx.hgetAsync(
+      const accessKeyringBytes = await services.realtime.globalCtx.hgetAsync(
         'group-member',
-        `${groupId}:${authStore().userId}`,
+        `${groupId}:${services.userId}`,
         'encrypted-internal-keyring',
       );
 
@@ -32,7 +34,7 @@ export const groupInternalKeyrings = once(() =>
       if (accessKeyring.topLayer === DataLayer.Asymmetric) {
         try {
           accessKeyring = accessKeyring.unwrapAsymmetric(
-            internals.keyPair.privateKey,
+            services.keyPair.privateKey,
           );
         } catch (error) {
           //
@@ -47,5 +49,4 @@ export const groupInternalKeyrings = once(() =>
     },
 
     defaultValue: undefined,
-  }),
-);
+  });
