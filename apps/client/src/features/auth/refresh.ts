@@ -20,6 +20,7 @@ import { trpcClient } from 'src/core/trpc';
 import { userSession } from 'src/core/user-session';
 
 import { logout } from './logout';
+import { isSessionRejected } from './refresh-failure';
 import {
   areClientTokensExpiring,
   isClientTokenValid,
@@ -28,7 +29,28 @@ import {
 
 const moduleLogger = mainLogger.sub('auth/refresh.client.ts');
 
+/**
+ * Refresh codes are single use, so two tabs refreshing at once make the
+ * loser's request be refused, and a refused refresh logs the user out
+ * everywhere. One tab at a time (the others then see fresh tokens and skip).
+ */
 export async function tryRefreshTokens(): Promise<void> {
+  if (!('locks' in navigator)) {
+    return await tryRefreshTokensUnlocked();
+  }
+
+  await navigator.locks.request('deepnotes-refresh-tokens', async () => {
+    await tryRefreshTokensUnlocked();
+
+    // Without "remember me", the other tabs get the new keys and expirations
+    // through storage events, which arrive a little after the lock is free
+    if (appStorages.current === appStorages.session) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  });
+}
+
+async function tryRefreshTokensUnlocked(): Promise<void> {
   moduleLogger.info('Trying to refresh tokens');
 
   if (!authStore().loggedIn) {
@@ -81,7 +103,21 @@ export async function tryRefreshTokens(): Promise<void> {
     } else {
       moduleLogger.info('Sending refresh request');
 
-      const response = await trpcClient.sessions.refresh.mutate(undefined);
+      let response;
+
+      try {
+        response = await trpcClient.sessions.refresh.mutate(undefined);
+      } catch (error) {
+        if (isSessionRejected(error)) {
+          throw error;
+        }
+
+        // No answer (offline, server restarting): the session is still good.
+        // The next round tries again
+        moduleLogger.warn('Refresh request got no answer, will retry');
+        moduleLogger.warn(error);
+        return;
+      }
 
       oldSessionKey = wrapSymmetricKey(response.oldSessionKey);
       newSessionKey = wrapSymmetricKey(response.newSessionKey);
@@ -168,7 +204,7 @@ export async function tryRefreshTokens(): Promise<void> {
       authStore().oldSessionKey = '';
       authStore().newSessionKey = '';
 
-      await tryRefreshTokens();
+      await tryRefreshTokensUnlocked();
 
       return;
     }
