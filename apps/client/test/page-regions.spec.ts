@@ -131,3 +131,36 @@ describe('cloning, on a real page', () => {
     expect(page.root.react.notes).toHaveLength(1);
   });
 });
+
+describe('moving the selection to a region, on a real page', () => {
+  it('does not put a note into itself, nor into what it holds', () => {
+    const { page, parent, kids } = pageWithContainer(1);
+
+    for (const target of [parent, kids[0]]) {
+      page.selection.set(parent);
+      page.selection.moveToRegion(target);
+
+      expect(page.root.react.notes.map((n) => n.id)).toEqual([parent.id]);
+      expect(parent.react.notes.map((n) => n.id)).toEqual([kids[0].id]);
+      expect(page.collab.store.notes[parent.id].regionId).toBe(page.id);
+    }
+  });
+
+  it('still moves a note out of a container, and into another', () => {
+    const { page, parent, kids, addNotes } = pageWithContainer(1);
+    const [other] = addNotes(1);
+
+    other.react.collab.container.enabled = true;
+
+    page.selection.set(kids[0]);
+    page.selection.moveToRegion(other);
+
+    expect(parent.react.notes).toEqual([]);
+    expect(other.react.notes.map((n) => n.id)).toEqual([kids[0].id]);
+
+    page.selection.moveToRegion(page.root);
+
+    expect(other.react.notes).toEqual([]);
+    expect(page.root.react.notes.map((n) => n.id)).toContain(kids[0].id);
+  });
+});

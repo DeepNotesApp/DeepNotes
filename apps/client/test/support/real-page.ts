@@ -22,7 +22,7 @@ const schema = getSchema([StarterKit]);
 const noop = () => undefined;
 
 export function createRealPage(
-  options: { role?: string; dom?: CanvasDom } = {},
+  options: { role?: string; dom?: CanvasDom; defaultNote?: any } = {},
 ) {
   const role = options.role ?? 'owner';
 
@@ -42,8 +42,8 @@ export function createRealPage(
           prefix === 'group-member' && field === 'role'
             ? role
             : prefix === 'user' && field === 'plan'
-              ? 'pro'
-              : undefined,
+            ? 'pro'
+            : undefined,
         destroy: noop,
       }),
       userId: () => 'user-1',
@@ -55,7 +55,11 @@ export function createRealPage(
       isMobileAltKeyDown: () => false,
     },
     pageCache: { bump: noop },
-    defaultNote: undefined,
+    defaultNote: options.defaultNote ?? {
+      root: { noteIdxs: [0] },
+      notes: [{}],
+    },
+    defaultArrow: {},
   };
   const page = new Page({ host: app, id: 'page-1' });
   app.react.page = page;
