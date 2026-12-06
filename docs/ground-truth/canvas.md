@@ -33,4 +33,6 @@ Inserted from a local file (max 5 MB) or an external URL. Local and "embedded" i
 - Marketing says "Spatial note-taking"; the code's unit is the note on a page. Prefer "notes" and "pages" over "documents".
 
 ## Source
+Copy/paste (`serialization.ts`) keeps an arrow in the region it lived in: inside a copied container when it was there, otherwise in the region the notes are pasted into; an arrow whose other end is not copied is dropped.
+
 `apps/client/src/features/canvas/**` (`notes/note-collab.ts`, `arrows/arrow.ts`), `features/canvas/serialization.ts`, `features/text-editor/`, `features/toolbar/toolbar-groups.ts`, `features/canvas/properties/`, `features/toolbar/InsertImageDialog.vue`, `features/canvas/colors.ts`
