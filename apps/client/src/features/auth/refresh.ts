@@ -25,7 +25,7 @@ import {
   storeClientTokenExpirations,
 } from './tokens';
 
-const moduleLogger = mainLogger.sub('auth/refresh.client.ts');
+const moduleLogger = mainLogger.sub('features/auth/refresh.ts');
 
 /**
  * Refresh codes are single use, so two tabs refreshing at once make the
