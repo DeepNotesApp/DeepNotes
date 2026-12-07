@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # Runs all tests, including those that need KeyDB and Postgres, against
 # throwaway containers (the database is built by `pnpm db:migrate`).
-# Run `pnpm install` and `pnpm run repo:build` first.
+# Run `pnpm install` first; the script builds the packages itself.
 # To use Valkey instead of KeyDB: REDIS_SERVER=valkey bash scripts/test-integration.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+# The tests and the migrator run from the built packages: a new clone or
+# worktree has none, and an old build would test old code
+pnpm run repo:build
 
 PG=deepnotes-test-postgres
 KEYDB=deepnotes-test-keydb
