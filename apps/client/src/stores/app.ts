@@ -12,5 +12,3 @@ export const useAppStore = defineStore('app', () => {
     ...toRefs(state),
   };
 });
-
-export type AppStore = ReturnType<typeof useAppStore>;

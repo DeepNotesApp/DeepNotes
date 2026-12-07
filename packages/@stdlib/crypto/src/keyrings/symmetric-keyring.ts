@@ -1,8 +1,11 @@
 import sodium from 'libsodium-wrappers-sumo';
 
-import type { KeyPair, PrivateKey, PublicKey, SymmetricKey } from '..';
-import type { DataLayer } from '..';
-import { wrapSymmetricKey } from '..';
+import type { KeyPair } from '../keys/key-pair';
+import type { PrivateKey } from '../keys/private-key';
+import type { PublicKey } from '../keys/public-key';
+import type { SymmetricKey } from '../keys/symmetric-key';
+import { wrapSymmetricKey } from '../keys/symmetric-key';
+import type { DataLayer } from '../wrapped-data';
 import type { IKeyring, KeyMetadata, Keyring } from './keyring';
 import { createKeyring } from './keyring';
 

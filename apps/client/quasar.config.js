@@ -96,7 +96,6 @@ export default defineConfig((ctx) => {
       { path: 'app-state.universal' },
       { path: 'helpers.universal' },
       { path: 'sodium.universal' },
-      { path: 'i18n.universal' },
       { path: 'vue.universal' },
       { path: 'pages.universal' },
       { path: 'icons.universal' },
@@ -171,20 +170,7 @@ export default defineConfig((ctx) => {
       },
       // viteVuePluginOptions: {},
 
-      vitePlugins: [
-        ...tailwindcss(),
-
-        [
-          '@intlify/unplugin-vue-i18n/vite',
-          {
-            // if you want to use Vue I18n Legacy API, you need to set `compositionOnly: false`
-            // compositionOnly: false,
-
-            // you need to set i18n resource including paths !
-            include: path.resolve(__dirname, './src/i18n/**'),
-          },
-        ],
-      ],
+      vitePlugins: [...tailwindcss()],
     },
 
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#devServer

@@ -18,20 +18,16 @@ export const IRegionElemIds = once(() =>
     arrowIds: z.string().refine(isNanoID).array().default([]),
   }),
 );
-export type IRegionElemIdsInput = z.input<ReturnType<typeof IRegionElemIds>>;
-export type IRegionElemIdsOutput = z.output<ReturnType<typeof IRegionElemIds>>;
 
 export const IRegionCollab = once(() =>
   IRegionElemIds().extend({
     nextZIndex: z.number().default(0),
   }),
 );
-export type IRegionCollabInput = z.input<ReturnType<typeof IRegionCollab>>;
 export type IRegionCollabOutput = z.output<ReturnType<typeof IRegionCollab>>;
 
 /** The data of the page: its region's. */
 export const IPageCollab = once(() => IRegionCollab());
-export type IPageCollabInput = z.input<ReturnType<typeof IPageCollab>>;
 export type IPageCollabOutput = z.output<ReturnType<typeof IPageCollab>>;
 
 export const IRegionElems = once(() =>
@@ -40,7 +36,6 @@ export const IRegionElems = once(() =>
     arrows: (z.any() as ZodType<PageArrow>).array().default([]),
   }),
 );
-export type IRegionElemsInput = z.input<ReturnType<typeof IRegionElems>>;
 export type IRegionElemsOutput = z.output<ReturnType<typeof IRegionElems>>;
 
 /** Where each elem is in its list: what an elem's `index` is. */

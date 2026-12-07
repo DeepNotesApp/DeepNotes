@@ -30,7 +30,7 @@ const SRC = path.resolve(__dirname, '../src');
  *   the features below together.
  */
 const LAYERS: string[][] = [
-  ['shared', 'i18n'],
+  ['shared'],
   ['core'],
   ['features/text-editor', 'features/feedback'],
   ['features/canvas'],

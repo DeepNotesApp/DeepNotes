@@ -14,8 +14,6 @@ export type InferProcedureContext<TBuilder extends ProcedureBuilder<any>> =
   InferProcedureOpts<TBuilder>['ctx'];
 export type InferProcedureInput<TBuilder extends ProcedureBuilder<any>> =
   InferProcedureOpts<TBuilder>['input'];
-export type InferProcedureOutput<TBuilder extends ProcedureBuilder<any>> =
-  Awaited<ReturnType<InferProcedureResolver<TBuilder>>>;
 
 function createAuthHelper(input: { optional: boolean }) {
   return async ({ ctx }: { ctx: Context }) => {

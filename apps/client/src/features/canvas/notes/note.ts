@@ -47,16 +47,6 @@ export type { NoteSection, NoteSide, NoteSizeProp } from './note-layout';
 
 export type NoteTextSection = 'head' | 'body';
 
-export interface INoteSize {
-  expanded: WritableComputedRef<string>;
-  collapsed: WritableComputedRef<string>;
-}
-
-export interface INoteVec2React {
-  x: WritableComputedRef<number>;
-  y: WritableComputedRef<number>;
-}
-
 export interface INoteSectionReact {
   visible: ComputedRef<boolean>;
 }

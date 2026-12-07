@@ -44,12 +44,6 @@ export interface SerializationAux {
   arrowMap: Map<string, number>;
 }
 
-export interface DeserializationAux {
-  serialObj: ISerialObjectOutput;
-
-  noteMap: Map<number, PageNote>;
-}
-
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<Page, 'arrows' | 'collab' | 'notes'>;
 

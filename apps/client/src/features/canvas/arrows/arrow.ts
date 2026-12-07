@@ -60,8 +60,6 @@ export interface IArrowReact extends IElemReact {
   editors: ComputedRef<Editor[]>;
 }
 
-export const ARROW_WIDTH = 20;
-
 export { ARROW_OFFSET } from './arrow-geometry';
 
 export class PageArrow extends PageElem {
