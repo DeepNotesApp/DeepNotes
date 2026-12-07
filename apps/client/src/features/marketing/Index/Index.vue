@@ -143,9 +143,21 @@ import ThemedImage from 'src/shared/components/ThemedImage.vue';
 import Badge from 'src/shared/ui/badge/Badge.vue';
 import Button from 'src/shared/ui/button/Button.vue';
 import Card from 'src/shared/ui/card/Card.vue';
+import { jsonLdScript, SITE_DESCRIPTION } from 'src/shared/utils/social-meta';
+import { useMeta } from 'src/shared/utils/use-meta';
 import { RouterLink } from 'vue-router';
 
+import { PLANS } from '../Pricing/plans';
+import { softwareApplication } from '../structured-data';
 import FeatureGrid from './FeatureGrid.vue';
+
+// The title and description are the whole app's (App.vue)
+useMeta(() => ({
+  script: jsonLdScript(
+    'software-application',
+    softwareApplication({ description: SITE_DESCRIPTION, plans: PLANS }),
+  ),
+}));
 
 const USE_CASES = [
   { title: 'Mind maps', text: 'Branch ideas outward from a single note.' },

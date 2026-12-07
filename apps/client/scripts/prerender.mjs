@@ -26,6 +26,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildHeaderRules } from './csp.mjs';
+import { checkSeo } from './seo-checks.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ssrDir = join(root, 'dist/ssr');
@@ -220,16 +221,15 @@ const pagesWithoutH1 = [];
 function checkPage(path, html, notFoundHtml) {
   const problems = [];
 
-  if (!/<title>[^<]+<\/title>/.test(html)) problems.push('no <title>');
-  if (!/<meta name="description" content="[^"]+"/.test(html)) {
-    problems.push('no meta description');
-  }
+  const seo = checkSeo(path, html, SITE);
+  problems.push(...seo.problems);
+  if (seo.warnings.includes('no <h1>')) pagesWithoutH1.push(path);
+
   const text = html
     .replace(/<(script|style)[\s\S]*?<\/\1>/g, '')
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ');
   if (text.length < 300) problems.push('almost no text');
-  if (!/<h1[ >]/.test(html)) pagesWithoutH1.push(path);
   // Rendered logged out, with nothing of a session
   if (!html.includes('"auth":{"loggedIn":false,"userId":"","sessionId":""')) {
     problems.push('initial state is not a logged-out one');

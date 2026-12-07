@@ -8,20 +8,17 @@
 import { useEventListener } from '@vueuse/core';
 import { appStore, authStore, uiStore } from 'src/core/stores';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
+import { SITE_DESCRIPTION, SITE_TITLE } from 'src/shared/utils/social-meta';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { onMounted, watchPostEffect } from 'vue';
 
 import { isCtrlDown } from './shared/utils/misc';
 
 useMeta(() => ({
-  title: 'DeepNotes - Deeply-Nested Infinite Canvases',
+  title: SITE_TITLE,
 
   meta: {
-    description: {
-      name: 'description',
-      content:
-        'DeepNotes is an open source, end-to-end encrypted infinite canvas tool with deep page nesting and realtime collaboration. Create mind maps, diagrams, kanban boards, and more.',
-    },
+    description: { name: 'description', content: SITE_DESCRIPTION },
   },
 }));
 
