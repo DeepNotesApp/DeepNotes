@@ -1,0 +1,18 @@
+name: Idea or feature request
+description: Something DeepNotes could do better
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        DeepNotes stays small on purpose (see [docs/ground-truth/purpose.md](../blob/dev/docs/ground-truth/purpose.md)): notes and arrows on canvases, with privacy before convenience. Ideas that keep it that way are the easiest to say yes to.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do, and what gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like instead?

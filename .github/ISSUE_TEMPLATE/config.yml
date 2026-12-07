@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem (private)
+    url: https://github.com/DeepNotesApp/DeepNotes/blob/main/SECURITY.md
+    about: Please do not open a public issue for a vulnerability.
+  - name: Ask a question or chat
+    url: https://discord.gg/UaF2gPTUPh
+    about: The community Discord is the quickest place for questions and ideas.
