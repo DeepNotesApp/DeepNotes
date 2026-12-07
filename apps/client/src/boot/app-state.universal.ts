@@ -1,5 +1,6 @@
 import { initAppRuntime } from 'src/core/app-runtime';
-import { shouldRememberSession, wrapStorage } from 'src/shared/utils/misc';
+import { createSessionSync } from 'src/core/session-sync';
+import { shouldRememberSession } from 'src/shared/utils/misc';
 
 import { defineBoot } from '#q-app/wrappers';
 
@@ -17,18 +18,19 @@ const devConsole: Record<string, unknown> = {};
 moduleLogger.info('Initializing app state');
 
 if (process.env.CLIENT) {
-  appStorages.local ??= wrapStorage(globalThis.localStorage);
-  appStorages.session ??= wrapStorage(globalThis.sessionStorage);
+  appStorages.local ??= globalThis.localStorage;
+  appStorages.sync ??= createSessionSync({
+    session: globalThis.sessionStorage,
+    local: globalThis.localStorage,
+    onStorage: (listener) => window.addEventListener('storage', listener),
+    locks: navigator.locks,
+  });
+  appStorages.session ??= appStorages.sync.storage;
 
   if (shouldRememberSession(appStorages.local)) {
     appStorages.current = appStorages.local;
   } else {
     appStorages.current = appStorages.session;
-  }
-
-  if (!process.env.DEV) {
-    Object.defineProperty(globalThis, 'localStorage', { value: undefined });
-    Object.defineProperty(globalThis, 'sessionStorage', { value: undefined });
   }
 
   if (process.env.DEV) {

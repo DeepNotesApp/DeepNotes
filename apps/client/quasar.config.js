@@ -106,7 +106,6 @@ export default defineConfig((ctx) => {
       { path: 'http-headers/referrer-policy.universal' },
 
       { path: 'array-at-polyfill.client', server: false },
-      { path: 'cross-tab-session-storage.client', server: false },
       { path: 'auth.client', server: false },
       { path: 'theme.client', server: false },
       { path: 'ui.client', server: false },

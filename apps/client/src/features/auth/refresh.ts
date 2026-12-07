@@ -40,10 +40,10 @@ export async function tryRefreshTokens(): Promise<void> {
   await navigator.locks.request('deepnotes-refresh-tokens', async () => {
     await tryRefreshTokensUnlocked();
 
-    // Without "remember me", the other tabs get the new keys and expirations
-    // through storage events, which arrive a little after the lock is free
+    // Without "remember me", the other tabs must have the new keys and
+    // expirations before one of them takes the lock
     if (appStorages.current === appStorages.session) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      await appStorages.sync.confirm();
     }
   });
 }
