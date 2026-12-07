@@ -72,11 +72,7 @@ async function tryRefreshTokensUnlocked(): Promise<void> {
 
   // Skip refresh if unnecessary
 
-  if (
-    userSession.keyPair != null &&
-    userSession.symmetricKeyring != null &&
-    !areClientTokensExpiring()
-  ) {
+  if (userSession.isUnlocked && !areClientTokensExpiring()) {
     moduleLogger.info('Tokens are not expiring, skipping refresh request');
     return;
   }
@@ -128,7 +124,7 @@ async function tryRefreshTokensUnlocked(): Promise<void> {
     const stored = (name: string) =>
       required(appStorages.current.getItem(name), `the stored ${name}`);
 
-    userSession.personalGroupId = stored('personalGroupId');
+    const personalGroupId = stored('personalGroupId');
 
     const publicKeyring = createKeyring(base64ToBytes(stored('publicKeyring')));
 
@@ -140,14 +136,18 @@ async function tryRefreshTokensUnlocked(): Promise<void> {
       }),
     });
 
-    userSession.keyPair = wrapKeyPair(publicKeyring, privateKeyring);
-
-    userSession.symmetricKeyring = createSymmetricKeyring(
+    const symmetricKeyring = createSymmetricKeyring(
       base64ToBytes(stored('encryptedSymmetricKeyring')),
     ).unwrapSymmetric(oldSessionKey, {
       associatedData: cipherContext('SessionUserSymmetricKeyring', {
         userId: authStore().userId,
       }),
+    });
+
+    userSession.unlock({
+      keyPair: wrapKeyPair(publicKeyring, privateKeyring),
+      symmetricKeyring,
+      personalGroupId,
     });
 
     // Update storage
@@ -166,7 +166,7 @@ async function tryRefreshTokensUnlocked(): Promise<void> {
     appStorages.current.setItem(
       'encryptedSymmetricKeyring',
       bytesToBase64(
-        userSession.symmetricKeyring.wrapSymmetric(newSessionKey, {
+        symmetricKeyring.wrapSymmetric(newSessionKey, {
           associatedData: cipherContext('SessionUserSymmetricKeyring', {
             userId: authStore().userId,
           }),

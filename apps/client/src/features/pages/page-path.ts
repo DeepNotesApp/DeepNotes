@@ -7,8 +7,8 @@ export interface PagePathSource {
   /** The path the server remembers for a page. */
   load(pageId: string): Promise<string[]>;
 
-  /** The page that starts every path of the user. */
-  rootPageId(): Promise<string>;
+  /** The page that starts every path of the user, if they have one. */
+  rootPageId(): Promise<string | undefined>;
 
   onError(error: unknown): void;
 }
@@ -93,9 +93,11 @@ export class PagePath {
     }
 
     // No answer: the page starts a path of its own
-    const path = this.source.loggedIn()
-      ? [await this.source.rootPageId(), pageId]
-      : [pageId];
+    const rootPageId = this.source.loggedIn()
+      ? await this.source.rootPageId()
+      : undefined;
+
+    const path = rootPageId == null ? [pageId] : [rootPageId, pageId];
 
     if (generation === this.generation) {
       this.list.value = path;

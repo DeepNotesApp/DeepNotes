@@ -180,15 +180,12 @@ import type { ChainedCommands } from '@tiptap/vue-3';
 import { uiStore } from 'src/core/stores';
 import { usePages } from 'src/features/pages/use-pages';
 import QMenuHover from 'src/shared/components/QMenuHover.vue';
-import { computed } from 'vue';
 
 const pages = usePages();
 const ui = uiStore();
 
-const page = computed(() => pages.page);
-
 function format(func: (chain: ChainedCommands) => ChainedCommands) {
-  const editor = page.value.editing.editor;
+  const editor = pages.page?.editing.editor;
 
   if (editor == null) {
     return;

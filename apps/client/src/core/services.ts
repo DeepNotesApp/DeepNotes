@@ -16,7 +16,8 @@ export interface ClientServices {
   realtime: InstanceType<ReturnType<typeof RealtimeClient>>;
   keyPair: KeyPair;
   symmetricKeyring: SymmetricKeyring;
-  personalGroupId: string;
+  /** Undefined for a visitor, who has none. */
+  personalGroupId: string | undefined;
   userId: string;
 
   /**

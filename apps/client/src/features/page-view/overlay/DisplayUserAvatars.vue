@@ -29,13 +29,10 @@
 
 <script setup lang="ts">
 import { authStore } from 'src/core/stores';
-import { usePages } from 'src/features/pages/use-pages';
+import type { Page } from 'src/features/canvas/page';
 import { getNameInitials } from 'src/shared/utils/misc';
-import { computed } from 'vue';
 
-const pages = usePages();
-
-const page = computed(() => pages.page);
+defineProps<{ page: Page }>();
 </script>
 
 <style scoped>

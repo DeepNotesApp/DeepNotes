@@ -22,7 +22,7 @@
 
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
-import { appRuntime } from 'src/core/app-runtime-state';
+import { appRuntime, closePages } from 'src/core/app-runtime-state';
 import { appStore, pagesStore } from 'src/core/stores';
 import { useKeyStateTracking } from 'src/features/canvas/use-key-state-tracking';
 import MainContent from 'src/features/page-view/MainContent.vue';
@@ -39,7 +39,7 @@ import LeftSidebar from 'src/features/sidebar/LeftSidebar.vue';
 import TopBar from 'src/features/toolbar/TopBar.vue';
 import { useKeyboardShortcuts } from 'src/features/toolbar/use-keyboard-shortcuts';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
-import { onBeforeUnmount, onMounted } from 'vue';
+import { onMounted, onUnmounted } from 'vue';
 
 import TableContextMenu from './TableContextMenu.vue';
 
@@ -51,9 +51,9 @@ onMounted(async () => {
   await appRuntime.pages.loadUserData();
 });
 
-onBeforeUnmount(() => {
-  appRuntime.pages.destroy();
-  appRuntime.pages = undefined as any;
+// Once the views inside are gone: they read the page system while unmounting
+onUnmounted(() => {
+  closePages();
 });
 
 if (process.env.CLIENT) {

@@ -1,12 +1,10 @@
 <template>
   <q-page>
     <ResponsiveContainer style="padding: 180px 0; text-align: center">
-      <template v-if="appStorages.session?.getItem('email') != null">
+      <template v-if="registeredEmail != null">
         <div style="font-size: 16px">
           We've sent a verification link to<br />
-          <span style="color: var(--link)">{{
-            appStorages.session?.getItem('email')
-          }}</span
+          <span style="color: var(--link)">{{ registeredEmail }}</span
           >.<br />
           Check your email to proceed.
         </div>
@@ -48,6 +46,11 @@ import { handleError } from 'src/shared/utils/misc';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { ref } from 'vue';
 
+// None while the server renders this page
+const registeredEmail = appStorages.isAvailable
+  ? appStorages.session.getItem('email')
+  : null;
+
 useMeta(() => ({
   title: 'Finish registration - DeepNotes',
 }));
@@ -60,7 +63,7 @@ useIntervalFn(() => {
 
 async function resendVerificationEmail() {
   try {
-    const email = appStorages.session?.getItem('email');
+    const email = registeredEmail;
 
     if (email == null) {
       throw new Error(

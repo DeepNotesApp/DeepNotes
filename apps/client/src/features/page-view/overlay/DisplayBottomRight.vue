@@ -35,23 +35,21 @@ import { rolesMap } from '@deeplib/misc';
 import { pluralS } from '@stdlib/misc';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
-import { usePages } from 'src/features/pages/use-pages';
+import type { Page } from 'src/features/canvas/page';
 import { computed } from 'vue';
 
-const pages = usePages();
-
-const page = computed(() => pages.page);
+const props = defineProps<{ page: Page }>();
 
 const realtimeCtx = useRealtimeContext();
 
 const subscriptionExpired = computed(
   () =>
-    page.value.readOnly &&
+    props.page.readOnly &&
     realtimeCtx.hget('user', authStore().userId, 'plan') !== 'pro' &&
     rolesMap()[
       realtimeCtx.hget(
         'group-member',
-        `${page.value.groupId}:${authStore().userId}`,
+        `${props.page.groupId}:${authStore().userId}`,
         'role',
       )
     ]?.permissions.editGroupPages,

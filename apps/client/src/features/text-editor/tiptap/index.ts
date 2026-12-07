@@ -3,7 +3,7 @@ import Collaboration from '@tiptap/extension-collaboration';
 import CollaborationCursor from '@tiptap/extension-collaboration-cursor';
 import * as tiptapModule from '@tiptap/vue-3';
 import { once } from 'lodash';
-import { appRuntime } from 'src/core/app-runtime-state';
+import { appRuntime, provideRuntimePart } from 'src/core/app-runtime-state';
 import {
   prosemirrorJSONToYXmlFragment,
   yXmlFragmentToProsemirrorJSON,
@@ -31,4 +31,4 @@ export const tiptap = once(() => ({
   swapXmlFragments,
 }));
 
-appRuntime.tiptap = tiptap;
+provideRuntimePart('tiptap', () => tiptap);

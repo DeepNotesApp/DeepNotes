@@ -9,8 +9,8 @@ import type { ISerialArrowInput, ISerialObjectInput } from './serial-format';
 export interface PageHost {
   readonly env: PageEnv;
 
-  /** The page on screen. */
-  readonly page: Page;
+  /** The page on screen, if one has been set up. */
+  readonly page: Page | undefined;
 
   /** The note and the arrow the user makes new ones from. */
   readonly defaultNote: ISerialObjectInput;
