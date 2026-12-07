@@ -15,7 +15,7 @@
       class="display-user-avatar"
       :class="{ self: userState[0] === authStore().userId }"
       :style="{
-        left: `${($q.platform.is.mobile ? 82 : 16) + 40 * index}px`,
+        left: `${16 + 40 * index}px`,
 
         // You are not told apart from yourself: only the others get a hue
         'background-color':
@@ -39,15 +39,12 @@
 </template>
 
 <script setup lang="ts">
-import { useQuasar } from 'quasar';
 import { authStore } from 'src/core/stores';
 import { usePages } from 'src/features/pages/use-pages';
 import { getNameInitials } from 'src/shared/utils/misc';
 import { computed } from 'vue';
 
 const pages = usePages();
-
-const $q = useQuasar();
 
 const page = computed(() => pages.page);
 </script>
