@@ -99,7 +99,10 @@ describe.skipIf(!enabled)('page snapshot retention', () => {
     const { cleanDeletedObjects } = await import('@deeplib/data');
     const support = await import('./support/data');
 
-    await cleanDeletedObjects(support.dataAbstraction());
+    // No page here holds a free slot
+    await cleanDeletedObjects(support.dataAbstraction(), (_userId, action) =>
+      action(),
+    );
 
     expect(await stored(pageId)).toBe(0);
     expect(await infos(pageId)).toBeUndefined();
