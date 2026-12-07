@@ -1,3 +1,5 @@
+import type { NotificationContent } from 'src/core/notification-content';
+
 import type { NotificationInfo } from './notifications';
 
 export async function getGroupMemberRemovedNotificationInfo({
@@ -8,7 +10,7 @@ export async function getGroupMemberRemovedNotificationInfo({
   groupName,
   agentName,
   targetName,
-}: any): Promise<NotificationInfo> {
+}: NotificationContent): Promise<NotificationInfo> {
   if (recipientType === 'agent') {
     return {
       message: removed

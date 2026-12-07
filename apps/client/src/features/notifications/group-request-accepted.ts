@@ -1,3 +1,5 @@
+import type { NotificationContent } from 'src/core/notification-content';
+
 import type { NotificationInfo } from './notifications';
 
 export async function getGroupRequestAcceptedNotificationInfo({
@@ -6,7 +8,7 @@ export async function getGroupRequestAcceptedNotificationInfo({
   groupName,
   agentName,
   targetName,
-}: any): Promise<NotificationInfo> {
+}: NotificationContent): Promise<NotificationInfo> {
   if (recipientType === 'agent') {
     return {
       message: `You have accepted the request of ${targetName} to join the group ${groupName}.`,

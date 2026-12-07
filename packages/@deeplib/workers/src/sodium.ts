@@ -8,7 +8,8 @@
 // @ts-expect-error a Wrangler module rule turns this into a compiled WebAssembly.Module
 import wasmModule from '../generated/libsodium-sumo.wasm';
 
-let start!: () => void;
+// The executor runs at once, replacing this before it can be called
+let start: () => void = () => undefined;
 const started = new Promise<void>((resolve) => (start = resolve));
 
 (globalThis as any).__sodiumInstantiate = async (

@@ -1,3 +1,4 @@
+import type { NotificationContent } from 'src/core/notification-content';
 import { rejectJoinInvitation } from 'src/features/groups/api/join-invitations/reject';
 import AcceptInvitationDialog from 'src/features/groups/my-groups/AcceptInvitationDialog.vue';
 import type { Pages } from 'src/features/pages/pages';
@@ -15,7 +16,7 @@ export async function getGroupInvitationSentNotificationInfo(
     groupName,
     agentName,
     targetName,
-  }: any,
+  }: NotificationContent,
   pages: Pages,
 ): Promise<NotificationInfo> {
   if (recipientType === 'agent') {

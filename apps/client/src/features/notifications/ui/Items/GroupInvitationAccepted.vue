@@ -9,11 +9,9 @@
 
 <script setup lang="ts">
 import type { DeepNotesNotification } from '@deeplib/misc';
-import { cipherContext } from '@deeplib/misc';
-import { wrapSymmetricKey } from '@stdlib/crypto';
 import { createSmartComputed } from '@stdlib/vue';
-import { unpack } from 'msgpackr';
 import type { QMenu } from 'quasar';
+import { openNotification } from 'src/core/notification-content';
 import { userSession } from 'src/core/user-session';
 import GroupSettingsDialog from 'src/features/groups/settings/GroupSettingsDialog.vue';
 import { getGroupInvitationAcceptedNotificationInfo } from 'src/features/notifications/group-invitation-accepted';
@@ -27,18 +25,11 @@ const props = defineProps<{
   notification: DeepNotesNotification;
 }>();
 
-const notificationContent = computed(() => {
-  const symmetricKey = wrapSymmetricKey(
-    userSession.keyPair.decrypt(props.notification.encryptedSymmetricKey),
-  );
-
-  return unpack(
-    symmetricKey.decrypt(props.notification.encryptedContent, {
-      padding: true,
-      associatedData: cipherContext('UserNotificationContent'),
-    }),
-  );
-});
+const notificationContent = computed(() =>
+  openNotification(props.notification, (sealed) =>
+    userSession.keyPair.decrypt(sealed),
+  ),
+);
 
 const notificationInfo = createSmartComputed({
   get: () =>

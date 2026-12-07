@@ -42,11 +42,10 @@
 
 <script setup lang="ts">
 import type { DeepNotesNotification } from '@deeplib/misc';
-import { cipherContext, rolesMap } from '@deeplib/misc';
-import { wrapSymmetricKey } from '@stdlib/crypto';
+import { rolesMap } from '@deeplib/misc';
 import { createSmartComputed } from '@stdlib/vue';
-import { unpack } from 'msgpackr';
 import type { QMenu } from 'quasar';
+import { openNotification } from 'src/core/notification-content';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { userSession } from 'src/core/user-session';
@@ -96,23 +95,17 @@ const canAcceptRequest = computed(() => {
   );
 
   return (
+    notificationContent.value.agentId != null &&
     rejected === false &&
     rolesMap()[selfGroupRole]?.permissions.manageLowerRanks
   );
 });
 
-const notificationContent = computed(() => {
-  const symmetricKey = wrapSymmetricKey(
-    userSession.keyPair.decrypt(props.notification.encryptedSymmetricKey),
-  );
-
-  return unpack(
-    symmetricKey.decrypt(props.notification.encryptedContent, {
-      padding: true,
-      associatedData: cipherContext('UserNotificationContent'),
-    }),
-  );
-});
+const notificationContent = computed(() =>
+  openNotification(props.notification, (sealed) =>
+    userSession.keyPair.decrypt(sealed),
+  ),
+);
 
 const notificationInfo = createSmartComputed({
   get: () =>
@@ -157,6 +150,12 @@ async function _cancelJoinRequest() {
 }
 
 async function _rejectJoinRequest() {
+  const { agentId } = notificationContent.value;
+
+  if (agentId == null) {
+    return;
+  }
+
   try {
     await asyncDialog({
       title: 'Reject join request',
@@ -170,7 +169,7 @@ async function _rejectJoinRequest() {
 
     await rejectJoinRequest({
       groupId: notificationContent.value.groupId,
-      patientId: notificationContent.value.agentId,
+      patientId: agentId,
     });
 
     notificationsMenu.value.hide();

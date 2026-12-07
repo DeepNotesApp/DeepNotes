@@ -1,8 +1,8 @@
 export class Resolvable<T = void> implements Promise<T> {
-  [Symbol.toStringTag]!: string;
+  readonly [Symbol.toStringTag]: string = 'Resolvable';
 
-  resolve!: (value: T) => void;
-  reject!: (reason?: any) => void;
+  readonly resolve: (value: T) => void;
+  readonly reject: (reason?: unknown) => void;
 
   private _resolved = false;
   get resolved(): boolean {
@@ -23,26 +23,35 @@ export class Resolvable<T = void> implements Promise<T> {
     return this._resolved || this._rejected;
   }
 
-  private readonly _promise = new Promise<T>((resolve, reject) => {
+  private readonly _promise: Promise<T>;
+
+  constructor() {
+    // The executor runs at once, replacing these before they can be called
+    let settleWith: (value: T) => void = () => undefined;
+    let failWith: (reason?: unknown) => void = () => undefined;
+
+    this._promise = new Promise<T>((resolve, reject) => {
+      settleWith = resolve;
+      failWith = reject;
+    });
+
     this.resolve = (value) => {
       this._resolved = true;
-
-      resolve(value);
-
-      for (const listener of this._settleListeners) {
-        listener();
-      }
+      settleWith(value);
+      this._notifySettled();
     };
     this.reject = (reason) => {
       this._rejected = true;
-
-      reject(reason);
-
-      for (const listener of this._settleListeners) {
-        listener();
-      }
+      failWith(reason);
+      this._notifySettled();
     };
-  });
+  }
+
+  private _notifySettled() {
+    for (const listener of this._settleListeners) {
+      listener();
+    }
+  }
 
   then<TResult1 = T, TResult2 = never>(
     onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | null,

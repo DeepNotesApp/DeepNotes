@@ -1,11 +1,10 @@
 import { hget } from '@deeplib/data';
-import { GroupMemberModel } from '@deeplib/db';
 import { canManageRole } from '@deeplib/misc';
 import { isNanoID, objFromEntries } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
-import { getGroupMembers } from 'src/utils/groups';
+import { countGroupOwners, getGroupMembers } from 'src/utils/groups';
 import type { NotificationsResponse } from 'src/utils/notifications';
 import { notifyUsers } from 'src/utils/notifications';
 import { notificationsRequestSchema } from 'src/utils/notifications';
@@ -82,13 +81,10 @@ export async function removeUserStep1({
 
     // Check if is removing all group owners
 
-    const groupOwners = (await GroupMemberModel.query()
-      .where('group_members.group_id', input.groupId)
-      .where('group_members.role', 'owner')
-      .count()
-      .first()) as unknown as { count: number };
-
-    if (targetRole === 'owner' && groupOwners.count <= 1) {
+    if (
+      targetRole === 'owner' &&
+      (await countGroupOwners(input.groupId)) <= 1
+    ) {
       throw new TRPCError({
         code: 'BAD_REQUEST',
         message: 'Cannot remove the all group owners.',

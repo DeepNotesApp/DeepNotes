@@ -1,7 +1,5 @@
 import type { DeepNotesNotification } from '@deeplib/misc';
-import { cipherContext } from '@deeplib/misc';
-import { wrapSymmetricKey } from '@stdlib/crypto';
-import { unpack } from 'msgpackr';
+import { openNotification } from 'src/core/notification-content';
 import type { Pages } from 'src/features/pages/pages';
 import { mainLogger } from 'src/shared/utils/logger';
 
@@ -33,16 +31,7 @@ export async function receiveNotification(
 ) {
   env.addToList(notification);
 
-  const symmetricKey = wrapSymmetricKey(
-    env.decryptKey(notification.encryptedSymmetricKey),
-  );
-
-  const content = unpack(
-    symmetricKey.decrypt(notification.encryptedContent, {
-      padding: true,
-      associatedData: cipherContext('UserNotificationContent'),
-    }),
-  );
+  const content = openNotification(notification, env.decryptKey);
 
   logger.info('notification: %o', notification);
   logger.info('content: %o', content);

@@ -156,6 +156,13 @@ export async function getGroupManagers(
   }));
 }
 
+export async function countGroupOwners(groupId: string): Promise<number> {
+  return await GroupMemberModel.query()
+    .where('group_id', groupId)
+    .where('role', 'owner')
+    .resultSize();
+}
+
 export async function getGroupMembers(
   groupId: string,
   extraUserIds?: string[],

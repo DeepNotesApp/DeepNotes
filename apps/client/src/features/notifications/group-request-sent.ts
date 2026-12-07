@@ -1,4 +1,5 @@
 import { groupNames } from 'src/core/computed/graph';
+import type { NotificationContent } from 'src/core/notification-content';
 import { rejectJoinRequest } from 'src/features/groups/api/join-requests/reject';
 import GroupSettingsDialog from 'src/features/groups/settings/GroupSettingsDialog.vue';
 import AcceptRequestDialog from 'src/features/groups/settings/RequestsTab/AcceptRequestDialog.vue';
@@ -16,7 +17,7 @@ export async function getGroupRequestSentNotificationInfo(
 
     agentId,
     agentName,
-  }: any,
+  }: NotificationContent,
   pages: Pages,
 ): Promise<NotificationInfo> {
   const groupName = await groupNames()(groupId).getAsync();
@@ -50,48 +51,54 @@ export async function getGroupRequestSentNotificationInfo(
           },
         },
 
-        {
-          label: 'Reject',
+        // Answering the request needs to know whose it is
+        ...(agentId == null
+          ? []
+          : [
+              {
+                label: 'Reject',
 
-          color: 'red',
+                color: 'red',
 
-          handler: async () => {
-            try {
-              await asyncDialog({
-                title: 'Reject join request',
-                message: 'Are you sure you want to reject the join request?',
+                handler: async () => {
+                  try {
+                    await asyncDialog({
+                      title: 'Reject join request',
+                      message:
+                        'Are you sure you want to reject the join request?',
 
-                focus: 'cancel',
+                      focus: 'cancel',
 
-                cancel: { label: 'No', flat: true, color: 'primary' },
-                ok: { label: 'Yes', flat: true, color: 'negative' },
-              });
+                      cancel: { label: 'No', flat: true, color: 'primary' },
+                      ok: { label: 'Yes', flat: true, color: 'negative' },
+                    });
 
-              await rejectJoinRequest({
-                groupId,
-                patientId: agentId,
-              });
-            } catch (error) {
-              handleError(error);
-            }
-          },
-        },
-
-        {
-          label: 'Accept',
-
-          color: 'green',
-
-          handler: () =>
-            $quasar().dialog({
-              component: AcceptRequestDialog,
-
-              componentProps: {
-                groupId,
-                userIds: [agentId],
+                    await rejectJoinRequest({
+                      groupId,
+                      patientId: agentId,
+                    });
+                  } catch (error) {
+                    handleError(error);
+                  }
+                },
               },
-            }),
-        },
+
+              {
+                label: 'Accept',
+
+                color: 'green',
+
+                handler: () =>
+                  $quasar().dialog({
+                    component: AcceptRequestDialog,
+
+                    componentProps: {
+                      groupId,
+                      userIds: [agentId],
+                    },
+                  }),
+              },
+            ]),
       ],
     };
   } else {
