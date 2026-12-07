@@ -91,14 +91,17 @@ if (!fs.existsSync('.env')) {
 function readEnv() {
   const values = parseEnv(fs.readFileSync('.env', 'utf8'));
 
-  // ${NAME} references, as in template.env (APP_SERVER_URL=http://${HOST}:...)
-  for (let pass = 0; pass < 3; pass++) {
-    for (const [key, value] of Object.entries(values)) {
-      values[key] = value.replace(
-        /\$\{(\w+)\}/g,
-        (_, name) => values[name] ?? '',
-      );
-    }
+  // Nothing substitutes ${NAME}: a .env made from an earlier template has it
+  const references = Object.keys(values).filter((name) =>
+    /\$\{\w+\}/.test(values[name]),
+  );
+
+  if (references.length > 0) {
+    fail(
+      `Write the values out in .env (no \${...}), as template.env does: ${references.join(
+        ', ',
+      )}`,
+    );
   }
 
   return values;
