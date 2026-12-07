@@ -1,0 +1,23 @@
+name: Set up the workspace
+description: Node (from .nvmrc), pnpm with its download store kept between runs, and the locked dependencies installed
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+    # The version is the one in package.json
+    - run: corepack enable
+      shell: bash
+    # The packages pnpm downloads, kept between runs (the lockfile hash is the
+    # key, so a changed lockfile starts from the nearest older copy)
+    - id: pnpm-store
+      run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      shell: bash
+    - uses: actions/cache@v6
+      with:
+        path: ${{ steps.pnpm-store.outputs.path }}
+        key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+        restore-keys: pnpm-store-${{ runner.os }}-
+    - run: pnpm install --frozen-lockfile
+      shell: bash

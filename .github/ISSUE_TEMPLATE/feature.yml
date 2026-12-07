@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        DeepNotes stays small on purpose (see [docs/ground-truth/purpose.md](../blob/dev/docs/ground-truth/purpose.md)): notes and arrows on canvases, with privacy before convenience. Ideas that keep it that way are the easiest to say yes to.
+        DeepNotes stays small on purpose (see [docs/ground-truth/purpose.md](https://github.com/DeepNotesApp/DeepNotes/blob/dev/docs/ground-truth/purpose.md)): notes and arrows on canvases, with privacy before convenience. Ideas that keep it that way are the easiest to say yes to.
   - type: textarea
     id: problem
     attributes:

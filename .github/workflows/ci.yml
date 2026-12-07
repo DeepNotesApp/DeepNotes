@@ -56,21 +56,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-      # The version is the one in package.json
-      - run: corepack enable
-      # The packages pnpm downloads, kept between runs (the lockfile hash is the
-      # key, so a changed lockfile starts from the nearest older copy)
-      - id: pnpm-store
-        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v6
-        with:
-          path: ${{ steps.pnpm-store.outputs.path }}
-          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: pnpm-store-${{ runner.os }}-
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm run repo:build
       # What scripts/workers-deploy.sh runs in each package: it only reaches
       # wrangler when the package declares it (the deploy job found this out)
@@ -105,6 +91,9 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
+      # run.sh builds the Workers and the client here, on the runner, and only
+      # the browser image is built by Docker
+      - uses: ./.github/actions/setup
       - run: bash e2e/run.sh
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -137,20 +126,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-      - run: corepack enable
-      # The packages pnpm downloads, kept between runs (the lockfile hash is the
-      # key, so a changed lockfile starts from the nearest older copy)
-      - id: pnpm-store
-        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v6
-        with:
-          path: ${{ steps.pnpm-store.outputs.path }}
-          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: pnpm-store-${{ runner.os }}-
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm run repo:build
       # One repository secret per variable (names: scripts/workers-secret-names.mjs)
       - name: Write .env.prod (git-ignored)
