@@ -359,9 +359,6 @@ importers:
       dotenv-expand:
         specifier: 9.0.0
         version: 9.0.0(patch_hash=adqtadvolhkco6cfvcsvmd42ua)
-      downloadjs:
-        specifier: ^1.4.7
-        version: 1.4.7
       express:
         specifier: ^4.22.3
         version: 4.22.3
@@ -407,9 +404,6 @@ importers:
       pinia:
         specifier: ^2.3.1
         version: 2.3.1(typescript@5.2.2)(vue@3.5.47(typescript@5.2.2))
-      process:
-        specifier: ^0.11.10
-        version: 0.11.10
       prosemirror-model:
         specifier: ~1.25.8
         version: 1.25.13
@@ -474,9 +468,6 @@ importers:
       '@types/color':
         specifier: ^3.0.5
         version: 3.0.5
-      '@types/downloadjs':
-        specifier: ^1.4.5
-        version: 1.4.5
       '@types/file-saver':
         specifier: ^2.0.6
         version: 2.0.6
@@ -2820,9 +2811,6 @@ packages:
   '@types/debug@4.1.10':
     resolution: {integrity: sha512-tOSCru6s732pofZ+sMv9o4o3Zc+Sa8l3bxd/tweTQudFn06vAzb13ZX46Zi6m6EJ+RUbRTHvgQJ1gBtSgkaUYA==}
 
-  '@types/downloadjs@1.4.5':
-    resolution: {integrity: sha512-pr3zSKY0QwP+1tQumJGNfziGNi1xLVHtGsrclGsgjVpfWSPoW/9He42w6X+GTp4PO5I2wuHDU2wJdxI7dqjW+w==}
-
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
 
@@ -4054,9 +4042,6 @@ packages:
   dotgitignore@2.1.0:
     resolution: {integrity: sha512-sCm11ak2oY6DglEPpCB8TixLjWAxd3kJTs6UIcSasNYxXdFPV+YKlye92c8H4kKFqV5qYMIh7d+cYecEg0dIkA==}
     engines: {node: '>=6'}
-
-  downloadjs@1.4.7:
-    resolution: {integrity: sha512-LN1gO7+u9xjU5oEScGFKvXhYf7Y/empUIIEAGBs1LzUq/rg5duiDrkuH5A2lQGd5jfMOb9X9usDa2oVXwJ0U/Q==}
 
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
@@ -8861,8 +8846,6 @@ snapshots:
       '@types/ms': 0.7.33
     optional: true
 
-  '@types/downloadjs@1.4.5': {}
-
   '@types/estree@1.0.11': {}
 
   '@types/express-serve-static-core@4.19.9':
@@ -10317,8 +10300,6 @@ snapshots:
     dependencies:
       find-up: 3.0.0
       minimatch: 3.1.2
-
-  downloadjs@1.4.7: {}
 
   dunder-proto@1.0.1:
     dependencies:
