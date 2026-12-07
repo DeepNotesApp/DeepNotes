@@ -109,9 +109,12 @@ const research = buildScene({
     },
   ],
   arrows: [
-    ['Interview takeaways', 'Pain points', { from: 'left', to: 'top' }],
-    ['Interview takeaways', 'Quote', { from: 'right', to: 'top' }],
-    ['Pain points', 'Next steps'],
+    [
+      'Interview takeaways',
+      'Quote',
+      { from: 'right', to: 'top', color: 'blue' },
+    ],
+    ['Pain points', 'Next steps', { from: 'right', to: 'left', color: 'blue' }],
   ],
 });
 
@@ -133,7 +136,7 @@ const PITCH = 205;
 const board = buildScene({
   notes: [
     title('Sprint board', 0, -330),
-    column('To do', -1.5 * PITCH, undefined, [
+    column('To do', -PITCH, undefined, [
       'Write onboarding copy',
       'Set up analytics',
       ['Plan the ', bold('beta')],
@@ -142,7 +145,7 @@ const board = buildScene({
       'Review the roadmap',
       'Invite the team',
     ]),
-    column('Doing', -0.5 * PITCH, 'blue', [
+    column('Doing', 0, 'blue', [
       'Redesign pricing page',
       ['Fix ', italic('signup'), ' bug'],
       'Mobile layout',
@@ -150,14 +153,7 @@ const board = buildScene({
       'Speed up search',
       'Accessibility pass',
     ]),
-    column('Review', 0.5 * PITCH, 'yellow', [
-      'Search bar and filters',
-      'Import from Notion',
-      'Keyboard shortcuts',
-      'Share dialog copy',
-      'Export to Markdown',
-    ]),
-    column('Done', 1.5 * PITCH, 'green', [
+    column('Done', PITCH, 'green', [
       'Stripe checkout flow',
       'Landing page',
       'Dark mode',
@@ -168,7 +164,7 @@ const board = buildScene({
     ]),
   ],
   // The title leads to each column, like the roadmap's does to its notes
-  arrows: ['To do', 'Doing', 'Review', 'Done'].map((name) => [
+  arrows: ['To do', 'Doing', 'Done'].map((name) => [
     'Sprint board',
     name,
     { from: 'bottom', to: 'top' },
