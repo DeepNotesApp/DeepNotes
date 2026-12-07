@@ -1,11 +1,14 @@
 import { hget } from '@deeplib/data';
-import { GroupMemberModel } from '@deeplib/db';
 import { canChangeRole } from '@deeplib/misc';
 import { isNanoID, objFromEntries } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
-import { getGroupMembers, GroupRoleEnum } from 'src/utils/groups';
+import {
+  countGroupOwners,
+  getGroupMembers,
+  GroupRoleEnum,
+} from 'src/utils/groups';
 import type { NotificationsResponse } from 'src/utils/notifications';
 import { notifyUsers } from 'src/utils/notifications';
 import { notificationsRequestSchema } from 'src/utils/notifications';
@@ -80,16 +83,10 @@ export async function changeUserRoleStep1({
 
     // Check if there is at least one owner left
 
-    const groupOwners = (await GroupMemberModel.query()
-      .where('group_members.group_id', input.groupId)
-      .where('group_members.role', 'owner')
-      .count()
-      .first()) as unknown as { count: number };
-
     if (
       patientRole === 'owner' &&
       input.requestedRole !== 'owner' &&
-      groupOwners.count <= 1
+      (await countGroupOwners(input.groupId)) <= 1
     ) {
       throw new TRPCError({
         code: 'FORBIDDEN',
