@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- a mock stands in for anything */
-export function createSmartMock(arg?: (() => any) | object): unknown {
-  let obj: unknown;
+export function createSmartMock(arg?: (() => any) | object): any {
+  let obj: any;
 
   if (typeof arg === 'function') {
     obj = function (...args: any[]) {
@@ -8,7 +8,7 @@ export function createSmartMock(arg?: (() => any) | object): unknown {
       return arg(...args);
     };
   } else if ((typeof arg === 'object' && arg !== null) || arg === undefined) {
-    let fnResult: unknown;
+    let fnResult: any;
 
     obj = function () {
       fnResult ??= createSmartMock();
@@ -34,7 +34,7 @@ export function createSmartMock(arg?: (() => any) | object): unknown {
     get(target, propertyKey, receiver) {
       if (!(propertyKey in target)) {
         if (propertyKey === 'then') {
-          (target as any)[propertyKey] = (onfulfilled: unknown) =>
+          (target as any)[propertyKey] = (onfulfilled: any) =>
             Promise.resolve().then(onfulfilled);
         } else {
           (target as any)[propertyKey] = createSmartMock();

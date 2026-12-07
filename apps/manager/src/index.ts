@@ -216,7 +216,8 @@ async function listFeedback(all: boolean) {
   const knex = UserModel.knex() as any;
 
   const rows = await knex('feedback')
-    .modify((query: unknown) => (all ? query : query.whereNull('reviewed_at')))
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- as `knex` above
+    .modify((query: any) => (all ? query : query.whereNull('reviewed_at')))
     .orderBy('id')
     .limit(100);
 
