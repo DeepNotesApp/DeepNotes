@@ -1,4 +1,4 @@
-import _ from 'lodash';
+import { pick } from 'lodash';
 
 import type {
   AllAwaited,
@@ -43,7 +43,7 @@ export async function promiseProps<
   P extends PromiseLike<any>,
   K extends keyof Awaited<P>,
 >(promise: P, keys: K[]) {
-  return _.pick(await promise, keys);
+  return pick(await promise, keys);
 }
 
 export async function allAsyncProps<T extends object>(promises: {

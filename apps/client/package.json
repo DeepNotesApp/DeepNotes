@@ -61,6 +61,7 @@
     "lib0": "^0.2.87",
     "libsodium-wrappers-sumo": "^0.7.13",
     "lodash": "^4.18.1",
+    "lodash-es": "^4.18.1",
     "lowlight": "^2.9.0",
     "marked": "^9.1.5",
     "marked-gfm-heading-id": "^3.1.1",
