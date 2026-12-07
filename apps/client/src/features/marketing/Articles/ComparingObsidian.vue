@@ -230,17 +230,36 @@
 import Gap from 'src/shared/components/Gap.vue';
 import InlineGap from 'src/shared/components/InlineGap.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
+import { jsonLdScript } from 'src/shared/utils/social-meta';
 import { useMeta } from 'src/shared/utils/use-meta';
+
+import { article } from '../structured-data';
+
+const title = 'Comparing Obsidian and DeepNotes';
 const description =
   'A detailed comparison of Obsidian and DeepNotes, two note-taking apps with a focus on deep interlinking and nesting of notes.';
 
-useMeta(() => ({
-  title: 'Comparing Obsidian and DeepNotes',
+useMeta(
+  () => ({
+    title,
 
-  meta: {
-    description: { name: 'description', content: description },
-  },
-}));
+    meta: {
+      description: { name: 'description', content: description },
+    },
+
+    script: jsonLdScript(
+      'article',
+      article({
+        path: '/articles/comparing-obsidian',
+        headline: title,
+        description,
+        // The date shown at the top of the page
+        datePublished: '2023-12-17',
+      }),
+    ),
+  }),
+  { type: 'article' },
+);
 </script>
 
 <style lang="scss" scoped>
