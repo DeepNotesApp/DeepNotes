@@ -23,7 +23,7 @@ async function expectText(page, expected) {
         const copy = editor.cloneNode(true);
 
         copy
-          .querySelectorAll('.collaboration-cursor__caret')
+          .querySelectorAll('.collaboration-cursor__base')
           .forEach((caret) => caret.remove());
 
         return copy.textContent.replaceAll('\u2060', '');
