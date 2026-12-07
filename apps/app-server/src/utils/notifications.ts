@@ -8,21 +8,22 @@ import { pack } from 'msgpackr';
 import { dataAbstraction } from 'src/data/data-abstraction';
 import { getPubSub } from 'src/data/pubsub';
 import { bigintToNumber } from 'src/utils/bigint';
+import { arrayOf, recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
 export const notificationRequestSchema = z.object({
-  recipients: z.record(
+  recipients: recordOf(
     z.object({ encryptedSymmetricKey: z.instanceof(Uint8Array) }),
   ),
 
   encryptedContent: z.instanceof(Uint8Array),
 });
 export const notificationsRequestSchema = z.object({
-  notifications: notificationRequestSchema.array(),
+  notifications: arrayOf(notificationRequestSchema),
 });
 
 export const notificationsResponseSchema = z.object({
-  notificationRecipients: z.record(
+  notificationRecipients: recordOf(
     z.object({
       publicKeyring: z.instanceof(Uint8Array),
     }),
