@@ -12,8 +12,37 @@ x-logging: &logging
 x-env: &env
   POSTGRES_POOL_MAX: '3'
 
+# The code is built by run.sh on the host and mounted, at the same path (see
+# E2E_REPO there), into plain Node images: nothing is installed or copied into
+# an image. A container writes files into the repository (.dev.vars, .wrangler),
+# so it runs as the host user, with a HOME it can write.
+x-node: &node
+  user: '${E2E_USER:?run this through run.sh}'
+  volumes:
+    - '${E2E_REPO:?run this through run.sh}:${E2E_REPO}'
+
+# A Worker, in workerd (what Cloudflare runs). The test stack passes its
+# settings as environment variables, which wrangler reads from .dev.vars: only
+# the ones named in DEV_VARS (a regex alternation). `$$` is compose's escape.
+x-worker: &worker
+  image: node:22-bookworm
+  command:
+    - sh
+    - -c
+    - >-
+      env | grep -E "^($$DEV_VARS)=" > .dev.vars &&
+      exec ./node_modules/.bin/wrangler dev --ip 0.0.0.0 --port $$WORKER_PORT
+      --inspector-port $$INSPECTOR_PORT
+
+x-worker-env: &worker-env
+  <<: *env
+  HOME: /tmp
+  WRANGLER_SEND_METRICS: 'false'
+  CI: '1'
+
 # Every service shares the network container's namespace and the test settings
 x-service: &service
+  <<: *node
   network_mode: service:network
   env_file: test.env
   environment: *env
@@ -53,12 +82,15 @@ services:
   # Builds the schema with the migration runner (as production's deploy does),
   # then exits: run.sh runs it once, before the Workers start
   migrate:
+    <<: *node
     network_mode: service:network
     env_file: test.env
     logging: *logging
-    build:
-      context: ..
-      dockerfile: e2e/migrate.Dockerfile
+    image: node:22-bookworm
+    working_dir: '${E2E_REPO}/packages/@deeplib/data'
+    command: node dist/migrate-cli.js
+    environment:
+      HOME: /tmp
     mem_limit: 1g
     depends_on:
       postgres:
@@ -66,15 +98,10 @@ services:
 
   # The app server (tRPC, multi-step WebSockets, Stripe webhook) as a Cloudflare Worker, in workerd
   app-worker:
-    <<: *service
-    build:
-      context: ..
-      dockerfile: e2e/worker.Dockerfile
-      args:
-        PACKAGE: '@deepnotes/app-worker'
-        DIR: apps/app-worker
+    <<: [*service, *worker]
+    working_dir: '${E2E_REPO}/apps/app-worker'
     environment:
-      <<: *env
+      <<: *worker-env
       DEV_VARS: 'ACCESS_SECRET|REFRESH_SECRET|HOST|CLIENT_URL|STRIPE_[A-Z_]+|USER_[A-Z_]+|GROUP_[A-Z_]+|EMAIL_CASE_SENSITIVITY_EXCEPTIONS|SEND_EMAILS|SES_[A-Z_]+|POSTGRES_[A-Z_]+'
       WORKER_PORT: '3000'
       INSPECTOR_PORT: '9230'
@@ -84,15 +111,10 @@ services:
 
   # The realtime hub (a Durable Object), in workerd
   realtime-worker:
-    <<: *service
-    build:
-      context: ..
-      dockerfile: e2e/worker.Dockerfile
-      args:
-        PACKAGE: '@deepnotes/realtime-worker'
-        DIR: apps/realtime-worker
+    <<: [*service, *worker]
+    working_dir: '${E2E_REPO}/apps/realtime-worker'
     environment:
-      <<: *env
+      <<: *worker-env
       DEV_VARS: 'ACCESS_SECRET|USER_EMAIL_[A-Z_]+|EMAIL_CASE_SENSITIVITY_EXCEPTIONS|POSTGRES_[A-Z_]+'
       WORKER_PORT: '3001'
       INSPECTOR_PORT: '9231'
@@ -102,15 +124,10 @@ services:
 
   # Collaboration (one Durable Object per page), in workerd
   collab-worker:
-    <<: *service
-    build:
-      context: ..
-      dockerfile: e2e/worker.Dockerfile
-      args:
-        PACKAGE: '@deepnotes/collab-worker'
-        DIR: apps/collab-worker
+    <<: [*service, *worker]
+    working_dir: '${E2E_REPO}/apps/collab-worker'
     environment:
-      <<: *env
+      <<: *worker-env
       DEV_VARS: 'ACCESS_SECRET|POSTGRES_[A-Z_]+'
       WORKER_PORT: '3002'
       INSPECTOR_PORT: '9232'
@@ -120,15 +137,10 @@ services:
 
   # The cron jobs. The test runs them through GET /run, which only exists here
   scheduler-worker:
-    <<: *service
-    build:
-      context: ..
-      dockerfile: e2e/worker.Dockerfile
-      args:
-        PACKAGE: '@deepnotes/scheduler-worker'
-        DIR: apps/scheduler-worker
+    <<: [*service, *worker]
+    working_dir: '${E2E_REPO}/apps/scheduler-worker'
     environment:
-      <<: *env
+      <<: *worker-env
       DEV_VARS: 'ACCESS_SECRET|EMAIL_CASE_SENSITIVITY_EXCEPTIONS|USER_[A-Z_]+|GROUP_[A-Z_]+|POSTGRES_[A-Z_]+|RUN_ENDPOINT'
       WORKER_PORT: '3004'
       INSPECTOR_PORT: '9233'
@@ -141,18 +153,10 @@ services:
   # The client as static files, as Cloudflare serves it
   client-static:
     <<: *service
-    build:
-      context: ..
-      dockerfile: e2e/client-static.Dockerfile
-      args:
-        HOST: localhost
-        CLIENT_PORT: '3003'
-        APP_SERVER_URL: http://localhost:3000/trpc
-        REALTIME_SERVER_URL: ws://localhost:3001
-        COLLAB_SERVER_URL: ws://localhost:3002
-    volumes:
-      - ./static-server.mjs:/app/static-server.mjs:ro
-    command: node static-server.mjs
+    image: node:22-alpine
+    # The build's output is apps/client/dist/static
+    working_dir: '${E2E_REPO}/apps/client'
+    command: node ../../e2e/static-server.mjs
     healthcheck:
       <<: *listening
       test: ['CMD', 'node', '-e', "require('net').connect(3003, 'localhost').on('connect', () => process.exit(0)).on('error', () => process.exit(1))"]

@@ -9,7 +9,7 @@ How a change reaches users. The binding rules for agents are in `AGENTS.md`; thi
 
 ## Rules that carry weight
 - **Migrations** are forward-only SQL; never edit a merged one; they must work with the code already live (expand, then contract), because `wrangler rollback` does not undo schema changes.
-- **Browser E2E** runs only in CI, never locally (it uses much Docker disk). Docker is not part of production; it supplies a throwaway Postgres (locks, LISTEN/NOTIFY and migrations need a real server) and the isolated, offline stack. The four Workers share `e2e/worker.Dockerfile`; `e2e/compose.yml` sets each one's package, port and visible settings.
+- **Browser E2E** runs only in CI, never locally (it uses much Docker disk). Docker is not part of production; it supplies a throwaway Postgres (locks, LISTEN/NOTIFY and migrations need a real server) and the isolated, offline stack. `e2e/run.sh` builds the Workers and the client on the machine (pnpm, from the lockfile; in CI after the shared `.github/actions/setup`) and `e2e/compose.yml` mounts the checkout into plain Node containers, one per Worker, setting each one's port and visible settings: no image is built from the code, which is what made the job slow (six images, each installing from nothing).
 - **Env files**: `template.env` and git-ignored `.env.prod` keep the same names in the same order (`node scripts/check-env-sync.mjs`); the deploy secrets list is `scripts/workers-secret-names.mjs`.
 - Local: `pnpm run dev` (creates `.env`, starts Postgres, builds, runs Workers and client at `http://localhost:60379`); `pnpm test`; `bash scripts/test-integration.sh`.
 

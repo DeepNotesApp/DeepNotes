@@ -1,14 +1,27 @@
 #!/usr/bin/env bash
-# Builds the production images, runs the stack without internet access and drives
-# it with a real browser. Needs only Docker. Output goes to e2e/output.
+# Builds the Workers and the client on this machine (pnpm, from the lockfile),
+# runs them in plain Node containers without internet access, and drives the
+# stack with a real browser. Needs Node, pnpm and Docker. Output goes to
+# e2e/output.
 #   bash e2e/run.sh            build and test
-#   E2E_NO_BUILD=1 bash e2e/run.sh   reuse the images from the last build
+#   E2E_NO_BUILD=1 bash e2e/run.sh   reuse the last build (and the images)
 #   E2E_KEEP=1 bash e2e/run.sh       leave the stack running afterwards
 #   bash e2e/screenshots.sh          take the homepage screenshots instead
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# The Workers run from this checkout (their .dev.vars and .wrangler are
+# overwritten), so a developer's own are protected: CI is where this runs
+if [ -z "${CI:-}" ] && [ -z "${E2E_LOCAL:-}" ]; then
+  echo "This runs in CI (it rewrites the Workers' .dev.vars and .wrangler, and uses much Docker disk)." >&2
+  echo "To run it here anyway: E2E_LOCAL=1 bash e2e/run.sh" >&2
+  exit 1
+fi
+
 export E2E_USER="$(id -u):$(id -g)"
+# The containers see the repository at the same path as this machine does: the
+# commands pnpm installs name absolute paths inside node_modules
+export E2E_REPO="$(cd .. && pwd)"
 export E2E_OUTPUT="${E2E_OUTPUT:-$PWD/output}"
 # Every run rebuilds images of several GB. Docker Desktop's disk file on Windows
 # only ever grows, and a full C: hangs WSL, so refuse to start when space is
@@ -54,8 +67,29 @@ finish() {
 
 compose down -v --remove-orphans >/dev/null 2>&1 || true
 if [ -z "${E2E_NO_BUILD:-}" ]; then
-  # Only what this run starts: the other images are of no use to it
-  compose build migrate $APP $REALTIME $COLLAB $SCHEDULER "$CLIENT" browser
+  # The Docker images (the browser, and the plain Node, Postgres and Alpine
+  # ones the stack runs in) are fetched while the code builds
+  (compose build browser && compose pull --ignore-buildable --quiet) \
+    >"$E2E_OUTPUT/images.log" 2>&1 &
+  images=$!
+
+  # What production runs, built as CI builds it: from the lockfile, then the
+  # Workers' own helpers, the database migrator, and the static client with the
+  # addresses of this stack baked in (the same ones as in compose.yml)
+  (
+    cd ..
+    pnpm install --frozen-lockfile
+    pnpm --filter @deeplib/workers run build
+    pnpm --filter @deeplib/data... run build
+    pnpm exec turbo run build --filter @deepnotes/client...
+    HOST=localhost CLIENT_PORT=3003 \
+      APP_SERVER_URL=http://localhost:3000/trpc \
+      REALTIME_SERVER_URL=ws://localhost:3001 \
+      COLLAB_SERVER_URL=ws://localhost:3002 \
+      pnpm --filter @deepnotes/client run build:static
+  )
+
+  wait $images || { cat "$E2E_OUTPUT/images.log"; exit 1; }
 fi
 trap finish EXIT
 

@@ -6,7 +6,8 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 
-const root = join(process.cwd(), 'static');
+// Run from apps/client, where the build writes dist/static
+const root = join(process.cwd(), 'dist/static');
 
 const workerFirst = JSON.parse(
   (await readFile(join(process.cwd(), 'wrangler.jsonc'), 'utf8')).replace(/^\s*\/\/.*$/gm, ''),

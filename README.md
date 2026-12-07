@@ -47,7 +47,7 @@ Layout: `apps/client` (Vue 3 + Quasar), `apps/{app,realtime,collab,scheduler}-wo
 - `pnpm test`: unit tests (after `pnpm run repo:build`).
 - `pnpm check`: build, lint, type-check and unit tests, about 17 s (everything the fast loop needs). `pnpm check:full` adds the client's type-aware lint, which takes about a minute and which CI runs.
 - `bash scripts/test-integration.sh`: also the tests that need Postgres and KeyDB, in throwaway containers (production uses Postgres alone, but the Redis backends are kept as supported options and these tests keep them working). Add `REDIS_SERVER=valkey` to use Valkey. Each test file runs in its own clone of the migrated database, so files run in parallel.
-- `bash e2e/run.sh`: the production stack (static client plus the four Workers in workerd, Postgres only) driven by a real browser. Needs only Docker. CI runs it on every push.
+- `bash e2e/run.sh`: the production stack (static client plus the four Workers in workerd, Postgres only) driven by a real browser. Needs Node, pnpm and Docker, and runs in CI (locally only with `E2E_LOCAL=1`: it rewrites the Workers' `.dev.vars`). CI runs it on every push.
 
 ## Self-hosting
 
@@ -116,7 +116,7 @@ pnpm --filter @deepnotes/client run build:static
 cd apps/client && pnpm dlx wrangler deploy
 ```
 
-`build:static` renders the public pages (home, pricing, help, articles) to HTML with the server-rendered build (`scripts/prerender.mjs`), so search engines and link previews see real content. `apps/client/wrangler.jsonc` serves `dist/static`: public pages from the files, unknown paths as a real 404, and routes that need a session (`/account`, `/pages/*`, `/groups/*`, `/login`...) through the tiny worker in `src-worker/`, which returns an empty page the browser fills in. The build fails if those two lists drift apart. `apps/client/public/_headers` sets security headers. The build reads the public variables listed in `PUBLIC_ENV` in `apps/client/quasar.config.js`; `e2e/client-static.Dockerfile` is a working example. Set `SEND_EMAILS` to match the Workers.
+`build:static` renders the public pages (home, pricing, help, articles) to HTML with the server-rendered build (`scripts/prerender.mjs`), so search engines and link previews see real content. `apps/client/wrangler.jsonc` serves `dist/static`: public pages from the files, unknown paths as a real 404, and routes that need a session (`/account`, `/pages/*`, `/groups/*`, `/login`...) through the tiny worker in `src-worker/`, which returns an empty page the browser fills in. The build fails if those two lists drift apart. `apps/client/public/_headers` sets security headers. The build reads the public variables listed in `PUBLIC_ENV` in `apps/client/quasar.config.js`; the `build:static` step of `e2e/run.sh` is a working example. Set `SEND_EMAILS` to match the Workers.
 
 Limits: pages are rendered once at build time, logged out. Canonical links, `og:url` and the sitemap use `https://deepnotes.app`: change `SITE` in `apps/client/scripts/prerender.mjs` and `useMeta` for another domain.
 
