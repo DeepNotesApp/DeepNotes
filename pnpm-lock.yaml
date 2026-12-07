@@ -660,6 +660,9 @@ importers:
       '@stdlib/data':
         specifier: workspace:*
         version: link:../../packages/@stdlib/data
+      '@stdlib/redlock':
+        specifier: workspace:*
+        version: link:../../packages/@stdlib/redlock
       libsodium-wrappers-sumo:
         specifier: ^0.7.13
         version: 0.7.13

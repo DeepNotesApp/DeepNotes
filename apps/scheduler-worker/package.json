@@ -9,6 +9,7 @@
     "@deeplib/mail": "workspace:*",
     "@deeplib/workers": "workspace:*",
     "@stdlib/data": "workspace:*",
+    "@stdlib/redlock": "workspace:*",
     "libsodium-wrappers-sumo": "^0.7.13"
   },
   "scripts": {
