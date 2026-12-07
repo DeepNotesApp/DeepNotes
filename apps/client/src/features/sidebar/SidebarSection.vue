@@ -85,4 +85,11 @@ const open = defineModel<boolean>('open', { default: true });
 .actions:focus-within {
   opacity: 1;
 }
+/* No hover on a touch screen: the actions are always there. Revealing them on
+   hover makes iOS spend the first tap on that, so the section does not toggle */
+@media (hover: none) {
+  .actions {
+    opacity: 1;
+  }
+}
 </style>
