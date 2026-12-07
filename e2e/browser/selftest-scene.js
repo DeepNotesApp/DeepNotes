@@ -1,5 +1,6 @@
 // Checks the screenshot scenes without a browser or Docker (needs `pnpm
-// install`, unlike the rest of this folder): `node e2e/browser/selftest-scene.js`
+// install` and the packages built, unlike the rest of this folder):
+// `node e2e/browser/selftest-scene.js`
 //
 //  1. what scene.js encrypts is read back by the app's own crypto package, with
 //     the app's own key and context, so the format cannot drift unnoticed;
@@ -10,21 +11,34 @@ const assert = require('assert');
 const path = require('path');
 
 const root = path.join(__dirname, '../..');
-const req = (name) => require(require.resolve(name, { paths: [root] }));
+// The editor's packages belong to the client, the others are hoisted to the root
+const paths = [path.join(root, 'apps/client'), root];
+const req = (name) => require(require.resolve(name, { paths }));
 
-const { getSchema } = req('@tiptap/core');
+const { getSchema, Node: TiptapNode } = req('@tiptap/core');
 const StarterKit = req('@tiptap/starter-kit').default;
 const Highlight = req('@tiptap/extension-highlight').default;
 const Underline = req('@tiptap/extension-underline').default;
 const TaskList = req('@tiptap/extension-task-list').default;
-const TaskItem = req('@tiptap/extension-task-item').default;
 const { Node } = req('prosemirror-model');
 const { unpack } = req('msgpackr');
 const { wrapSymmetricKey } = req('@stdlib/crypto');
 const { base64ToBytes } = req('@stdlib/base64');
 
+// scene.js loads its packages the way the browser image has them: by name
+process.env.NODE_PATH = path.join(root, 'apps/client/node_modules');
+require('module').Module._initPaths();
+
 const { encodeClipboard } = require('./scene');
 const scenes = require('./scenes');
+
+// The app's own task item (features/text-editor/task-item.ts) is TypeScript:
+// this is the part of it that shapes the schema
+const TaskItem = TiptapNode.create({
+  name: 'taskItem',
+  content: 'paragraph block*',
+  addAttributes: () => ({ checked: { default: false } }),
+});
 
 // The extensions that the scenes use, with the options of
 // apps/client/src/features/text-editor/tiptap/extensions.ts that change the schema
@@ -33,19 +47,19 @@ const schema = getSchema([
   Underline,
   Highlight,
   TaskList,
-  TaskItem.configure({ nested: true }),
+  TaskItem,
 ]);
 
-// Same key as PageClipboard.encryptionKey, read from the source so that a
+// Same key as CLIPBOARD_KEY in the app, read from the source so that a
 // change there fails here
 const source = require('fs').readFileSync(
-  path.join(root, 'apps/client/src/features/canvas/elems/clipboard.ts'),
+  path.join(root, 'apps/client/src/features/canvas/elems/clipboard-codec.ts'),
   'utf8',
 );
 const keyBytes = JSON.parse(
   '[' +
     source
-      .match(/encryptionKey = new Uint8Array\(\[([^\]]*)\]/)[1]
+      .match(/CLIPBOARD_KEY = new Uint8Array\(\[([^\]]*)\]/)[1]
       .replace(/,\s*$/, '') +
     ']',
 );
