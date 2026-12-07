@@ -27,7 +27,7 @@ import { PageCache } from './page-cache';
 import { PagePath } from './page-path';
 
 export interface IAppReact {
-  page: ShallowRef<Page>;
+  page: ShallowRef<Page | undefined>;
   pageId: ComputedRef<string | undefined>;
   pageIndex: ComputedRef<number>;
 
@@ -40,7 +40,8 @@ export class Pages {
   readonly react: UnwrapNestedRefs<IAppReact>;
 
   /** The page on screen. */
-  get page(): Page {
+  /** The page on screen; none until the first one is set up. */
+  get page(): Page | undefined {
     return this.react.page;
   }
 
@@ -83,18 +84,23 @@ export class Pages {
         loggedIn: () => authStore().loggedIn,
         load: (initialPageId) =>
           trpcClient.users.pages.getCurrentPath.query({ initialPageId }),
-        rootPageId: () =>
-          this.env.services.realtime.hget(
-            'group',
-            this.env.services.personalGroupId,
-            'main-page-id',
-          ),
+        rootPageId: async () => {
+          const groupId = this.env.services.personalGroupId;
+
+          return groupId == null
+            ? undefined
+            : await this.env.services.realtime.hget(
+                'group',
+                groupId,
+                'main-page-id',
+              );
+        },
         onError: (error) => mainLogger.error(error),
       },
     });
 
     this.react = reactive({
-      page: shallowRef(null) as any,
+      page: shallowRef<Page>(),
       pageId: computed(() => this.react.page?.id),
       pageIndex: computed(() => this.path.indexOf(this.react.pageId)),
     });
@@ -230,7 +236,7 @@ export class Pages {
       this.parentPageId = this.react.pageId;
     }
 
-    this.react.page.editing.stop();
+    this.react.page?.editing.stop();
 
     await router().push({
       name: 'page',
@@ -260,7 +266,7 @@ export class Pages {
             : elem.getHitboxElem();
 
         if (elemElem != null) {
-          scrollIntoView(this.page, elemElem, { centerCamera: true });
+          scrollIntoView(cachedPage, elemElem, { centerCamera: true });
         }
       }
     }

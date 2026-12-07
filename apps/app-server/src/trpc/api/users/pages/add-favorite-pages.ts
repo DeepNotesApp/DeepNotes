@@ -3,11 +3,12 @@ import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { once, union } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
+import { arrayOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
 const baseProcedure = authProcedure.input(
   z.object({
-    pageIds: z.string().refine(isNanoID).array(),
+    pageIds: arrayOf(z.string().refine(isNanoID)),
   }),
 );
 

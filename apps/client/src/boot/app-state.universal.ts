@@ -7,7 +7,7 @@ import { defineBoot } from '#q-app/wrappers';
 const moduleLogger = mainLogger.sub('boot/app-state.universal.ts');
 
 import { appRuntime } from 'src/core/app-runtime-state';
-import { appStorages } from 'src/core/app-storages';
+import { appStorages, provideAppStorages } from 'src/core/app-storages';
 import { appStore, authStore, pagesStore, uiStore } from 'src/core/stores';
 import { userSession } from 'src/core/user-session';
 import { mainLogger } from 'src/shared/utils/logger';
@@ -18,20 +18,22 @@ const devConsole: Record<string, unknown> = {};
 moduleLogger.info('Initializing app state');
 
 if (process.env.CLIENT) {
-  appStorages.local ??= globalThis.localStorage;
-  appStorages.sync ??= createSessionSync({
-    session: globalThis.sessionStorage,
-    local: globalThis.localStorage,
-    onStorage: (listener) => window.addEventListener('storage', listener),
-    locks: navigator.locks,
-  });
-  appStorages.session ??= appStorages.sync.storage;
+  provideAppStorages(() => {
+    const local = globalThis.localStorage;
+    const sync = createSessionSync({
+      session: globalThis.sessionStorage,
+      local,
+      onStorage: (listener) => window.addEventListener('storage', listener),
+      locks: navigator.locks,
+    });
 
-  if (shouldRememberSession(appStorages.local)) {
-    appStorages.current = appStorages.local;
-  } else {
-    appStorages.current = appStorages.session;
-  }
+    return {
+      local,
+      sync,
+      session: sync.storage,
+      current: shouldRememberSession(local) ? local : sync.storage,
+    };
+  });
 
   if (process.env.DEV) {
     // For poking around in the browser console

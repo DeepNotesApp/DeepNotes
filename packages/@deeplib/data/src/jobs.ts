@@ -7,21 +7,53 @@ import {
   SessionModel,
   UserModel,
 } from '@deeplib/db';
+import type { DataTransaction } from '@stdlib/data';
 
 import { deleteUser } from './delete-user';
 import type { AppDataAbstraction } from './utils';
 
 /**
- * Housekeeping jobs. They run from the Node scheduler (`--once` or on timers)
- * and from the Cloudflare cron Worker, so they take the data layer as an
- * argument and never read the environment.
+ * Housekeeping jobs of the scheduler Worker. They take what they work with as
+ * arguments and never read the environment.
  */
+
+/**
+ * Runs `action` while holding the lock that the requests changing this user's
+ * pages hold.
+ */
+export type WithUserLock = (
+  userId: string,
+  action: () => Promise<void>,
+) => Promise<void>;
 
 /** How many objects one transaction removes: it holds its locks until it ends */
 export const CLEAN_BATCH_SIZE = 200;
 
 /** A run stops after this many batches; the next run continues */
 const MAX_BATCHES_PER_RUN = 50;
+
+async function deletePages(
+  dataAbstraction: AppDataAbstraction,
+  pageIds: string[],
+  dtrx: DataTransaction,
+) {
+  await Promise.all(
+    pageIds.flatMap((pageId) => [
+      // Their rows go with the page (ON DELETE CASCADE); only the cache is
+      // left. These hashes are keyed by page id, not by their own row id, so
+      // a database delete by that key cannot work.
+      dataAbstraction.delete('page-backlinks', pageId, {
+        dtrx,
+        cacheOnly: true,
+      }),
+      dataAbstraction.delete('page-snapshots', pageId, {
+        dtrx,
+        cacheOnly: true,
+      }),
+      dataAbstraction.delete('page', pageId, { dtrx }),
+    ]),
+  );
+}
 
 /**
  * Removes pages and groups whose permanent deletion date has passed, a batch at
@@ -30,6 +62,7 @@ const MAX_BATCHES_PER_RUN = 50;
  */
 export async function cleanDeletedObjects(
   dataAbstraction: AppDataAbstraction,
+  withUserLock: WithUserLock,
   options?: { now?: Date; batchSize?: number },
 ) {
   // One instant for the whole run, so that every query agrees on what is due
@@ -72,7 +105,8 @@ export async function cleanDeletedObjects(
       // A free page that expired in the trash still holds its owner's slot
       // (permanent deletion already gave back the ones it deleted). Only a
       // personal group has an owner.
-      const releases = new Map<string, number>();
+      const holdingSlots = new Map<string, string[]>();
+      const others: string[] = [];
 
       for (const page of pages) {
         // Not for pages that go with their group: that is an account being
@@ -82,42 +116,43 @@ export async function cleanDeletedObjects(
           page.permanent_deletion_date < now;
 
         if (due && page.free && page.user_id != null) {
-          releases.set(page.user_id, (releases.get(page.user_id) ?? 0) + 1);
+          const held = holdingSlots.get(page.user_id) ?? [];
+
+          holdingSlots.set(page.user_id, [...held, page.id]);
+        } else {
+          others.push(page.id);
         }
       }
 
-      await dataAbstraction.transaction(async (dtrx) => {
-        for (const [userId, count] of releases) {
+      // The count of used slots is read and written back, here as by the
+      // requests that create and delete pages: one at a time for each user
+      for (const [userId, pageIds] of holdingSlots) {
+        await withUserLock(userId, async () => {
+          // Asked again: a request may have given a slot back since the list
+          const released = await PageModel.query()
+            .whereIn('id', pageIds)
+            .where('free', true)
+            .resultSize();
           const used = await dataAbstraction.hget(
             'user',
             userId,
             'num-free-pages',
           );
 
-          await dataAbstraction.patch(
-            'user',
-            userId,
-            { num_free_pages: Math.max(0, used - count) },
-            { dtrx },
-          );
-        }
+          await dataAbstraction.transaction(async (dtrx) => {
+            await dataAbstraction.patch(
+              'user',
+              userId,
+              { num_free_pages: Math.max(0, used - released) },
+              { dtrx },
+            );
+            await deletePages(dataAbstraction, pageIds, dtrx);
+          });
+        });
+      }
 
-        await Promise.all(
-          pages.flatMap((page) => [
-            // Their rows go with the page (ON DELETE CASCADE); only the cache
-            // is left. These hashes are keyed by page id, not by their own
-            // row id, so a database delete by that key cannot work.
-            dataAbstraction.delete('page-backlinks', page.id, {
-              dtrx,
-              cacheOnly: true,
-            }),
-            dataAbstraction.delete('page-snapshots', page.id, {
-              dtrx,
-              cacheOnly: true,
-            }),
-            dataAbstraction.delete('page', page.id, { dtrx }),
-          ]),
-        );
+      await dataAbstraction.transaction(async (dtrx) => {
+        await deletePages(dataAbstraction, others, dtrx);
       });
 
       cleanedPages += pages.length;

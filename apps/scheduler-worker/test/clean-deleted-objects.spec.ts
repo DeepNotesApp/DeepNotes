@@ -1,4 +1,5 @@
 // Needs a throwaway KeyDB and Postgres: run it with scripts/test-integration.sh
+import type { WithUserLock } from '@deeplib/data';
 import { randomBytes } from 'crypto';
 import {
   afterAll,
@@ -18,7 +19,11 @@ const DAY = 24 * 60 * 60 * 1000;
 describe.skipIf(!enabled)('permanent deletion of pages and groups', () => {
   let knex: any;
   let redis: any;
-  let clean: (options?: { now?: Date; batchSize?: number }) => Promise<boolean>;
+  let clean: (
+    options?: { now?: Date; batchSize?: number },
+    withUserLock?: WithUserLock,
+  ) => Promise<boolean>;
+  let userLock: WithUserLock;
   let createGroup: ReturnType<typeof groupFixture>;
 
   const ago = (days: number) => new Date(Date.now() - days * DAY);
@@ -45,8 +50,16 @@ describe.skipIf(!enabled)('permanent deletion of pages and groups', () => {
 
     const { cleanDeletedObjects } = await import('@deeplib/data');
 
-    clean = (options) =>
-      cleanDeletedObjects(support.dataAbstraction(), options);
+    const { knexRunner, PostgresLocker, usingLocks } = await import(
+      '@stdlib/redlock'
+    );
+    const locker = new PostgresLocker(knexRunner(knex));
+
+    userLock = (userId, action) =>
+      usingLocks(locker, [[`user-lock:${userId}`]], action);
+
+    clean = (options, withUserLock = userLock) =>
+      cleanDeletedObjects(support.dataAbstraction(), withUserLock, options);
   });
 
   beforeEach(async () => {
@@ -164,5 +177,47 @@ describe.skipIf(!enabled)('permanent deletion of pages and groups', () => {
 
     expect(await clean()).toBe(true);
     expect(await slots(owner.userId)).toBe(0);
+  });
+
+  it("waits for the user's lock before counting the slots", async () => {
+    const owner = await createGroup({
+      pageDeletedDaysAgo: 1,
+      free: true,
+      ownerSlots: 5,
+    });
+    let done: Promise<boolean> | undefined;
+
+    // A request creating a page: it holds the lock, reads, and writes later
+    await userLock(owner.userId as string, async () => {
+      const used = await slots(owner.userId);
+
+      done = clean();
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      await knex('users')
+        .where('id', owner.userId)
+        .update({ num_free_pages: used + 1 });
+    });
+
+    expect(await done).toBe(true);
+    expect(await slots(owner.userId)).toBe(5);
+  });
+
+  it('does not give back a slot that a request just gave back', async () => {
+    const owner = await createGroup({
+      pageDeletedDaysAgo: 1,
+      free: true,
+      ownerSlots: 5,
+    });
+
+    // Permanent deletion gets the lock first, after the job listed the page
+    await clean(undefined, async (userId, action) => {
+      await knex('pages').where('id', owner.pageId).update({ free: false });
+      await knex('users').where('id', userId).update({ num_free_pages: 4 });
+      await userLock(userId, action);
+    });
+
+    expect(await slots(owner.userId)).toBe(4);
+    expect(await exists('pages', owner.pageId)).toBe(false);
   });
 });

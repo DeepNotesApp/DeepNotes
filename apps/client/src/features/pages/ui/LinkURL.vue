@@ -1,7 +1,7 @@
 <template>
   <Combobox
     label="Link URL"
-    :disable="page.readOnly"
+    :disable="pages.page?.readOnly"
     :options="linkOptions"
     :model-value="modelValue"
     @update:model-value="$emit('update:modelValue', $event)"
@@ -32,8 +32,6 @@ interface Props extends /* @vue-ignore */ ComboboxProps {
 }
 
 defineProps<Props>();
-
-const page = computed(() => pages.page);
 
 const realtimeCtx = useRealtimeContext();
 

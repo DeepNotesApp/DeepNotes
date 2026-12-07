@@ -25,7 +25,7 @@ export function useElementPasting(pages: Pages) {
         'text',
       );
 
-      await pages.page.clipboard.paste(text);
+      await pages.page?.clipboard.paste(text);
     },
     { capture: true },
   );

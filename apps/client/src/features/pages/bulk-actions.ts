@@ -17,7 +17,7 @@ export async function movePages(
   options?: { groupId?: string },
 ) {
   try {
-    const groupId = options?.groupId ?? pages.page.groupId;
+    const groupId = options?.groupId ?? pages.page?.groupId;
 
     if (groupId == null) {
       return;

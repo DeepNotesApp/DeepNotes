@@ -26,6 +26,7 @@ import {
 import { invalidateAllSessions } from 'src/utils/sessions';
 import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
 import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import { recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
 const baseProcedureStep1 = authProcedure.input(
@@ -46,18 +47,18 @@ const baseProcedureStep2 = authProcedure.input(
     userEncryptedDefaultArrow: z.instanceof(Uint8Array),
     userEncryptedName: z.instanceof(Uint8Array).nullable(),
 
-    groupJoinRequests: z.record(
+    groupJoinRequests: recordOf(
       z.object({
         encryptedNameForUser: z.instanceof(Uint8Array),
       }),
     ),
-    groupJoinInvitations: z.record(
+    groupJoinInvitations: recordOf(
       z.object({
         encryptedAccessKeyring: z.instanceof(Uint8Array).nullable(),
         encryptedInternalKeyring: z.instanceof(Uint8Array),
       }),
     ),
-    groupMembers: z.record(
+    groupMembers: recordOf(
       z.object({
         encryptedAccessKeyring: z.instanceof(Uint8Array).nullable(),
         encryptedInternalKeyring: z.instanceof(Uint8Array),

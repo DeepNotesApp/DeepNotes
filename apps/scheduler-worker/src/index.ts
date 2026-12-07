@@ -6,11 +6,13 @@ import {
   dataHashes,
   modelSqlRunner,
   sendFeedbackDigest,
+  type WithUserLock,
 } from '@deeplib/data';
 import { feedbackDigestMail, MAIL_FROM, sendMail } from '@deeplib/mail';
 import { createWorkerKnex, withKnex } from '@deeplib/workers/knex';
 import { startSodium } from '@deeplib/workers/sodium';
 import { DataAbstraction } from '@stdlib/data';
+import { knexRunner, PostgresLocker, usingLocks } from '@stdlib/redlock';
 import type { Knex } from 'knex';
 import sodium from 'libsodium-wrappers-sumo';
 
@@ -63,12 +65,17 @@ async function run(jobs: 'all' | 'deleted' | 'demo' = 'all') {
       }),
     );
 
+    // The locks of the app Worker, whose requests the jobs must not overlap
+    const locker = new PostgresLocker(knexRunner(knex));
+    const withUserLock: WithUserLock = (userId, action) =>
+      usingLocks(locker, [[`user-lock:${userId}`]], action);
+
     // One after the other: they share one small connection pool
     const results = await withKnex(knex, async () => {
       const results: boolean[] = [];
 
       if (jobs !== 'demo') {
-        results.push(await cleanDeletedObjects(dataAbstraction));
+        results.push(await cleanDeletedObjects(dataAbstraction, withUserLock));
       }
       if (jobs !== 'deleted') {
         results.push(await cleanDemoUsers(dataAbstraction));

@@ -1,6 +1,7 @@
 import { PageLinkModel } from '@deeplib/db';
 import { once, pull } from 'lodash';
 import type { dataAbstraction } from 'src/data/data-abstraction';
+import { recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
 export const pageCreationSchema = once(() =>
@@ -14,7 +15,7 @@ export const pageCreationSchema = once(() =>
 export const pageKeyRotationSchema = once(() =>
   pageCreationSchema().extend({
     pageEncryptedUpdate: z.instanceof(Uint8Array),
-    pageEncryptedSnapshots: z.record(
+    pageEncryptedSnapshots: recordOf(
       z.object({
         encryptedSymmetricKey: z.instanceof(Uint8Array),
         encryptedData: z.instanceof(Uint8Array),

@@ -15,4 +15,40 @@ export interface AppStorages {
   current: Storage;
 }
 
-export const appStorages = {} as AppStorages;
+let storages: AppStorages | undefined;
+
+function inUse(): AppStorages {
+  if (storages == null) {
+    throw new Error('There is no browser storage here, or not yet.');
+  }
+
+  return storages;
+}
+
+/** Keeps the first ones: the tabs are already listening to them. */
+export function provideAppStorages(create: () => AppStorages) {
+  storages ??= create();
+}
+
+/** Only the browser has them: the server renders without. */
+export const appStorages = {
+  get isAvailable() {
+    return storages != null;
+  },
+
+  get local() {
+    return inUse().local;
+  },
+  get session() {
+    return inUse().session;
+  },
+  get sync() {
+    return inUse().sync;
+  },
+  get current() {
+    return inUse().current;
+  },
+  set current(storage: Storage) {
+    inUse().current = storage;
+  },
+};
