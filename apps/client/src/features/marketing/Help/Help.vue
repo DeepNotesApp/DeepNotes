@@ -166,9 +166,15 @@
               <div class="shots">
                 <ExpandableImage
                   src="/help/creating-group/create-new-page.webp"
+                  alt="The Create new page button, shown in the tooltip of the right sidebar"
+                  :width="247"
+                  :height="143"
                 />
                 <ExpandableImage
                   src="/help/creating-group/create-with-options.webp"
+                  alt="The Note properties panel with the Create with options entry of the Create new page menu"
+                  :width="300"
+                  :height="292"
                 />
               </div>
             </li>
@@ -179,9 +185,15 @@
               <div class="shots">
                 <ExpandableImage
                   src="/help/creating-group/new-page-dialog.webp"
+                  alt="The Create new page dialog, with a page title and a destination group"
+                  :width="280"
+                  :height="299"
                 />
                 <ExpandableImage
                   src="/help/creating-group/new-page-dialog-group.webp"
+                  alt="The destination group list of the Create new page dialog, with (New group) at the top"
+                  :width="280"
+                  :height="387"
                 />
               </div>
             </li>
@@ -190,7 +202,12 @@
               Fill the group creation fields and click Ok.
 
               <div class="shots">
-                <ExpandableImage src="/help/creating-group/new-group.webp" />
+                <ExpandableImage
+                  src="/help/creating-group/new-group.webp"
+                  alt="The Create new page dialog with the new group fields: group name, public for viewing, password protected and your in-group name"
+                  :width="544"
+                  :height="418"
+                />
               </div>
             </li>
           </ol>
@@ -211,6 +228,9 @@
               <div class="shots">
                 <ExpandableImage
                   src="/help/inviting-users/group-settings-button.webp"
+                  alt="The Group settings button on the right sidebar"
+                  :width="319"
+                  :height="364"
                 />
               </div>
             </li>
@@ -222,9 +242,15 @@
               <div class="shots">
                 <ExpandableImage
                   src="/help/inviting-users/group-settings-tabs.webp"
+                  alt="The tabs of Group Settings: General, Pages, Members, Join invitations and Join requests"
+                  :width="245"
+                  :height="328"
                 />
                 <ExpandableImage
                   src="/help/inviting-users/invite-new-member-button.webp"
+                  alt="The Invite new member button of the Join invitations tab"
+                  :width="283"
+                  :height="123"
                 />
               </div>
             </li>
@@ -235,6 +261,9 @@
               <div class="shots">
                 <ExpandableImage
                   src="/help/inviting-users/invite-user-dialog.webp"
+                  alt="The Invite user dialog, asking for a user ID or email, a display name and a role"
+                  :width="276"
+                  :height="314"
                 />
               </div>
             </li>
@@ -246,6 +275,9 @@
               <div class="shots">
                 <ExpandableImage
                   src="/help/inviting-users/accept-reject-invitation.webp"
+                  alt="The invitation screen, with the Accept invitation and Reject invitation buttons"
+                  :width="306"
+                  :height="229"
                 />
               </div>
             </li>
@@ -265,6 +297,9 @@
               <div class="shots">
                 <ExpandableImage
                   src="/help/joining-group/request-access-screen.webp"
+                  alt="A page that says you do not have permission to access it, with a Request access button"
+                  :width="399"
+                  :height="170"
                 />
               </div>
             </li>
@@ -275,6 +310,9 @@
               <div class="shots">
                 <ExpandableImage
                   src="/help/joining-group/request-access-dialog.webp"
+                  alt="The dialog where you choose the name to use within the group"
+                  :width="268"
+                  :height="232"
                 />
               </div>
             </li>
@@ -413,6 +451,8 @@ ol.steps > li {
 .shots {
   display: flex;
   flex-wrap: wrap;
+  // Each picture keeps its own proportions (a flex row would stretch them)
+  align-items: flex-start;
   gap: 24px;
   margin-top: 12px;
 }

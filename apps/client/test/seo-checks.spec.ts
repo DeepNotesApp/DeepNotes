@@ -117,6 +117,16 @@ describe('checkSeo', () => {
     );
   });
 
+  it('refuses a picture without alt text, and allows a decorative alt=""', () => {
+    const withImg = (img: string) => page().replace('</body>', `${img}</body>`);
+
+    expect(problemsOf(withImg('<img src="/a.webp">'))).toContain(
+      '1 <img> without an alt attribute',
+    );
+    expect(problemsOf(withImg('<img src="/a.webp" alt="A thing">'))).toEqual([]);
+    expect(problemsOf(withImg('<img src="/a.webp" alt="">'))).toEqual([]);
+  });
+
   it('only warns about a missing h1', () => {
     const result = checkSeo('/pricing', page().replace('<h1>Pricing</h1>', ''), SITE);
 
