@@ -123,11 +123,9 @@ const column = (name, x, color, cards) => ({
   y: -190,
   top: true,
   color,
+  forceColor: true,
   head: doc(paragraph(name)),
-  children: cards.map((card) => ({
-    head: doc(paragraph(card)),
-    inheritColor: true,
-  })),
+  children: cards.map((card) => ({ head: doc(paragraph(card)) })),
 });
 
 const PITCH = 205;

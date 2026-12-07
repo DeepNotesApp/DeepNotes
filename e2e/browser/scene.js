@@ -85,14 +85,14 @@ const doc = (...blocks) => ({ type: 'doc', content: blocks });
 // A note: `head` is the document in its head, `x`/`y` its position relative to
 // the middle of the scene (the paste centers the whole scene on the canvas),
 // `children` makes it a container, `color` is a name from colors.ts, and
-// `inheritColor` takes the container's color instead.
+// `forceColor` gives a container's color to its children.
 function noteData({
   head,
   x = 0,
   y = 0,
   top,
   color,
-  inheritColor,
+  forceColor,
   children = [],
 }) {
   return {
@@ -101,8 +101,14 @@ function noteData({
     // Containers hang from their top edge, so a row of them lines up
     ...(top ? { anchor: { x: 0.5, y: 0 } } : {}),
     ...(color ? { color: { value: color } } : {}),
-    ...(inheritColor ? { color: { inherit: true } } : {}),
-    ...(children.length > 0 ? { container: { enabled: true } } : {}),
+    ...(children.length > 0
+      ? {
+          container: {
+            enabled: true,
+            ...(forceColor ? { forceColorInheritance: true } : {}),
+          },
+        }
+      : {}),
   };
 }
 
