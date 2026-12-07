@@ -5,6 +5,10 @@
 /*
   X-Frame-Options: DENY
   Referrer-Policy: no-referrer
+  # The browser must trust the Content-Type we send (the API Worker says the same)
+  X-Content-Type-Options: nosniff
+  # Nothing here uses these; a script that got in could not either
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=()
 
 # Hashed build files never change
 /assets/*
