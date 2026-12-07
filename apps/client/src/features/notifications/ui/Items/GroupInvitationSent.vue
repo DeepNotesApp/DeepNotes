@@ -44,12 +44,11 @@
 
 <script setup lang="ts">
 import type { DeepNotesNotification } from '@deeplib/misc';
-import { canManageRole, cipherContext } from '@deeplib/misc';
-import { wrapSymmetricKey } from '@stdlib/crypto';
+import { canManageRole } from '@deeplib/misc';
 import { createSmartComputed } from '@stdlib/vue';
-import { unpack } from 'msgpackr';
 import type { QMenu } from 'quasar';
 import { appRuntime } from 'src/core/app-runtime-state';
+import { openNotification } from 'src/core/notification-content';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { userSession } from 'src/core/user-session';
@@ -90,7 +89,10 @@ const canCancelInvitation = computed(() => {
     'role',
   );
 
-  return canManageRole(selfGroupRole, inviteeGroupRole);
+  return (
+    notificationContent.value.patientId != null &&
+    canManageRole(selfGroupRole, inviteeGroupRole)
+  );
 });
 
 const canAcceptInvitation = computed(() =>
@@ -101,18 +103,11 @@ const canAcceptInvitation = computed(() =>
   ),
 );
 
-const notificationContent = computed(() => {
-  const symmetricKey = wrapSymmetricKey(
-    userSession.keyPair.decrypt(props.notification.encryptedSymmetricKey),
-  );
-
-  return unpack(
-    symmetricKey.decrypt(props.notification.encryptedContent, {
-      padding: true,
-      associatedData: cipherContext('UserNotificationContent'),
-    }),
-  );
-});
+const notificationContent = computed(() =>
+  openNotification(props.notification, (sealed) =>
+    userSession.keyPair.decrypt(sealed),
+  ),
+);
 
 const notificationInfo = createSmartComputed({
   get: () =>
@@ -137,6 +132,12 @@ async function onClick() {
 }
 
 async function _cancelJoinInvitation() {
+  const { patientId } = notificationContent.value;
+
+  if (patientId == null) {
+    return;
+  }
+
   try {
     await asyncDialog({
       title: 'Cancel join invitation',
@@ -150,7 +151,7 @@ async function _cancelJoinInvitation() {
 
     await cancelJoinInvitation({
       groupId: notificationContent.value.groupId,
-      patientId: notificationContent.value.patientId,
+      patientId,
     });
 
     notificationsMenu.value.hide();

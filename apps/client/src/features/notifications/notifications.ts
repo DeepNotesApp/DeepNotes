@@ -1,5 +1,6 @@
 import type { DeepNotesNotification } from '@deeplib/misc';
 import type { QNotifyCreateOptions } from 'quasar';
+import type { NotificationContent } from 'src/core/notification-content';
 import type { Pages } from 'src/features/pages/pages';
 
 import { getGroupInvitationAcceptedNotificationInfo } from './group-invitation-accepted';
@@ -17,7 +18,7 @@ export type NotificationInfo = QNotifyCreateOptions;
 
 export async function getNotificationInfo(
   notifObj: DeepNotesNotification,
-  content: any,
+  content: NotificationContent,
   pages: Pages,
 ) {
   if (notifObj.type === 'group-request-sent') {

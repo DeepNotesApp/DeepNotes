@@ -6,6 +6,8 @@ import { pack } from 'msgpackr';
 import { clientServices } from 'src/core/services';
 import { authStore } from 'src/core/stores';
 
+import type { NotificationFields } from './notification-content';
+
 const services = clientServices();
 
 export async function createNotifications(input: {
@@ -14,9 +16,9 @@ export async function createNotifications(input: {
   patientId?: string;
 
   notifications: {
-    agent?: object;
-    target?: object;
-    observers?: object;
+    agent?: NotificationFields;
+    target?: NotificationFields;
+    observers?: NotificationFields;
   };
 }): Promise<
   {

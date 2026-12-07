@@ -1,4 +1,5 @@
 import { groupNames } from 'src/core/computed/graph';
+import type { NotificationContent } from 'src/core/notification-content';
 
 import type { NotificationInfo } from './notifications';
 
@@ -10,7 +11,7 @@ export async function getGroupInvitationCanceledNotificationInfo({
   groupName,
   agentName,
   targetName,
-}: any): Promise<NotificationInfo> {
+}: NotificationContent): Promise<NotificationInfo> {
   const targetGroupName = await groupNames()(groupId).getAsync();
 
   if (recipientType === 'agent') {

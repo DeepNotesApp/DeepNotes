@@ -1,3 +1,5 @@
+import type { NotificationContent } from 'src/core/notification-content';
+
 import type { NotificationInfo } from './notifications';
 
 export async function getGroupMemberRoleChangedNotificationInfo({
@@ -7,7 +9,7 @@ export async function getGroupMemberRoleChangedNotificationInfo({
   agentName,
   targetName,
   roleName,
-}: any): Promise<NotificationInfo> {
+}: NotificationContent): Promise<NotificationInfo> {
   if (recipientType === 'agent') {
     return {
       message: `You changed the role of ${targetName} to ${roleName} in the group ${groupName}.`,
