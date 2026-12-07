@@ -23,7 +23,6 @@ import {
   rotatePageKey,
 } from 'src/core/page-crypto';
 import { mainLogger } from 'src/shared/utils/logger';
-import { isWithinTimeout } from 'src/shared/utils/timeout-tracking';
 import * as awarenessProtocol from 'y-protocols/awareness';
 
 import type { CollabPage, PageCollab } from './collab';
@@ -233,9 +232,9 @@ export const PageWebsocket = once(
           return;
         }
 
-        if (!isWithinTimeout()) {
-          this._sendAwarenessMessageThrottled();
-        }
+        // Every change of ours, and the awareness's own renewal (peers forget
+        // a client that stays silent). The throttle bounds the rate
+        this._sendAwarenessMessageThrottled();
       };
 
       private _sendAwarenessMessageImmediate = () => {

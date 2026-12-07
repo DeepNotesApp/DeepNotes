@@ -1,6 +1,6 @@
 import { hashFNV1a } from '@stdlib/misc';
 import Color from 'color';
-import { cloneDeep } from 'lodash';
+import { cloneDeep, isEqual } from 'lodash';
 import { nanoid } from 'nanoid';
 import {
   adjectives,
@@ -12,12 +12,8 @@ import { computed, reactive, watchEffect } from 'vue';
 import * as awarenessProtocol from 'y-protocols/awareness';
 
 import type { CollabPage, PageCollab } from './collab';
-import type { LocalPresenceState, PresenceState } from './presence-state';
-import {
-  emptyLocalPresenceState,
-  mergePresenceState,
-  parsePresenceState,
-} from './presence-state';
+import type { PresenceState } from './presence-state';
+import { localPresenceState, parsePresenceState } from './presence-state';
 
 export interface IAwarenessChanges {
   added: number[];
@@ -32,10 +28,13 @@ export class PagePresence {
   readonly awareness;
 
   /**
-   * What this client says about itself. The awareness forgets it while the
-   * connection is off, so the truth is kept here and put back when it is on.
+   * Who this client says it is. The awareness forgets it while the connection
+   * is off, so the truth is kept here and put back when it is on.
    */
-  private _localState: LocalPresenceState = emptyLocalPresenceState();
+  private _user?: PresenceState['user'];
+
+  /** The made-up identity shown on public pages, the same for the visit. */
+  private _anonymousUser?: PresenceState['user'];
 
   unwatchUserName?: WatchStopHandle;
 
@@ -88,19 +87,7 @@ export class PagePresence {
 
       // Until the group is known, the user is shown as anonymous
       if (groupId == null || this.collab.env.isGroupPublic(groupId) !== false) {
-        this.mergeLocalState({
-          user: {
-            id: nanoid(),
-
-            name: uniqueNamesGenerator({
-              dictionaries: [adjectives, animals],
-              style: 'capital',
-              separator: ' ',
-            }),
-
-            color: Color(`hsl(${Math.random() * 360}, 100%, 45%)`).hex(),
-          },
-        });
+        this._setUser((this._anonymousUser ??= createAnonymousUser()));
       } else {
         const userId = this.collab.env.userId();
         const groupMemberName = this.collab.env.groupMemberName(
@@ -108,14 +95,12 @@ export class PagePresence {
           userId,
         );
 
-        this.mergeLocalState({
-          user: {
-            id: userId,
+        this._setUser({
+          id: userId,
 
-            name: groupMemberName ?? '?',
+          name: groupMemberName ?? '?',
 
-            color: Color(`hsl(${hashFNV1a(userId) % 360}, 100%, 35%)`).hex(),
-          },
+          color: Color(`hsl(${hashFNV1a(userId) % 360}, 100%, 35%)`).hex(),
         });
       }
     });
@@ -125,17 +110,41 @@ export class PagePresence {
     this.unwatchUserName?.();
   }
 
-  mergeLocalState(changes: object) {
-    this._localState = mergePresenceState(this._localState, changes);
+  private _setUser(user: PresenceState['user']) {
+    if (isEqual(user, this._user)) {
+      return;
+    }
+
+    this._user = user;
 
     // While the connection is off the awareness holds no state of ours
-    if (this.awareness.states.has(this.awareness.doc.clientID)) {
+    if (this.awareness.getLocalState() != null) {
       this.restoreLocalState();
     }
   }
 
-  /** Gives the awareness our state back, when the connection comes on. */
+  /**
+   * Writes who we are into the awareness, keeping what others put there (the
+   * editors' `cursor`).
+   */
   restoreLocalState() {
-    this.awareness.setLocalState(cloneDeep(this._localState));
+    this.awareness.setLocalState({
+      ...this.awareness.getLocalState(),
+      ...(this._user == null ? {} : localPresenceState(this._user)),
+    });
   }
+}
+
+function createAnonymousUser(): PresenceState['user'] {
+  return {
+    id: nanoid(),
+
+    name: uniqueNamesGenerator({
+      dictionaries: [adjectives, animals],
+      style: 'capital',
+      separator: ' ',
+    }),
+
+    color: Color(`hsl(${Math.random() * 360}, 100%, 45%)`).hex(),
+  };
 }
