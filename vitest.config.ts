@@ -36,7 +36,7 @@ export default defineConfig({
     globals: true,
 
     // Docker owns postgres_data (see docker-compose.yml): it cannot be scanned
-    exclude: [...configDefaults.exclude, '**/postgres_data/**'],
+    exclude: [...configDefaults.exclude, '**/dist/**', '**/postgres_data/**'],
 
     // Each integration test file works in a clone of the migrated database
     // and may wipe the tables it uses, so files can run at the same time
