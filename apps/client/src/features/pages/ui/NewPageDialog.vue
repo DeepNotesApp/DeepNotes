@@ -164,8 +164,6 @@ const props = defineProps<{
   groupId: string;
 }>();
 
-const page = computed(() => pages.page);
-
 const horizontal = computed(() => uiStore().width >= BREAKPOINT_MD_MIN);
 
 const pageRelativeTitle = ref(props.initialPageTitle);
@@ -257,6 +255,12 @@ onMounted(async () => {
 });
 
 async function _createPage() {
+  const parentPageId = pages.page?.id;
+
+  if (parentPageId == null) {
+    return;
+  }
+
   try {
     if (pageRelativeTitle.value === '') {
       pageRelativeTitleElem.value?.$el.focus();
@@ -265,7 +269,7 @@ async function _createPage() {
     }
 
     const response = await createPage({
-      parentPageId: page.value.id,
+      parentPageId,
       destGroupId: destGroupId.value,
 
       pageRelativeTitle: pageRelativeTitle.value,

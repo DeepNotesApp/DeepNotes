@@ -57,15 +57,13 @@ import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { $quasar } from 'src/shared/utils/helpers';
 import type { ComponentPublicInstance, Ref } from 'vue';
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 
 import NewPageDialog from '../pages/ui/NewPageDialog.vue';
 
 const pages = usePages();
 
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
-
-const page = computed(() => pages.page);
 
 const url = ref('');
 const urlElem = ref<ComponentPublicInstance>();
@@ -81,22 +79,27 @@ onMounted(async () => {
 });
 
 function insertLink() {
-  page.value.editing.format((chain) =>
-    chain.setMark('link', { href: url.value }),
-  );
+  const page = pages.page;
+
+  if (page == null) {
+    return;
+  }
+
+  page.editing.format((chain) => chain.setMark('link', { href: url.value }));
 
   dialogRef.value.onDialogOK();
 
   void createPageBacklink({
-    sourcePageId: page.value.id,
+    sourcePageId: page.id,
     targetUrl: url.value,
   });
 }
 
 function createNewPage() {
-  const groupId = page.value.groupId;
+  const page = pages.page;
+  const groupId = page?.groupId;
 
-  if (groupId == null) {
+  if (page == null || groupId == null) {
     return;
   }
 
@@ -112,12 +115,12 @@ function createNewPage() {
       },
     })
     .onOk(async (newPageUrl: string) => {
-      page.value.editing.format((chain) =>
+      page.editing.format((chain) =>
         chain.setMark('link', { href: newPageUrl }),
       );
 
       void createPageBacklink({
-        sourcePageId: page.value.id,
+        sourcePageId: page.id,
         targetUrl: newPageUrl,
       });
     });

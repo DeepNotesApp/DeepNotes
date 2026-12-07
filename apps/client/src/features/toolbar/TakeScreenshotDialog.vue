@@ -67,36 +67,37 @@ import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import type { Ref } from 'vue';
-import { computed, nextTick, ref } from 'vue';
+import { nextTick, ref } from 'vue';
 
 const pages = usePages();
 
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 
-const page = computed(() => pages.page);
-
 async function takeScreenshot() {
-  let regionElems: IRegionElemsOutput;
+  const page = pages.page;
 
-  if (
-    page.value.selection.notes.length > 0 ||
-    page.value.selection.arrows.length > 0
-  ) {
-    regionElems = page.value.selection;
-  } else {
-    regionElems = page.value.root.react;
+  if (page == null) {
+    return;
   }
 
-  const worldRect = page.value.regions.getWorldRect(regionElems);
+  let regionElems: IRegionElemsOutput;
+
+  if (page.selection.notes.length > 0 || page.selection.arrows.length > 0) {
+    regionElems = page.selection;
+  } else {
+    regionElems = page.root.react;
+  }
+
+  const worldRect = page.regions.getWorldRect(regionElems);
 
   if (worldRect == null) {
     return;
   }
 
-  const displayRect = page.value.rects.worldToDisplay(worldRect);
+  const displayRect = page.rects.worldToDisplay(worldRect);
 
-  const selectedElems = page.value.selection.elems;
-  page.value.selection.clear();
+  const selectedElems = page.selection.elems;
+  page.selection.clear();
 
   await nextTick();
 
@@ -104,19 +105,19 @@ async function takeScreenshot() {
 
   const canvas = await html2canvas(
     document.querySelector(
-      `.display-world[data-page-id="${page.value.id}"]`,
+      `.display-world[data-page-id="${page.id}"]`,
     ) as HTMLElement,
     {
-      scale: (1 / page.value.camera.zoom) * (scale.value / 100),
+      scale: (1 / page.camera.zoom) * (scale.value / 100),
 
-      x: -finalMargin * page.value.camera.zoom + displayRect.topLeft.x,
-      y: -finalMargin * page.value.camera.zoom + displayRect.topLeft.y,
+      x: -finalMargin * page.camera.zoom + displayRect.topLeft.x,
+      y: -finalMargin * page.camera.zoom + displayRect.topLeft.y,
 
       width: Math.round(
-        (finalMargin + worldRect.size.x + finalMargin) * page.value.camera.zoom,
+        (finalMargin + worldRect.size.x + finalMargin) * page.camera.zoom,
       ),
       height: Math.round(
-        (finalMargin + worldRect.size.y + finalMargin) * page.value.camera.zoom,
+        (finalMargin + worldRect.size.y + finalMargin) * page.camera.zoom,
       ),
 
       useCORS: true,
@@ -124,7 +125,7 @@ async function takeScreenshot() {
     },
   );
 
-  page.value.selection.set(...selectedElems);
+  page.selection.set(...selectedElems);
 
   const dataUrl = canvas.toDataURL('image/png');
 

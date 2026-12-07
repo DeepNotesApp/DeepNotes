@@ -1,7 +1,7 @@
 // The realtime client and the page system pull in most of the app (crypto,
 // serialization...). They are created here, through dynamic imports, so a
 // visitor who only reads the public pages never downloads them.
-import { appRuntime } from 'src/core/app-runtime-state';
+import { appRuntime, provideRuntimePart } from 'src/core/app-runtime-state';
 import { clientServices } from 'src/core/services';
 import { authStore, pagesStore } from 'src/core/stores';
 import { userSession } from 'src/core/user-session';
@@ -22,37 +22,45 @@ export async function initAppRuntime() {
     'src/core/computed/graph'
   );
 
-  // Same instances however many times this runs
-  appRuntime.realtime ??= new (RealtimeClient())((notification) =>
-    receiveNotification(notification, {
-      decryptKey: (sealed) => userSession.keyPair.decrypt(sealed),
-      addToList: (item) => pagesStore().notifications.items.unshift(item),
-      addGroupUser: (groupId, userId) =>
-        pagesStore().groups[groupId]?.userIds.add(userId),
-      pages: () => appRuntime.pages,
-      show: (info) => $quasar().notify(info),
-    }),
+  provideRuntimePart(
+    'realtime',
+    () =>
+      new (RealtimeClient())((notification) =>
+        receiveNotification(notification, {
+          decryptKey: (sealed) => userSession.keyPair.decrypt(sealed),
+          addToList: (item) => pagesStore().notifications.items.unshift(item),
+          addGroupUser: (groupId, userId) =>
+            pagesStore().groups[groupId]?.userIds.add(userId),
+          pages: () => appRuntime.pages,
+          show: (info) => $quasar().notify(info),
+        }),
+      ),
   );
-  appRuntime.pages ??= new Pages({
-    env: {
-      services: clientServices(),
-      dom: browserDom,
-      userId: () => authStore().userId,
-      groupMemberName: (groupId, userId) => {
-        const name = groupMemberNames()(`${groupId}:${userId}`).get();
 
-        return name.status === 'success' ? name.text : undefined;
+  const createPages = () =>
+    new Pages({
+      env: {
+        services: clientServices(),
+        dom: browserDom,
+        userId: () => authStore().userId,
+        groupMemberName: (groupId, userId) => {
+          const name = groupMemberNames()(`${groupId}:${userId}`).get();
+
+          return name.status === 'success' ? name.text : undefined;
+        },
+        notifyError: (message) =>
+          $quasar().notify({ message, type: 'negative' }),
+        tiptap: () => appRuntime.tiptap(),
+        createPageWebsocket: (collab) => new (PageWebsocket())({ collab }),
+        createRealtimeContext: () => new (RealtimeContext())(),
+        pageGroupId: (pageId) => pageGroupIds()(pageId).get(),
+        routeElemId: () =>
+          ((route().value.query.note ?? route().value.query.elem) as string) ??
+          '',
+        isGroupPublic: (groupId) =>
+          appRuntime.realtime.globalCtx.hget('group', groupId, 'is-public'),
       },
-      notifyError: (message) => $quasar().notify({ message, type: 'negative' }),
-      tiptap: () => appRuntime.tiptap(),
-      createPageWebsocket: (collab) => new (PageWebsocket())({ collab }),
-      createRealtimeContext: () => new (RealtimeContext())(),
-      pageGroupId: (pageId) => pageGroupIds()(pageId).get(),
-      routeElemId: () =>
-        ((route().value.query.note ?? route().value.query.elem) as string) ??
-        '',
-      isGroupPublic: (groupId) =>
-        appRuntime.realtime.globalCtx.hget('group', groupId, 'is-public'),
-    },
-  });
+    });
+
+  provideRuntimePart('createPages', () => createPages);
 }

@@ -16,10 +16,10 @@ export default defineBoot(({ app }) => {
   // The editor knows only its viewport: here it is the page on screen
   app.provide(EDITOR_VIEWPORT_KEY, {
     get readOnly() {
-      return appRuntime.pages.page.readOnly;
+      return appRuntime.pages.page?.readOnly ?? true;
     },
     get zoom() {
-      return appRuntime.pages.page.camera.zoom;
+      return appRuntime.pages.page?.camera.zoom ?? 1;
     },
   });
 });

@@ -91,13 +91,11 @@ import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
 import { $quasar } from 'src/shared/utils/helpers';
 import type { Ref } from 'vue';
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 const pages = usePages();
 
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
-
-const page = computed(() => pages.page);
 
 const fileType = ref('local');
 
@@ -107,8 +105,14 @@ const imageURL = ref('');
 const embedImage = ref(false);
 
 async function insertImage() {
+  const page = pages.page;
+
+  if (page == null) {
+    return;
+  }
+
   if (fileType.value !== 'local' && !embedImage.value) {
-    page.value.editing.format((chain) =>
+    page.editing.format((chain) =>
       chain.setImage({
         src: imageURL.value,
       }),
@@ -139,7 +143,7 @@ async function insertImage() {
     const reader = new FileReader();
 
     reader.addEventListener('loadend', () => {
-      page.value.editing.format((chain) =>
+      page.editing.format((chain) =>
         chain.setImage({
           src: reader.result as string,
         }),

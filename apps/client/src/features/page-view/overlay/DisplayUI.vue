@@ -1,26 +1,29 @@
 <template>
   <!-- Floating over the canvas; the page-wide chrome is in the top bar -->
   <div class="display-ui">
-    <ToolbarContent />
+    <ToolbarContent :page="page" />
 
     <div class="bottom-row">
-      <DisplayUserAvatars />
-      <CanvasControls />
+      <DisplayUserAvatars :page="page" />
+      <CanvasControls :page="page" />
     </div>
 
-    <DisplayFindAndReplace />
+    <DisplayFindAndReplace :page="page" />
   </div>
 
-  <DisplayBottomRight />
+  <DisplayBottomRight :page="page" />
 </template>
 
 <script setup lang="ts">
+import type { Page } from 'src/features/canvas/page';
 import ToolbarContent from 'src/features/toolbar/ToolbarContent.vue';
 
 import CanvasControls from './CanvasControls.vue';
 import DisplayBottomRight from './DisplayBottomRight.vue';
 import DisplayFindAndReplace from './DisplayFindAndReplace.vue';
 import DisplayUserAvatars from './DisplayUserAvatars.vue';
+
+defineProps<{ page: Page }>();
 </script>
 
 <style lang="scss" scoped>

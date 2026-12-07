@@ -12,7 +12,10 @@
         }"
       />
 
-      <DisplayUI v-if="!pagesStore().loading" />
+      <DisplayUI
+        v-if="!pagesStore().loading && pages.page != null"
+        :page="pages.page"
+      />
     </q-page>
   </q-page-container>
 </template>

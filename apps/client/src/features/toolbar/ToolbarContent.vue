@@ -83,7 +83,7 @@
 </template>
 
 <script setup lang="ts">
-import { usePages } from 'src/features/pages/use-pages';
+import type { Page } from 'src/features/canvas/page';
 import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
 import { useResizeObserver } from 'src/shared/utils/misc';
 import { computed, ref } from 'vue';
@@ -91,9 +91,7 @@ import { computed, ref } from 'vue';
 import { toolbarGroups } from './toolbar-groups';
 import { computeToolbarStructure } from './toolbar-layout';
 
-const pages = usePages();
-
-const page = computed(() => pages.page);
+defineProps<{ page: Page }>();
 
 const toolbarRef = ref<HTMLElement>();
 const toolbarWidth = ref(0);
