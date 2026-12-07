@@ -92,21 +92,6 @@ export function colorNameToColorHex(
   return colorMap()[type][name];
 }
 
-export function colorHexToColorName(
-  type: 'ui' | 'arrows' | 'notes',
-  colorHex: any,
-): ColorName {
-  const colorName = Object.entries(colorMap()[type]).find(
-    ([, hex]) => hex.toLowerCase() === colorHex?.toLowerCase(),
-  )?.[0];
-
-  if (colorName != null) {
-    return colorName as ColorName;
-  }
-
-  return 'grey';
-}
-
 /** The three shades an arrow is drawn in, from the colour it was given. */
 export function arrowShades(base: string) {
   return {

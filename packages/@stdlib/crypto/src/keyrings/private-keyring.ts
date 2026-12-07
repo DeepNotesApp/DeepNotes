@@ -1,6 +1,9 @@
-import type { KeyPair, PrivateKey, PublicKey, SymmetricKey } from '..';
-import { wrapPrivateKey } from '..';
-import { DataLayer } from '..';
+import type { KeyPair } from '../keys/key-pair';
+import type { PrivateKey } from '../keys/private-key';
+import { wrapPrivateKey } from '../keys/private-key';
+import type { PublicKey } from '../keys/public-key';
+import type { SymmetricKey } from '../keys/symmetric-key';
+import { DataLayer } from '../wrapped-data';
 import type { IKeyring, KeyMetadata, Keyring } from './keyring';
 import { createKeyring } from './keyring';
 

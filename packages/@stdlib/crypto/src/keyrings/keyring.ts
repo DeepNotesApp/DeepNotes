@@ -1,6 +1,9 @@
 import { addDays } from '@stdlib/misc';
 
-import type { KeyPair, PrivateKey, PublicKey, SymmetricKey } from '..';
+import type { KeyPair } from '../keys/key-pair';
+import type { PrivateKey } from '../keys/private-key';
+import type { PublicKey } from '../keys/public-key';
+import type { SymmetricKey } from '../keys/symmetric-key';
 import type { Wrappable } from '../wrapped-data';
 import { DataLayer, WrappedData } from '../wrapped-data';
 
