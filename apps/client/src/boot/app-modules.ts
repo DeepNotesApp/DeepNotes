@@ -1,7 +1,10 @@
+import { ClientSocket } from '@stdlib/misc';
 import { Cookies } from 'quasar';
-import { initAppRuntime } from 'src/core/app-runtime';
+import { initAppRuntime, sessionReady } from 'src/core/app-runtime';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { appStorages } from 'src/core/app-storages';
+import { watchResume } from 'src/core/resume';
+import { mainLogger } from 'src/shared/utils/logger';
 
 // The editor stack (tiptap, prosemirror, syncedstore: about 0.6 MB gzipped) and
 // the realtime connection are only needed once a page of the app is open, not
@@ -57,9 +60,19 @@ export function loadAppModules(): Promise<unknown> {
     import('src/features/text-editor/syncedstore'),
     import('src/features/text-editor/tiptap'),
   ]).then(() => {
-    // Nothing sends realtime commands before this: a command sent while the
-    // client was never connected would be dropped
     appRuntime.realtime.connect();
+
+    watchResume({
+      document,
+      window,
+      now: Date.now,
+      onResume: (resume) => {
+        // Also when no socket reconnects: requests need a live token too
+        sessionReady().catch((error) => mainLogger.sub('resume').error(error));
+
+        ClientSocket().wake(resume);
+      },
+    });
   });
 
   // A failed download (offline, a deploy replaced the files) must not poison

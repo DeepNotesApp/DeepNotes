@@ -48,8 +48,14 @@ export const PageWebsocket = once(
 
       syncPromise?: Resolvable;
 
-      constructor(input: { collab: PageCollab }) {
-        super(`${process.env.COLLAB_SERVER_URL}/page:${input.collab.page.id}`);
+      constructor(input: {
+        collab: PageCollab;
+        beforeConnect?: () => Promise<boolean>;
+      }) {
+        super(
+          `${process.env.COLLAB_SERVER_URL}/page:${input.collab.page.id}`,
+          input.beforeConnect,
+        );
 
         this.page = input.collab.page;
         this.collab = input.collab;
@@ -64,24 +70,24 @@ export const PageWebsocket = once(
         super.connect();
 
         this.syncPromise ??= new Resolvable();
+      }
 
-        this.socket?.addEventListener('open', () => {
-          if (this._unackedUpdates.size > 0) {
-            this._updateBuffer.push(...this._unackedUpdates.values());
+      override onOpen() {
+        if (this._unackedUpdates.size > 0) {
+          this._updateBuffer.push(...this._unackedUpdates.values());
 
-            this._unackedUpdates.clear();
-          }
+          this._unackedUpdates.clear();
+        }
 
-          this._sendDocSingleUpdateMessageImmediate();
+        this._sendDocSingleUpdateMessageImmediate();
 
-          if (this._localAwarenessEnabled) {
-            this._sendAwarenessMessageImmediate();
-          }
-        });
+        if (this._localAwarenessEnabled) {
+          this._sendAwarenessMessageImmediate();
+        }
+      }
 
-        this.socket?.addEventListener('message', (event) => {
-          this._handleMessage(new Uint8Array(event.data));
-        });
+      override onMessage(data: ArrayBuffer) {
+        this._handleMessage(new Uint8Array(data));
       }
 
       enableLocalAwareness() {
@@ -183,7 +189,9 @@ export const PageWebsocket = once(
 
         // Kept until the server acknowledges it, and sent again if the
         // connection drops first
-        this._unackedUpdates.set(this._updateId, mergedUpdate);
+        const updateId = this._updateId++;
+
+        this._unackedUpdates.set(updateId, mergedUpdate);
 
         const pageKeyring = this._pageKeyring();
 
@@ -199,17 +207,15 @@ export const PageWebsocket = once(
 
         this.send(
           encodeSingleUpdateFromClientMessage({
-            updateId: this._updateId,
+            updateId,
             encryptedData,
           }),
           () => {
             this._logger.info(
-              `Doc single update message sent (id: ${this._updateId}, size: ${encryptedData.length})`,
+              `Doc single update message sent (id: ${updateId}, size: ${encryptedData.length})`,
             );
           },
         );
-
-        ++this._updateId;
       }
       private _sendDocSingleUpdateMessageThrottled = throttle(
         () => this._sendDocSingleUpdateMessageImmediate(),
