@@ -8,7 +8,6 @@
 
 import tailwindcss from '@tailwindcss/vite';
 import dotenv from 'dotenv';
-import dotenvExpand from 'dotenv-expand';
 import { createRequire } from 'module';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -34,20 +33,20 @@ const objFromEntries = Object.fromEntries;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const env = Object.assign(
-  {},
-  dotenvExpand.expand({
-    ...dotenv.config({ path: '../../.env' }),
+// Values are taken as written. What is already set wins over `.env`, which
+// wins over the file of the mode
+const base = dotenv.config({ path: '../../.env' }).parsed;
 
-    ...(dotenv.config({ path: '../../.env' }).parsed?.DEV
-      ? dotenv.config({ path: '../../.env' }).parsed?.PRODEV
-        ? dotenv.config({ path: '../../.env.prodev' })
-        : dotenv.config({ path: '../../.env.dev' })
-      : dotenv.config({ path: '../../.env.prod' })),
-  }).parsed,
-  objFromEntries(
-    Object.entries(process.env ?? {}).filter(([key]) => /^\w+$/.test(key)),
-  ),
+dotenv.config({
+  path: base?.DEV
+    ? base.PRODEV
+      ? '../../.env.prodev'
+      : '../../.env.dev'
+    : '../../.env.prod',
+});
+
+const env = objFromEntries(
+  Object.entries(process.env).filter(([key]) => /^\w+$/.test(key)),
 );
 
 // Whatever is listed here is written into the files that browsers download, so

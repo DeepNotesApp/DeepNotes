@@ -51,7 +51,6 @@
     "color": "^4.2.3",
     "compression": "^1.8.2",
     "dotenv": "^16.3.1",
-    "dotenv-expand": "9.0.0",
     "express": "^4.22.3",
     "file-saver": "^2.0.5",
     "highlight.js": "^11.9.0",

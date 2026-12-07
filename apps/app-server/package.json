@@ -14,8 +14,6 @@
     "@stdlib/misc": "workspace:*",
     "@stdlib/redlock": "workspace:*",
     "@trpc/server": "^10.45.4",
-    "dotenv": "^16.3.1",
-    "dotenv-expand": "9.0.0",
     "fast-jwt": "^6.3.7",
     "knex": "2.5.1",
     "libsodium-wrappers-sumo": "^0.7.13",

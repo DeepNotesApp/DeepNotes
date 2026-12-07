@@ -51,7 +51,7 @@ Session secrets (`ACCESS_SECRET`, `REFRESH_SECRET`), email pepper (`USER_EMAIL_E
 - Tests: Vitest 4, run from the root (`vitest.config.ts` aliases the packages' sources and skips compiled `dist/` specs). A package whose specs use Node (`fs`, `Buffer`, `__dirname`) lists `@types/node` and `"node"` in its tsconfig `types`: no package gets Node's types from another.
 - Turbo 2 runs the package tasks in loose env mode, so every task sees the environment. `--parallel` still works but is deprecated.
 - TypeScript is 5.2.2 and cannot move up yet: later versions fail on `Buffer`/`Uint8Array` typing ([open-questions.md](open-questions.md)). ESLint is 8 with `.eslintrc` files per package.
-- `.env` files are read with a patched `dotenv-expand` (`patches/`): only `${NAME}` is expanded, so a `$` inside a secret stays as it is.
+- Values in `.env` files are taken as written: nothing substitutes `${NAME}`, so a `$` in a secret is just a `$`.
 - Downloads use `file-saver`; Markdown import uses `showdown`, export uses `turndown`, and the static pages use `marked`.
 
 ## Client structure

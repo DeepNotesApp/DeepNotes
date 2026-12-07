@@ -21,11 +21,6 @@ overrides:
   update-browserslist-db@<1.2.0: 1.2.4
   y-prosemirror@<1.2.17: 1.2.17
 
-patchedDependencies:
-  dotenv-expand@9.0.0:
-    hash: adqtadvolhkco6cfvcsvmd42ua
-    path: patches/dotenv-expand@9.0.0.patch
-
 importers:
 
   .:
@@ -132,12 +127,6 @@ importers:
       '@trpc/server':
         specifier: ^10.45.4
         version: 10.45.4
-      dotenv:
-        specifier: ^16.3.1
-        version: 16.3.1
-      dotenv-expand:
-        specifier: 9.0.0
-        version: 9.0.0(patch_hash=adqtadvolhkco6cfvcsvmd42ua)
       fast-jwt:
         specifier: ^6.3.7
         version: 6.3.7
@@ -356,9 +345,6 @@ importers:
       dotenv:
         specifier: ^16.3.1
         version: 16.3.1
-      dotenv-expand:
-        specifier: 9.0.0
-        version: 9.0.0(patch_hash=adqtadvolhkco6cfvcsvmd42ua)
       express:
         specifier: ^4.22.3
         version: 4.22.3
@@ -577,9 +563,6 @@ importers:
       dotenv:
         specifier: ^16.3.1
         version: 16.3.1
-      dotenv-expand:
-        specifier: 9.0.0
-        version: 9.0.0(patch_hash=adqtadvolhkco6cfvcsvmd42ua)
       knex:
         specifier: 2.5.1
         version: 2.5.1(pg@8.11.3)
@@ -4055,10 +4038,6 @@ packages:
 
   dotenv-expand@5.1.0:
     resolution: {integrity: sha512-YXQl1DSa4/PQyRfgrv6aoNjhasp/p4qs9FjJ4q4cQk+8m4r6k4ZSiEyytKG8f8W9gi8WsQtIObNmKd+tMzNTmA==}
-
-  dotenv-expand@9.0.0:
-    resolution: {integrity: sha512-uW8Hrhp5ammm9x7kBLR6jDfujgaDarNA02tprvZdyrJ7MpdzD1KyrIHG4l+YoC2fJ2UcdFdNWNWIjt+sexBHJw==}
-    engines: {node: '>=12'}
 
   dotenv@16.3.1:
     resolution: {integrity: sha512-IPzF4w4/Rd94bA9imS68tZBaYyBWSCE47V1RGuMrB94iyTOIEwRmVL2x/4An+6mETpLrKJ5hQkB8W4kFAadeIQ==}
@@ -10229,8 +10208,6 @@ snapshots:
 
   dotenv-expand@5.1.0:
     optional: true
-
-  dotenv-expand@9.0.0(patch_hash=adqtadvolhkco6cfvcsvmd42ua): {}
 
   dotenv@16.3.1: {}
 
