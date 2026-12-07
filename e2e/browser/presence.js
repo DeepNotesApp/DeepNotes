@@ -54,13 +54,15 @@ run('presence', async ({ openPage, check }) => {
     await seesOtherCursor(second);
   });
 
-  await check('typing at the same spot reaches both', async () => {
+  await check('what each types reaches the other', async () => {
     await first.keyboard.press('End');
     await first.keyboard.type(' one', { delay: 30 });
+    // Typing before all of it arrives can put one word inside the other
+    await expectNotes(second, [`${text} one`]);
     await second.keyboard.press('End');
     await second.keyboard.type(' two', { delay: 30 });
-    await expectNotes(first, ['two']);
-    await expectNotes(second, ['one']);
+    await expectNotes(first, [`${text} one two`]);
+    await expectNotes(second, [`${text} one two`]);
   });
 
   await check('presence goes quiet when nobody does anything', async () => {
