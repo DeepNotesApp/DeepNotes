@@ -1,0 +1,57 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "scale": 2,
+  "images": [
+    {
+      "file": "canvas-dark.webp",
+      "scene": "canvas",
+      "theme": "dark",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 115092
+    },
+    {
+      "file": "notes-dark.webp",
+      "scene": "notes",
+      "theme": "dark",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 120012
+    },
+    {
+      "file": "boards-dark.webp",
+      "scene": "boards",
+      "theme": "dark",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 138180
+    },
+    {
+      "file": "canvas-light.webp",
+      "scene": "canvas",
+      "theme": "light",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 119240
+    },
+    {
+      "file": "notes-light.webp",
+      "scene": "notes",
+      "theme": "light",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 124252
+    },
+    {
+      "file": "boards-light.webp",
+      "scene": "boards",
+      "theme": "light",
+      "width": 2880,
+      "height": 1800,
+      "bytes": 142026
+    }
+  ]
+}
