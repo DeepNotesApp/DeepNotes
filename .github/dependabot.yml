@@ -1,0 +1,12 @@
+# Only the GitHub Actions the workflows use. npm is left out on purpose: the
+# lockfile and the `overrides` in package.json are curated by hand, and a
+# dependency change must be verified from a clean install (see AGENTS.md).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

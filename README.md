@@ -4,6 +4,15 @@ An open-source, end-to-end encrypted infinite canvas for notes, with deep nestin
 
 **[deepnotes.app](https://deepnotes.app)** · [Whitepaper](https://deepnotes.app/whitepaper) · [Discord](https://discord.gg/UaF2gPTUPh) · [Reddit](https://www.reddit.com/r/DeepNotesApp/)
 
+[![CI](https://github.com/DeepNotesApp/DeepNotes/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DeepNotesApp/DeepNotes/actions/workflows/ci.yml)
+
+<a href="https://deepnotes.app">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="apps/client/public/screenshots/canvas-dark.webp">
+    <img src="apps/client/public/screenshots/canvas-light.webp" alt="A product roadmap as a mind map of formatted, connected notes">
+  </picture>
+</a>
+
 ## What it is
 
 - **Infinite canvases:** place notes anywhere; notes hold other notes (containers) to any depth; connect them with arrows.
@@ -130,6 +139,7 @@ Cost floor: a free Postgres, the static client at no cost, and the Workers' own 
 - A push to `main` runs the CI `deploy` job: migrate, then deploy the Workers. If the migration fails, the Workers are not deployed.
 - `template.env` and the git-ignored `.env.prod` list the same variables in the same order; after changing one run `node scripts/check-env-sync.mjs`.
 - Commit with Conventional Commits.
+- Found a security problem? Email it privately: see [SECURITY.md](SECURITY.md).
 
 ## Thanks
 
