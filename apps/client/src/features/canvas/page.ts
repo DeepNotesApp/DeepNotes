@@ -228,7 +228,11 @@ export class Page {
     this.clipboard = new PageClipboard({ page: this, env: this.env });
     this.findAndReplace = new PageFindAndReplace({ page: this });
 
-    this.creation = new NoteCreation({ page: this, defaults: this.host });
+    this.creation = new NoteCreation({
+      page: this,
+      defaults: this.host,
+      env: this.env,
+    });
     this.dragging = new NoteDragging({ page: this });
     this.cloning = new NoteCloning({ page: this });
     this.resizing = new NoteResizing({ page: this });
