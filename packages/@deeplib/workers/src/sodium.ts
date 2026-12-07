@@ -12,6 +12,7 @@ import wasmModule from '../generated/libsodium-sumo.wasm';
 let start: () => void = () => undefined;
 const started = new Promise<void>((resolve) => (start = resolve));
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- reaches into what the library does not type
 (globalThis as any).__sodiumInstantiate = async (
   _bytes: unknown,
   imports: WebAssembly.Imports,

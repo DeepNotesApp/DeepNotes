@@ -1,6 +1,7 @@
 declare global {
   interface Window {
-    clipboardData: any;
+    /** Old Internet Explorer only. */
+    clipboardData?: DataTransfer;
   }
 }
 

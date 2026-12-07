@@ -90,7 +90,7 @@ async function _sendJoinRequest() {
     });
 
     dialogRef.value.onDialogOK();
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

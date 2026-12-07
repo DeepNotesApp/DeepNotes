@@ -1,7 +1,13 @@
 import { createComputedDict } from '@stdlib/vue';
 import { isObject } from 'lodash';
 
-function _isSlimmableObject(key: any, value: any, defaults: any): boolean {
+type Plain = Record<string, unknown>;
+
+function _isSlimmableObject(
+  key: PropertyKey,
+  value: unknown,
+  defaults: object | undefined,
+): boolean {
   return (
     defaults != null &&
     key in defaults &&
@@ -41,47 +47,57 @@ export function makeSlim<T extends object>(root: T, defaults: T): T {
 
 // Where a wrapped object sits in the root: the root has no parent, every other
 // one has its parent and the key it is stored under
-type RootAux = { prev?: undefined; key?: undefined; value: any };
-type ChildAux = { prev: WrapSlimAux; key: string; value: any };
+type RootAux = { prev?: undefined; key?: undefined; value?: Plain | null };
+type ChildAux = { prev: WrapSlimAux; key: string; value?: Plain | null };
 type WrapSlimAux = RootAux | ChildAux;
 
 export function wrapSlim<T extends object>(
   root: T,
-  defaults: any,
-  aux: WrapSlimAux = { value: root },
+  defaults: object | undefined,
+  aux: WrapSlimAux = { value: root as Plain },
 ): T {
+  // Walked by key, as plain data
+  const data = root as Plain;
+  const defaultData = defaults as Plain | undefined;
+
   const computedDict = createComputedDict<keyof T>({
     get: (key) => {
-      const value = root[key] ?? defaults?.[key];
+      const name = key as string;
+      const value = data[name] ?? defaultData?.[name];
 
       if (!_isSlimmableObject(key, value, defaults)) {
         return value;
       }
 
-      return wrapSlim(value ?? {}, defaults[key], {
-        prev: aux,
-        key: key as string,
-        value: root[key],
-      });
+      return wrapSlim(
+        (value ?? {}) as object,
+        defaultData?.[name] as object | undefined,
+        { prev: aux, key: name, value: data[name] as Plain | undefined },
+      );
     },
-    set: (key: keyof T, value: any) => {
-      if (value === defaults?.[key]) {
+    set: (key: keyof T, value: unknown) => {
+      const name = key as string;
+
+      if (value === defaultData?.[name]) {
         if (aux.value == null) {
           return true;
         }
 
-        if (!(key in aux.value)) {
+        if (!(name in aux.value)) {
           return true;
         }
 
-        delete aux.value[key];
+        delete aux.value[name];
 
         let curr: WrapSlimAux = aux;
 
-        while (curr.prev != null && Object.keys(curr.value).length === 0) {
+        while (
+          curr.prev != null &&
+          Object.keys(curr.value ?? {}).length === 0
+        ) {
           curr.value = null;
 
-          delete curr.prev.value[curr.key];
+          delete curr.prev.value?.[curr.key];
 
           curr = curr.prev;
         }
@@ -111,17 +127,20 @@ export function wrapSlim<T extends object>(
           for (let i = missing.length - 1; i >= 0; i--) {
             const { prev, key } = missing[i];
 
-            prev.value[key] = {};
-            missing[i].value = prev.value[key];
+            const parent = (prev.value ??= {});
+
+            parent[key] = {};
+            // Read back: a shared document keeps its own copy
+            missing[i].value = parent[key] as Plain;
           }
         }
 
-        aux.value[key] = value;
+        (aux.value ??= {})[name] = value;
       }
     },
   });
 
-  return new Proxy(defaults ?? root, {
+  return new Proxy((defaults ?? root) as T, {
     get(_, prop) {
       return computedDict(prop as keyof T).value;
     },

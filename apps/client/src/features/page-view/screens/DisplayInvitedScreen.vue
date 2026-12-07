@@ -62,7 +62,7 @@ async function _rejectJoinInvitation() {
     await rejectJoinInvitation({
       groupId: props.groupId,
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

@@ -12,7 +12,7 @@
 import type { QCheckboxProps } from 'quasar';
 
 interface Props extends /* @vue-ignore */ QCheckboxProps {
-  modelValue: any;
+  modelValue: unknown;
 }
 
 defineProps<Props>();

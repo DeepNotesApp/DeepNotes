@@ -14,7 +14,11 @@ export function createPageDoc() {
   return getYjsDoc(createPageStore());
 }
 
-export function applyDocUpdate(doc: Y.Doc, update: Uint8Array, origin?: any) {
+export function applyDocUpdate(
+  doc: Y.Doc,
+  update: Uint8Array,
+  origin?: unknown,
+) {
   try {
     Y.applyUpdateV2(doc, update, origin);
   } catch (error) {

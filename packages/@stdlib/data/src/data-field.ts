@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name */
 import type { DataAbstraction } from './data-abstraction';
 
 export interface DataAuthParams {
@@ -27,6 +28,6 @@ export interface DataField<T = any> {
     model: T;
 
     suffix: string;
-    value: any;
+    value: unknown;
   }) => any;
 }

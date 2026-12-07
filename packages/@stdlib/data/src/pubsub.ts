@@ -50,10 +50,14 @@ export interface ListenClient {
   connect(): Promise<unknown>;
   query(sql: string): Promise<unknown>;
   end(): Promise<unknown>;
-  on(event: 'notification', listener: (msg: { payload?: string }) => void): any;
-  on(event: 'error' | 'end', listener: (error?: Error) => void): any;
+  on(
+    event: 'notification',
+    listener: (msg: { payload?: string }) => void,
+  ): unknown;
+  on(event: 'error' | 'end', listener: (error?: Error) => void): unknown;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name
 export type SqlRunner = (sql: string, params: unknown[]) => Promise<any[]>;
 
 const PG_CHANNEL = 'deepnotes_pubsub';
@@ -69,8 +73,11 @@ const RECONNECT_DELAY_MS = 1000;
 let tableCreated = false;
 
 // Two processes creating the table at once can collide inside Postgres
-const isCreationRace = (error: any) =>
-  error?.code === '23505' || error?.code === '42P07';
+const isCreationRace = (error: unknown) => {
+  const { code } = (error ?? {}) as { code?: unknown };
+
+  return code === '23505' || code === '42P07';
+};
 
 /**
  * Messaging over Postgres LISTEN/NOTIFY, for hosts without Redis.

@@ -53,14 +53,13 @@ export class Keyring implements Wrappable, IKeyring {
     }
 
     const currentDate = new Date();
+    const metadata = this.keyMetadata;
 
     const unexpiredIndexes = this.keys
       .map((_, index) => index)
       .filter((index) => {
         return (
-          index === 0 ||
-          addDays(this._wrappedData.metadata.keys[index].rotationDate, 1) >
-            currentDate
+          index === 0 || addDays(metadata[index].rotationDate, 1) > currentDate
         );
       });
 
@@ -69,8 +68,8 @@ export class Keyring implements Wrappable, IKeyring {
     );
     this._wrappedData.content = encodeKeys(this.keys);
 
-    this._wrappedData.metadata.keys = this._wrappedData.metadata.keys.filter(
-      (_: unknown, index: number) => unexpiredIndexes.includes(index),
+    this._wrappedData.metadata.keys = metadata.filter((_, index) =>
+      unexpiredIndexes.includes(index),
     );
   }
 
@@ -92,7 +91,7 @@ export class Keyring implements Wrappable, IKeyring {
   }
 
   get keyMetadata(): KeyMetadata[] {
-    return this._wrappedData.metadata.keys;
+    return this._wrappedData.metadata.keys ?? [];
   }
 
   clone() {

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- reaches into what the library does not type */
 import './env';
 import './stripe';
 
@@ -215,6 +216,7 @@ async function listFeedback(all: boolean) {
   const knex = UserModel.knex() as any;
 
   const rows = await knex('feedback')
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- as `knex` above
     .modify((query: any) => (all ? query : query.whereNull('reviewed_at')))
     .orderBy('id')
     .limit(100);

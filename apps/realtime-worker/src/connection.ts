@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name */
 import type { DataKey } from '@deeplib/data';
 import { dataHashes, parseDataKey, userMayGet } from '@deeplib/data';
 import {

@@ -112,10 +112,12 @@ export default {
     try {
       await run();
       return new Response('ok');
-    } catch (e: any) {
+    } catch (e) {
       console.error(e);
       return new Response(
-        `ERR ${e?.message ?? String(e)}\n${e?.stack ?? JSON.stringify(e)}`,
+        e instanceof Error
+          ? `ERR ${e.message}\n${e.stack}`
+          : `ERR ${String(e)}`,
         { status: 500 },
       );
     }

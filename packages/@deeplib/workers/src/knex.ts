@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- reaches into what the library does not type */
 import { getKnexConfig } from '@deeplib/data';
 import { AsyncLocalStorage } from 'async_hooks';
 import type { Knex as KnexType } from 'knex';

@@ -1,4 +1,3 @@
-export * from './arrays';
 export * from './bytes';
 export * from './client-rect';
 export * from './client-socket';

@@ -24,6 +24,11 @@ function yTypeOf(value: object): Y.AbstractType<unknown> {
   return yValue;
 }
 
+/** What this file uses of the history's events. */
+interface StackEvent {
+  stackItem: { meta: Map<string, string[]> };
+}
+
 export class PageUndoRedo {
   readonly page: PageDeps;
 
@@ -68,12 +73,12 @@ export class PageUndoRedo {
 
     this.undoManager = undoManager;
 
-    undoManager.on('stack-cleared', (event: any) => {
+    undoManager.on('stack-cleared', (event: unknown) => {
       _moduleLogger.debug('stack-cleared: %o', event);
 
       this.updateReactiveData();
     });
-    undoManager.on('stack-item-added', (event: any) => {
+    undoManager.on('stack-item-added', (event: StackEvent) => {
       _moduleLogger.debug('stack-item-added: %o', event);
 
       this.updateReactiveData();
@@ -87,7 +92,7 @@ export class PageUndoRedo {
         this.page.selection.arrowIds.slice(),
       );
     });
-    undoManager.on('stack-item-updated', (event: any) => {
+    undoManager.on('stack-item-updated', (event: StackEvent) => {
       // _moduleLogger.debug('stack-item-updated: %o', event);
 
       this.updateReactiveData();
@@ -101,7 +106,7 @@ export class PageUndoRedo {
         this.page.selection.arrowIds.slice(),
       );
     });
-    undoManager.on('stack-item-popped', (event: any) => {
+    undoManager.on('stack-item-popped', (event: StackEvent) => {
       _moduleLogger.debug('stack-item-popped: %o', event);
 
       this.updateReactiveData();
@@ -112,10 +117,10 @@ export class PageUndoRedo {
       this.page.collab.doc.transact(() => {
         this.page.selection.set(
           ...this.page.notes.fromIds(
-            event.stackItem.meta.get('selectedNoteIds'),
+            event.stackItem.meta.get('selectedNoteIds') ?? [],
           ),
           ...this.page.arrows.fromIds(
-            event.stackItem.meta.get('selectedArrowIds'),
+            event.stackItem.meta.get('selectedArrowIds') ?? [],
           ),
         );
       }, SELECTION_RESTORE);

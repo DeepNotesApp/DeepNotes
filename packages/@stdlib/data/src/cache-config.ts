@@ -1,10 +1,11 @@
 export interface SimpleLRUCache {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name
   cache: Record<string, any>;
 
   reset(): void;
 
-  get(key: string, hit?: boolean): any;
-  set(key: string, value: any, hit?: boolean): void;
+  get(key: string, hit?: boolean): unknown;
+  set(key: string, value: unknown, hit?: boolean): void;
 
   del(key: string): void;
 }

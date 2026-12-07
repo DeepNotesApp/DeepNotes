@@ -200,7 +200,7 @@ async function _deletePage() {
       message: 'Page deleted successfully.',
       color: 'positive',
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

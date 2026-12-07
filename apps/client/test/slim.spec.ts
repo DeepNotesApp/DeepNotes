@@ -36,6 +36,25 @@ describe('slim data', () => {
     expect(slim.container.spatial).toBe(false);
   });
 
+  it('writes into what the store kept, not into what it was handed', () => {
+    // A shared document keeps its own copy of an object put into it
+    const copying = (target: any): any =>
+      new Proxy(target, {
+        set: (_, key, value) =>
+          Reflect.set(
+            target,
+            key,
+            typeof value === 'object' ? copying({ ...value }) : value,
+          ),
+      });
+    const stored = copying({});
+    const slim = wrapSlim(stored, defaults);
+
+    slim.container.enabled = true;
+
+    expect(stored.container).toEqual({ enabled: true });
+  });
+
   it('drops a section again when its values return to the default', () => {
     const stored: any = reactive({});
     const slim = wrapSlim(stored, defaults);

@@ -83,7 +83,7 @@ async function onSubmit() {
       authenticatorToken: authenticatorToken.value,
       rememberDevice: rememberDevice.value,
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

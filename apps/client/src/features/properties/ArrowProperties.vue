@@ -264,7 +264,7 @@ const page = injectStrict<Ref<Page>>('page');
 
 const arrow = computed(() => page.value.activeElem.value as PageArrow);
 
-function changeProp(value: any, func: (arrow: PageArrow, value: any) => void) {
+function changeProp<T>(value: T, func: (arrow: PageArrow, value: T) => void) {
   page.value.collab.doc.transact(() => {
     for (const arrow of page.value.selection.arrows) {
       func(arrow, value);
@@ -298,7 +298,7 @@ async function setAsDefault() {
       message: 'Default arrow updated.',
       type: 'positive',
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

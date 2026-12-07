@@ -54,7 +54,7 @@ async function _deleteAccount() {
     await sleep(2000);
 
     await logout();
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

@@ -42,7 +42,7 @@ async function disablePasswordProtection() {
       message: 'Group password protection disabled successfully.',
       color: 'positive',
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

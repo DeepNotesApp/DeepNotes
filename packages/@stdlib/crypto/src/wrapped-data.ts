@@ -1,9 +1,16 @@
 import { pack, unpack } from 'msgpackr';
 
+import type { KeyMetadata } from './keyrings/keyring';
 import type { KeyPair } from './keys/key-pair';
 import type { PrivateKey } from './keys/private-key';
 import type { PublicKey } from './keys/public-key';
 import type { SymmetricKey } from './keys/symmetric-key';
+
+/** What travels beside the content, readable without any key. */
+export interface WrappedMetadata {
+  /** Of a keyring: one per key. */
+  keys?: KeyMetadata[];
+}
 
 export enum DataLayer {
   Raw,
@@ -48,10 +55,13 @@ export interface Wrappable {
 
 export class WrappedData implements Wrappable {
   layers: DataLayer[] = [];
-  metadata: any = {};
+  metadata: WrappedMetadata = {};
   content: Uint8Array = new Uint8Array();
 
-  constructor(value: Uint8Array, params?: { raw?: boolean; metadata?: any }) {
+  constructor(
+    value: Uint8Array,
+    params?: { raw?: boolean; metadata?: WrappedMetadata },
+  ) {
     this.metadata = params?.metadata ?? {};
 
     if (params?.raw) {
@@ -64,7 +74,7 @@ export class WrappedData implements Wrappable {
 
         const obj = unpack(value.slice(1)) as {
           layers: DataLayer[];
-          metadata: any;
+          metadata: WrappedMetadata;
           content: Uint8Array;
         };
 

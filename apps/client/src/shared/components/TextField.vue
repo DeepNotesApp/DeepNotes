@@ -20,7 +20,7 @@ import type { QInputProps } from 'quasar';
 import CopyBtn from 'src/shared/components/CopyBtn.vue';
 
 interface Props extends /* @vue-ignore */ QInputProps {
-  modelValue: any;
+  modelValue: QInputProps['modelValue'];
   copyBtn?: boolean;
   readonly?: boolean;
 }

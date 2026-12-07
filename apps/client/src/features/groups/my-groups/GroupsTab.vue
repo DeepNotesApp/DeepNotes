@@ -178,7 +178,7 @@ async function leaveSelectedGroups() {
     );
 
     baseSelectedGroupIds.value.clear();
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

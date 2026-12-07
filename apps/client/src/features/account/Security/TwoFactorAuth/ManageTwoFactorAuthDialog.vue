@@ -171,7 +171,7 @@ async function forgetTrustedDevices() {
       message: 'All trusted devices have been forgotten.',
       type: 'positive',
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }
@@ -200,7 +200,7 @@ async function regenerateRecoveryCodes() {
         recoveryCodes,
       },
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }
@@ -227,7 +227,7 @@ async function disableTwoFactorAuth() {
     });
 
     dialogRef.value.onDialogOK();
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

@@ -132,7 +132,7 @@ async function onBeforeShow() {
       pagesStore().notifications.items[0].id;
 
     await trpcClient.users.pages.notifications.markAsRead.mutate();
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }
@@ -145,7 +145,7 @@ async function onLoad(index: number, done: (stop?: boolean) => void) {
 
     pagesStore().notifications.items.push(...notifications.items);
     pagesStore().notifications.hasMore = notifications.hasMore;
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
 
     pagesStore().notifications.hasMore = false;

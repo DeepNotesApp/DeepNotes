@@ -196,7 +196,7 @@ async function rejectSelectedInvitations() {
     );
 
     baseSelectedGroupIds.value.clear();
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

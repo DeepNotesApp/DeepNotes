@@ -77,7 +77,8 @@ export default {
     const hub = env.REALTIME_HUB.get(
       env.REALTIME_HUB.idFromName(`hub:${shard}`),
       env.DO_LOCATION_HINT
-        ? { locationHint: env.DO_LOCATION_HINT as any }
+        ? // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Cloudflare types the hint as a closed list
+          { locationHint: env.DO_LOCATION_HINT as any }
         : undefined,
     );
 

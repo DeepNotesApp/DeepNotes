@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- generic over every type: `unknown` would reject callers */
 import { pick } from 'lodash';
 
 import type {

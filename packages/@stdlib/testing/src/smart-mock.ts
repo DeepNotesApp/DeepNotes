@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- a mock stands in for anything */
 export function createSmartMock(arg?: (() => any) | object): any {
   let obj: any;
 

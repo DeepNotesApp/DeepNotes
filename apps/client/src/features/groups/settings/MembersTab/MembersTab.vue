@@ -318,7 +318,7 @@ async function removeSelectedUsers() {
     }
 
     notif(notifUpdateOptions);
-  } catch (error: any) {
+  } catch (error) {
     notif?.({ timeout: 1, caption: undefined });
 
     handleError(error);

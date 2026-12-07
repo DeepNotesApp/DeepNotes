@@ -10,6 +10,7 @@ export const MAX_SETTABLE_VALUE_BYTES = 256 * 1024;
 
 export function isSettableValueSizeAllowed(value: unknown): boolean {
   try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name
     return pack(value as any).byteLength <= MAX_SETTABLE_VALUE_BYTES;
   } catch (error) {
     // Cannot be stored anyway

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- generic over every type: `unknown` would reject callers */
 import type { ComputedRef, WritableComputedRef } from 'vue';
 import { computed } from 'vue';
 

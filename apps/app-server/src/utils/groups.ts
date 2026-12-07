@@ -180,8 +180,8 @@ export async function getGroupMembers(
 }
 
 export async function assertSufficientGroupPermissions(input: {
-  userId: any;
-  groupId: any;
+  userId: string | null | undefined;
+  groupId: string | null | undefined;
   permission: GroupRolePermission;
 }) {
   if (

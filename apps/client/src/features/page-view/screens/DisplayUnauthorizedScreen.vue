@@ -102,7 +102,7 @@ async function _cancelJoinRequest() {
     await cancelJoinRequest({
       groupId: props.groupId,
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

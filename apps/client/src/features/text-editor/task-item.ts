@@ -4,6 +4,7 @@ import type { Node as ProseMirrorNode } from 'prosemirror-model';
 export interface TaskItemOptions {
   onReadOnlyChecked?: (node: ProseMirrorNode, checked: boolean) => boolean;
   nested: boolean;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the library or the caller decides the type
   HTMLAttributes: Record<string, any>;
 }
 

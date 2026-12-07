@@ -146,7 +146,7 @@ async function restoreSnapshot(snapshotId: string) {
       message: 'Version restored successfully.',
       color: 'positive',
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }
@@ -173,7 +173,7 @@ async function saveCurrentSnapshot() {
       message: 'Version saved successfully.',
       color: 'positive',
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }
@@ -206,7 +206,7 @@ async function deleteSelectedSnapshots() {
       message: `Page version${multiple ? 's' : ''} deleted successfully.`,
       color: 'positive',
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- reaches into what the library does not type */
 import type { SqlRunner } from '@stdlib/data';
 import { PostgresPubSub, RedisPubSub } from '@stdlib/data';
 import type Redis from 'ioredis';

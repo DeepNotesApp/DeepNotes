@@ -1,13 +1,14 @@
+import type { TransactionOrKnex } from 'objection';
 import { Model } from 'objection';
 
 export async function patchMultiple(
   table: string,
   columns: string[],
   types: string[],
-  values: any[][],
+  values: unknown[][],
   where: string,
   set: string,
-  params?: { trx: any },
+  params?: { trx: TransactionOrKnex | undefined },
 ) {
   if (values.length === 0) {
     return;
@@ -33,7 +34,9 @@ export async function patchMultiple(
   );
 
   if (params?.trx) {
-    query = query.transacting(params.trx);
+    query = query.transacting(
+      params.trx as Parameters<typeof query.transacting>[0],
+    );
   }
 
   return await query;

@@ -1,6 +1,7 @@
 import type { SmartComputed } from './smart-computed';
 import { createSmartComputed } from './smart-computed';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- generic over every type: `unknown` would reject callers
 export function createSmartComputedDict<K = string, V = any, S = V>(params: {
   get: (key: K) => V | Promise<V>;
   set?: (key: K, value: S) => void;

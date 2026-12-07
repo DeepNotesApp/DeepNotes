@@ -151,6 +151,7 @@ export class PageEditing {
     });
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the library or the caller decides the type
   toggleMark(name: MarkName, attribs?: Record<string, any>) {
     if (
       every(this.page.selection.elems, (elem) =>
@@ -164,6 +165,7 @@ export class PageEditing {
       this.format((chain) => chain.setMark(name, attribs));
     }
   }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the library or the caller decides the type
   toggleNode(name: NodeName, attribs?: Record<string, any>) {
     if (
       every(this.page.selection.elems, (elem) =>

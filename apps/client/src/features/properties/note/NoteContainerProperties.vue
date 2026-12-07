@@ -146,7 +146,7 @@ const note = computed(() => page.value.activeElem.value as PageNote);
 
 const fileInput = ref<HTMLInputElement>();
 
-function changeProp(value: any, func: (note: PageNote, value: any) => void) {
+function changeProp<T>(value: T, func: (note: PageNote, value: T) => void) {
   page.value.collab.doc.transact(() => {
     for (const selectedNote of page.value.selection.notes) {
       func(selectedNote, value);

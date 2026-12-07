@@ -59,7 +59,7 @@ async function changeGroupPassword() {
       message: 'Group password changed successfully.',
       color: 'positive',
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

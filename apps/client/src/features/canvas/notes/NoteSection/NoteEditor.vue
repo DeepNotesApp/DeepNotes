@@ -18,6 +18,9 @@
 
 <script setup lang="ts">
 import { Y } from '@syncedstore/core';
+import type { Editor } from '@tiptap/vue-3';
+import type { Node } from 'prosemirror-model';
+import type { EditorView } from 'prosemirror-view';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { roundTimeToMinutes } from 'src/features/canvas/notes/date';
 import type { NoteTextSection, PageNote } from 'src/features/canvas/notes/note';
@@ -47,9 +50,9 @@ const paddingFix = computed(
 const value = note.react.collab[props.section].value;
 
 function handleClick(
-  editorView: any,
+  editorView: EditorView,
   pos: number,
-  node: any,
+  node: Node,
   nodePos: number,
   event: MouseEvent,
 ) {
@@ -94,8 +97,8 @@ const editor = appRuntime.tiptap().useEditor({
       : []),
   ],
 
-  onBeforeCreate({ editor }: any) {
-    note.react[props.section].editor = editor;
+  onBeforeCreate({ editor }) {
+    note.react[props.section].editor = editor as Editor;
   },
   onCreate({ editor }) {
     mainLogger.info(`Note Editor loaded (${note.id})`);

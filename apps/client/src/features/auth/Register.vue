@@ -219,7 +219,7 @@ async function register() {
 
       await router().push({ name: 'login' });
     }
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }
