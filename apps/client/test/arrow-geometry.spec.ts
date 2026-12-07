@@ -7,6 +7,7 @@ import {
   arrowHeadPos,
   arrowNormals,
   isArrowInterregional,
+  isArrowSelf,
   isArrowValid,
   type ArrowFacts,
   type ArrowNoteFacts,
@@ -55,8 +56,13 @@ describe('isArrowValid', () => {
     expect(isArrowValid(facts({ target: note('b', over) }))).toBe(false);
   });
 
-  it('rejects an arrow from a note to itself', () => {
-    expect(isArrowValid(facts({ target: note('a') }))).toBe(false);
+  it('accepts an arrow from a note to itself', () => {
+    const self = facts({ target: note('a') });
+
+    expect(isArrowValid(self)).toBe(true);
+    expect(isArrowSelf(self)).toBe(true);
+    expect(isArrowSelf(facts())).toBe(false);
+    expect(isArrowSelf(facts({ target: undefined }))).toBe(false);
   });
 
   it('needs the arrow to live in the region of one of its ends', () => {
@@ -203,6 +209,42 @@ describe('arrowNormals', () => {
 
     expect(both).toEqual({ source: v(0, -1), target: v(1, 0) });
   });
+
+  it('loops a self arrow out of the right side and back into the top', () => {
+    const normals = arrowNormals({
+      pos: { source: v(5, 5), target: v(5, 5) },
+      halfSize: ones,
+      anchor: noAnchors,
+      self: true,
+    });
+
+    expect(normals).toEqual({ source: v(1, 0), target: v(0, -1) });
+  });
+
+  it.each([
+    ['source', { x: 0, y: 1 }, { x: -1, y: 0 }],
+    ['source', { x: -1, y: 0 }, { x: 0, y: 1 }],
+    ['target', { x: 1, y: 0 }, { x: 0, y: -1 }],
+    ['target', { x: 0, y: -1 }, { x: 1, y: 0 }],
+  ] as const)(
+    'a self arrow with only its %s anchored (%j) takes the next side (%j) for the other end',
+    (end, anchored, other) => {
+      const normals = arrowNormals({
+        pos: { source: v(0, 0), target: v(0, 0) },
+        halfSize: ones,
+        anchor: {
+          source: end === 'source' ? anchored : null,
+          target: end === 'target' ? anchored : null,
+        },
+        self: true,
+      });
+
+      expect(normals[end]).toEqual(v(anchored.x, anchored.y));
+      expect(normals[end === 'source' ? 'target' : 'source']).toEqual(
+        v(other.x, other.y),
+      );
+    },
+  );
 
   it('copes with two ends on the same spot', () => {
     const normals = arrowNormals({

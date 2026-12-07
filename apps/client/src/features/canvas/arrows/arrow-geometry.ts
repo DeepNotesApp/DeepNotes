@@ -64,10 +64,6 @@ export function isArrowValid(facts: ArrowFacts): boolean {
     return false;
   }
 
-  if (source.id === target.id) {
-    return false;
-  }
-
   // An arrow lives in the region of one of its ends
   if (facts.region !== source.region && facts.region !== target.region) {
     return false;
@@ -76,6 +72,11 @@ export function isArrowValid(facts: ArrowFacts): boolean {
   // Arrows across regions inside a scrolling (overflow) list are not drawn,
   // on purpose (maintainer's decision), so the island roots must match
   return source.islandRoot === target.islandRoot;
+}
+
+/** Whether both ends are on the same note: the arrow loops back to it. */
+export function isArrowSelf(facts: ArrowFacts): boolean {
+  return facts.source != null && facts.source.id === facts.target?.id;
 }
 
 /** Whether the arrow crosses between regions, or is being moved around. */
@@ -113,7 +114,13 @@ export function arrowNormals(input: {
   pos: ArrowEnds<Vec2>;
   halfSize: ArrowEnds<Vec2>;
   anchor: ArrowEnds<IVec2 | null>;
+  /** Both ends are on the same note, so there is no direction to go by. */
+  self?: boolean;
 }): ArrowEnds<Vec2> {
+  if (input.self) {
+    return selfArrowNormals(input.anchor);
+  }
+
   const direction = input.pos.target.sub(input.pos.source).sign();
 
   const options: ArrowEnds<Vec2>[] = [];
@@ -154,6 +161,35 @@ export function arrowNormals(input: {
   }
 
   return best;
+}
+
+/**
+ * An arrow from a note to itself leaves by one side and comes back by the
+ * side next to it, so it loops around a corner. Without anchors that is out
+ * of the right side and back into the top; an anchored end keeps its side and
+ * the other end takes the side next to it.
+ */
+function selfArrowNormals(anchor: ArrowEnds<IVec2 | null>): ArrowEnds<Vec2> {
+  // The side next to a side: right <-> top, left <-> bottom
+  const adjacent = (side: IVec2) => new Vec2(0 - side.y, 0 - side.x);
+
+  if (anchor.source != null && anchor.target != null) {
+    return { source: new Vec2(anchor.source), target: new Vec2(anchor.target) };
+  }
+
+  if (anchor.source != null) {
+    const source = new Vec2(anchor.source);
+
+    return { source, target: adjacent(source) };
+  }
+
+  if (anchor.target != null) {
+    const target = new Vec2(anchor.target);
+
+    return { source: adjacent(target), target };
+  }
+
+  return { source: new Vec2(1, 0), target: new Vec2(0, -1) };
 }
 
 /** Where the head of one end sits, just outside its note. */

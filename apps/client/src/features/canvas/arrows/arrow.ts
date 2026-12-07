@@ -18,6 +18,7 @@ import {
   arrowHeadPos,
   arrowNormals,
   isArrowInterregional,
+  isArrowSelf,
   isArrowValid,
 } from './arrow-geometry';
 import { ArrowStyle } from './arrow-style';
@@ -31,6 +32,12 @@ export interface IArrowReact extends IElemReact {
   interregional: ComputedRef<boolean>;
 
   valid: ComputedRef<boolean>;
+
+  /** Both ends are on the same note. */
+  self: ComputedRef<boolean>;
+
+  /** How the body is drawn: a self arrow is always a loop, so a curve. */
+  bodyType: ComputedRef<string>;
 
   sourceNote: ComputedRef<PageNote>;
   targetNote: ComputedRef<PageNote>;
@@ -98,7 +105,7 @@ export class PageArrow extends PageElem {
     const note = this.react[`${end}Note`] as PageNote | undefined;
 
     return arrowHeadPos({
-      bodyType: this.react.collab.bodyType,
+      bodyType: this.react.bodyType,
       pos: this.react[`${end}Pos`],
       otherPos: this.react[`${other}Pos`],
       halfSize: this.react.halfSizes[end],
@@ -114,7 +121,7 @@ export class PageArrow extends PageElem {
 
   private _angles() {
     return arrowAngles({
-      bodyType: this.react.collab.bodyType,
+      bodyType: this.react.bodyType,
       normals: this.react.normals,
       headPos: {
         source: this.react.sourceHeadPos,
@@ -142,6 +149,12 @@ export class PageArrow extends PageElem {
       ),
 
       valid: computed(() => isArrowValid(this._facts())),
+
+      self: computed(() => isArrowSelf(this._facts())),
+
+      bodyType: computed(() =>
+        this.react.self ? 'curve' : this.react.collab.bodyType,
+      ),
 
       sourceNote: computed(
         () => this.page.notes.react.map[this.react.collab.source as string],
@@ -222,6 +235,7 @@ export class PageArrow extends PageElem {
             source: this.react.collab.sourceAnchor,
             target: this.react.collab.targetAnchor,
           },
+          self: this.react.self,
         }),
       ),
 

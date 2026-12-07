@@ -19,7 +19,7 @@ A note can be **collapsible**: collapsed hides the body or container contents (t
 
 ## Arrows
 
-Connect two notes, or hang loose from one. Curve or line; solid or dashed; open head or none on each end; each end anchored automatically or to the left/top/right/bottom; twelve colors; an optional text label.
+Connect two notes, or hang loose from one. Curve or line; solid or dashed; open head or none on each end; each end anchored automatically or to the left/top/right/bottom; twelve colors; an optional text label. An arrow can go from a note back to itself: it is drawn as a loop around a corner of the note (always a curve), out of the right side and into the top unless an end is anchored.
 
 ## Editing aids
 
