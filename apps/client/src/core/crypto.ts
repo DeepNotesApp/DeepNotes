@@ -15,7 +15,7 @@ import { GROUP_CONTENT_KEYRING } from 'src/stores/pages';
 
 import { groupContentKeyrings } from './computed/graph';
 
-const moduleLogger = mainLogger.sub('crypto.client.ts');
+const moduleLogger = mainLogger.sub('core/crypto.ts');
 
 /** The script `public/argon2-bundled.min.js` defines this global. */
 interface Argon2Global {

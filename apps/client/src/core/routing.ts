@@ -6,7 +6,7 @@ import type { RouteLocationNormalized, Router } from 'vue-router';
 import { getRequestConfig } from '../shared/utils/misc';
 import { trpcClient } from './trpc';
 
-const moduleLogger = mainLogger.sub('routing.universal.ts');
+const moduleLogger = mainLogger.sub('core/routing.ts');
 
 export async function redirectIfNecessary(input: {
   router: Router;
@@ -73,10 +73,6 @@ export async function getRedirectDest(input: {
   // Group main page redirection
 
   if (input.route.name === 'group') {
-    await trpcClient.groups.getMainPageId.query({
-      groupId: input.route.params.groupId as string,
-    });
-
     const mainPageId = await trpcClient.groups.getMainPageId.query({
       groupId: input.route.params.groupId as string,
     });
