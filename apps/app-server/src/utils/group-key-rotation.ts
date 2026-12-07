@@ -4,6 +4,7 @@ import { GroupMemberModel, PageModel } from '@deeplib/db';
 import type { DataTransaction } from '@stdlib/data';
 import { objFromEntries } from '@stdlib/misc';
 import { dataAbstraction } from 'src/data/data-abstraction';
+import { recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
 export const groupKeyRotationSchema = z.object({
@@ -14,7 +15,7 @@ export const groupKeyRotationSchema = z.object({
   groupPublicKeyring: z.instanceof(Uint8Array),
   groupEncryptedPrivateKeyring: z.instanceof(Uint8Array),
 
-  groupMembers: z.record(
+  groupMembers: recordOf(
     z.object({
       encryptedAccessKeyring: z.instanceof(Uint8Array).optional(),
       encryptedInternalKeyring: z.instanceof(Uint8Array),
@@ -22,7 +23,7 @@ export const groupKeyRotationSchema = z.object({
       encryptedName: z.instanceof(Uint8Array).nullable(),
     }),
   ),
-  groupJoinInvitations: z.record(
+  groupJoinInvitations: recordOf(
     z.object({
       encryptedAccessKeyring: z.instanceof(Uint8Array).optional(),
       encryptedInternalKeyring: z.instanceof(Uint8Array),
@@ -30,13 +31,13 @@ export const groupKeyRotationSchema = z.object({
       encryptedName: z.instanceof(Uint8Array),
     }),
   ),
-  groupJoinRequests: z.record(
+  groupJoinRequests: recordOf(
     z.object({
       encryptedName: z.instanceof(Uint8Array),
     }),
   ),
 
-  groupPages: z.record(
+  groupPages: recordOf(
     z.object({
       encryptedSymmetricKeyring: z.instanceof(Uint8Array),
     }),
