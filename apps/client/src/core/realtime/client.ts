@@ -10,16 +10,19 @@ import { getFullKey } from '@stdlib/misc';
 import { ClientSocket, Resolvable, splitStr } from '@stdlib/misc';
 import * as decoding from 'lib0/decoding';
 import * as encoding from 'lib0/encoding';
-import { once, throttle } from 'lodash';
+import { isEqual, once, throttle } from 'lodash';
 import { pack, unpack } from 'msgpackr';
 import { mainLogger } from 'src/shared/utils/logger';
-import { reactive } from 'vue';
+import { reactive, toRaw } from 'vue';
 
 import { RealtimeContext } from './context';
 
 export interface RealtimeCommand {
   type: RealtimeCommandType;
   args: unknown;
+
+  /** Who waits for the answer (`HGET` only). */
+  response?: Resolvable<any>;
 }
 
 export const RealtimeClient = once(
@@ -32,7 +35,11 @@ export const RealtimeClient = once(
       private readonly _hsetBuffer = new Map<string, any>();
 
       readonly commandBuffer: RealtimeCommand[] = [];
-      private readonly _responsePromises = new Map<number, Resolvable<any>>();
+      /** Commands sent and not answered yet, by command ID. */
+      private readonly _unanswered = new Map<number, RealtimeCommand>();
+
+      /** Values set while offline, sent along with the new subscriptions. */
+      private readonly _setWhileOffline = new Set<string>();
 
       readonly subscriptions: Record<string, Set<RealtimeContext>> = {};
       readonly pending = reactive(new Map<string, Resolvable<any>>());
@@ -46,46 +53,62 @@ export const RealtimeClient = once(
 
       readonly globalCtx = new (RealtimeContext())();
 
-      private _isFirstConnection = true;
-
       constructor(
         private readonly _onUserNotification: (
           notification: DeepNotesNotification,
         ) => Promise<void>,
+        beforeConnect?: () => Promise<boolean>,
       ) {
-        super(process.env.REALTIME_SERVER_URL);
+        super(process.env.REALTIME_SERVER_URL, beforeConnect);
       }
 
-      connect() {
-        super.connect();
+      override onOpen() {
+        // The server knows nothing of this connection: every subscription is
+        // made anew, which replaces whatever was still waiting to be sent
+        const commands = this.commandBuffer.filter(
+          ({ type }) =>
+            type === RealtimeCommandType.HGET ||
+            type === RealtimeCommandType.HSET,
+        );
 
-        this.socket?.addEventListener('open', () => {
-          if (this._isFirstConnection) {
-            this._logger.info('First connection');
-            this._isFirstConnection = false;
-            return;
+        this._setWhileOffline.clear();
+
+        for (const { type, args } of commands) {
+          if (type === RealtimeCommandType.HSET) {
+            const [prefix, suffix, field] = args as [string, string, string];
+
+            const fullKey = getFullKey(prefix, suffix, field);
+
+            // Only a value that is shown has something to protect
+            if (fullKey in this.values) {
+              this._setWhileOffline.add(fullKey);
+            }
           }
+        }
 
-          this._logger.info('Reconnecting');
+        for (const fullKey of Object.keys(this.subscriptions)) {
+          const [key, field] = splitStr(fullKey, '>', 2);
+          const [prefix, suffix] = splitStr(key, ':', 2);
 
-          for (const fullKey of Object.keys(this.subscriptions)) {
-            const [key, field] = splitStr(fullKey, '>', 2);
-            const [prefix, suffix] = splitStr(key, ':', 2);
+          commands.push({
+            type: RealtimeCommandType.SUBSCRIBE,
+            args: [prefix, suffix, field],
+          });
+        }
 
-            this.commandBuffer.push({
-              type: RealtimeCommandType.SUBSCRIBE,
-              args: [prefix, suffix, field],
-            });
-          }
+        this.commandBuffer.splice(0, this.commandBuffer.length, ...commands);
 
-          if (this.commandBuffer.length > 0) {
-            setTimeout(this.flushCommandBuffer);
-          }
-        });
+        this.flushCommandBuffer();
+      }
 
-        this.socket?.addEventListener('message', (event) => {
-          this._handleMessage(new Uint8Array(event.data));
-        });
+      override onSocketLost() {
+        // Their answers will not come: ask again on the next connection
+        this.commandBuffer.unshift(...this._unanswered.values());
+        this._unanswered.clear();
+      }
+
+      override onMessage(data: ArrayBuffer) {
+        this._handleMessage(new Uint8Array(data));
       }
 
       // Get commands
@@ -165,18 +188,16 @@ export const RealtimeClient = once(
 
         // Add request to buffer
 
+        const resolvable = new Resolvable<any>();
+
         this.pushCommand({
           type: RealtimeCommandType.HGET,
           args: [prefix, suffix, field],
+          response: resolvable,
         });
 
         // Wait for response
 
-        const resolvable = new Resolvable<any>();
-        this._responsePromises.set(
-          this._nextCommandId + this.commandBuffer.length - 1,
-          resolvable,
-        );
         const response = await resolvable;
 
         this._logger.sub('hget response').info(`${fullKey} (${response})`);
@@ -263,7 +284,8 @@ export const RealtimeClient = once(
       }
 
       flushCommandBuffer = () => {
-        if (this.commandBuffer.length === 0) {
+        // Kept until there is a connection (see `onOpen`)
+        if (this.commandBuffer.length === 0 || !this.connected) {
           return;
         }
 
@@ -279,9 +301,13 @@ export const RealtimeClient = once(
 
         encoding.writeVarUint(encoder, this.commandBuffer.length);
 
-        for (const command of this.commandBuffer) {
+        for (const [index, command] of this.commandBuffer.entries()) {
           encoding.writeVarUint(encoder, command.type);
           encoding.writeVarUint8Array(encoder, pack(command.args));
+
+          if (command.response != null) {
+            this._unanswered.set(this._nextCommandId + index, command);
+          }
         }
 
         this._nextCommandId += this.commandBuffer.length;
@@ -320,9 +346,8 @@ export const RealtimeClient = once(
 
           const response = unpack(decoding.readVarUint8Array(decoder));
 
-          const resolvable = this._responsePromises.get(commandId);
-          resolvable?.resolve(response);
-          this._responsePromises.delete(commandId);
+          this._unanswered.get(commandId)?.response?.resolve(response);
+          this._unanswered.delete(commandId);
         }
       }
       private _handleDataNotification(decoder: decoding.Decoder) {
@@ -395,17 +420,30 @@ export const RealtimeClient = once(
             continue;
           }
 
-          this.values[fullKey] = value;
+          // A new connection sends every value again. What is the same is left
+          // alone, so that nothing reloads. What was set while offline may
+          // still be on its way, and is newer than this
+          const isNewerHere = this._setWhileOffline.delete(fullKey);
+          const changed = !(
+            fullKey in this.values &&
+            (isNewerHere || isEqual(toRaw(this.values[fullKey]), value))
+          );
 
-          this.changed.add(fullKey);
-          setTimeout(() => this.changed.delete(fullKey));
+          if (changed) {
+            this.values[fullKey] = value;
 
-          this.pending.get(fullKey)?.resolve(value);
+            this.changed.add(fullKey);
+            setTimeout(() => this.changed.delete(fullKey));
+          }
+
+          this.pending.get(fullKey)?.resolve(this.values[fullKey]);
           this.pending.delete(fullKey);
 
           for (const ctx of this.subscriptions[fullKey]) {
-            ctx.changed.add(fullKey);
-            setTimeout(() => ctx.changed.delete(fullKey));
+            if (changed) {
+              ctx.changed.add(fullKey);
+              setTimeout(() => ctx.changed.delete(fullKey));
+            }
 
             ctx.pending.delete(fullKey);
           }

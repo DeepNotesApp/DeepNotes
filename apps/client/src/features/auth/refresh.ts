@@ -27,22 +27,40 @@ import {
 
 const moduleLogger = mainLogger.sub('features/auth/refresh.ts');
 
+let refreshing: Promise<void> | undefined;
+
 /**
  * Refresh codes are single use, so two tabs refreshing at once make the
  * loser's request be refused, and a refused refresh logs the user out
  * everywhere. One tab at a time (the others then see fresh tokens and skip).
  */
-export async function tryRefreshTokens(): Promise<void> {
+export function tryRefreshTokens(): Promise<void> {
+  // Several sockets ask at once when the app wakes up
+  refreshing ??= refreshOneTabAtATime().finally(() => {
+    refreshing = undefined;
+  });
+
+  return refreshing;
+}
+
+async function refreshOneTabAtATime(): Promise<void> {
   if (!('locks' in navigator)) {
     return await tryRefreshTokensUnlocked();
   }
 
   await navigator.locks.request('deepnotes-refresh-tokens', async () => {
+    const expiration = () =>
+      appStorages.current.getItem('accessTokenExpiration');
+    const expirationBefore = expiration();
+
     await tryRefreshTokensUnlocked();
 
     // Without "remember me", the other tabs must have the new keys and
     // expirations before one of them takes the lock
-    if (appStorages.current === appStorages.session) {
+    if (
+      appStorages.current === appStorages.session &&
+      expiration() !== expirationBefore
+    ) {
       await appStorages.sync.confirm();
     }
   });

@@ -1,4 +1,8 @@
-import { getSessionId, isOriginAllowed } from '@deeplib/workers/auth';
+import {
+  getSessionId,
+  isAccessTokenLapsed,
+  isOriginAllowed,
+} from '@deeplib/workers/auth';
 
 export { RealtimeHub } from './hub';
 
@@ -56,6 +60,10 @@ export default {
 
     if (!isOriginAllowed(request, env.ALLOWED_ORIGINS)) {
       return new Response('Origin not allowed.', { status: 403 });
+    }
+
+    if (isAccessTokenLapsed(request, env.ACCESS_SECRET)) {
+      return new Response('Access token expired.', { status: 401 });
     }
 
     const sessionId = getSessionId(request, env.ACCESS_SECRET);

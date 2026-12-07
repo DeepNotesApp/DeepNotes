@@ -5,9 +5,21 @@ import { appRuntime, provideRuntimePart } from 'src/core/app-runtime-state';
 import { clientServices } from 'src/core/services';
 import { authStore, pagesStore } from 'src/core/stores';
 import { userSession } from 'src/core/user-session';
+import { isSessionReady } from 'src/features/auth/session-ready';
 import { browserDom } from 'src/features/canvas/dom';
 import { $quasar, route } from 'src/shared/utils/helpers';
 import { holdKeyboard } from 'src/shared/utils/hold-keyboard';
+
+/** What every socket waits for before it connects. */
+export function sessionReady() {
+  return isSessionReady({
+    loggedIn: () => authStore().loggedIn,
+    refresh: async () =>
+      (await import('src/features/auth/refresh')).tryRefreshTokens(),
+    accessTokenValid: async () =>
+      (await import('src/features/auth/tokens')).isClientTokenValid('access'),
+  });
+}
 
 export async function initAppRuntime() {
   const { RealtimeClient } = await import('src/core/realtime/client');
@@ -26,15 +38,17 @@ export async function initAppRuntime() {
   provideRuntimePart(
     'realtime',
     () =>
-      new (RealtimeClient())((notification) =>
-        receiveNotification(notification, {
-          decryptKey: (sealed) => userSession.keyPair.decrypt(sealed),
-          addToList: (item) => pagesStore().notifications.items.unshift(item),
-          addGroupUser: (groupId, userId) =>
-            pagesStore().groups[groupId]?.userIds.add(userId),
-          pages: () => appRuntime.pages,
-          show: (info) => $quasar().notify(info),
-        }),
+      new (RealtimeClient())(
+        (notification) =>
+          receiveNotification(notification, {
+            decryptKey: (sealed) => userSession.keyPair.decrypt(sealed),
+            addToList: (item) => pagesStore().notifications.items.unshift(item),
+            addGroupUser: (groupId, userId) =>
+              pagesStore().groups[groupId]?.userIds.add(userId),
+            pages: () => appRuntime.pages,
+            show: (info) => $quasar().notify(info),
+          }),
+        sessionReady,
       ),
   );
 
@@ -53,7 +67,8 @@ export async function initAppRuntime() {
         notifyError: (message) =>
           $quasar().notify({ message, type: 'negative' }),
         tiptap: () => appRuntime.tiptap(),
-        createPageWebsocket: (collab) => new (PageWebsocket())({ collab }),
+        createPageWebsocket: (collab) =>
+          new (PageWebsocket())({ collab, beforeConnect: sessionReady }),
         createRealtimeContext: () => new (RealtimeContext())(),
         pageGroupId: (pageId) => pageGroupIds()(pageId).get(),
         routeElemId: () =>

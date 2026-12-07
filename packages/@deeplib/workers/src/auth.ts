@@ -26,6 +26,20 @@ export function getSessionId(request: Request, accessSecret: string) {
 }
 
 /**
+ * A browser that says it is signed in but carries no valid access token: it
+ * has to refresh it first. Taken for a visitor, it would be told that nothing
+ * of its own exists, and keep that connection.
+ */
+export function isAccessTokenLapsed(request: Request, accessSecret: string) {
+  const cookies = cookie.parse(request.headers.get('cookie') ?? '');
+
+  return (
+    cookies['loggedIn'] === 'true' &&
+    getSessionId(request, accessSecret) == null
+  );
+}
+
+/**
  * Browsers send the cookies of a site along with a WebSocket opened by any
  * other page of the same site (a sibling subdomain, for example), and nothing
  * else stops that page from acting as the user. `allowedOrigins` is a comma
