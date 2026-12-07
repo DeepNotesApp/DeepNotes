@@ -172,7 +172,7 @@
         icon="mdi-content-save"
         color="primary"
         title="Set this note as the default note"
-        @click="setAsDefault(pages, userSession.symmetricKeyring)"
+        @click="setAsDefault(pages, () => userSession.symmetricKeyring)"
         :disable="page.readOnly"
       />
     </PanelSection>

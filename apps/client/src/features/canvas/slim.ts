@@ -128,10 +128,10 @@ export function wrapSlim<T extends object>(
             const { prev, key } = missing[i];
 
             const parent = (prev.value ??= {});
-            const created: Plain = {};
 
-            parent[key] = created;
-            missing[i].value = created;
+            parent[key] = {};
+            // Read back: a shared document keeps its own copy
+            missing[i].value = parent[key] as Plain;
           }
         }
 

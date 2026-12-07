@@ -11,7 +11,8 @@ import { handleError } from 'src/shared/utils/misc';
 // Saves the active note as the user's default style for new notes
 export async function setAsDefault(
   pages: Pages,
-  symmetricKeyring: SymmetricKeyring,
+  // Asked for inside the `try`: a visitor has none, and is told so
+  symmetricKeyring: () => SymmetricKeyring,
 ) {
   const page = pages.page;
 
@@ -28,7 +29,7 @@ export async function setAsDefault(
     pages.defaultNote = serialObject;
 
     await trpcClient.users.pages.setEncryptedDefaultNote.mutate(
-      symmetricKeyring.encrypt(pack(serialObject), {
+      symmetricKeyring().encrypt(pack(serialObject), {
         padding: true,
         associatedData: cipherContext('UserDefaultNote', {
           userId: authStore().userId,
