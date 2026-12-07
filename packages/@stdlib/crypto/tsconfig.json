@@ -2,7 +2,7 @@
   "extends": "@deeplib/tsconfig/base.json",
 
   "compilerOptions": {
-    "types": ["vitest/globals"],
+    "types": ["node", "vitest/globals"],
 
     "baseUrl": ".",
 
