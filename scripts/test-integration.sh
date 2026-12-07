@@ -16,7 +16,7 @@ case "$SERVER" in
   *) echo "REDIS_SERVER must be keydb or valkey" >&2 && exit 1 ;;
 esac
 
-cleanup() { docker rm -f "$PG" "$KEYDB" >/dev/null 2>&1 || true; }
+cleanup() { docker rm -fv "$PG" "$KEYDB" >/dev/null 2>&1 || true; }
 cleanup
 trap cleanup EXIT
 
