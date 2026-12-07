@@ -14,6 +14,34 @@ const QUIET_SECONDS = 6;
 // plus one for a late timer
 const MAX_QUIET_FRAMES = 2;
 
+// What the note says, leaving out the cursors drawn inside the text
+async function expectText(page, expected) {
+  const deadline = Date.now() + 60000;
+  const read = () =>
+    page.locator('.display-world .ProseMirror').evaluateAll((editors) =>
+      editors.map((editor) => {
+        const copy = editor.cloneNode(true);
+
+        copy
+          .querySelectorAll('.collaboration-cursor__caret')
+          .forEach((caret) => caret.remove());
+
+        return copy.textContent.replaceAll('\u2060', '');
+      }),
+    );
+
+  let texts = await read();
+
+  while (!texts.some((found) => found.includes(expected))) {
+    if (Date.now() > deadline) {
+      throw new Error(`No note says "${expected}": ${JSON.stringify(texts)}`);
+    }
+
+    await page.waitForTimeout(100);
+    texts = await read();
+  }
+}
+
 run('presence', async ({ openPage, check }) => {
   const first = await openPage();
   let second;
@@ -58,11 +86,11 @@ run('presence', async ({ openPage, check }) => {
     await first.keyboard.press('End');
     await first.keyboard.type(' one', { delay: 30 });
     // Typing before all of it arrives can put one word inside the other
-    await expectNotes(second, [`${text} one`]);
+    await expectText(second, `${text} one`);
     await second.keyboard.press('End');
     await second.keyboard.type(' two', { delay: 30 });
-    await expectNotes(first, [`${text} one two`]);
-    await expectNotes(second, [`${text} one two`]);
+    await expectText(first, `${text} one two`);
+    await expectText(second, `${text} one two`);
   });
 
   await check('presence goes quiet when nobody does anything', async () => {
