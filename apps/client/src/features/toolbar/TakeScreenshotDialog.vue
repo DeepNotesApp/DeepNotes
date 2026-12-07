@@ -59,7 +59,7 @@ const scale = ref(100);
 </script>
 
 <script setup lang="ts">
-import download from 'downloadjs';
+import { saveAs } from 'file-saver';
 import html2canvas from 'html2canvas';
 import type { IRegionElemsOutput } from 'src/features/canvas/regions/region';
 import { usePages } from 'src/features/pages/use-pages';
@@ -128,7 +128,7 @@ async function takeScreenshot() {
 
   const dataUrl = canvas.toDataURL('image/png');
 
-  download(dataUrl, 'DeepNotes-screenshot.png', 'image/png');
+  saveAs(dataUrl, 'DeepNotes-screenshot.png');
 
   dialogRef.value.onDialogOK();
 }

@@ -75,13 +75,7 @@
             <q-btn
               color="primary"
               style="width: 38px"
-              @click="
-                download(
-                  recoveryCodes.join('\n'),
-                  'DeepNotes recovery codes.txt',
-                  'text/plain',
-                )
-              "
+              @click="downloadRecoveryCodes()"
             >
               <q-icon
                 name="mdi-download"
@@ -149,7 +143,7 @@
 <script setup lang="ts">
 import { BREAKPOINT_SM_MIN } from '@stdlib/misc';
 import { setClipboardText } from '@stdlib/misc';
-import download from 'downloadjs';
+import { saveAs } from 'file-saver';
 import { uiStore } from 'src/core/stores';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
@@ -183,6 +177,13 @@ function printRecoveryCodes() {
 
   // Close the new window
   newWindow.close();
+}
+
+function downloadRecoveryCodes() {
+  saveAs(
+    new Blob([recoveryCodes.value.join('\n')], { type: 'text/plain' }),
+    'DeepNotes recovery codes.txt',
+  );
 }
 </script>
 
