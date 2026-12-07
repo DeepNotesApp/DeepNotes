@@ -9,6 +9,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import dotenv from 'dotenv';
 import dotenvExpand from 'dotenv-expand';
+import { createRequire } from 'module';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -155,16 +156,34 @@ export default defineConfig((ctx) => {
         viteConf.resolve ??= {};
         viteConf.resolve.dedupe = [...(viteConf.resolve.dedupe ?? []), 'vue'];
 
+        // lodash is CommonJS, so the browser got all of it (72 kB, 27 kB
+        // gzipped, on every page) for the dozen functions used. lodash-es is
+        // the same code as modules that the build can trim. The sources keep
+        // importing 'lodash' (the shared packages do too, and its types are
+        // the ones used).
+        viteConf.resolve.alias = [
+          // An absolute file: the shared packages that import 'lodash' do not
+          // have lodash-es among their own dependencies
+          {
+            find: /^lodash$/,
+            replacement: createRequire(import.meta.url).resolve('lodash-es'),
+          },
+          ...(Array.isArray(viteConf.resolve.alias)
+            ? viteConf.resolve.alias
+            : Object.entries(viteConf.resolve.alias ?? {}).map(
+                ([find, replacement]) => ({ find, replacement }),
+              )),
+        ];
+
         if (isServer) {
-          // The server bundle is an ES module, and Node cannot import named
-          // exports from CommonJS packages (`import { once } from 'lodash'`).
-          // Bundling them avoids that.
+          // The server bundle is an ES module: bundling lodash-es keeps its
+          // many small files out of the server's node_modules lookups.
           viteConf.ssr ??= {};
           viteConf.ssr.noExternal = [
             ...(Array.isArray(viteConf.ssr.noExternal)
               ? viteConf.ssr.noExternal
               : []),
-            'lodash',
+            'lodash-es',
           ];
         }
       },

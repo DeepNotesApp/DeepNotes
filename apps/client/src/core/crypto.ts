@@ -222,12 +222,13 @@ export async function unlockGroupContentKeyring(
   groupId: string,
   password: string,
 ) {
-  const groupPasswordValues = await computeGroupPasswordValues(
-    groupId,
-    password,
-  );
+  // The password hash (Argon2) is the slow part: fetch the keyring meanwhile
+  const [groupPasswordValues, fetchedKeyring] = await Promise.all([
+    computeGroupPasswordValues(groupId, password),
+    groupContentKeyrings()(groupId).getAsync(),
+  ]);
 
-  let groupContentKeyring = await groupContentKeyrings()(groupId).getAsync();
+  let groupContentKeyring = fetchedKeyring;
 
   if (groupContentKeyring == null) {
     throw new Error('Group content keyring was not found.');

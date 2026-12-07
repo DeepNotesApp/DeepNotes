@@ -93,17 +93,14 @@ export async function acceptStep1({
 
     // Accept join request
 
-    const groupIsPublic = await ctx.dataAbstraction.hget(
-      'group',
-      input.groupId,
-      'is-public',
-    );
-
-    const encryptedName = await ctx.dataAbstraction.hget(
-      'group-join-request',
-      `${input.groupId}:${input.patientId}`,
-      'encrypted-name',
-    );
+    const [groupIsPublic, encryptedName] = await Promise.all([
+      ctx.dataAbstraction.hget('group', input.groupId, 'is-public'),
+      ctx.dataAbstraction.hget(
+        'group-join-request',
+        `${input.groupId}:${input.patientId}`,
+        'encrypted-name',
+      ),
+    ]);
 
     await Promise.all([
       ctx.dataAbstraction.delete(
