@@ -50,12 +50,11 @@ export function isLoggedInHint(): boolean {
 let loading: Promise<unknown> | undefined;
 
 export function loadAppModules(): Promise<unknown> {
-  // Order matters: the tiptap module reads what syncedstore/prosemirror patch
+  // All of it is in place before the first page is built
   loading ??= Promise.all([
     initAppRuntime(),
     readySodium(),
     import('src/features/text-editor/syncedstore'),
-    import('src/features/text-editor/prosemirror-fix'),
     import('src/features/text-editor/tiptap'),
   ]).then(() => {
     // Nothing sends realtime commands before this: a command sent while the
