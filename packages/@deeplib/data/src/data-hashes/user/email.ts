@@ -15,5 +15,6 @@ export const email: DataField<UserModel> = {
     model?.encrypted_email == null
       ? undefined
       : decryptUserEmail(model.encrypted_email),
-  set: ({ model, value }) => (model.encrypted_email = encryptUserEmail(value)),
+  set: ({ model, value }) =>
+    (model.encrypted_email = encryptUserEmail(value as string)),
 };

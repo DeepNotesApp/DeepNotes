@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name */
 import type { DataFieldName, DataKey, DataPrefix } from '@deeplib/data';
 import type { DeepNotesNotification } from '@deeplib/misc';
 import {
@@ -11,7 +12,6 @@ import * as decoding from 'lib0/decoding';
 import * as encoding from 'lib0/encoding';
 import { once, throttle } from 'lodash';
 import { pack, unpack } from 'msgpackr';
-import { appRuntime } from 'src/core/app-runtime-state';
 import { mainLogger } from 'src/shared/utils/logger';
 import { reactive } from 'vue';
 
@@ -19,7 +19,7 @@ import { RealtimeContext } from './context';
 
 export interface RealtimeCommand {
   type: RealtimeCommandType;
-  args: any;
+  args: unknown;
 }
 
 export const RealtimeClient = once(
@@ -97,7 +97,7 @@ export const RealtimeClient = once(
         if (params?.subscribe) {
           return await (params.ctx ?? this.globalCtx).mhgetCoalesceAsync(items);
         } else {
-          appRuntime.realtime.markAsDependencies(
+          this.markAsDependencies(
             items.map(([prefix, suffix, field]) =>
               getFullKey(prefix, suffix, field),
             ),
@@ -190,7 +190,7 @@ export const RealtimeClient = once(
         DataPrefix_ extends DataPrefix,
         DataField extends
           DataFieldName<DataPrefix_> = DataFieldName<DataPrefix_>,
-      >(prefix: DataPrefix_, suffix: string, field: DataField, value: any) {
+      >(prefix: DataPrefix_, suffix: string, field: DataField, value: unknown) {
         const fullKey = getFullKey(prefix, suffix, field);
 
         this._logger.sub('hset').info(`${fullKey}: ${value}`);

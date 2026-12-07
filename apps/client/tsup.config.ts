@@ -4,7 +4,7 @@ export default defineConfig({
   clean: false, // Clean output directory before each build
   entry: ['dist/ssr/index.js'],
   outDir: 'dist/ssr',
-  outExtension({ format }: any) {
+  outExtension({ format }: { format: string }) {
     return { js: `.${format}` };
   },
   format: ['cjs'],

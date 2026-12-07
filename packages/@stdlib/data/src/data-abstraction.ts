@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name */
 import simpleLRUCache from '@deepnotes/simple-lru-cache';
 import { objFromEntries } from '@stdlib/misc';
 import { allSettledResults } from '@stdlib/misc';
@@ -28,6 +29,11 @@ import { DataTransaction } from './data-transaction';
 import type { PubSub } from './pubsub';
 import { defineRedisCommands } from './redis-commands';
 
+/** What this file uses of a Knex patch. */
+interface PatchQuery extends PromiseLike<unknown> {
+  returning(columns: string[]): PatchQuery;
+}
+
 export const classLogger: Logger = mainLogger.sub('DataAbstraction');
 
 /** A field about to be written: its value is already packed */
@@ -37,7 +43,7 @@ interface FieldInfo {
   name: string;
   fullKey: string;
   infos: DataField | undefined;
-  value?: any;
+  value?: unknown;
   valueBuffer?: Uint8Array;
 }
 
@@ -67,7 +73,7 @@ export interface HMSetParams {
   trx?: TransactionOrKnex;
   dtrx?: DataTransaction;
 
-  origin?: any;
+  origin?: unknown;
 }
 interface HMSetInternalParams extends HMSetParams {
   prefix: string;
@@ -80,7 +86,7 @@ interface HMSetInternalParams extends HMSetParams {
 
   dtrx: DataTransaction;
 
-  model: any;
+  model: unknown;
 }
 
 export interface DataUpdateParams {
@@ -89,9 +95,9 @@ export interface DataUpdateParams {
   key: string;
   field: string;
 
-  value: any;
+  value: unknown;
 
-  origin?: any;
+  origin?: unknown;
 }
 export type DataUpdateListener = (params: DataUpdateParams) => void;
 
@@ -475,7 +481,7 @@ export class DataAbstraction<
 
     // Load model from database
 
-    let model: any;
+    let model: unknown;
 
     try {
       model = await dataHash?.get({
@@ -510,7 +516,10 @@ export class DataAbstraction<
             model,
             suffix,
             dataAbstraction: this,
-          })) ?? model?.[field.infos?.columns?.[0] as any];
+          })) ??
+          (model as Record<string, unknown> | undefined)?.[
+            field.infos?.columns?.[0] as string
+          ];
       }),
     );
   }
@@ -545,7 +554,7 @@ export class DataAbstraction<
       await Promise.all(
         Object.entries(this.dataHashes[prefix]?.fields ?? {}).map(
           async ([name, field]) => {
-            let value: any;
+            let value: unknown;
 
             try {
               value =
@@ -621,7 +630,7 @@ export class DataAbstraction<
     );
 
     if (!params?.cacheOnly) {
-      let patchQuery: any = (await this.dataHashes[prefix].model())
+      let patchQuery: PatchQuery = (await this.dataHashes[prefix].model())
         .query(params?.dtrx?.trx ?? params?.trx)
         .findById(splitStr(suffix, ':'))
         .patch(model);
@@ -630,7 +639,10 @@ export class DataAbstraction<
         patchQuery = patchQuery.returning(Array.from(extraColumns));
       }
 
-      model = { ...model, ...(await patchQuery) };
+      model = {
+        ...(model as object),
+        ...((await patchQuery) as object),
+      };
     } else if (extraColumns.size > 0) {
       model = {
         ...model,
@@ -707,7 +719,7 @@ export class DataAbstraction<
         await Promise.all(
           Object.entries(this.dataHashes[prefix]?.fields ?? {}).map(
             async ([name, field]) => {
-              let value: any;
+              let value: unknown;
 
               try {
                 value = await field?.get?.({
@@ -899,7 +911,8 @@ export class DataAbstraction<
             suffix,
           });
         } else if (field.infos?.columns?.length === 1) {
-          params.model[field.infos.columns[0]] = field.value;
+          (params.model as Record<string, unknown>)[field.infos.columns[0]] =
+            field.value;
         }
       }),
     );

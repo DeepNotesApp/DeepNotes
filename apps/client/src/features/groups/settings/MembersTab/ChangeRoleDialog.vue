@@ -134,7 +134,7 @@ async function changeRole() {
     );
 
     dialogRef.value.onDialogOK();
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

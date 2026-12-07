@@ -27,7 +27,7 @@ async function _rotateGroupKeys() {
     });
 
     await rotateGroupKeys({ groupId });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

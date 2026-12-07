@@ -17,6 +17,7 @@ export const getRedlock = once((): Locker => {
     return new PostgresLocker(knexRunner(knex));
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- reaches into what the library does not type
   return new Redlock([getRedis() as any], {
     // The expected clock drift; for more details see:
     // http://redis.io/topics/distlock

@@ -50,6 +50,7 @@ export function createRequestServices() {
         .catch(() => undefined)
         .finally(() => publishing.delete(promise));
 
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- reaches into what the library does not type
       return promise as any;
     },
     subscribe: async () => undefined,

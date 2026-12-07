@@ -5,6 +5,7 @@ export const useAppStore = defineStore('app', () => {
   const state = reactive({
     loading: true,
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name
     dict: {} as Record<string, any>,
   });
 

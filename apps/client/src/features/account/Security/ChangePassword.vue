@@ -146,7 +146,7 @@ async function _changePassword() {
     });
 
     setTimeout(logout, 2000);
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

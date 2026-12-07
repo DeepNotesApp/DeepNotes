@@ -199,7 +199,7 @@ async function rejectSelectedRequests() {
     );
 
     baseSelectedUserIds.value.clear();
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

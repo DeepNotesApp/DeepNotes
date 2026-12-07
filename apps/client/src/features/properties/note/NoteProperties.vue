@@ -172,7 +172,7 @@
         icon="mdi-content-save"
         color="primary"
         title="Set this note as the default note"
-        @click="setAsDefault(pages)"
+        @click="setAsDefault(pages, userSession.symmetricKeyring)"
         :disable="page.readOnly"
       />
     </PanelSection>
@@ -493,6 +493,7 @@
 <script setup lang="ts">
 import { setClipboardText } from '@stdlib/misc';
 import { appRuntime } from 'src/core/app-runtime-state';
+import { userSession } from 'src/core/user-session';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import { createPageBacklink } from 'src/features/pages/api/backlinks/create';
@@ -522,7 +523,7 @@ const page = injectStrict<Ref<Page>>('page');
 
 const note = computed(() => page.value.activeElem.value as PageNote);
 
-function changeProp(value: any, func: (note: PageNote, value: any) => void) {
+function changeProp<T>(value: T, func: (note: PageNote, value: T) => void) {
   page.value.collab.doc.transact(() => {
     for (const selectedNote of page.value.selection.notes) {
       func(selectedNote, value);

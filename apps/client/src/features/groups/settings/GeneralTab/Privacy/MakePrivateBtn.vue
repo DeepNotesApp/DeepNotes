@@ -33,7 +33,7 @@ async function makePrivate() {
       message: 'Group is now private.',
       color: 'positive',
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

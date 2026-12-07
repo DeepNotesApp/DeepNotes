@@ -6,6 +6,7 @@ import type { Locker } from './index';
  * Runs one SQL statement with `$1`-style placeholders, each used once and in
  * order, and scalar parameters only. Knex users should use `knexRunner`.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name
 export type SqlRunner = (sql: string, params: unknown[]) => Promise<any[]>;
 
 export interface PostgresLockerOptions {
@@ -21,8 +22,11 @@ export interface PostgresLockerOptions {
 let tableCreated = false;
 
 // Two processes creating the table at once can collide inside Postgres
-const isCreationRace = (error: any) =>
-  error?.code === '23505' || error?.code === '42P07';
+const isCreationRace = (error: unknown) => {
+  const { code } = (error ?? {}) as { code?: unknown };
+
+  return code === '23505' || code === '42P07';
+};
 
 /**
  * Distributed locks as leases in a Postgres table.
@@ -206,7 +210,10 @@ export class PostgresLocker implements Locker {
 
 /** Adapts a Knex instance (which uses `?` placeholders) to a SqlRunner. */
 export function knexRunner(knex: {
-  raw(sql: string, bindings: readonly unknown[]): PromiseLike<{ rows: any[] }>;
+  raw(
+    sql: string,
+    bindings: readonly unknown[],
+  ): PromiseLike<{ rows: unknown[] }>;
 }): SqlRunner {
   return async (sql, params) =>
     (await knex.raw(sql.replace(/\$\d+/g, '?'), params)).rows;

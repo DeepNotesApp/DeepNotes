@@ -6,7 +6,8 @@ const moduleLogger = mainLogger.sub('Websocket endpoints');
 
 function createWebsocketMessageHandler(input: {
   socket: WebSocket;
-  steps: ((...args: any) => any)[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- generic over every type: `unknown` would reject callers
+  steps: ((...args: any[]) => any)[];
   promise: Resolvable;
 }) {
   let step = 1;
@@ -17,7 +18,7 @@ function createWebsocketMessageHandler(input: {
 
       const response: {
         success: boolean;
-        output: any;
+        output: unknown;
         error?: string;
       } = unpack(message);
 
@@ -52,7 +53,8 @@ function createWebsocketMessageHandler(input: {
 
 export function createWebsocketRequest(input: {
   url: string;
-  steps: ((...args: any) => any)[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- generic over every type: `unknown` would reject callers
+  steps: ((...args: any[]) => any)[];
 }) {
   moduleLogger.info(`Starting websocket request: ${input.url}`);
 

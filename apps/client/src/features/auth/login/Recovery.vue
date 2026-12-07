@@ -70,7 +70,7 @@ async function onSubmit() {
 
       recoveryCode: recoveryCode.value,
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

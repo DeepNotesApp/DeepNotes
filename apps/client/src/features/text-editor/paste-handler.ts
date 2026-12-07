@@ -7,6 +7,7 @@ export const ProsemirrorPasteHandlerPlugin = new Plugin({
   props: {
     handlePaste(view: EditorView, event: ClipboardEvent, slice: Slice) {
       async function embedImages(content: Fragment) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the library or the caller decides the type
         const promises: Promise<any>[] = [];
 
         content.forEach((node) => {

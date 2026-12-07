@@ -163,7 +163,7 @@ export const PageWebsocket = once(
 
       // Document update handling
 
-      private _handleDocUpdate = (update: Uint8Array, origin: any) => {
+      private _handleDocUpdate = (update: Uint8Array, origin: unknown) => {
         if (origin === this) {
           return;
         }

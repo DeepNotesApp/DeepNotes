@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- generic over every type: `unknown` would reject callers */
 export type KeyType = string | number | symbol;
 
 export type Replace<T, U, V> = T extends U ? V : T;
@@ -45,14 +46,6 @@ export type SettledAwaited<T extends readonly any[]> = {
 };
 
 export type ClassType<T = any> = { new (...args: any[]): T };
-
-export type Constructor<T extends abstract new (...args: any) => any> = new (
-  ...params: ConstructorParameters<T>
-) => InstanceType<T>;
-
-export type ConstructorFunc<T extends abstract new (...args: any) => any> = (
-  ...params: ConstructorParameters<T>
-) => InstanceType<T>;
 
 export type FirstElem<T extends readonly any[]> = T extends [any, ...infer R]
   ? T extends [...infer F, ...R]

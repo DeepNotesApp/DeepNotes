@@ -5,14 +5,16 @@ import {
   splitStr,
   unobserveResize,
 } from '@stdlib/misc';
-import { isString, pull } from 'lodash';
+import { pull } from 'lodash';
 import { nanoid } from 'nanoid';
 import type { Cookies } from 'quasar';
 import type { QDialogOptions } from 'quasar';
+import { errorMessage } from 'src/shared/utils/error-message';
 import { $quasar } from 'src/shared/utils/helpers';
 import { mainLogger } from 'src/shared/utils/logger';
 import { nextTick, onBeforeUnmount, onMounted } from 'vue';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the library or the caller decides the type
 export async function asyncDialog<T = any>(opts: QDialogOptions): Promise<T> {
   return new Promise((resolve, reject) => {
     $quasar()
@@ -26,20 +28,12 @@ export async function asyncDialog<T = any>(opts: QDialogOptions): Promise<T> {
   });
 }
 
-export function handleError(error: any, logger = mainLogger) {
+export function handleError(error: unknown, logger = mainLogger) {
   if (error == null) {
     return;
   }
 
-  $quasar().notify({
-    message: isString(error)
-      ? error
-      : error.response?.data?.errors?.[0]?.message ??
-        error.response?.data?.message ??
-        error.message ??
-        'An error has occurred.',
-    type: 'negative',
-  });
+  $quasar().notify({ message: errorMessage(error), type: 'negative' });
 
   logger.error(error);
 }
@@ -145,6 +139,7 @@ export function getRequestConfig(cookies: Cookies | undefined) {
     : undefined;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the library or the caller decides the type
 export function debounceTick(func: () => any) {
   let scheduled = false;
 

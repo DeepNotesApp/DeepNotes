@@ -21,9 +21,8 @@ export function useElementPasting(pages: Pages) {
 
       mainLogger.sub('useElementPasting').info('Perform');
 
-      const text = (event.clipboardData || window.clipboardData).getData(
-        'text',
-      );
+      const text =
+        (event.clipboardData ?? window.clipboardData)?.getData('text') ?? '';
 
       await pages.page?.clipboard.paste(text);
     },

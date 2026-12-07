@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- generic over every type: `unknown` would reject callers */
 import type { ProcedureBuilder } from '@trpc/server';
 import { TRPCError } from '@trpc/server';
 import { verifyAccessJWT } from 'src/utils/jwt';

@@ -43,8 +43,10 @@ export async function insertPageUpdate(
       );
 
       return parseInt(rows[0].index);
-    } catch (error: any) {
-      if (error?.code !== UNIQUE_VIOLATION || attempt >= 20) {
+    } catch (error) {
+      const { code } = (error ?? {}) as { code?: unknown };
+
+      if (code !== UNIQUE_VIOLATION || attempt >= 20) {
         throw error;
       }
     }

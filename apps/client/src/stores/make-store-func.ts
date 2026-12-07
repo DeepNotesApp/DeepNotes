@@ -1,6 +1,7 @@
 import type { Pinia } from 'pinia';
 import { getCurrentInstance } from 'vue';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name
 export function makeStoreFunc<T extends (...args: any[]) => any>(
   storeDefinition: T,
 ) {

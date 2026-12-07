@@ -2,6 +2,7 @@ import type { Model, TransactionOrKnex } from 'objection';
 
 import type { DataField } from './data-field';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name
 export interface DataHash<T extends Model = any> {
   model: () => Promise<typeof Model>;
 
@@ -18,6 +19,7 @@ export interface DataHash<T extends Model = any> {
     model: T;
 
     trx?: TransactionOrKnex;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name
   }) => Promise<any>;
 
   fields: Record<string, DataField<T>>;

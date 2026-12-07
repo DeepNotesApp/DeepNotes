@@ -33,7 +33,7 @@ async function makePublic() {
       message: 'Group is now public.',
       color: 'positive',
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

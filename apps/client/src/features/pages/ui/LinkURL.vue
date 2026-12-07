@@ -28,7 +28,7 @@ import PageItemContent from './PageItemContent.vue';
 const pages = usePages();
 
 interface Props extends /* @vue-ignore */ ComboboxProps {
-  modelValue: any;
+  modelValue: unknown;
 }
 
 defineProps<Props>();

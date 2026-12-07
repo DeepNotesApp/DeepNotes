@@ -4,6 +4,7 @@
 declare module 'cloudflare:workers' {
   export class DurableObject {
     constructor(state: unknown, env: unknown);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the bindings differ per Worker
     protected env: Record<string, any>;
   }
 }

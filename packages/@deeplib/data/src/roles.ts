@@ -5,8 +5,8 @@ import type { AppDataAbstraction } from './utils';
 
 export async function userHasPermission(
   dataAbstraction: AppDataAbstraction,
-  userId: any,
-  groupId: any,
+  userId: string | null | undefined,
+  groupId: string | null | undefined,
   permission: keyof IGroupRole['permissions'],
 ) {
   if (groupId == null) {

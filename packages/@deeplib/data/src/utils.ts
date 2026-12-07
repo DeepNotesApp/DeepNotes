@@ -39,7 +39,8 @@ export function hset<
   prefix: DataPrefix_,
   suffix: string,
   field: DataField_,
-  value: any,
+  value: unknown,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name
 ): [DataPrefix_, string, DataField_, any] {
   return [prefix, suffix, field, value];
 }

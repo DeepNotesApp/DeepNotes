@@ -111,6 +111,7 @@ export class Pages {
       return;
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the library or the caller decides the type
     const promises: PromiseLike<any>[] = [];
 
     promises.push(

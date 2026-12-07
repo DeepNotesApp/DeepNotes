@@ -13,7 +13,10 @@ export const modelSqlRunner: SqlRunner = (sql, params) =>
 
 /** Adapts a Knex instance to `SqlRunner`. */
 export function knexSqlRunner(knex: {
-  raw(sql: string, bindings: readonly unknown[]): PromiseLike<{ rows: any[] }>;
+  raw(
+    sql: string,
+    bindings: readonly unknown[],
+  ): PromiseLike<{ rows: unknown[] }>;
 }): SqlRunner {
   return async (sql, params) =>
     (await knex.raw(sql.replace(/\$\d+/g, '?'), params)).rows;
@@ -86,8 +89,11 @@ export class RedisRateLimitStore implements RateLimitStore {
 let tableCreated = false;
 
 // Two processes creating the table at once can collide inside Postgres
-const isCreationRace = (error: any) =>
-  error?.code === '23505' || error?.code === '42P07';
+const isCreationRace = (error: unknown) => {
+  const { code } = (error ?? {}) as { code?: unknown };
+
+  return code === '23505' || code === '42P07';
+};
 
 /**
  * Counters in a Postgres table, for hosts without Redis. Works through

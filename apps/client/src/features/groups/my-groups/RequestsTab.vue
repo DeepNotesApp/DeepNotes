@@ -165,7 +165,7 @@ async function cancelSelectedRequests() {
     );
 
     baseSelectedGroupIds.value.clear();
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

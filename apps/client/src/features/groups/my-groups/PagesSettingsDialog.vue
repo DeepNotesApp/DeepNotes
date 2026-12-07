@@ -165,7 +165,7 @@ onMounted(async () => {
     await watchUntilTrue(() => !appRuntime.realtime.loading);
 
     mounted.value = true;
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 });

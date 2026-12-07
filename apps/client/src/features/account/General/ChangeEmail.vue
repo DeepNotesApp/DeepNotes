@@ -143,7 +143,7 @@ async function _changeEmail() {
     await sleep(2000);
 
     await logout();
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

@@ -101,22 +101,22 @@ module.exports = {
       // Logic never reaches for the app's global state (appRuntime,
       // userSession, appStorages). It takes what it needs: the page code from
       // its Pages (app.env), data code `services` (src/core/services.ts), the
-      // rest as arguments. Only components, boot files and the code that
-      // creates that state may import it.
-      files: [
-        // The page editor's model (its views and properties are components)
-        'src/features/canvas/*.ts',
-        'src/features/canvas/{notes,arrows,regions,selection,camera,space,elems,collab}/**/*.ts',
-        'src/core/computed/**/*.ts',
-        'src/features/pages/composables/**/*.ts',
-        'src/features/toolbar/use-keyboard-shortcuts.ts',
-        'src/features/pages/pages.ts',
-        'src/core/notification-crypto.ts',
-        'src/features/*/api/**/*.ts',
-        'src/features/text-editor/utils.ts',
-        'src/core/self-user-name.ts',
-        'src/core/crypto.ts',
-        'src/shared/utils/**/*.ts',
+      // rest as arguments. Every `.ts` file is held to that; who may import the
+      // state is listed below, and components may too.
+      files: ['src/**/*.ts'],
+      excludedFiles: [
+        // They create the state, or bind it to what takes it as an argument
+        'src/boot/**',
+        'src/core/app-runtime.ts',
+        'src/core/services.ts',
+        'src/core/realtime/context.ts',
+        // They own the session: they write it, read it back and end it
+        'src/features/auth/{derive-user-values,login,logout,refresh,tokens}.ts',
+        'src/stores/ui.ts',
+        // Provides itself to appRuntime
+        'src/features/text-editor/tiptap/index.ts',
+        // A table of buttons: reads the editor when one is clicked
+        'src/features/toolbar/toolbar-groups.ts',
       ],
       rules: {
         '@typescript-eslint/no-restricted-imports': [

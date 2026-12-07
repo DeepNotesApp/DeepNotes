@@ -13,7 +13,7 @@ import NewPageDialog from './NewPageDialog.vue';
 // selected note inside one transaction.
 export function useNewPageFromNote(
   page: Ref<Page>,
-  changeProp: (value: any, func: (note: PageNote, value: any) => void) => void,
+  changeProp: <T>(value: T, func: (note: PageNote, value: T) => void) => void,
 ) {
   const pages = usePages();
 

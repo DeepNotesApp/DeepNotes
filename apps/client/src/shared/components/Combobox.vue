@@ -36,7 +36,7 @@
 import type { QSelectProps } from 'quasar';
 
 export interface ComboboxProps extends /* @vue-ignore */ QSelectProps {
-  modelValue: any;
+  modelValue: unknown;
 }
 </script>
 

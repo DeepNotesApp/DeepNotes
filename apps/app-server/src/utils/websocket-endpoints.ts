@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- generic over every type: `unknown` would reject callers */
 import { mainLogger, Resolvable } from '@stdlib/misc';
 import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import type { AnyProcedure } from '@trpc/server';
@@ -90,9 +91,9 @@ function inputParserOf(procedure: AnyProcedure): {
 
 function createWebsocketMessageHandler(input: {
   connection: SocketStream;
-  ctx: any;
-  acquireLocks: (input: any) => any;
-  procedures: [AnyProcedure, (...args: any) => any][];
+  ctx: unknown;
+  acquireLocks: (input: unknown) => any;
+  procedures: [AnyProcedure, (...args: any[]) => any][];
 }) {
   let step = 1;
 
@@ -165,8 +166,8 @@ function createWebsocketMessageHandler(input: {
       }
 
       step++;
-    } catch (error: any) {
-      abort(String(error?.message ?? error));
+    } catch (error) {
+      abort(error instanceof Error ? error.message : String(error));
     }
   }
 
@@ -211,7 +212,7 @@ export function createWebsocketEndpoint<Input>(input: {
 
     performCommunication(signals: RedlockAbortSignal[]): Promise<void>;
   }) => Promise<void>;
-  procedures: [AnyProcedure, (...args: any) => any][];
+  procedures: [AnyProcedure, (...args: any[]) => any][];
 }) {
   input.routes.get(input.url, { websocket: true }, async (socket, req) => {
     const connection: SocketStream = { socket, end: () => socket.close() };
@@ -253,7 +254,7 @@ export function createWebsocketEndpoint<Input>(input: {
           void input
             .lockCommunication({
               ctx,
-              input: input_,
+              input: input_ as Input,
 
               async performCommunication(signals: RedlockAbortSignal[]) {
                 messageHandler.redlockSignals.push(...signals);
@@ -279,10 +280,15 @@ export function createWebsocketEndpoint<Input>(input: {
       });
 
       ctxReadyPromise.resolve();
-    } catch (error: any) {
+    } catch (error) {
+      const { code, message } = (error ?? {}) as {
+        code?: unknown;
+        message?: unknown;
+      };
+
       // Anyone can connect without signing in, so that isn't a server error
-      if (error?.code === 'UNAUTHORIZED') {
-        moduleLogger.info(`Refused websocket request: ${error.message}`);
+      if (code === 'UNAUTHORIZED') {
+        moduleLogger.info(`Refused websocket request: ${message}`);
       } else {
         moduleLogger.error(error);
       }

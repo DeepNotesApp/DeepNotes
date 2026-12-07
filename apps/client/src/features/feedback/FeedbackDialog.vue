@@ -183,7 +183,7 @@ async function send() {
     });
 
     dialogRef.value.onDialogOK();
-  } catch (error: any) {
+  } catch (error) {
     // The dialog stays open, so what was written is not lost. The token is
     // used up even when the sending failed, so a new one is needed.
     turnstile.value?.reset();

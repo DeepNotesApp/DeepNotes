@@ -86,7 +86,7 @@ async function _restorePage() {
       message: 'Page restored successfully.',
       color: 'positive',
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }
@@ -109,7 +109,7 @@ async function deletePermanently() {
       message: 'Page deleted permanently.',
       color: 'positive',
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

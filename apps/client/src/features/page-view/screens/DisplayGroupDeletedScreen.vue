@@ -84,7 +84,7 @@ async function _restoreGroup() {
       message: 'Group restored successfully.',
       color: 'positive',
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }
@@ -109,7 +109,7 @@ async function deletePermanently() {
       message: 'Group deleted permanently.',
       color: 'positive',
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

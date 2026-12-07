@@ -31,12 +31,16 @@ const props = defineProps<DeepBtnProps>();
 
 const loading = ref(false);
 
-async function onClick(args: any[], attrs: any) {
-  if (attrs.onClick == null) {
+async function onClick(args: unknown[], attrs: Record<string, unknown>) {
+  const handler = attrs.onClick as
+    | ((...args: unknown[]) => unknown)
+    | undefined;
+
+  if (handler == null) {
     return;
   }
 
-  args[0].preventDefault();
+  (args[0] as Event).preventDefault();
 
   loading.value = true;
 
@@ -45,7 +49,7 @@ async function onClick(args: any[], attrs: any) {
   }
 
   try {
-    await attrs.onClick(...args);
+    await handler(...args);
   } catch (error) {
     mainLogger.error(error);
   }

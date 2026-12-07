@@ -64,6 +64,7 @@ import NoteTextSection from './NoteSection/NoteTextSection.vue';
 
 defineEmits(['resize']);
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the library or the caller decides the type
 const NoteContainerSection_ = NoteContainerSection as any;
 
 const props = defineProps<{

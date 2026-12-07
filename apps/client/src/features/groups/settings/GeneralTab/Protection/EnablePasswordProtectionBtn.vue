@@ -32,7 +32,7 @@ async function enablePasswordProtection() {
       message: 'Group password protection enabled successfully.',
       color: 'positive',
     });
-  } catch (error: any) {
+  } catch (error) {
     handleError(error);
   }
 }

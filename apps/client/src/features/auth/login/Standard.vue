@@ -149,8 +149,9 @@ async function onSubmit() {
       password: password.value,
       rememberSession: rememberSession.value,
     });
-  } catch (error: any) {
+  } catch (error) {
     if (
+      error instanceof Error &&
       error.message === 'Requires two-factor authentication.' &&
       authType.value === 'standard'
     ) {

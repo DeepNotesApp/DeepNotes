@@ -29,7 +29,7 @@ const { dialogRef, onDialogHide, onDialogOK, onDialogCancel } =
   useDialogPluginComponent();
 
 interface Props extends /* @vue-ignore */ QDialogProps {
-  cardStyle?: any;
+  cardStyle?: unknown;
 }
 
 defineProps<Props>();

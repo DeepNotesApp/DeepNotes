@@ -39,7 +39,17 @@ module.exports = {
       },
     ],
 
-    '@typescript-eslint/no-explicit-any': 'off',
+    // `...args: any[]` is how TypeScript says "any function": that one stays
+    '@typescript-eslint/no-explicit-any': ['error', { ignoreRestArgs: true }],
+    // `x!: T` claims a value that is not there yet, as `!` does
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector:
+          'PropertyDefinition[definite=true], VariableDeclarator[definite=true]',
+        message: 'Hold it in an optional field, or pass it forward.',
+      },
+    ],
     '@typescript-eslint/no-non-null-assertion': 'error',
     // `@ts-ignore` stays silent once the error is gone; `@ts-expect-error`
     // fails then, so a stale suppression cannot outlive its reason
@@ -64,4 +74,12 @@ module.exports = {
 
     '@typescript-eslint/no-non-null-asserted-optional-chain': 'off',
   },
+
+  // A spec may build half an object, or reach into one
+  overrides: [
+    {
+      files: ['**/*.spec.ts', '**/test/**'],
+      rules: { '@typescript-eslint/no-explicit-any': 'off' },
+    },
+  ],
 };

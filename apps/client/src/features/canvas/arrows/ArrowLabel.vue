@@ -25,6 +25,7 @@
 
 <script setup lang="ts">
 import { Y } from '@syncedstore/core';
+import type { Editor } from '@tiptap/vue-3';
 import { appRuntime } from 'src/core/app-runtime-state';
 import type { PageArrow } from 'src/features/canvas/arrows/arrow';
 import { roundTimeToMinutes } from 'src/features/canvas/notes/date';
@@ -65,8 +66,8 @@ const editor = appRuntime.tiptap().useEditor({
       : []),
   ],
 
-  onBeforeCreate({ editor }: any) {
-    props.arrow.reportEditor(editor);
+  onBeforeCreate({ editor }) {
+    props.arrow.reportEditor(editor as Editor);
   },
   onCreate() {
     mainLogger.info(`Arrow Editor loaded (${props.arrow.id})`);
