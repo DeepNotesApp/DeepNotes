@@ -82,7 +82,13 @@
       href="/icons/apple-touch-icon.png"
     />
 
-    <script src="/argon2-bundled.min.js"></script>
+    <!-- Only passwords need it (a user action, long after load): it must not
+         hold up the first paint of every page. `defer` runs it, in order, before
+         the app starts. -->
+    <script
+      src="/argon2-bundled.min.js"
+      defer
+    ></script>
 
     <!--
       Sets the theme before the page paints, so there is no flash. Same logic
