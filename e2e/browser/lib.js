@@ -170,11 +170,13 @@ async function waitUntilSaved(page, sentBefore, quietMs = 1000) {
 async function createNote(page, x, y, text) {
   const sentBefore = page.saves.sent;
 
-  // The first double click creates the note, the second one starts editing it
+  // One double click makes the note and leaves it ready to type in
   await page.mouse.dblclick(x, y);
-  await page.waitForTimeout(1500);
-  await page.mouse.dblclick(x, y);
-  await page.waitForTimeout(800);
+  await page.waitForFunction(() =>
+    document.activeElement?.matches(
+      '.note-frame .ProseMirror[contenteditable="true"]',
+    ),
+  );
   await page.keyboard.type(text, { delay: 20 });
   // Until the update was sent and the server wrote it to the database
   await waitUntilSaved(page, sentBefore);
