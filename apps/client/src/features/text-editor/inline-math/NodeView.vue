@@ -38,8 +38,9 @@
 <script setup lang="ts">
 import type { NodeViewProps } from '@tiptap/vue-3';
 import { NodeViewWrapper } from '@tiptap/vue-3';
-import katex from 'katex';
 import { computed, ref, watch } from 'vue';
+
+import { renderMath } from '../render-math';
 
 interface Props extends NodeViewProps {}
 
@@ -58,12 +59,7 @@ const renderedFormula = computed(() => {
     return '[Enter formula]';
   }
 
-  return katex.renderToString(props.node.attrs.input, {
-    throwOnError: false,
-    strict: false,
-    displayMode: false,
-    output: 'html',
-  });
+  return renderMath(props.node.attrs.input, false);
 });
 </script>
 
