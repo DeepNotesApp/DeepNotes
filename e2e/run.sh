@@ -136,7 +136,7 @@ reload_servers() {
   compose up -d --wait --no-deps $APP $REALTIME $COLLAB >/dev/null 2>&1
 }
 
-# These three use accounts of their own, so they run side by side. Their
+# These use accounts of their own, so they run side by side. Their
 # output is kept apart and shown in order afterwards.
 legacy=Legacy.Case@Example.com
 hash_of() { echo "hmac('$1', 'e2e-email-secret', 'sha256')"; }
@@ -174,6 +174,7 @@ basic_flow() {
 
 parallel basic basic_flow
 parallel account browser account.js
+parallel presence browser presence.js
 parallel legacy-email legacy_email
 parallel_wait
 
