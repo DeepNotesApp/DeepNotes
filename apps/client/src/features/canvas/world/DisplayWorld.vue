@@ -36,7 +36,6 @@ import { isMouseOverScrollbar } from '@stdlib/misc';
 import type { Page } from 'src/features/canvas/page';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { isCtrlDown } from 'src/shared/utils/misc';
-import { touchModifiers } from 'src/shared/utils/touch-modifiers';
 
 import DisplayNote from '../notes/DisplayNote.vue';
 import ArrowCreation from './ArrowCreation.vue';
@@ -66,7 +65,7 @@ function onLeftPointerDown(event: PointerEvent) {
 }
 
 async function onLeftPointerUp(event: PointerEvent) {
-  if (page.arrowCreation.active && (isCtrlDown(event) || touchModifiers.alt)) {
+  if (page.arrowCreation.active && isCtrlDown(event)) {
     event.stopPropagation();
 
     await page.arrowCreation.finishInNewNote({

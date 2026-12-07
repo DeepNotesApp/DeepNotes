@@ -21,10 +21,9 @@
 </template>
 
 <script setup lang="ts">
-import { sleep } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import { appRuntime } from 'src/core/app-runtime-state';
-import { appStore, pagesStore, tutorialStore, uiStore } from 'src/core/stores';
+import { appStore, pagesStore } from 'src/core/stores';
 import { useKeyStateTracking } from 'src/features/canvas/use-key-state-tracking';
 import MainContent from 'src/features/page-view/MainContent.vue';
 import { useEditingOnTyping } from 'src/features/pages/composables/use-editing-on-typing';
@@ -40,8 +39,7 @@ import LeftSidebar from 'src/features/sidebar/LeftSidebar.vue';
 import TopBar from 'src/features/toolbar/TopBar.vue';
 import { useKeyboardShortcuts } from 'src/features/toolbar/use-keyboard-shortcuts';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
-import { $quasar } from 'src/shared/utils/helpers';
-import { onBeforeUnmount, onMounted, watch } from 'vue';
+import { onBeforeUnmount, onMounted } from 'vue';
 
 import TableContextMenu from './TableContextMenu.vue';
 
@@ -70,40 +68,6 @@ if (process.env.CLIENT) {
   useWindowResizeListener();
   useKeyStateTracking();
 }
-
-const stopWatch = watch(
-  [() => tutorialStore().step, () => uiStore().rightSidebarExpanded],
-  async () => {
-    await sleep();
-
-    if (tutorialStore().isNewUser) {
-      if (tutorialStore().step === 2) {
-        document.querySelector('.collapsible-checkbox')?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center',
-        });
-      } else if (tutorialStore().step === 3) {
-        document.querySelector('.container-checkbox')?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center',
-        });
-      } else if (tutorialStore().step === 4) {
-        document.querySelector('.new-page-button')?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center',
-        });
-      } else if (tutorialStore().step === 6) {
-        $quasar().notify({
-          html: true,
-          message: "These were the basics of DeepNotes.<br/>You're good to go!",
-          color: 'deep-purple-7',
-        });
-
-        stopWatch();
-      }
-    }
-  },
-);
 </script>
 
 <style>

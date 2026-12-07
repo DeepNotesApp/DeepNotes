@@ -42,7 +42,8 @@ export default defineRouter(async function ({ store, ssrContext }) {
 
   const Router = router(
     createRouter({
-      scrollBehavior: () => ({ left: 0, top: 0 }),
+      scrollBehavior: (to) =>
+        to.hash ? { el: to.hash, behavior: 'smooth' } : { left: 0, top: 0 },
       routes,
 
       // Leave this as is and make changes in quasar.conf.js instead!

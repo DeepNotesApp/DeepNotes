@@ -221,8 +221,8 @@ export class Page {
     this.zooming = new PageZooming({ page: this });
     this.pinching = new PagePinching({ page: this });
 
-    this.clickSelection = new PageClickSelection({ page: this, env: this.env });
-    this.boxSelection = new PageBoxSelection({ page: this, env: this.env });
+    this.clickSelection = new PageClickSelection({ page: this });
+    this.boxSelection = new PageBoxSelection({ page: this });
 
     this.deleting = new PageDeleting({ page: this });
     this.clipboard = new PageClipboard({ page: this, env: this.env });
@@ -231,7 +231,7 @@ export class Page {
     this.creation = new NoteCreation({ page: this, defaults: this.host });
     this.dragging = new NoteDragging({ page: this });
     this.cloning = new NoteCloning({ page: this });
-    this.resizing = new NoteResizing({ page: this, env: this.env });
+    this.resizing = new NoteResizing({ page: this });
     this.aligning = new NoteAligning({ page: this });
 
     this.arrowGrabbing = new ArrowGrabbing({ page: this, env: this.env });

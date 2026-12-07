@@ -136,7 +136,6 @@ export function createFakePage() {
     pageGroupId: () => undefined,
     routeElemId: () => '',
     isGroupPublic: () => true,
-    isMobileAltKeyDown: () => false,
   };
 
   const serialization = new Serialization({ page: page as any, env: page.env });

@@ -2,7 +2,7 @@ import { cipherContext } from '@deeplib/misc';
 import { isNanoID } from '@stdlib/misc';
 import { unpack } from 'msgpackr';
 import { pagesStore } from 'src/core/stores';
-import { authStore, tutorialStore } from 'src/core/stores';
+import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { scrollIntoView } from 'src/features/canvas/camera/scroll-into-view';
 import { bumpPage } from 'src/features/pages/api/bump';
@@ -139,10 +139,6 @@ export class Pages {
             }),
           }),
         );
-
-        // The first-run tutorial is switched off for now. Everything that shows
-        // it checks this flag, so setting it back to `!!isNewUser` brings it back.
-        tutorialStore().restart(false);
 
         if (isNewUser) {
           this.env.services.realtime.hset(

@@ -7,27 +7,13 @@
         :disable="page.readOnly"
         :model-value="note.react.collab.container.enabled"
         @update:model-value="
-          (event) => {
-            changeProp(event, (selectedNote, value) => {
-              selectedNote.react.collab.body.enabled ||=
-                selectedNote.react.numEnabledSections === 1 && !value;
-              selectedNote.react.collab.container.enabled = value;
-            });
-
-            if (tutorial.step === 3) {
-              tutorial.step++;
-            }
-          }
+          changeProp($event, (selectedNote, value) => {
+            selectedNote.react.collab.body.enabled ||=
+              selectedNote.react.numEnabledSections === 1 && !value;
+            selectedNote.react.collab.container.enabled = value;
+          })
         "
-      >
-        <TutorialTooltip
-          v-if="tutorial.isNewUser && tutorial.step === 3"
-          ref="containerTooltip"
-          pos="bottom"
-        >
-          <div v-html="containerTooltipHTML"></div>
-        </TutorialTooltip>
-      </Checkbox>
+      />
 
       <Checkbox
         label="Spatial"
@@ -141,10 +127,7 @@
 </template>
 
 <script setup lang="ts">
-import { useIntervalFn } from '@vueuse/core';
 import showdown from 'showdown';
-import TutorialTooltip from 'src/core/components/TutorialTooltip.vue';
-import { tutorialStore } from 'src/core/stores';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import Checkbox from 'src/shared/components/Checkbox.vue';
@@ -157,22 +140,9 @@ import { computed, ref } from 'vue';
 
 import PanelSection from '../PanelSection.vue';
 
-const tutorial = tutorialStore();
-
 const page = injectStrict<Ref<Page>>('page');
 
 const note = computed(() => page.value.activeElem.value as PageNote);
-
-const containerTooltipHTML =
-  'Click here to enable<br/> the <b>note container</b>.<br/>This allows to place<br/>notes within eachother.';
-
-const containerTooltip = ref<InstanceType<typeof TutorialTooltip>>();
-
-useIntervalFn(() => {
-  if (tutorial.isNewUser) {
-    containerTooltip.value?.updatePosition();
-  }
-}, 1);
 
 const fileInput = ref<HTMLInputElement>();
 

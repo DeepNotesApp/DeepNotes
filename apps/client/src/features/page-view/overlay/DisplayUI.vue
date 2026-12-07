@@ -8,7 +8,6 @@
     <DisplayFindAndReplace />
   </div>
 
-  <DisplayMobileAltBtn />
   <DisplayUserAvatars />
   <DisplayBottomRight />
 </template>
@@ -19,7 +18,6 @@ import ToolbarContent from 'src/features/toolbar/ToolbarContent.vue';
 import CanvasControls from './CanvasControls.vue';
 import DisplayBottomRight from './DisplayBottomRight.vue';
 import DisplayFindAndReplace from './DisplayFindAndReplace.vue';
-import DisplayMobileAltBtn from './DisplayMobileAltBtn.vue';
 import DisplayUserAvatars from './DisplayUserAvatars.vue';
 </script>
 

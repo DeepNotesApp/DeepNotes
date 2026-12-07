@@ -38,7 +38,6 @@ export function usePageNavigationInterception(pages: Pages) {
 
       if (
         event.altKey ||
-        pages.env.isMobileAltKeyDown() ||
         target.isContentEditable ||
         imageResizing.active ||
         youtubeResizing.active

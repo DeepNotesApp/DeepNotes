@@ -9,14 +9,6 @@
         pages.goToPage(pageId, {
           openInNewTab: isCtrlDown(event as MouseEvent),
         });
-
-        if (
-          pageId === pages.path.first &&
-          tutorial.isNewUser &&
-          tutorial.step === 5
-        ) {
-          tutorial.step++;
-        }
       }
     "
   >
@@ -36,33 +28,21 @@
     >
       {{ pageTitleInfo.text }}
     </span>
-
-    <TutorialTooltip
-      v-if="
-        pageId === pages.path.first && tutorial.isNewUser && tutorial.step === 5
-      "
-      pos="bottom"
-    >
-      Click here to go back<br />to the main page.
-    </TutorialTooltip>
   </a>
 </template>
 
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
 import { appRuntime } from 'src/core/app-runtime-state';
-import TutorialTooltip from 'src/core/components/TutorialTooltip.vue';
 import { groupNames } from 'src/core/computed/graph';
 import { pageGroupIds } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
-import { tutorialStore } from 'src/core/stores';
 import { getPageTitle } from 'src/features/pages/page-title';
 import { usePages } from 'src/features/pages/use-pages';
 import { isCtrlDown } from 'src/shared/utils/misc';
 import { computed, onMounted, ref } from 'vue';
 
 const pages = usePages();
-const tutorial = tutorialStore();
 
 const props = defineProps<{
   pageId: string;

@@ -70,6 +70,30 @@ body {
 .q-menu {
   padding: 4px;
 }
+
+/*
+ * Toasts: Quasar fills them with the brand color of their type (!important),
+ * which left the popover text on green or red, unreadable in one theme or the
+ * other. They keep the popover surface (its text pair is contrast-checked) and
+ * show their type as an accent edge instead.
+ */
+.q-notification[class*='bg-'] {
+  background-color: var(--popover) !important;
+  color: var(--popover-foreground) !important;
+  border-left: 4px solid var(--toast-accent, var(--border));
+}
+.q-notification.bg-positive {
+  --toast-accent: var(--success);
+}
+.q-notification.bg-negative {
+  --toast-accent: var(--destructive);
+}
+.q-notification.bg-warning {
+  --toast-accent: var(--warning);
+}
+.q-notification.bg-info {
+  --toast-accent: var(--info);
+}
 .q-dialog__backdrop {
   background: rgb(15 15 15 / 0.4);
 }
