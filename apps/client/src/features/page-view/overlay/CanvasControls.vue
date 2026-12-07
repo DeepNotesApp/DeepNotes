@@ -73,9 +73,7 @@ function toggleFindAndReplace() {
 <style scoped>
 /* Everything that acts on the canvas as a whole, in one place */
 .canvas-controls {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
+  flex: none;
   display: flex;
   align-items: center;
   padding: 3px 4px;

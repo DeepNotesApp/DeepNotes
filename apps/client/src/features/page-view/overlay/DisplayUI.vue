@@ -3,12 +3,14 @@
   <div class="display-ui">
     <ToolbarContent />
 
-    <CanvasControls />
+    <div class="bottom-row">
+      <DisplayUserAvatars />
+      <CanvasControls />
+    </div>
 
     <DisplayFindAndReplace />
   </div>
 
-  <DisplayUserAvatars />
   <DisplayBottomRight />
 </template>
 
@@ -30,5 +32,16 @@ import DisplayUserAvatars from './DisplayUserAvatars.vue';
   bottom: 0;
 
   pointer-events: none;
+}
+
+.bottom-row {
+  position: absolute;
+  left: 16px;
+  right: 12px;
+  bottom: 12px;
+
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
 }
 </style>
