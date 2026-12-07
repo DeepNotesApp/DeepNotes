@@ -71,7 +71,6 @@ import DOMDisplay from 'src/features/canvas/world/DOMDisplay.vue';
 import InterregionalArrows from 'src/features/canvas/world/InterregionalArrows.vue';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { createDoubleClickChecker, isCtrlDown } from 'src/shared/utils/misc';
-import { touchModifiers } from 'src/shared/utils/touch-modifiers';
 import { ref } from 'vue';
 
 const page = injectStrict<Page>('page');
@@ -89,7 +88,7 @@ function onPointerOut() {
 function onLeftPointerDown(event: PointerEvent) {
   page.editing.stop();
 
-  if (!isCtrlDown(event) && !event.shiftKey && !touchModifiers.alt) {
+  if (!isCtrlDown(event) && !event.shiftKey) {
     page.selection.clear(note);
   }
 

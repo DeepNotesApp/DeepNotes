@@ -52,7 +52,6 @@ export function createRealPage(
       pageGroupId: () => 'group-1',
       routeElemId: () => '',
       isGroupPublic: () => true,
-      isMobileAltKeyDown: () => false,
     },
     pageCache: { bump: noop },
     defaultNote: options.defaultNote ?? {

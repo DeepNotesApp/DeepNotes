@@ -44,7 +44,4 @@ export interface PageEnv {
 
   /** The note or arrow the address asks for (`?note=` or `?elem=`), or ''. */
   routeElemId(): string;
-
-  /** The on-screen Alt button of touch devices is held down. */
-  isMobileAltKeyDown(): boolean;
 }

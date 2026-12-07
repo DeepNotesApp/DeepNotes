@@ -1,4 +1,3 @@
-import type { PageEnv } from 'src/features/canvas/page-env';
 import { isCtrlDown } from 'src/shared/utils/misc';
 
 import type { PageElem } from '../elems/elem';
@@ -10,16 +9,11 @@ type PageDeps = Pick<
   'activeElem' | 'activeRegion' | 'collab' | 'display' | 'selection'
 >;
 
-/** What this needs from the app around the page. */
-type Env = Pick<PageEnv, 'isMobileAltKeyDown'>;
-
 export class PageClickSelection {
   readonly page: PageDeps;
-  readonly env: Env;
 
-  constructor(input: { page: PageDeps; env: Env }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
-    this.env = input.env;
   }
 
   perform(elem: PageElem, event: PointerEvent) {
@@ -45,22 +39,14 @@ export class PageClickSelection {
       // Clear selection if not holding Ctrl or Shift
       // And the clicked element is not selected
 
-      if (
-        !isCtrlDown(event) &&
-        !event.shiftKey &&
-        !this.env.isMobileAltKeyDown() &&
-        !elem.react.selected
-      ) {
+      if (!isCtrlDown(event) && !event.shiftKey && !elem.react.selected) {
         this.page.selection.clear(elem.react.region);
       }
 
       // Remove element if selected and holding Ctrl
       // Else, just change the active element
 
-      if (
-        (isCtrlDown(event) || this.env.isMobileAltKeyDown()) &&
-        elem.react.selected
-      ) {
+      if (isCtrlDown(event) && elem.react.selected) {
         this.page.selection.remove(elem);
       } else {
         this.page.selection.add(elem);

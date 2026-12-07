@@ -45,7 +45,6 @@
 import type { QItemProps, QListProps } from 'quasar';
 import Checkbox from 'src/shared/components/Checkbox.vue';
 import PassthroughComponent from 'src/shared/components/PassthroughComponent.vue';
-import { touchModifiers } from 'src/shared/utils/touch-modifiers';
 import type { Component } from 'vue';
 
 const emit = defineEmits<{
@@ -73,7 +72,7 @@ let lastSelectedItemId: string;
 
 // A click, or the key press that acts as one
 function selectItem(itemId: string, event: Event) {
-  if (('shiftKey' in event && event.shiftKey) || touchModifiers.alt) {
+  if ('shiftKey' in event && event.shiftKey) {
     const sourceItemIndex = props.itemIds.indexOf(lastSelectedItemId);
     const targetItemIndex = props.itemIds.indexOf(itemId);
 

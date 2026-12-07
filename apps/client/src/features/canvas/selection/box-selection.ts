@@ -1,7 +1,6 @@
 import { listenPointerEvents } from '@stdlib/misc';
 import { Rect } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
-import type { PageEnv } from 'src/features/canvas/page-env';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
 
@@ -13,9 +12,6 @@ type PageDeps = Pick<
   Page,
   'collab' | 'panning' | 'pos' | 'rects' | 'regions' | 'selection'
 >;
-
-/** What this needs from the app around the page. */
-type Env = Pick<PageEnv, 'isMobileAltKeyDown'>;
 
 export interface IBoxSelectionReact {
   active: boolean;
@@ -31,15 +27,13 @@ export interface IBoxSelectionReact {
 
 export class PageBoxSelection {
   readonly page: PageDeps;
-  readonly env: Env;
 
   private readonly react: UnwrapNestedRefs<IBoxSelectionReact>;
 
   private _cancelPointerEvents?: () => void;
 
-  constructor(input: { page: PageDeps; env: Env }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
-    this.env = input.env;
 
     this.react = reactive({
       active: false,
@@ -139,11 +133,7 @@ export class PageBoxSelection {
           continue;
         }
 
-        if (
-          note.react.selected &&
-          !event.shiftKey &&
-          !this.env.isMobileAltKeyDown()
-        ) {
+        if (note.react.selected && !event.shiftKey) {
           this.page.selection.remove(note);
         } else {
           this.page.selection.add(note);
@@ -161,11 +151,7 @@ export class PageBoxSelection {
           continue;
         }
 
-        if (
-          arrow.react.selected &&
-          !event.shiftKey &&
-          !this.env.isMobileAltKeyDown()
-        ) {
+        if (arrow.react.selected && !event.shiftKey) {
           this.page.selection.remove(arrow);
         } else {
           this.page.selection.add(arrow);

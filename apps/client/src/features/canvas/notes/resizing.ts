@@ -1,7 +1,6 @@
 import { listenPointerEvents } from '@stdlib/misc';
 import { Rect } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
-import type { PageEnv } from 'src/features/canvas/page-env';
 import { isCtrlDown } from 'src/shared/utils/misc';
 import { nextTick, reactive } from 'vue';
 
@@ -18,12 +17,8 @@ import type { NoteResizeState } from './resize-state';
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<Page, 'activeElem' | 'pos' | 'readOnly' | 'selection'>;
 
-/** What this needs from the app around the page. */
-type Env = Pick<PageEnv, 'isMobileAltKeyDown'>;
-
 export class NoteResizing {
   readonly page: PageDeps;
-  readonly env: Env;
 
   /** The resizes in progress, by note id. This is the one place they live. */
   private readonly react = reactive({
@@ -33,9 +28,8 @@ export class NoteResizing {
   /** Which edge or corner, and which section, the resize in progress holds */
   private _grip?: { side: NoteSide; section: NoteSection | null };
 
-  constructor(input: { page: PageDeps; env: Env }) {
+  constructor(input: { page: PageDeps }) {
     this.page = input.page;
-    this.env = input.env;
   }
 
   get states() {
@@ -118,7 +112,7 @@ export class NoteResizing {
       active.oldResizeRect,
       grip.side,
       this.page.pos.eventToWorld(event),
-      isCtrlDown(event) || this.env.isMobileAltKeyDown(),
+      isCtrlDown(event),
     );
 
     for (const selectedNote of this.page.selection.notes) {
