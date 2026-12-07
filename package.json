@@ -31,9 +31,6 @@
   },
   "packageManager": "pnpm@9.15.9",
   "pnpm": {
-    "patchedDependencies": {
-      "dotenv-expand@9.0.0": "patches/dotenv-expand@9.0.0.patch"
-    },
     "overrides": {
       "ws@>=8.0.0 <8.23.1": "8.23.1",
       "jws@<3.2.3": "3.2.3",
