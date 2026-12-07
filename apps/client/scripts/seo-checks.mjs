@@ -134,6 +134,12 @@ export function checkSeo(path, html, site) {
     }
   }
 
+  // A picture without alt text is invisible to search engines and screen
+  // readers (a decorative one says so with alt="", which is allowed)
+  const bodyImages = [...html.split('</head>').slice(1).join('').matchAll(/<img\s[^>]*>/g)];
+  const withoutAlt = bodyImages.filter((m) => !/\salt\s*=/.test(m[0])).length;
+  if (withoutAlt > 0) problems.push(`${withoutAlt} <img> without an alt attribute`);
+
   // Headings: a page needs an h1 saying what it is about. More than one is
   // allowed by HTML and by Google (the whitepaper's sections are h1s), so it
   // is only worth a look.
