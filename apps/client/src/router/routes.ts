@@ -85,117 +85,14 @@ const routes: RouteRecordRaw[] = [
         name: 'help',
         component: () => import('src/features/marketing/Help/Help.vue'),
       },
+      // The help pages were merged into this one: each old address lands on
+      // its section
       {
-        path: 'what-is-deepnotes',
-        component: () => import('src/features/marketing/Help/HelpLayout.vue'),
-        children: [
-          {
-            path: '',
-            name: 'help/what-is-deepnotes',
-            component: () =>
-              import('src/features/marketing/Help/Pages/WhatIsDeepNotes.vue'),
-          },
-        ],
-      },
-      {
-        path: 'creating-group',
-        component: () => import('src/features/marketing/Help/HelpLayout.vue'),
-        children: [
-          {
-            path: '',
-            name: 'help/creating-group',
-            component: () =>
-              import('src/features/marketing/Help/Pages/CreatingGroup.vue'),
-          },
-        ],
-      },
-      {
-        path: 'inviting-users',
-        component: () => import('src/features/marketing/Help/HelpLayout.vue'),
-        children: [
-          {
-            path: '',
-            name: 'help/inviting-users',
-            component: () =>
-              import('src/features/marketing/Help/Pages/InvitingUsers.vue'),
-          },
-        ],
-      },
-      {
-        path: 'joining-group',
-        component: () => import('src/features/marketing/Help/HelpLayout.vue'),
-        children: [
-          {
-            path: '',
-            name: 'help/joining-group',
-            component: () =>
-              import('src/features/marketing/Help/Pages/JoiningGroup.vue'),
-          },
-        ],
-      },
-      {
-        path: 'forgot-password',
-        component: () => import('src/features/marketing/Help/HelpLayout.vue'),
-        children: [
-          {
-            path: '',
-            name: 'help/forgot-password',
-            component: () =>
-              import('src/features/marketing/Help/Pages/ForgotPassword.vue'),
-          },
-        ],
-      },
-      {
-        path: 'offline-usage',
-        component: () => import('src/features/marketing/Help/HelpLayout.vue'),
-        children: [
-          {
-            path: '',
-            name: 'help/offline-usage',
-            component: () =>
-              import('src/features/marketing/Help/Pages/OfflineUsage.vue'),
-          },
-        ],
-      },
-      {
-        path: 'multi-page-text-search',
-        component: () => import('src/features/marketing/Help/HelpLayout.vue'),
-        children: [
-          {
-            path: '',
-            name: 'help/multi-page-text-search',
-            component: () =>
-              import(
-                'src/features/marketing/Help/Pages/MultiPageTextSearch.vue'
-              ),
-          },
-        ],
-      },
-      {
-        path: 'refund-policy',
-        component: () => import('src/features/marketing/Help/HelpLayout.vue'),
-        children: [
-          {
-            path: '',
-            name: 'help/refund-policy',
-            component: () =>
-              import('src/features/marketing/Help/Pages/RefundPolicy.vue'),
-          },
-        ],
-      },
-      {
-        path: 'subscription-expiration',
-        component: () => import('src/features/marketing/Help/HelpLayout.vue'),
-        children: [
-          {
-            path: '',
-            name: 'help/subscription-expiration',
-            component: () =>
-              import(
-                'src/features/marketing/Help/Pages/SubscriptionExpiration.vue'
-              ),
-          },
-        ],
+        path: ':slug(what-is-deepnotes|forgot-password|offline-usage|multi-page-text-search|creating-group|inviting-users|joining-group|refund-policy|subscription-expiration)',
+        redirect: (to) => ({
+          path: '/help',
+          hash: `#${String(to.params.slug)}`,
+        }),
       },
       // The roadmap page was retired: old links land on the help index
       { path: 'roadmap', redirect: { name: 'help' } },

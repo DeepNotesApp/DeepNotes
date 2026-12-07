@@ -32,4 +32,4 @@ Privacy is chosen over convenience, and the costs are accepted in the open: no r
 - Web only since December 2026: the desktop and mobile apps are discontinued. The web app is an installable PWA ([limits.md](limits.md)).
 
 ## Source
-`apps/client/src/features/marketing/Help/Pages/WhatIsDeepNotes.vue`, `Index/`, `TermsOfService/`, `layouts/HomeLayout/Footer.vue`, `LICENSE`, `apps/client/public/manifest.webmanifest`
+`apps/client/src/features/marketing/Help/Help.vue`, `Index/`, `TermsOfService/`, `layouts/HomeLayout/Footer.vue`, `LICENSE`, `apps/client/public/manifest.webmanifest`
