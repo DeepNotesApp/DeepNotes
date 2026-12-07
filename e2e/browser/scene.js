@@ -8,15 +8,15 @@
 // so a scene is pasted: the real code creates the notes, containers and arrows,
 // and the pictures stay honest.
 //
-// The pasted text is the one that "copy" makes (see page/elems/clipboard.ts):
+// The pasted text is the one that "copy" makes (see canvas/elems/clipboard-codec.ts):
 // base64( nonce + XChaCha20-Poly1305( pad( msgpack(scene) ) ) ), with a fixed
 // key that is public in the client bundle (it only keeps pasted text from being
-// mistaken for something else). selftest-scene.mjs checks this file against the
+// mistaken for something else). selftest-scene.js checks this file against the
 // app's own crypto package, so a change there cannot go unnoticed.
 const sodium = require('libsodium-wrappers-sumo');
 const { pack } = require('msgpackr');
 
-// Same as PageClipboard.encryptionKey in apps/client
+// Same as CLIPBOARD_KEY in apps/client
 const CLIPBOARD_KEY = new Uint8Array([
   69, 81, 22, 76, 49, 33, 121, 37, 173, 129, 122, 252, 249, 34, 8, 159, 139,
   239, 81, 9, 54, 150, 47, 180, 154, 134, 236, 198, 23, 130, 39, 195,
@@ -96,9 +96,9 @@ function noteData({ head, x = 0, y = 0, top, color, children = [] }) {
   };
 }
 
-// Turns notes (with children) and arrows ([from, to, { from: side, to: side }]) into the
-// serialized object of the app: notes in one flat list, regions pointing at
-// their elements by position in it.
+// Turns notes (with children) and arrows ([from, to, { from: side, to: side,
+// color }]) into the serialized object of the app: notes in one flat list,
+// regions pointing at their elements by position in it.
 function buildScene({ notes, arrows = [] }) {
   const list = [];
   const indexByKey = new Map();
@@ -144,7 +144,7 @@ function buildScene({ notes, arrows = [] }) {
     right: { x: 1, y: 0 },
   };
 
-  for (const [from, to, sides = {}] of arrows) {
+  for (const [from, to, { color, ...sides } = {}] of arrows) {
     const source = indexByKey.get(from);
     const target = indexByKey.get(to);
 
@@ -158,6 +158,7 @@ function buildScene({ notes, arrows = [] }) {
     serialArrows.push({
       source,
       target,
+      ...(color ? { color } : {}),
       ...(sides.from ? { sourceAnchor: SIDES[sides.from] } : {}),
       ...(sides.to ? { targetAnchor: SIDES[sides.to] } : {}),
     });
