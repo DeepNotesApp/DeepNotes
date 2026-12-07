@@ -5,13 +5,13 @@ import type {
 } from '@deepnotes/app-server/src/websocket/groups/join-requests/send';
 import { createKeyring } from '@stdlib/crypto';
 import { textToBytes } from '@stdlib/misc';
+import { createNotifications } from 'src/core/notification-crypto';
 import {
   assertGroupDisplayName,
   rememberSelfUserName,
 } from 'src/core/self-user-name';
 import { clientServices } from 'src/core/services';
 import { authStore } from 'src/core/stores';
-import { createNotifications } from 'src/features/notifications/create-notifications';
 import { createWebsocketRequest } from 'src/shared/utils/websocket-requests';
 
 const services = clientServices();

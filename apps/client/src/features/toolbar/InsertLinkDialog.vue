@@ -50,16 +50,16 @@
 
 <script setup lang="ts">
 import { sleep, splitStr } from '@stdlib/misc';
-import { $quasar } from 'src/core/helpers';
 import { createPageBacklink } from 'src/features/pages/api/backlinks/create';
 import LinkURL from 'src/features/pages/ui/LinkURL.vue';
 import { usePages } from 'src/features/pages/use-pages';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import type { ComponentPublicInstance, Ref } from 'vue';
 import { computed, onMounted, ref } from 'vue';
 
-import NewPageDialog from '../canvas/properties/note/NewPageDialog.vue';
+import NewPageDialog from '../pages/ui/NewPageDialog.vue';
 
 const pages = usePages();
 

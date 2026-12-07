@@ -1,4 +1,4 @@
-import { mainLogger } from 'src/boot/logger.client';
+import { mainLogger } from 'src/shared/utils/logger';
 
 import { defineBoot } from '#q-app/wrappers';
 

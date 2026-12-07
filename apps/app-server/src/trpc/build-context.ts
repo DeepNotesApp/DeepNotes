@@ -47,6 +47,19 @@ export interface ResponseLike {
   clearCookie(name: string, options?: CookieSerializeOptions): unknown;
 }
 
+/**
+ * For requests that have no response to put cookies on (a WebSocket's upgrade
+ * is already answered): a procedure that tries is a bug, and says so.
+ */
+const noResponse: ResponseLike = {
+  setCookie() {
+    throw new Error('This request has no response to set a cookie on.');
+  },
+  clearCookie() {
+    throw new Error('This request has no response to clear a cookie on.');
+  },
+};
+
 /** What a request needs that holds a database connection or a cache */
 export interface Services {
   rateLimits: RateLimitStore;
@@ -56,12 +69,12 @@ export interface Services {
 
 export function buildContext(input: {
   req: RequestLike;
-  res: ResponseLike;
+  res?: ResponseLike;
   services: Services;
 }) {
   return {
     req: input.req,
-    res: input.res,
+    res: input.res ?? noResponse,
 
     rateLimits: input.services.rateLimits,
     dataAbstraction: input.services.dataAbstraction,

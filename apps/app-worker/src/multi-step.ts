@@ -2,6 +2,10 @@ import { parseCookies } from '@deeplib/workers/cookies';
 import { startSodium } from '@deeplib/workers/sodium';
 import sodium from 'libsodium-wrappers-sumo';
 import { buildContext } from 'src/trpc/build-context';
+import type {
+  SocketLike,
+  WebsocketRoutes,
+} from 'src/utils/websocket-endpoints';
 import { setWebsocketContextFactory } from 'src/utils/websocket-endpoints';
 import { registerGroupsChangeUserRole } from 'src/websocket/groups/change-user-role';
 import { registerGroupsJoinInvitationsAccept } from 'src/websocket/groups/join-invitations/accept';
@@ -22,31 +26,21 @@ import { registerUsersRotateKeys } from 'src/websocket/users/account/rotate-keys
 
 import { createRequestServices } from './services';
 
-// What the endpoints use of a `ws` socket
-interface SocketLike {
-  OPEN: number;
-  readyState: number;
-  on(event: 'message', listener: (message: Buffer) => unknown): void;
-  send(data: Uint8Array, callback?: (error?: Error) => void): void;
-  close(): void;
-  terminate(): void;
-}
-
-type EndpointHandler = (socket: SocketLike, req: unknown) => Promise<void>;
-
 /**
  * The endpoints register themselves with `routes.get(url, options, handler)`
  * (`WebsocketRoutes`). This collects the handlers, to answer the upgrade
  * requests with them.
  */
+type EndpointHandler = Parameters<WebsocketRoutes['get']>[2];
+
 const endpoints = new Map<string, EndpointHandler>();
 
 {
-  const collector = {
-    get: (url: string, _options: unknown, handler: EndpointHandler) => {
+  const collector: WebsocketRoutes = {
+    get: (url, _options, handler) => {
       endpoints.set(url, handler);
     },
-  } as any;
+  };
 
   registerUsersChangePassword(collector);
   registerUsersRotateKeys(collector);
@@ -71,7 +65,7 @@ const endpoints = new Map<string, EndpointHandler>();
 }
 
 setWebsocketContextFactory(({ req }) =>
-  buildContext({ req, res: null as any, services: req.services }),
+  buildContext({ req, services: req.services }),
 );
 
 export function isMultiStepEndpoint(pathname: string) {
@@ -180,7 +174,7 @@ export async function handleMultiStep(request: Request, pathname: string) {
 
   // The handler registers its message listener before its first await
   void request_
-    .run(() => handler(socket, req))
+    .run(async () => await handler(socket, req))
     .catch((error) => {
       console.error(`Multi-step ${pathname}:`, error);
 

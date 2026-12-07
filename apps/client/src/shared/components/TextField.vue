@@ -26,6 +26,11 @@ interface Props extends /* @vue-ignore */ QInputProps {
 }
 
 defineProps<Props>();
+
+// What QInput emits: text, or a number for `type="number"`, or `null` when cleared
+defineEmits<{
+  'update:model-value': [value: string | number | null];
+}>();
 </script>
 
 <style scoped lang="scss">

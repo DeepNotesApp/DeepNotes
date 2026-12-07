@@ -2,16 +2,16 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { Mod } from '../src/features/pages/shortcuts';
+import type { Mod } from '../src/features/toolbar/shortcuts';
 import {
   bindingLabel,
   keymap,
   matching,
-} from '../src/features/pages/shortcuts';
+} from '../src/features/toolbar/shortcuts';
 
 const mac = vi.hoisted(() => ({ is: false }));
 
-vi.mock('src/core/helpers', () => ({
+vi.mock('src/shared/utils/helpers', () => ({
   $quasar: () => ({ platform: { is: { mac: mac.is } } }),
 }));
 

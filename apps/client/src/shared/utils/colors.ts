@@ -96,11 +96,9 @@ export function colorHexToColorName(
   type: 'ui' | 'arrows' | 'notes',
   colorHex: any,
 ): ColorName {
-  const colorName = Object.keys(colorMap()[type]).find(
-    (colorName) =>
-      (colorMap()[type] as any)[colorName].toLowerCase() ===
-      colorHex?.toLowerCase(),
-  );
+  const colorName = Object.entries(colorMap()[type]).find(
+    ([, hex]) => hex.toLowerCase() === colorHex?.toLowerCase(),
+  )?.[0];
 
   if (colorName != null) {
     return colorName as ColorName;

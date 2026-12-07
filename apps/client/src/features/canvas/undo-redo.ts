@@ -1,5 +1,5 @@
 import { getYjsValue, Y } from '@syncedstore/core';
-import { mainLogger } from 'src/boot/logger.client';
+import { mainLogger } from 'src/shared/utils/logger';
 import { computed, reactive } from 'vue';
 import { ySyncPluginKey } from 'y-prosemirror';
 
@@ -12,6 +12,17 @@ type PageDeps = Pick<Page, 'arrows' | 'collab' | 'notes' | 'selection'>;
 const SELECTION_RESTORE = Symbol('selection-restore');
 
 const _moduleLogger = mainLogger.sub('UndoRedo');
+
+/** The Yjs type behind a synced store value (syncedstore types it loosely). */
+function yTypeOf(value: object): Y.AbstractType<unknown> {
+  const yValue = getYjsValue(value);
+
+  if (!(yValue instanceof Y.AbstractType)) {
+    throw new Error('A synced store value is not a Yjs type.');
+  }
+
+  return yValue;
+}
 
 export class PageUndoRedo {
   readonly page: PageDeps;
@@ -46,9 +57,9 @@ export class PageUndoRedo {
   setup() {
     const undoManager = new Y.UndoManager(
       [
-        getYjsValue(this.page.collab.store.page) as any,
-        getYjsValue(this.page.collab.store.notes) as any,
-        getYjsValue(this.page.collab.store.arrows) as any,
+        yTypeOf(this.page.collab.store.page),
+        yTypeOf(this.page.collab.store.notes),
+        yTypeOf(this.page.collab.store.arrows),
       ],
       {
         trackedOrigins: new Set([null, ySyncPluginKey]),

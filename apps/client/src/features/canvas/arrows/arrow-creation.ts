@@ -2,8 +2,8 @@ import type { IVec2, Vec2 } from '@stdlib/misc';
 import { listenPointerEvents, required } from '@stdlib/misc';
 import { cloneDeep } from 'lodash';
 import { nanoid } from 'nanoid';
+import type { PageEnv } from 'src/features/canvas/page-env';
 import { makeSlim } from 'src/features/canvas/slim';
-import type { PagesEnv } from 'src/features/pages/pages-env';
 import { reactive } from 'vue';
 import {
   prosemirrorJSONToYXmlFragment,
@@ -33,7 +33,7 @@ type PageDeps = Pick<
 >;
 
 /** What this needs from the app around the page. */
-type Env = Pick<PagesEnv, 'tiptap'>;
+type Env = Pick<PageEnv, 'tiptap'>;
 
 export class PageArrowCreation {
   readonly page: PageDeps;

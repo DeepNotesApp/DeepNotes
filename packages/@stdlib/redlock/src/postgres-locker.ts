@@ -206,8 +206,8 @@ export class PostgresLocker implements Locker {
 
 /** Adapts a Knex instance (which uses `?` placeholders) to a SqlRunner. */
 export function knexRunner(knex: {
-  raw(sql: string, bindings: any[]): PromiseLike<{ rows: any[] }>;
+  raw(sql: string, bindings: readonly unknown[]): PromiseLike<{ rows: any[] }>;
 }): SqlRunner {
   return async (sql, params) =>
-    (await knex.raw(sql.replace(/\$\d+/g, '?'), params as any[])).rows;
+    (await knex.raw(sql.replace(/\$\d+/g, '?'), params)).rows;
 }

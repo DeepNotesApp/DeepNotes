@@ -4,12 +4,12 @@ import type {
 } from '@deepnotes/app-server/src/websocket/groups/join-invitations/accept';
 import { createKeyring } from '@stdlib/crypto';
 import { textToBytes } from '@stdlib/misc';
+import { createNotifications } from 'src/core/notification-crypto';
 import {
   assertGroupDisplayName,
   rememberSelfUserName,
 } from 'src/core/self-user-name';
 import { clientServices } from 'src/core/services';
-import { createNotifications } from 'src/features/notifications/create-notifications';
 import { createWebsocketRequest } from 'src/shared/utils/websocket-requests';
 
 const services = clientServices();

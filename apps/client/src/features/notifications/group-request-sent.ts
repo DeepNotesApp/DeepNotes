@@ -1,9 +1,9 @@
 import { groupNames } from 'src/core/computed/graph';
-import { $quasar } from 'src/core/helpers';
 import { rejectJoinRequest } from 'src/features/groups/api/join-requests/reject';
 import GroupSettingsDialog from 'src/features/groups/settings/GroupSettingsDialog.vue';
 import AcceptRequestDialog from 'src/features/groups/settings/RequestsTab/AcceptRequestDialog.vue';
 import type { Pages } from 'src/features/pages/pages';
+import { $quasar } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 
 import type { NotificationInfo } from './notifications';

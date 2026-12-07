@@ -22,7 +22,7 @@ import type { Services } from 'src/trpc/build-context';
  */
 export function createRequestServices() {
   const knex = createWorkerKnex();
-  const sql = knexSqlRunner(knex as any);
+  const sql = knexSqlRunner(knex);
 
   const basePubSub = createPubSub({
     publisher: () => {
@@ -66,7 +66,7 @@ export function createRequestServices() {
     () => new DataAbstraction(dataHashes, redis, pubsub),
   );
 
-  const locker = new PostgresLocker(knexRunner(knex as any));
+  const locker = new PostgresLocker(knexRunner(knex));
 
   const services: Services = {
     rateLimits: createRateLimitStore({ redis: () => redis, sql }),

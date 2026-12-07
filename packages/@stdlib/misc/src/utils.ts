@@ -40,8 +40,10 @@ export function coalesce<T>(...args: T[]) {
   }
 }
 
+// `Object.keys`, `entries` and `fromEntries` are typed as plain strings: these
+// helpers are the one place that says what the keys of a typed object are.
 export function objKeys<T extends object>(obj: T): Extract<keyof T, string>[] {
-  return Object.keys(obj) as any;
+  return Object.keys(obj) as Extract<keyof T, string>[];
 }
 export function objValues<T extends object>(obj: T): T[keyof T][] {
   return Object.values(obj);
@@ -49,14 +51,14 @@ export function objValues<T extends object>(obj: T): T[keyof T][] {
 export function objEntries<V extends T[keyof T], T extends object = any>(
   obj: T,
 ): [Extract<keyof T, string>, V][] {
-  return Object.entries(obj) as any;
+  return Object.entries(obj) as [Extract<keyof T, string>, V][];
 }
 export function objFromEntries<
   E extends [KeyType, any][],
   K extends E[number][0],
   V extends E[number][1],
 >(entries: E): Record<K, V> {
-  return Object.fromEntries(entries) as any;
+  return Object.fromEntries(entries) as Record<K, V>;
 }
 
 export function isPromiseLike(value: any): value is PromiseLike<any> {

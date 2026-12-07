@@ -7,7 +7,6 @@ import type { Keyring, SymmetricKeyring } from '@stdlib/crypto';
 import { DataLayer } from '@stdlib/crypto';
 import { required, textToBytes } from '@stdlib/misc';
 import { Y } from '@syncedstore/core';
-import { mainLogger } from 'src/boot/logger.client';
 import { groupContentKeyrings } from 'src/core/computed/graph';
 import { pageKeyrings } from 'src/core/computed/graph';
 import {
@@ -21,6 +20,7 @@ import {
 } from 'src/core/self-user-name';
 import { clientServices } from 'src/core/services';
 import { createPageDoc } from 'src/features/canvas/page-doc';
+import { mainLogger } from 'src/shared/utils/logger';
 import { asyncDialog } from 'src/shared/utils/misc';
 import { createWebsocketRequest } from 'src/shared/utils/websocket-requests';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';

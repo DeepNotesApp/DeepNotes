@@ -11,11 +11,11 @@
     />
 
     <div
-      v-if="!pages.page.readOnly"
+      v-if="!viewport.readOnly"
       class="resize-handle"
       @pointerdown.left.stop.prevent="onResizeHandleLeftPointerDown"
       :style="{
-        transform: `scale(${1 / pages.page.camera.zoom})`,
+        transform: `scale(${1 / viewport.zoom})`,
       }"
     ></div>
   </NodeViewWrapper>
@@ -25,11 +25,11 @@
 import { listenPointerEvents } from '@stdlib/misc';
 import { nodeViewProps } from '@tiptap/vue-3';
 import { NodeViewWrapper } from '@tiptap/vue-3';
-import { usePages } from 'src/features/pages/use-pages';
+import { useEditorViewport } from 'src/features/text-editor/editor-viewport';
 import { imageResizing } from 'src/features/text-editor/resizing';
 import { ref } from 'vue';
 
-const pages = usePages();
+const viewport = useEditorViewport();
 
 const props = defineProps(nodeViewProps);
 
@@ -51,7 +51,7 @@ function onResizeHandleLeftPointerDown(event: PointerEvent) {
   listenPointerEvents(event, {
     move: (event) => {
       props.updateAttributes({
-        width: startWidth + (event.clientX - startPos) / pages.page.camera.zoom,
+        width: startWidth + (event.clientX - startPos) / viewport.zoom,
       });
     },
     up: () => {

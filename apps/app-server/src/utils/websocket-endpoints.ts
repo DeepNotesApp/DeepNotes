@@ -3,16 +3,15 @@ import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import type { AnyProcedure } from '@trpc/server';
 import { pack, unpack } from 'msgpackr';
 import type { RedlockAbortSignal } from 'redlock';
-import type { Context } from 'src/trpc/build-context';
+import type { Context, RequestLike, Services } from 'src/trpc/build-context';
 import { authHelper } from 'src/trpc/helpers';
-import type { WebSocket } from 'ws';
 
 const moduleLogger = mainLogger.sub('Websocket endpoints');
 
 // Who makes the context depends on where the server runs: the Node server uses
 // its shared connections, a Worker makes them per connection. Kept out of this
 // file so that a Worker doesn't have to bundle the Node ones.
-let createContext: (input: { req: any; res: any }) => Context = () => {
+let createContext: (input: { req: WebsocketRequest }) => Context = () => {
   throw new Error('Call setWebsocketContextFactory first.');
 };
 
@@ -20,9 +19,24 @@ export function setWebsocketContextFactory(factory: typeof createContext) {
   createContext = factory;
 }
 
+/** What the endpoints use of a `ws` socket (the Worker's socket has the same). */
+export interface SocketLike {
+  OPEN: number;
+  readyState: number;
+  on(event: 'message', listener: (message: Buffer) => unknown): void;
+  send(data: Uint8Array, callback?: (error?: Error) => void): void;
+  close(): void;
+  terminate(): void;
+}
+
+/** The upgrade request, with the services its exchange runs on. */
+export interface WebsocketRequest extends RequestLike {
+  services: Services;
+}
+
 // The bare socket; closing it ends the exchange
 interface SocketStream {
-  socket: WebSocket;
+  socket: SocketLike;
   end: () => void;
 }
 
@@ -54,6 +68,24 @@ function rejectConnection(connection: SocketStream, error: string) {
   connection.socket.send(pack({ success: false, error }), () =>
     connection.socket.terminate(),
   );
+}
+
+/** The schema a procedure checks its input with (zod, for every step). */
+function inputParserOf(procedure: AnyProcedure): {
+  parse(value: unknown): unknown;
+} {
+  const parser: unknown = procedure._def.inputs[0];
+
+  if (
+    typeof parser !== 'object' ||
+    parser == null ||
+    !('parse' in parser) ||
+    typeof parser.parse !== 'function'
+  ) {
+    throw new Error('A websocket step needs a procedure with an input schema.');
+  }
+
+  return parser as { parse(value: unknown): unknown };
 }
 
 function createWebsocketMessageHandler(input: {
@@ -99,9 +131,9 @@ function createWebsocketMessageHandler(input: {
     try {
       moduleLogger.info('Received message %d', step);
 
-      const input_ = (
-        input.procedures[step - 1][0]._def.inputs[0] as any
-      ).parse(unpack(message));
+      const input_ = inputParserOf(input.procedures[step - 1][0]).parse(
+        unpack(message),
+      );
 
       if (step === 1) {
         await input.acquireLocks(input_);
@@ -163,7 +195,10 @@ export interface WebsocketRoutes {
   get(
     url: string,
     options: { websocket: true },
-    handler: (socket: WebSocket, req: any) => void | Promise<void>,
+    handler: (
+      socket: SocketLike,
+      req: WebsocketRequest,
+    ) => void | Promise<void>,
   ): unknown;
 }
 
@@ -201,9 +236,7 @@ export function createWebsocketEndpoint<Input>(input: {
         }
       });
 
-      const originalCtx = createContext({ req, res: null as any });
-
-      const ctx = await authHelper({ ctx: originalCtx } as any);
+      const ctx = await authHelper({ ctx: createContext({ req }) });
 
       if (!ctx) {
         rejectConnection(connection, 'Unauthorized.');
@@ -219,7 +252,7 @@ export function createWebsocketEndpoint<Input>(input: {
 
           void input
             .lockCommunication({
-              ctx: ctx as any,
+              ctx,
               input: input_,
 
               async performCommunication(signals: RedlockAbortSignal[]) {

@@ -1,16 +1,13 @@
-import { bytesToBase64 } from '@stdlib/base64';
 import { Cookies } from 'quasar';
-import { mainLogger } from 'src/boot/logger.client';
 import {
   loadAppModules,
   loadStripeNear,
   needsAppModules,
-} from 'src/core/app-modules';
-import { clearCookie } from 'src/core/cookies';
-import { router } from 'src/core/helpers';
+} from 'src/boot/app-modules';
 import { getRedirectDest } from 'src/core/routing';
-import { authStore, uiStore } from 'src/core/stores';
-import { trpcClient } from 'src/core/trpc';
+import { authStore } from 'src/core/stores';
+import { router } from 'src/shared/utils/helpers';
+import { mainLogger } from 'src/shared/utils/logger';
 import type { RouteLocationRaw } from 'vue-router';
 import {
   createMemoryHistory,
@@ -58,46 +55,6 @@ export default defineRouter(async function ({ store, ssrContext }) {
   const auth = authStore(store);
 
   const cookies = process.env.SERVER ? Cookies.parseSSR(ssrContext) : Cookies;
-
-  if (process.env.SERVER) {
-    if (
-      cookies.get('accessToken') &&
-      cookies.get('refreshToken') &&
-      cookies.get('loggedIn') === 'true'
-    ) {
-      try {
-        moduleLogger.info('Refreshing tokens...');
-
-        const response = await trpcClient.sessions.refresh.mutate(undefined, {
-          context: {
-            headers: {
-              cookie: `refreshToken=${cookies.get(
-                'refreshToken',
-              )}; loggedIn=true`,
-            },
-
-            ssrContext,
-          },
-        });
-
-        // Set auth values
-
-        auth.oldSessionKey = bytesToBase64(response.oldSessionKey);
-        auth.newSessionKey = bytesToBase64(response.newSessionKey);
-
-        moduleLogger.info('Tokens refreshed successfully');
-
-        auth.loggedIn = true;
-        uiStore(store).loggedIn = true;
-      } catch (error) {
-        moduleLogger.error('Failed to refresh tokens: %s', error);
-
-        clearCookie('accessToken', cookies);
-        clearCookie('refreshToken', cookies);
-        clearCookie('loggedIn', cookies);
-      }
-    }
-  }
 
   Router.beforeEach(async (to, from, next) => {
     moduleLogger.info(

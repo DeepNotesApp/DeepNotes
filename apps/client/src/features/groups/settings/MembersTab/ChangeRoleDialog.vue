@@ -67,13 +67,13 @@
 import type { GroupRoleID } from '@deeplib/misc';
 import { canManageRole } from '@deeplib/misc';
 import { roles, rolesMap } from '@deeplib/misc';
-import { $quasar } from 'src/core/helpers';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { changeUserRole } from 'src/features/groups/api/change-user-role';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
+import { $quasar } from 'src/shared/utils/helpers';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';

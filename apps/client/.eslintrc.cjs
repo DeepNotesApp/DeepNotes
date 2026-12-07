@@ -109,8 +109,9 @@ module.exports = {
         'src/features/canvas/{notes,arrows,regions,selection,camera,space,elems,collab}/**/*.ts',
         'src/core/computed/**/*.ts',
         'src/features/pages/composables/**/*.ts',
+        'src/features/toolbar/use-keyboard-shortcuts.ts',
         'src/features/pages/pages.ts',
-        'src/features/notifications/create-notifications.ts',
+        'src/core/notification-crypto.ts',
         'src/features/*/api/**/*.ts',
         'src/features/text-editor/utils.ts',
         'src/core/self-user-name.ts',
@@ -141,7 +142,7 @@ module.exports = {
     {
       // The page editor's model reaches nothing outside itself: the stores,
       // the router helpers, the tRPC client and the computed graph come in
-      // through `app.env` (src/features/pages/pages-env.ts). The websocket is
+      // through `app.env` (src/features/canvas/page-env.ts). The websocket is
       // the adapter that env creates, so it is the one file that may.
       files: [
         'src/features/canvas/*.ts',
@@ -160,14 +161,14 @@ module.exports = {
                   'src/core/user-session',
                   'src/core/app-storages',
                   'src/core/stores',
-                  'src/core/helpers',
+                  'src/shared/utils/helpers',
                   'src/core/trpc',
                   'src/core/computed/*',
                   'src/stores/*',
                 ],
                 allowTypeImports: true,
                 message:
-                  'Ask `env` (src/features/pages/pages-env.ts): pass it to the class, and bind it in src/core/app-runtime.ts.',
+                  'Ask `env` (src/features/canvas/page-env.ts): pass it to the class, and bind it in src/core/app-runtime.ts.',
               },
             ],
           },

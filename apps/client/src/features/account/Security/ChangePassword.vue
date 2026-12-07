@@ -64,7 +64,6 @@
 <script setup lang="ts">
 import { QForm } from 'quasar';
 import { appRuntime } from 'src/core/app-runtime-state';
-import { $quasar } from 'src/core/helpers';
 import { authStore } from 'src/core/stores';
 import { changePassword } from 'src/features/account/api/change-password';
 import { logout } from 'src/features/auth/logout';
@@ -72,6 +71,7 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import PasswordField from 'src/shared/components/PasswordField.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';
 import { ref } from 'vue';

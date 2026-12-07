@@ -24,7 +24,7 @@ export interface DeepBtnProps extends /* @vue-ignore */ QBtnProps {
 <script setup lang="ts">
 import { sleep } from '@stdlib/misc';
 import type { QBtnProps } from 'quasar';
-import { mainLogger } from 'src/boot/logger.client';
+import { mainLogger } from 'src/shared/utils/logger';
 import { ref } from 'vue';
 
 const props = defineProps<DeepBtnProps>();

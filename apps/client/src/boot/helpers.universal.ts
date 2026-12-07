@@ -1,5 +1,5 @@
-import { $quasar } from 'src/core/helpers';
 import { appStore, authStore, pagesStore, uiStore } from 'src/core/stores';
+import { $quasar } from 'src/shared/utils/helpers';
 
 import { defineBoot } from '#q-app/wrappers';
 

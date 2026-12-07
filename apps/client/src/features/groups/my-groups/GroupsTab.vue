@@ -86,7 +86,6 @@
 <script setup lang="ts">
 import { rolesMap } from '@deeplib/misc';
 import { groupNames } from 'src/core/computed/graph';
-import { $quasar } from 'src/core/helpers';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { removeGroupUser } from 'src/features/groups/api/remove-user';
@@ -96,6 +95,7 @@ import type CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
+import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError, isCtrlDown } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';

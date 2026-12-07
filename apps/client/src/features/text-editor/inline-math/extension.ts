@@ -33,7 +33,9 @@ export const InlineMathExtension = Node.create({
     return [
       {
         tag: 'inline-math',
-        getAttrs: (elem) => ({ input: (elem as any).innerText }),
+        getAttrs: (elem) => ({
+          input: elem instanceof HTMLElement ? elem.innerText : '',
+        }),
       },
     ];
   },

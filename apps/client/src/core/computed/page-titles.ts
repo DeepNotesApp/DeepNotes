@@ -1,10 +1,10 @@
 import { DataLayer } from '@stdlib/crypto';
 import { bytesToText, textToBytes } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
-import { mainLogger } from 'src/boot/logger.client';
 import type { PageTitleKind } from 'src/core/page-crypto';
 import { decryptPageTitle, encryptPageTitle } from 'src/core/page-crypto';
 import type { ClientServices } from 'src/core/services';
+import { mainLogger } from 'src/shared/utils/logger';
 
 import type { createPageGroupIds } from './page-group-id';
 import type { createPageKeyrings } from './page-keyrings';
@@ -33,7 +33,8 @@ export const createPageTitles = (
     {
       text: string;
       status: 'unknown' | 'encrypted' | 'success';
-    }
+    },
+    string
   >({
     get: (pageId) => {
       if (pageId == null) {
@@ -114,7 +115,7 @@ export const createPageTitles = (
         return { text: '[Failed to decrypt]', status: 'success' };
       }
     },
-    set: async (pageId, value: any) => {
+    set: async (pageId, value: string) => {
       if (pageId == null) {
         _setLogger.info(`${pageId}: No valid page ID`);
 

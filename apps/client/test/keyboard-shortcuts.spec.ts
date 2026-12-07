@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@vueuse/core', () => ({ useEventListener: vi.fn() }));
-vi.mock('src/boot/logger.client', () => ({
+vi.mock('src/shared/utils/logger', () => ({
   mainLogger: { info: vi.fn(), sub: () => ({ info: vi.fn() }) },
 }));
-vi.mock('src/core/helpers', () => ({
+vi.mock('src/shared/utils/helpers', () => ({
   $quasar: () => ({ platform: { is: { mac: false } }, dialog: vi.fn() }),
 }));
 vi.mock('src/features/toolbar/InsertImageDialog.vue', () => ({ default: {} }));
@@ -14,7 +14,7 @@ vi.mock('src/features/toolbar/TakeScreenshotDialog.vue', () => ({
 }));
 vi.mock('src/features/text-editor/utils', () => ({ unsetNode: vi.fn() }));
 
-import { handleKeyDown } from '../src/features/pages/composables/use-keyboard-shortcuts';
+import { handleKeyDown } from '../src/features/toolbar/use-keyboard-shortcuts';
 
 function setup(
   options: {

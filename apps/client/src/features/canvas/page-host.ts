@@ -1,5 +1,5 @@
-import type { PagesEnv } from '../pages/pages-env';
 import type { Page } from './page';
+import type { PageEnv } from './page-env';
 import type { ISerialArrowInput, ISerialObjectInput } from './serial-format';
 
 /**
@@ -7,7 +7,7 @@ import type { ISerialArrowInput, ISerialObjectInput } from './serial-format';
  * spec passes a small fake.
  */
 export interface PageHost {
-  readonly env: PagesEnv;
+  readonly env: PageEnv;
 
   /** The page on screen. */
   readonly page: Page;

@@ -7,12 +7,12 @@
 </template>
 
 <script setup lang="ts">
-import { $quasar } from 'src/core/helpers';
 import { deleteGroup } from 'src/features/groups/api/deletion/delete';
 import { deleteGroupPermanently } from 'src/features/groups/api/deletion/delete-permanently';
 import type CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import DeletionDialog from 'src/shared/components/DeletionDialog.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';

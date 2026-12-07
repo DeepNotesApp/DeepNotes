@@ -1,5 +1,5 @@
 import { useEventListener } from '@vueuse/core';
-import { mainLogger } from 'src/boot/logger.client';
+import { mainLogger } from 'src/shared/utils/logger';
 
 export function useTouchscreenPointerCaptureRelease() {
   useEventListener(

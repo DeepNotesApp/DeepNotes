@@ -131,7 +131,6 @@
 <script setup lang="ts">
 import { maxEmailLength, w3cEmailRegex } from '@stdlib/misc';
 import { appStorages } from 'src/core/app-storages';
-import { $quasar, route, router } from 'src/core/helpers';
 import { trpcClient } from 'src/core/trpc';
 import { enterDemo } from 'src/features/auth/demo';
 import { deriveDeviceUserValues } from 'src/features/auth/derive-user-values';
@@ -142,6 +141,7 @@ import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField
 import Gap from 'src/shared/components/Gap.vue';
 import PasswordField from 'src/shared/components/PasswordField.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
+import { $quasar, route, router } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';

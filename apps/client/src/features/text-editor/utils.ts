@@ -1,6 +1,6 @@
 import type { NodeName } from '@stdlib/misc';
 import type { ChainedCommands, Editor } from '@tiptap/vue-3';
-import type { tiptap } from 'src/boot/tiptap.client';
+import type { tiptap } from 'src/features/text-editor/tiptap';
 
 export function isTiptapEditorEmpty(editor: Editor) {
   const html = editor.getHTML();

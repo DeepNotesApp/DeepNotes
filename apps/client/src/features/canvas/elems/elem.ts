@@ -1,7 +1,7 @@
 import { once } from 'lodash';
-import { mainLogger } from 'src/boot/logger.client';
-import type { PagesEnv } from 'src/features/pages/pages-env';
+import type { PageEnv } from 'src/features/canvas/page-env';
 import { afterRender } from 'src/shared/utils/after-render';
+import { mainLogger } from 'src/shared/utils/logger';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
 import { z } from 'zod';
@@ -13,7 +13,7 @@ import type { PageRegion } from '../regions/region';
 export type ElemType = 'note' | 'arrow';
 
 /** What a note or an arrow asks of the app around the page. */
-export type ElemEnv = Pick<PagesEnv, 'dom'>;
+export type ElemEnv = Pick<PageEnv, 'dom'>;
 
 export const IElemCollab = once(() =>
   z.object({

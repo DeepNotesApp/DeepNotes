@@ -3,8 +3,8 @@
 </template>
 
 <script setup lang="ts">
-import { route } from 'src/core/helpers';
 import { pagesStore } from 'src/core/stores';
+import { route } from 'src/shared/utils/helpers';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { onBeforeUpdate, onMounted } from 'vue';
 useMeta(() => ({

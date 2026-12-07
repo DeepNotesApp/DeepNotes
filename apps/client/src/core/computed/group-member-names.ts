@@ -2,9 +2,9 @@ import { hget } from '@deeplib/data/src/universal';
 import { createKeyring } from '@stdlib/crypto';
 import { bytesToText, splitStr, textToBytes } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
-import { mainLogger } from 'src/boot/logger.client';
 import { selfUserEmail } from 'src/core/self-user-name';
 import type { ClientServices } from 'src/core/services';
+import { mainLogger } from 'src/shared/utils/logger';
 
 import type { createGroupPrivateKeyrings } from './group-private-keyrings';
 
@@ -20,7 +20,8 @@ export const createGroupMemberNames = (
     {
       text: string;
       status: 'unknown' | 'encrypted' | 'success';
-    }
+    },
+    string
   >({
     get: async (key) => {
       if (key == null) {
@@ -80,7 +81,7 @@ export const createGroupMemberNames = (
         return { text: '[Encrypted name]', status: 'success' };
       }
     },
-    set: async (key, value: any) => {
+    set: async (key, value: string) => {
       if (key == null) {
         _setLogger.info(`${key}: No valid key`);
 

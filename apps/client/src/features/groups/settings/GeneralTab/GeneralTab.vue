@@ -27,7 +27,7 @@
 
       <TextField
         :model-value="groupNames()(groupId).get().text"
-        @update:model-value="groupNames()(groupId).set($event as any)"
+        @update:model-value="groupNames()(groupId).set(String($event ?? ''))"
         style="max-width: 300px"
         dense
         :maxlength="maxGroupNameLength"
@@ -81,7 +81,7 @@
           "
           @update:model-value="
             groupMemberNames()(`${groupId}:${authStore().userId}`).set(
-              $event as any,
+              String($event ?? ''),
             )
           "
           style="max-width: 300px"

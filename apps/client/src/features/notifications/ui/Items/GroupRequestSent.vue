@@ -47,7 +47,6 @@ import { wrapSymmetricKey } from '@stdlib/crypto';
 import { createSmartComputed } from '@stdlib/vue';
 import { unpack } from 'msgpackr';
 import type { QMenu } from 'quasar';
-import { $quasar, router } from 'src/core/helpers';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { userSession } from 'src/core/user-session';
@@ -58,6 +57,7 @@ import AcceptRequestDialog from 'src/features/groups/settings/RequestsTab/Accept
 import { getGroupRequestSentNotificationInfo } from 'src/features/notifications/group-request-sent';
 import { usePages } from 'src/features/pages/use-pages';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import { $quasar, router } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, inject } from 'vue';

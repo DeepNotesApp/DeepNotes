@@ -139,7 +139,6 @@ async function handleStripeWebhook(request: Request) {
             rawBody,
             socket: {},
           },
-          res: null as any,
           services: request_.services,
         }),
       }),

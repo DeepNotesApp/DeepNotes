@@ -4,8 +4,8 @@ import { createSymmetricKeyring } from '@stdlib/crypto';
 import { DataLayer } from '@stdlib/crypto';
 import { createSmartComputedDict } from '@stdlib/vue';
 import { once } from 'lodash';
-import { mainLogger } from 'src/boot/logger.client';
 import type { ClientServices } from 'src/core/services';
+import { mainLogger } from 'src/shared/utils/logger';
 
 import type { createGroupAccessKeyrings } from './group-access-keyrings';
 

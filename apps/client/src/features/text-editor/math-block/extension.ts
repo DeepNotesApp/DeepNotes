@@ -32,7 +32,9 @@ export const MathBlockExtension = Node.create({
     return [
       {
         tag: 'math-block',
-        getAttrs: (elem) => ({ input: (elem as any).innerText }),
+        getAttrs: (elem) => ({
+          input: elem instanceof HTMLElement ? elem.innerText : '',
+        }),
       },
     ];
   },

@@ -12,7 +12,6 @@ import { ClientSocket } from '@stdlib/misc';
 import { Resolvable } from '@stdlib/misc';
 import { Y } from '@syncedstore/core';
 import { once, throttle } from 'lodash';
-import { mainLogger } from 'src/boot/logger.client';
 import { groupContentKeyrings } from 'src/core/computed/graph';
 import { pageKeyrings } from 'src/core/computed/graph';
 import {
@@ -23,6 +22,7 @@ import {
   encryptDocUpdate,
   rotatePageKey,
 } from 'src/core/page-crypto';
+import { mainLogger } from 'src/shared/utils/logger';
 import { isWithinTimeout } from 'src/shared/utils/timeout-tracking';
 import * as awarenessProtocol from 'y-protocols/awareness';
 

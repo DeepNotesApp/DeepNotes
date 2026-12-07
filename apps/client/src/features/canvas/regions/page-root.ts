@@ -1,5 +1,5 @@
 import { Vec2 } from '@stdlib/misc';
-import type { PagesEnv } from 'src/features/pages/pages-env';
+import type { PageEnv } from 'src/features/canvas/page-env';
 import type { UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
 
@@ -12,7 +12,7 @@ import { getIslandRegions, getIslandRoot, indexById } from './region';
 type PageDeps = Pick<Page, 'arrows' | 'collab' | 'id' | 'notes' | 'rects'>;
 
 /** What this needs from the app around the page. */
-type Env = Pick<PagesEnv, 'dom'>;
+type Env = Pick<PageEnv, 'dom'>;
 
 /**
  * The region at the top of a page: the notes and arrows that belong to the

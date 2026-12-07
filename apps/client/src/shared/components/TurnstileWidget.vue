@@ -43,7 +43,15 @@ function loadScript() {
 
     script.src = SCRIPT_URL;
     script.async = true;
-    script.onload = () => resolve((window as any).turnstile as TurnstileApi);
+    script.onload = () => {
+      const { turnstile } = window as { turnstile?: TurnstileApi };
+
+      if (turnstile == null) {
+        reject(new Error('The Turnstile script did not define its API.'));
+      } else {
+        resolve(turnstile);
+      }
+    };
     script.onerror = () => {
       scriptPromise = null; // Allows trying again
 

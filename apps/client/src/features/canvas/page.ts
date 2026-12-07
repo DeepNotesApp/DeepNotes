@@ -1,10 +1,10 @@
 import { isNanoID } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
-import { mainLogger } from 'src/boot/logger.client';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import { scrollIntoView } from 'src/features/canvas/camera/scroll-into-view';
-import type { PagesEnv } from 'src/features/pages/pages-env';
+import type { PageEnv } from 'src/features/canvas/page-env';
 import { nextRender } from 'src/shared/utils/after-render';
+import { mainLogger } from 'src/shared/utils/logger';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, nextTick, reactive, toRaw } from 'vue';
 
@@ -74,7 +74,7 @@ export interface IAppPageReact {
 
 export class Page {
   readonly host: PageHost;
-  private readonly env: PagesEnv;
+  private readonly env: PageEnv;
   readonly id: string;
 
   readonly realtimeCtx: InstanceType<ReturnType<typeof RealtimeContext>>;

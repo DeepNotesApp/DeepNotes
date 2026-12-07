@@ -10,10 +10,10 @@
 </template>
 
 <script setup lang="ts">
-import { $quasar } from 'src/core/helpers';
 import { rotateUserKeys } from 'src/features/account/api/rotate-keys';
 import { logout } from 'src/features/auth/logout';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 
 async function _rotateKeys() {

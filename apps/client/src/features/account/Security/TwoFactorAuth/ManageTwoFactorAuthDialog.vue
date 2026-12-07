@@ -112,7 +112,6 @@
 <script setup lang="ts">
 import { BREAKPOINT_SM_MIN, sleep } from '@stdlib/misc';
 import QRCode from 'qrcode';
-import { $quasar } from 'src/core/helpers';
 import { uiStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
@@ -120,6 +119,7 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { $quasar } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, onMounted, ref } from 'vue';

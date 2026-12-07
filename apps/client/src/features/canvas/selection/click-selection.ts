@@ -1,4 +1,4 @@
-import type { PagesEnv } from 'src/features/pages/pages-env';
+import type { PageEnv } from 'src/features/canvas/page-env';
 import { isCtrlDown } from 'src/shared/utils/misc';
 
 import type { PageElem } from '../elems/elem';
@@ -11,7 +11,7 @@ type PageDeps = Pick<
 >;
 
 /** What this needs from the app around the page. */
-type Env = Pick<PagesEnv, 'isMobileAltKeyDown'>;
+type Env = Pick<PageEnv, 'isMobileAltKeyDown'>;
 
 export class PageClickSelection {
   readonly page: PageDeps;

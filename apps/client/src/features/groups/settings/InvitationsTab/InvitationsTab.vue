@@ -123,7 +123,6 @@
 <script setup lang="ts">
 import { rolesMap } from '@deeplib/misc';
 import { groupInvitationNames } from 'src/core/computed/graph';
-import { $quasar } from 'src/core/helpers';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore, pagesStore } from 'src/core/stores';
 import { cancelJoinInvitation } from 'src/features/groups/api/join-invitations/cancel';
@@ -131,6 +130,7 @@ import Checklist from 'src/shared/components/Checklist.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
+import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { computed, ref } from 'vue';

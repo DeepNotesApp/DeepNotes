@@ -1,8 +1,8 @@
 import { sleep } from '@stdlib/misc';
-import { mainLogger } from 'src/boot/logger.client';
-import { isLoggedInHint } from 'src/core/app-modules';
+import { isLoggedInHint } from 'src/boot/app-modules';
 import { appStorages } from 'src/core/app-storages';
 import { authStore } from 'src/core/stores';
+import { mainLogger } from 'src/shared/utils/logger';
 
 import { defineBoot } from '#q-app/wrappers';
 

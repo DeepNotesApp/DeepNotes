@@ -3,6 +3,7 @@ import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
+import { bigintToNumber } from 'src/utils/bigint';
 
 const baseProcedure = authProcedure;
 
@@ -18,14 +19,14 @@ export async function markAsRead({
     async (signals) => {
       // Get last notification ID
 
-      const lastNotificationId = parseInt(
+      const lastNotificationId = bigintToNumber(
         (
           await UserNotificationModel.query()
             .where('user_id', ctx.userId)
             .select('notification_id')
             .orderBy('notification_id', 'DESC')
             .first()
-        )?.notification_id as any,
+        )?.notification_id,
       );
 
       checkRedlockSignalAborted(signals);

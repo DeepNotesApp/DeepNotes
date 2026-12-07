@@ -1,18 +1,19 @@
 import { cipherContext } from '@deeplib/misc';
 import { isNanoID } from '@stdlib/misc';
 import { unpack } from 'msgpackr';
-import { mainLogger } from 'src/boot/logger.client';
-import { router } from 'src/core/helpers';
 import { pagesStore } from 'src/core/stores';
 import { authStore, tutorialStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { scrollIntoView } from 'src/features/canvas/camera/scroll-into-view';
 import { bumpPage } from 'src/features/pages/api/bump';
+import { router } from 'src/shared/utils/helpers';
+import { mainLogger } from 'src/shared/utils/logger';
 import { multiModePath } from 'src/shared/utils/misc';
 import type { ComputedRef, ShallowRef, UnwrapNestedRefs } from 'vue';
 import { computed, nextTick, reactive, shallowRef } from 'vue';
 
 import { Page } from '../canvas/page';
+import type { PageEnv } from '../canvas/page-env';
 import type {
   ISerialArrowInput,
   ISerialObjectInput,
@@ -24,7 +25,6 @@ import {
 import { OptimisticIds } from './optimistic-ids';
 import { PageCache } from './page-cache';
 import { PagePath } from './page-path';
-import type { PagesEnv } from './pages-env';
 
 export interface IAppReact {
   page: ShallowRef<Page>;
@@ -57,9 +57,9 @@ export class Pages {
   /** The breadcrumb. */
   readonly path: PagePath;
 
-  readonly env: PagesEnv;
+  readonly env: PageEnv;
 
-  constructor(input: { env: PagesEnv }) {
+  constructor(input: { env: PageEnv }) {
     this.env = input.env;
 
     this.pageCache = new PageCache({ app: this });

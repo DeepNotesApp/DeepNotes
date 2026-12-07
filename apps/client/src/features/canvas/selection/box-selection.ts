@@ -1,7 +1,7 @@
 import { listenPointerEvents } from '@stdlib/misc';
 import { Rect } from '@stdlib/misc';
 import { Vec2 } from '@stdlib/misc';
-import type { PagesEnv } from 'src/features/pages/pages-env';
+import type { PageEnv } from 'src/features/canvas/page-env';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
 
@@ -15,7 +15,7 @@ type PageDeps = Pick<
 >;
 
 /** What this needs from the app around the page. */
-type Env = Pick<PagesEnv, 'isMobileAltKeyDown'>;
+type Env = Pick<PageEnv, 'isMobileAltKeyDown'>;
 
 export interface IBoxSelectionReact {
   active: boolean;

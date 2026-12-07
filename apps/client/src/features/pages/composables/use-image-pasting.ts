@@ -1,11 +1,11 @@
 import { useEventListener } from '@vueuse/core';
-import { mainLogger } from 'src/boot/logger.client';
-import { $quasar } from 'src/core/helpers';
 import type { Pages } from 'src/features/pages/pages';
+import { $quasar } from 'src/shared/utils/helpers';
+import { mainLogger } from 'src/shared/utils/logger';
 
 export function useImagePasting(pages: Pages) {
   useEventListener(
-    'paste' as any,
+    'paste',
     async (event: ClipboardEvent) => {
       const target = event.target as HTMLElement;
 

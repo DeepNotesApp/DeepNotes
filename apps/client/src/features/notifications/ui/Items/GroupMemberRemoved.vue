@@ -14,9 +14,9 @@ import { wrapSymmetricKey } from '@stdlib/crypto';
 import { createSmartComputed } from '@stdlib/vue';
 import { unpack } from 'msgpackr';
 import type { QMenu } from 'quasar';
-import { router } from 'src/core/helpers';
 import { userSession } from 'src/core/user-session';
 import { getGroupMemberRemovedNotificationInfo } from 'src/features/notifications/group-member-removed';
+import { router } from 'src/shared/utils/helpers';
 import type { Ref } from 'vue';
 import { computed, inject } from 'vue';
 

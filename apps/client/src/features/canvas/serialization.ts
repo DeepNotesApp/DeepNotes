@@ -1,5 +1,5 @@
 import { nanoid } from 'nanoid';
-import type { PagesEnv } from 'src/features/pages/pages-env';
+import type { PageEnv } from 'src/features/canvas/page-env';
 import {
   prosemirrorJSONToYXmlFragment,
   yXmlFragmentToProsemirrorJSON,
@@ -54,7 +54,7 @@ export interface DeserializationAux {
 type PageDeps = Pick<Page, 'arrows' | 'collab' | 'notes'>;
 
 /** What this needs from the app around the page. */
-type Env = Pick<PagesEnv, 'tiptap'>;
+type Env = Pick<PageEnv, 'tiptap'>;
 
 /** Turns the elements of one page to plain data and back. */
 export class Serialization {

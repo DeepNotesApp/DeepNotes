@@ -114,7 +114,6 @@
 </template>
 
 <script setup lang="ts">
-import { mainLogger } from 'src/boot/logger.client';
 import DisplayNote from 'src/features/canvas/notes/DisplayNote.vue';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import NoteDropZone from 'src/features/canvas/notes/NoteDropZones/NoteDropZone.vue';
@@ -122,6 +121,7 @@ import type { Page } from 'src/features/canvas/page';
 import DisplayArrows from 'src/features/canvas/world/DisplayArrows.vue';
 import InterregionalArrows from 'src/features/canvas/world/InterregionalArrows.vue';
 import { injectStrict } from 'src/shared/utils/inject-strict';
+import { mainLogger } from 'src/shared/utils/logger';
 import {
   createDoubleClickChecker,
   debounceTick,

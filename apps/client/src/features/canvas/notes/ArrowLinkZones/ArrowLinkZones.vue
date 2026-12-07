@@ -39,7 +39,7 @@
 
 <script setup lang="ts">
 import type { Page } from 'src/features/canvas/page';
-import { keyDown } from 'src/features/pages/composables/use-key-state-tracking';
+import { keyDown } from 'src/features/canvas/use-key-state-tracking';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 
 import ArrowLinkZone from './ArrowLinkZone.vue';

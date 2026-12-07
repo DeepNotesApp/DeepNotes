@@ -2,11 +2,12 @@
 // serialization...). They are created here, through dynamic imports, so a
 // visitor who only reads the public pages never downloads them.
 import { appRuntime } from 'src/core/app-runtime-state';
-import { $quasar, route } from 'src/core/helpers';
 import { clientServices } from 'src/core/services';
 import { authStore, pagesStore } from 'src/core/stores';
 import { userSession } from 'src/core/user-session';
 import { browserDom } from 'src/features/canvas/dom';
+import { $quasar, route } from 'src/shared/utils/helpers';
+import { touchModifiers } from 'src/shared/utils/touch-modifiers';
 
 export async function initAppRuntime() {
   const { RealtimeClient } = await import('src/core/realtime/client');
@@ -53,7 +54,7 @@ export async function initAppRuntime() {
         '',
       isGroupPublic: (groupId) =>
         appRuntime.realtime.globalCtx.hget('group', groupId, 'is-public'),
-      isMobileAltKeyDown: () => appRuntime.mobileAltKey,
+      isMobileAltKeyDown: () => touchModifiers.alt,
     },
   });
 }

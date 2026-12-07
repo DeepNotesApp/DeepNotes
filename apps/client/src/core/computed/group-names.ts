@@ -1,8 +1,8 @@
 import { cipherContext } from '@deeplib/misc';
 import { bytesToText, textToBytes } from '@stdlib/misc';
 import { createSmartComputedDict } from '@stdlib/vue';
-import { mainLogger } from 'src/boot/logger.client';
 import type { ClientServices } from 'src/core/services';
+import { mainLogger } from 'src/shared/utils/logger';
 
 import type { createGroupAccessKeyrings } from './group-access-keyrings';
 
@@ -18,7 +18,8 @@ export const createGroupNames = (
     {
       text: string;
       status: 'unknown' | 'encrypted' | 'success';
-    }
+    },
+    string
   >({
     get: async (groupId) => {
       if (groupId == null) {
@@ -85,7 +86,7 @@ export const createGroupNames = (
         return { status: 'success', text: `[Group ${groupId}]` };
       }
     },
-    set: async (groupId, value: any) => {
+    set: async (groupId, value: string) => {
       if (groupId == null) {
         _setLogger.info(`${groupId}: No valid group ID`);
         return;

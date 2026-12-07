@@ -9,9 +9,8 @@ import { isString, pull } from 'lodash';
 import { nanoid } from 'nanoid';
 import type { Cookies } from 'quasar';
 import type { QDialogOptions } from 'quasar';
-import { mainLogger } from 'src/boot/logger.client';
-import { $quasar } from 'src/core/helpers';
-import { appStore } from 'src/core/stores';
+import { $quasar } from 'src/shared/utils/helpers';
+import { mainLogger } from 'src/shared/utils/logger';
 import { nextTick, onBeforeUnmount, onMounted } from 'vue';
 
 export async function asyncDialog<T = any>(opts: QDialogOptions): Promise<T> {
@@ -175,27 +174,6 @@ export function getRequestConfig(cookies: Cookies | undefined) {
         },
       }
     : undefined;
-}
-
-export async function useAsyncData<T>(
-  key: string,
-  fn: () => Promise<T>,
-): Promise<T> {
-  if (process.env.CLIENT && key in appStore().dict) {
-    const result = appStore().dict[key];
-
-    delete appStore().dict[key];
-
-    return result;
-  }
-
-  const result = await fn();
-
-  if (process.env.SERVER) {
-    appStore().dict[key] = result;
-  }
-
-  return result;
 }
 
 export function debounceTick(func: () => any) {

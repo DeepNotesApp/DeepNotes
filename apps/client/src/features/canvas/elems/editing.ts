@@ -2,7 +2,7 @@ import type { MarkName, NodeName } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
 import type { ChainedCommands, Editor } from '@tiptap/vue-3';
 import { every } from 'lodash';
-import type { PagesEnv } from 'src/features/pages/pages-env';
+import type { PageEnv } from 'src/features/canvas/page-env';
 import { unsetNode } from 'src/features/text-editor/utils';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, nextTick, reactive } from 'vue';
@@ -19,7 +19,7 @@ type PageDeps = Pick<
 >;
 
 /** What this needs from the app around the page. */
-type Env = Pick<PagesEnv, 'tiptap'>;
+type Env = Pick<PageEnv, 'tiptap'>;
 
 export interface IEditingReact {
   elemId: string | null;
