@@ -41,6 +41,22 @@ describe('Keyring', () => {
     expect(keyring.layers).toEqual([1, 2, 1, 0]);
   });
 
+  it('gives every key of a new raw keyring its own metadata', () => {
+    const keyring = createKeyring(new Uint8Array([0, ...new Uint8Array(96)]));
+
+    const [first, second, third] = keyring.keyMetadata;
+
+    expect(first).not.toBe(second);
+    expect(second).not.toBe(third);
+
+    const before = second.rotationDate.getTime();
+
+    first.rotationDate = new Date(0);
+
+    expect(second.rotationDate.getTime()).toBe(before);
+    expect(third.rotationDate.getTime()).toBe(before);
+  });
+
   it('should have correct metadata on raw keyring', () => {
     let keyring = createKeyring(new Uint8Array([0, ...new Uint8Array(96)]));
 

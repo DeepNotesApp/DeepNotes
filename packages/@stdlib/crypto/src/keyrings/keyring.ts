@@ -37,9 +37,11 @@ export class Keyring implements Wrappable, IKeyring {
     this.keys = decodeKeys(this._wrappedData.content);
 
     if (this._wrappedData.metadata.keys == null) {
-      this._wrappedData.metadata.keys = new Array(this.keys.length).fill({
+      // One object per key: a shared one would let a change to one key's date
+      // change them all
+      this._wrappedData.metadata.keys = this.keys.map(() => ({
         rotationDate: new Date(),
-      });
+      }));
     }
 
     this.trimExpiredKeys();
