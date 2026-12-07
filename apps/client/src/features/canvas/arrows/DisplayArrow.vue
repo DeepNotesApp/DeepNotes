@@ -7,7 +7,7 @@
     <!-- Bodies -->
 
     <component
-      :is="arrow.react.collab.bodyType === 'curve' ? CurveArrow : LineArrow"
+      :is="arrow.react.bodyType === 'curve' ? CurveArrow : LineArrow"
       :style="{
         'pointer-events': page.arrowCreation.active ? 'none' : undefined,
       }"
@@ -70,9 +70,19 @@ async function onLeftPointerUp(event: PointerEvent) {
       page.dragging.cancel();
     }
 
-    const targetNote = props.arrow.react.targetNote;
-
     const middleNote = page.selection.elems[0];
+
+    // Dropping a note on its own arrow would loop it back to itself
+    if (
+      middleNote.id === props.arrow.react.collab.source ||
+      middleNote.id === props.arrow.react.collab.target
+    ) {
+      page.dragging.cancel();
+
+      return;
+    }
+
+    const targetNote = props.arrow.react.targetNote;
 
     props.arrow.retarget(middleNote.id);
 
