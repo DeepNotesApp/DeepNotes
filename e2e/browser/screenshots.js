@@ -102,17 +102,6 @@ async function setTheme(page, theme) {
   }
 
   await page.addStyleTag({ content: STILL_CSS });
-  await dismissTutorial(page);
-}
-
-// The first visit shows a chain of tooltips, each with a "Next" link
-async function dismissTutorial(page) {
-  const next = page.getByText('Next', { exact: true });
-
-  for (let step = 0; step < 15 && (await next.count()) > 0; step++) {
-    await next.first().click();
-    await page.waitForTimeout(200);
-  }
 }
 
 // The panel's toggle in the top bar shows whether it is open
@@ -241,7 +230,6 @@ run('screenshots', async ({ openPage, check }) => {
   });
 
   await check('build the roadmap page', async () => {
-    await dismissTutorial(page);
     await setRightPanel(page, true);
 
     // Name the page and make it a favorite, so the sidebar has something in it
@@ -280,7 +268,6 @@ run('screenshots', async ({ openPage, check }) => {
           await page.goto(urls[view.page], { waitUntil: 'networkidle' });
           await world.first().waitFor({ state: 'attached' });
           await page.addStyleTag({ content: STILL_CSS });
-          await dismissTutorial(page);
         }
 
         await setRightPanel(page, true);

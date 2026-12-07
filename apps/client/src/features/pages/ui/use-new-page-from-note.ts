@@ -1,5 +1,4 @@
 import { splitStr } from '@stdlib/misc';
-import { tutorialStore } from 'src/core/stores';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import { createPage } from 'src/features/pages/api/create';
@@ -82,10 +81,6 @@ export function useNewPageFromNote(
           : ''),
       type: 'positive',
     });
-
-    if (tutorialStore().step === 4) {
-      tutorialStore().step++;
-    }
   }
 
   function showNewPageDialog() {
@@ -108,10 +103,6 @@ export function useNewPageFromNote(
         changeProp(url, (selectedNote, url) => {
           selectedNote.react.collab.link = url;
         });
-
-        if (tutorialStore().step === 4) {
-          tutorialStore().step++;
-        }
       });
   }
 

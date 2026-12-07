@@ -41,16 +41,6 @@
             </q-item-section>
           </q-item>
         </q-list>
-
-        <template #label>
-          <TutorialTooltip
-            v-if="tutorial.isNewUser && tutorial.step === 4"
-            ref="newPageTooltip"
-            pos="bottom"
-          >
-            <div v-html="newPageTooltipHTML"></div>
-          </TutorialTooltip>
-        </template>
       </SplitButton>
     </PanelSection>
 
@@ -78,27 +68,13 @@
           :model-value="note.react.collab.body.enabled"
           title="Toggle body section"
           @update:model-value="
-            (event) => {
-              changeProp(event, (selectedNote, value) => {
-                selectedNote.react.collab.head.enabled ||=
-                  selectedNote.react.numEnabledSections === 1 && !value;
-                selectedNote.react.collab.body.enabled = value;
-              });
-
-              if (tutorial.step === 1) {
-                tutorial.step++;
-              }
-            }
+            changeProp($event, (selectedNote, value) => {
+              selectedNote.react.collab.head.enabled ||=
+                selectedNote.react.numEnabledSections === 1 && !value;
+              selectedNote.react.collab.body.enabled = value;
+            })
           "
-        >
-          <TutorialTooltip
-            v-if="tutorial.isNewUser && tutorial.step === 1"
-            ref="bodyTooltip"
-            pos="bottom"
-          >
-            <div v-html="bodyTooltipHTML"></div>
-          </TutorialTooltip>
-        </Checkbox>
+        />
       </div>
 
       <div style="display: flex">
@@ -401,25 +377,11 @@
           :disable="page.readOnly"
           :model-value="note.react.collab.collapsing.enabled"
           @update:model-value="
-            (event) => {
-              changeProp(event, (selectedNote, value) => {
-                selectedNote.react.collab.collapsing.enabled = value;
-              });
-
-              if (tutorial.step === 2) {
-                tutorial.step++;
-              }
-            }
+            changeProp($event, (selectedNote, value) => {
+              selectedNote.react.collab.collapsing.enabled = value;
+            })
           "
-        >
-          <TutorialTooltip
-            v-if="tutorial.isNewUser && tutorial.step === 2"
-            ref="collapsibleTooltip"
-            pos="bottom"
-          >
-            <div v-html="collapsibleTooltipHTML"></div>
-          </TutorialTooltip>
-        </Checkbox>
+        />
 
         <Checkbox
           label="Collapsed"
@@ -530,10 +492,7 @@
 
 <script setup lang="ts">
 import { setClipboardText } from '@stdlib/misc';
-import { useIntervalFn } from '@vueuse/core';
 import { appRuntime } from 'src/core/app-runtime-state';
-import TutorialTooltip from 'src/core/components/TutorialTooltip.vue';
-import { tutorialStore } from 'src/core/stores';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import { createPageBacklink } from 'src/features/pages/api/backlinks/create';
@@ -549,7 +508,7 @@ import TextField from 'src/shared/components/TextField.vue';
 import { toColorName } from 'src/shared/utils/colors';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import type { Ref } from 'vue';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 
 import { useNewPageFromNote } from '../../pages/ui/use-new-page-from-note';
 import PanelSection from '../PanelSection.vue';
@@ -558,29 +517,10 @@ import NoteExport from './NoteExport.vue';
 import { setAsDefault } from './set-default-note';
 
 const pages = usePages();
-const tutorial = tutorialStore();
 
 const page = injectStrict<Ref<Page>>('page');
 
 const note = computed(() => page.value.activeElem.value as PageNote);
-
-const newPageTooltipHTML =
-  'Click here to create<br/>a <b>new page</b> through<br/>this note.<br/>';
-const bodyTooltipHTML = 'Click here to<br/>enable the <b>note body</b>.';
-const collapsibleTooltipHTML =
-  'Click here to make<br/>the note <b>collapsible</b>.';
-
-const newPageTooltip = ref<InstanceType<typeof TutorialTooltip>>();
-const bodyTooltip = ref<InstanceType<typeof TutorialTooltip>>();
-const collapsibleTooltip = ref<InstanceType<typeof TutorialTooltip>>();
-
-useIntervalFn(() => {
-  if (tutorial.isNewUser) {
-    newPageTooltip.value?.updatePosition();
-    bodyTooltip.value?.updatePosition();
-    collapsibleTooltip.value?.updatePosition();
-  }
-}, 1);
 
 function changeProp(value: any, func: (note: PageNote, value: any) => void) {
   page.value.collab.doc.transact(() => {
