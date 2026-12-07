@@ -34,11 +34,7 @@ export async function reserveLoginAttempt(input: {
   ip: string;
   email: string;
 }): Promise<LoginAttempt> {
-  // The demo account is shared by design, so only the IP counter applies
-  const keys = [
-    ipKey(input.ip),
-    ...(input.email === 'demo' ? [] : [emailKey(input.email)]),
-  ];
+  const keys = [ipKey(input.ip), emailKey(input.email)];
 
   const counts = await Promise.all(
     keys.map((key) => input.limits.hit(key, FAILED_LOGIN_WINDOW_SECONDS)),

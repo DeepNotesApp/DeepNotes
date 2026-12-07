@@ -7,7 +7,7 @@ browser (Vue 3 + Quasar, static files)
   ├─ HTTPS /trpc ─────────► app-worker       tRPC API, multi-step WebSockets, Stripe webhook
   ├─ WSS ─────────────────► realtime-worker  Durable Object hub(s): live values, notifications
   ├─ WSS /page:<id> ──────► collab-worker    one Durable Object per page: Yjs updates, presence
-  └─ cron ────────────────► scheduler-worker hourly demo purge, daily deleted-object purge
+  └─ cron ────────────────► scheduler-worker hourly purge of old demo accounts, daily deleted-object purge
                  all ─► Postgres 15+ (Hyperdrive for pooling; realtime needs a direct connection)
 ```
 

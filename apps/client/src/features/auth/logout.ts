@@ -16,8 +16,6 @@ export async function logout() {
 
   // Clear storage
 
-  appStorages.session.removeItem('demo');
-
   appStorages.current.removeItem('caseSensitiveEmail');
   appStorages.current.removeItem('userId');
   appStorages.current.removeItem('sessionId');

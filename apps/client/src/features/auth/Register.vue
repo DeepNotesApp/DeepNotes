@@ -9,28 +9,6 @@
           Create your account
         </h1>
 
-        <div
-          style="
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            white-space: nowrap;
-          "
-        >
-          Want a quick taste?
-
-          <Gap style="width: 16px" />
-
-          <DeepBtn
-            label="Try the demo"
-            color="primary"
-            style="padding: 0px 10px; border-radius: 5px; font-size: 14px"
-            @click="enterDemo()"
-          />
-        </div>
-
-        <Gap style="height: 16px" />
-
         <q-input
           label-slot
           filled
@@ -132,7 +110,6 @@
 import { maxEmailLength, w3cEmailRegex } from '@stdlib/misc';
 import { appStorages } from 'src/core/app-storages';
 import { trpcClient } from 'src/core/trpc';
-import { enterDemo } from 'src/features/auth/demo';
 import { deriveDeviceUserValues } from 'src/features/auth/derive-user-values';
 import { getRegistrationValues } from 'src/features/auth/register';
 import Checkbox from 'src/shared/components/Checkbox.vue';
