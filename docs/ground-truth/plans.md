@@ -13,7 +13,7 @@ Unlimited pages; creating groups and moving pages into them; private and public 
 Displayed price: **$5 per month**, or **$4 per month when paying yearly** (20 % off), charged as one payment of $48 per year; the Stripe prices must be the $5.00/month and $48.00/year ones (`STRIPE_MONTHLY_PRICE_ID`, `STRIPE_YEARLY_PRICE_ID`). Subscribers who joined earlier keep their old price ($4.99/month or $47.88/year) until they change plan. Refund: 100 % within 7 days, no questions asked (help page; contact@deepnotes.app).
 
 ## What Pro means technically
-`users.plan` is `basic` or `pro`. Stripe is the only source: checkout creates the subscription; webhook events `customer.subscription.updated` (becomes active) set `pro`, `customer.subscription.deleted` sets `basic`. Cancelling keeps Pro until the period ends, then Stripe's deleted event downgrades. Payments run on Stripe; card details never touch DeepNotes. Demo accounts cannot buy.
+`users.plan` is `basic` or `pro`. Stripe is the only source: checkout creates the subscription; webhook events `customer.subscription.updated` (becomes active) set `pro`, `customer.subscription.deleted` sets `basic`. Cancelling keeps Pro until the period ends, then Stripe's deleted event downgrades. Payments run on Stripe; card details never touch DeepNotes.
 
 ## When Pro ends
 Each page is marked **free** if it was created while Basic. After downgrade, free pages stay editable; every page created while Pro becomes **read-only** (still viewable, exportable). Nothing is deleted. Becoming Pro again restores editing. Pro-only group actions stop working. (The help page states this.)

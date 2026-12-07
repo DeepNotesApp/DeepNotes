@@ -16,7 +16,7 @@ What marketing, ads, help and the README may say. Every "may say" traces to a gr
 - 7-day full refund.
 
 ## Must not say
-- "Only you can read it" without qualification where it covers public groups or demo accounts. Say "private groups".
+- "Only you can read it" without qualification where it covers public groups. Say "private groups".
 - "Zero knowledge" / "the server knows nothing": the server sees email, plan, group membership, roles and the page link graph ([encryption.md](encryption.md)).
 - "Recover your data", "forgot password": impossible.
 - "Offline", "search all your notes", "import", "plugins", "desktop/mobile app".
@@ -36,7 +36,7 @@ What marketing, ads, help and the README may say. Every "may say" traces to a gr
 | `Pricing/plans.ts` | "Create up to 50 pages" | 50 created + main page; slots are never freed correctly ([plans.md](plans.md)) |
 | `Whitepaper.vue` | "email as salt" | hash of the lowercase email |
 | `Whitepaper.vue` | group keys rotate on every member removal | done by the remover's browser; not enforced ([encryption.md](encryption.md)) |
-| Home "Everything is encrypted on your device … Nobody else can read it" | | holds for private groups; not demo, public groups, email |
+| Home "Everything is encrypted on your device … Nobody else can read it" | | holds for private groups; not public groups, email |
 
 ## Audience notes
 Strongest differentiators, all verifiable: nested containers and collapse, arrows, page navigation by links, E2E by default on the free plan, open source. Weakest: collaboration needs a paid plan for everyone; no offline; no cross-page search.

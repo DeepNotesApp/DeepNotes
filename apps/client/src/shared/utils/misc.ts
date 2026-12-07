@@ -45,10 +45,7 @@ export function handleError(error: any, logger = mainLogger) {
 }
 
 export function shouldRememberSession(local: Pick<Storage, 'getItem'>) {
-  return (
-    local.getItem('rememberSession') === 'true' &&
-    local.getItem('demo') !== 'true'
-  );
+  return local.getItem('rememberSession') === 'true';
 }
 
 export function wrapStorage(storage: Storage) {

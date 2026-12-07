@@ -38,7 +38,6 @@ const baseProcedure = publicProcedure.input(
     email: z
       .string()
       .regex(w3cEmailRegex)
-      .or(z.string().refine((email) => email === 'demo'))
       .transform((email) =>
         (process.env.EMAIL_CASE_SENSITIVITY_EXCEPTIONS ?? '')
           .split(';')

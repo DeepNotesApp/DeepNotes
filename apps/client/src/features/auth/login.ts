@@ -10,8 +10,6 @@ import { multiModePath } from 'src/shared/utils/misc';
 import { storeClientTokenExpirations } from './tokens';
 
 export async function login(input: {
-  demo?: boolean;
-
   rememberSession: boolean;
 
   masterKey: SymmetricKey;
@@ -29,12 +27,6 @@ export async function login(input: {
 
   caseSensitiveEmail?: string;
 }) {
-  if (input.demo) {
-    appStorages.local.setItem('demo', 'true');
-  } else {
-    appStorages.local.removeItem('demo');
-  }
-
   if (input.rememberSession) {
     appStorages.current = appStorages.local;
   } else {

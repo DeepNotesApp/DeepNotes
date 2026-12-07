@@ -10,7 +10,7 @@ What DeepNotes is, as the code makes it. Marketing, advertising, help pages, the
 | [encryption.md](encryption.md) | What is end-to-end encrypted, and what is not |
 | [groups.md](groups.md) | Sharing and realtime collaboration |
 | [plans.md](plans.md) | Basic and Pro, limits, billing (the only place numbers live) |
-| [accounts.md](accounts.md) | Sign-up, sign-in, sessions, two-factor, demo, deletion |
+| [accounts.md](accounts.md) | Sign-up, sign-in, sessions, two-factor, deletion |
 | [limits.md](limits.md) | What it deliberately or currently cannot do |
 | [architecture.md](architecture.md) | How it runs |
 | [delivery.md](delivery.md) | How a change reaches production |

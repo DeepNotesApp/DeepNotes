@@ -26,7 +26,6 @@ Server-side pepper keys are the one thing whose loss makes data unreadable that 
 
 ## Where "end-to-end" does not hold
 - **Public groups**: the group access key is stored readable by anyone; the server and anyone with a page link can read the content. Group members' names stay secret.
-- **Demo accounts**: keys are generated with random server-visible values; demo data is not private from the server (and is purged after a week idle).
 - **External, non-embedded images and YouTube embeds** load from third parties.
 - **Feedback** messages are stored as plain text in `public.feedback` and sent as plain email to the maintainer in a daily digest.
 - **Email** is needed by the server to send mail.

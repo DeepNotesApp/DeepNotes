@@ -54,8 +54,6 @@ export async function registerUser(
     ip: string;
     userAgent: string;
 
-    demo?: boolean;
-
     email: string;
 
     passwordValues: PasswordValues;
@@ -75,27 +73,21 @@ export async function registerUser(
     encrypted_email: encryptUserEmail(input.email),
     email_hash: hashUserEmail(input.email),
 
-    encrypted_rehashed_login_hash: input.demo
-      ? new Uint8Array()
-      : encryptUserRehashedLoginHash(
-          encodePasswordHash(
-            input.passwordValues.hash,
-            input.passwordValues.salt,
-            2,
-            32,
-          ),
-        ),
+    encrypted_rehashed_login_hash: encryptUserRehashedLoginHash(
+      encodePasswordHash(
+        input.passwordValues.hash,
+        input.passwordValues.salt,
+        2,
+        32,
+      ),
+    ),
 
-    demo: !!input.demo,
+    demo: false,
 
     email_verified: false,
-    ...(!input.demo
-      ? {
-          encrypted_new_email: encryptUserEmail(input.email),
-          email_verification_code: emailVerificationCode,
-          email_verification_expiration_date: addHours(new Date(), 1),
-        }
-      : {}),
+    encrypted_new_email: encryptUserEmail(input.email),
+    email_verification_code: emailVerificationCode,
+    email_verification_expiration_date: addHours(new Date(), 1),
 
     personal_group_id: input.groupId,
 
