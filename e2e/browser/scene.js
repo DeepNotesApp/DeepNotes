@@ -96,9 +96,10 @@ function noteData({ head, x = 0, y = 0, top, color, children = [] }) {
   };
 }
 
-// Turns notes (with children) and arrows ([from, to, { from: side, to: side,
-// color }]) into the serialized object of the app: notes in one flat list,
-// regions pointing at their elements by position in it.
+// Turns notes (with children) and arrows ([from, to, { from: side, to: side }])
+// into the serialized object of the app: notes in one flat list, regions
+// pointing at their elements by position in it. Every arrow is blue, the accent
+// of the homepage pictures.
 function buildScene({ notes, arrows = [] }) {
   const list = [];
   const indexByKey = new Map();
@@ -144,7 +145,7 @@ function buildScene({ notes, arrows = [] }) {
     right: { x: 1, y: 0 },
   };
 
-  for (const [from, to, { color, ...sides } = {}] of arrows) {
+  for (const [from, to, sides = {}] of arrows) {
     const source = indexByKey.get(from);
     const target = indexByKey.get(to);
 
@@ -158,7 +159,7 @@ function buildScene({ notes, arrows = [] }) {
     serialArrows.push({
       source,
       target,
-      ...(color ? { color } : {}),
+      color: 'blue',
       ...(sides.from ? { sourceAnchor: SIDES[sides.from] } : {}),
       ...(sides.to ? { targetAnchor: SIDES[sides.to] } : {}),
     });
