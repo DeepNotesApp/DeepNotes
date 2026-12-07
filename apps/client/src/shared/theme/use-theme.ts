@@ -24,10 +24,6 @@ function apply() {
 }
 
 // Client only. Call once, before the app mounts (see boot/theme.client.ts).
-//
-// `storage` must be appStorages.local: the app removes the global
-// `localStorage` after it boots (boot/app-state.universal.ts), so reading
-// window.localStorage here finds nothing and the saved choice is lost.
 export function startTheme(storage: Storage) {
   if (started) {
     return;

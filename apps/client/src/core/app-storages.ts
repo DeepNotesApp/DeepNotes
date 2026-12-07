@@ -1,10 +1,15 @@
+import type { SessionSync } from './session-sync';
+
 /**
- * The app's own references to the browser storages. The browser's globals are
- * removed once the app has started, so code reads these (test/no-global-storage).
+ * The browser storages as the app uses them. Code reads these and not the
+ * globals (test/no-global-storage): writes to the global `sessionStorage` would
+ * not reach the other tabs.
  */
 export interface AppStorages {
   local: Storage;
   session: Storage;
+  /** Shares `session` between the open tabs. */
+  sync: SessionSync;
 
   /** Where this session keeps its data: `local` if the user stays signed in. */
   current: Storage;

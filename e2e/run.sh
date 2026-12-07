@@ -175,6 +175,7 @@ basic_flow() {
 parallel basic basic_flow
 parallel account browser account.js
 parallel presence browser presence.js
+parallel tabs browser tabs.js
 parallel legacy-email legacy_email
 parallel_wait
 

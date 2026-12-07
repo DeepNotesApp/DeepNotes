@@ -1,4 +1,3 @@
-import { sleep } from '@stdlib/misc';
 import { isLoggedInHint } from 'src/boot/app-modules';
 import { appStorages } from 'src/core/app-storages';
 import { authStore } from 'src/core/stores';
@@ -15,13 +14,13 @@ export default defineBoot(async ({ store }) => {
 
   authStore(store).loggedIn = isLoggedInHint();
 
-  if (authStore(store).loggedIn && appStorages.current.length === 0) {
-    // Required for cross-tab sessionStorage to work: another tab sends its
-    // copy. A busy tab can be slow, and finding no keys logs the user out of
-    // every tab, so wait for the copy instead of a fixed time
-    for (let i = 0; i < 60 && appStorages.current.length === 0; i++) {
-      await sleep(50);
-    }
+  // A new tab of a session without "remember me" has to get it from another:
+  // going on without it would log the user out of every tab
+  if (
+    authStore(store).loggedIn &&
+    appStorages.current === appStorages.session
+  ) {
+    await appStorages.sync.receive();
   }
 
   authStore(store).userId = appStorages.current.getItem('userId') ?? '';

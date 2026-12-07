@@ -48,34 +48,6 @@ export function shouldRememberSession(local: Pick<Storage, 'getItem'>) {
   return local.getItem('rememberSession') === 'true';
 }
 
-export function wrapStorage(storage: Storage) {
-  const props = {
-    clear: storage.clear.bind(storage),
-    getItem: storage.getItem.bind(storage),
-    key: storage.key.bind(storage),
-    removeItem: storage.removeItem.bind(storage),
-    setItem: storage.setItem.bind(storage),
-  };
-
-  return new Proxy(storage, {
-    get(target, prop) {
-      if (prop in props) {
-        return props[prop as keyof typeof props];
-      } else {
-        return target[prop as keyof typeof target];
-      }
-    },
-
-    set(target, prop, value) {
-      if (prop in props) {
-        return (props[prop as keyof typeof props] = value);
-      } else {
-        return (target[prop as keyof typeof target] = value);
-      }
-    },
-  });
-}
-
 export function isCtrlDown(event: KeyboardEvent | MouseEvent) {
   return event.ctrlKey || event.metaKey;
 }
