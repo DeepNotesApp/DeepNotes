@@ -40,7 +40,12 @@ describe('creating a note', () => {
 
     expect(note.react.loaded).toBe(false);
 
+    expect(note.react.hidden).toBe(true);
+
     const started = page.editing.start(note);
+
+    // Shown before it is drawn: what is hidden cannot be focused
+    expect(note.react.hidden).toBe(false);
 
     await nextTick();
     await nextTick();
