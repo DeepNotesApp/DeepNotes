@@ -108,8 +108,28 @@ export class PageEditing {
 
     this.page.selection.set(elem);
 
+    // iOS opens the on-screen keyboard only for a focus made while it handles
+    // the tap, so nothing before the focus may wait for a timer, not even for
+    // an elem just made to count as loaded. Two ticks: one draws it and makes
+    // its editors, the next puts them in the document
     await nextTick();
-    await watchUntilTrue(() => elem.react.loaded);
+    await nextTick();
+
+    this._focus(elem);
+
+    if (!elem.react.loaded) {
+      await watchUntilTrue(() => elem.react.loaded);
+
+      // Again: loading may have redrawn the text, and lost the selection
+      this._focus(elem);
+    }
+  }
+
+  private _focus(elem: PageNote | PageArrow) {
+    // Editing may have stopped, or moved on, while waiting
+    if (this.react.elemId !== elem.id) {
+      return;
+    }
 
     this.page.selection.set(elem);
 

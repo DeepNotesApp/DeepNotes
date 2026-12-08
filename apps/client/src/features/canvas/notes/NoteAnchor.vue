@@ -30,7 +30,7 @@
       opacity:
         note.react.dragging || note.react.resizing?.active ? '0.7' : undefined,
 
-      display: !note.react.loaded ? 'none' : undefined,
+      display: note.react.hidden ? 'none' : undefined,
 
       'z-index': note.react.floating ? note.react.collab?.zIndex : undefined,
     }"

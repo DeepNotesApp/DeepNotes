@@ -8,7 +8,6 @@ import { userSession } from 'src/core/user-session';
 import { isSessionReady } from 'src/features/auth/session-ready';
 import { browserDom } from 'src/features/canvas/dom';
 import { $quasar, route } from 'src/shared/utils/helpers';
-import { holdKeyboard } from 'src/shared/utils/hold-keyboard';
 
 /** What every socket waits for before it connects. */
 export function sessionReady() {
@@ -57,7 +56,6 @@ export async function initAppRuntime() {
       env: {
         services: clientServices(),
         dom: browserDom,
-        holdKeyboard: () => holdKeyboard(document),
         userId: () => authStore().userId,
         groupMemberName: (groupId, userId) => {
           const name = groupMemberNames()(`${groupId}:${userId}`).get();

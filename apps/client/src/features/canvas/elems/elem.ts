@@ -36,8 +36,13 @@ export interface IElemReact {
 
   index: ComputedRef<number>;
 
-  /** The views have had time to draw it where it is now: until then it stays hidden. */
+  /** The views have had time to draw it where it is now. */
   loaded: boolean;
+  /**
+   * Not to be shown yet: not loaded. Never the one being edited, since the
+   * browser cannot focus what is hidden, and a new note needs the focus at once.
+   */
+  hidden: ComputedRef<boolean>;
 }
 
 /** What a note or an arrow needs from the page: its coupling, in one line. */
@@ -135,6 +140,7 @@ export abstract class PageElem {
       editing: computed(() => this.page.elemState.isEditing(this.id)),
 
       loaded: false,
+      hidden: computed(() => !this.react.loaded && !this.react.editing),
     });
 
     this._awaitRender();

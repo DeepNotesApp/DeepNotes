@@ -1,76 +1,105 @@
 import { Vec2 } from '@stdlib/misc';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 
 import { createRealPage } from './support/real-page';
 
-/** A page that notes down what happens around the keyboard and the editing. */
-function setup(options: { role?: string } = {}) {
-  const { page } = createRealPage(options);
-  const events: string[] = [];
+afterEach(() => {
+  vi.useRealTimers();
+});
 
-  (page.creation.env as { holdKeyboard: () => () => void }).holdKeyboard =
-    () => {
-      events.push('hold');
+/** A stand-in for a note's text editor, which records what it is told. */
+function fakeEditor() {
+  return {
+    setEditable: vi.fn(),
+    commands: { focus: vi.fn(), blur: vi.fn() },
+  };
+}
 
-      return () => events.push('release');
-    };
+/**
+ * A new page whose timers only run when the test says so, with a note that has
+ * not loaded yet, as one just made.
+ */
+function setup() {
+  vi.useFakeTimers({ toFake: ['setTimeout'] });
 
-  vi.spyOn(page.editing, 'start').mockImplementation(async (elem) => {
-    const { x, y } = (elem.react.collab as { pos: Vec2 }).pos;
+  const { page, addNotes } = createRealPage();
+  const [note] = addNotes(1);
+  const editor = fakeEditor();
 
-    events.push(`edit at ${x},${y}`);
-  });
+  const section = note.react.topSection as 'head' | 'body';
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a stand-in
+  note.react[section].editor = editor as any;
 
-  const create = (edit?: boolean) =>
-    page.creation.create({
-      region: page.root,
-      worldPos: new Vec2(10, 20),
-      edit,
-    });
-
-  return { page, events, create };
+  return { page, note, editor };
 }
 
 describe('creating a note', () => {
-  it('asks for the keyboard at once, and lets go after editing starts', async () => {
-    const { events, create } = setup();
+  it('focuses it without waiting for any timer', async () => {
+    const { page, note, editor } = setup();
 
-    const created = create();
+    expect(note.react.loaded).toBe(false);
 
-    // Nothing awaited yet: iOS only listens during the tap itself
-    expect(events).toEqual(['hold']);
+    expect(note.react.hidden).toBe(true);
 
-    await created;
+    const started = page.editing.start(note);
 
-    // And the note is already in place when it gets the focus
-    expect(events).toEqual(['hold', 'edit at 10,20', 'release']);
+    // Shown before it is drawn: what is hidden cannot be focused
+    expect(note.react.hidden).toBe(false);
+
+    await nextTick();
+    await nextTick();
+
+    // iOS only opens the keyboard for a focus made within the tap
+    expect(editor.setEditable).toHaveBeenCalledWith(true);
+    expect(editor.commands.focus).toHaveBeenCalledTimes(1);
+
+    // And once more when it has loaded
+    await vi.advanceTimersByTimeAsync(10);
+    await started;
+
+    expect(editor.commands.focus).toHaveBeenCalledTimes(2);
   });
 
-  it('leaves the keyboard alone when the note is not to be edited', async () => {
-    const { events, create } = setup();
+  it('leaves it alone if editing stopped while it loaded', async () => {
+    const { page, note, editor } = setup();
 
-    await create(false);
+    const started = page.editing.start(note);
 
-    expect(events).toEqual([]);
+    await nextTick();
+    await nextTick();
+
+    page.editing.stop();
+    editor.setEditable.mockClear();
+
+    await vi.advanceTimersByTimeAsync(10);
+    await started;
+
+    expect(editor.setEditable).not.toHaveBeenCalled();
+    expect(editor.commands.focus).toHaveBeenCalledTimes(1);
   });
 
-  it('leaves the keyboard alone on a read-only page', async () => {
-    const { events, create } = setup({ role: 'reader' });
+  it('starts editing at once, with the note already in place', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
 
-    await create();
+    const { page } = createRealPage();
+    const positions: string[] = [];
 
-    expect(events).toEqual([]);
-  });
+    vi.spyOn(page.editing, 'start').mockImplementation(async (elem) => {
+      const { x, y } = (elem.react.collab as { pos: Vec2 }).pos;
 
-  it('lets go of the keyboard when creating fails', async () => {
-    const { page, events, create } = setup();
-
-    vi.spyOn(page.serialization, 'deserialize').mockImplementation(() => {
-      throw new Error('broken default note');
+      positions.push(`${x},${y}`);
     });
 
-    await expect(create()).rejects.toThrow('broken default note');
+    const created = page.creation.create({
+      region: page.root,
+      worldPos: new Vec2(10, 20),
+    });
 
-    expect(events).toEqual(['hold', 'release']);
+    // Not even a tick later
+    expect(positions).toEqual(['10,20']);
+
+    await vi.advanceTimersByTimeAsync(10);
+    await created;
   });
 });

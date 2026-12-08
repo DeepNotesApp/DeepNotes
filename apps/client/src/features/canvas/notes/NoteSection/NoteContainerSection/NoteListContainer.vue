@@ -63,7 +63,7 @@
             note.react.collab.container.stretchChildren
               ? 'calc(100% - 6px)'
               : undefined,
-          display: !childNote.react.loaded ? 'none' : undefined,
+          display: childNote.react.hidden ? 'none' : undefined,
         }"
       >
         <DisplayNote
