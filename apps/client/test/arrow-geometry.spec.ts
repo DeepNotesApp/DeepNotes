@@ -5,6 +5,7 @@ import {
   ARROW_OFFSET,
   arrowAngles,
   arrowHeadPos,
+  arrowCurveControls,
   arrowNormals,
   isArrowInterregional,
   isArrowSelf,
@@ -135,6 +136,18 @@ const ones = { source: v(1, 1), target: v(1, 1) };
 const noAnchors = { source: null, target: null };
 
 describe('arrowNormals', () => {
+  it('points at a pointer straight below, which has no size', () => {
+    // An arrow being drawn: every side of the pointer is as close
+    const normals = arrowNormals({
+      pos: { source: v(0, 0), target: v(0, 100) },
+      halfSize: { source: v(10, 10), target: v(0, 0) },
+      anchor: noAnchors,
+    });
+
+    expect(normals.source).toEqual(v(0, 1));
+    expect(normals.target).toEqual(v(0, -1));
+  });
+
   it('leaves the facing sides of notes side by side', () => {
     // Target is to the right of the source, on the same height
     const normals = arrowNormals({
@@ -320,5 +333,29 @@ describe('arrowAngles', () => {
 
     expect(angles.target).toBeCloseTo(Math.PI / 2);
     expect(angles.source).toBeCloseTo(Math.PI / 2 + Math.PI);
+  });
+});
+
+describe('arrowCurveControls', () => {
+  it('bends out of each end along the way it leaves', () => {
+    const controls = arrowCurveControls({
+      normals: { source: v(1, 0), target: v(-1, 0) },
+      headPos: { source: v(0, 0), target: v(200, 0) },
+    });
+
+    expect(controls.source).toEqual(v(100, 0));
+    expect(controls.target).toEqual(v(100, 0));
+  });
+
+  it('gives numbers when both heads are on the same spot', () => {
+    const controls = arrowCurveControls({
+      normals: { source: v(1, 0), target: v(0, 0) },
+      headPos: { source: v(3, 4), target: v(3, 4) },
+    });
+
+    for (const point of [controls.source, controls.target]) {
+      expect(Number.isFinite(point.x)).toBe(true);
+      expect(Number.isFinite(point.y)).toBe(true);
+    }
   });
 });
