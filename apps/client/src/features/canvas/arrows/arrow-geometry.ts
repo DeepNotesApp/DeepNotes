@@ -4,7 +4,7 @@
  */
 import type { IVec2 } from '@stdlib/misc';
 import type { Rect } from '@stdlib/misc';
-import { Line, Vec2 } from '@stdlib/misc';
+import { lerp, Line, Vec2 } from '@stdlib/misc';
 import { getLineRectIntersection } from '@stdlib/misc';
 
 /** Space between a note's border and the head of an arrow that ends at it. */
@@ -123,28 +123,18 @@ export function arrowNormals(input: {
 
   const direction = input.pos.target.sub(input.pos.source).sign();
 
-  const options: ArrowEnds<Vec2>[] = [];
+  const sources =
+    input.anchor.source != null
+      ? [new Vec2(input.anchor.source)]
+      : facingSides(direction);
+  const targets =
+    input.anchor.target != null
+      ? [new Vec2(input.anchor.target)]
+      : facingSides(direction.mulScalar(-1));
 
-  for (let i = 0; i < (input.anchor.source != null ? 1 : 2); i++) {
-    for (let j = 0; j < (input.anchor.target != null ? 1 : 2); j++) {
-      options.push({
-        source: new Vec2(
-          input.anchor.source ?? {
-            x: 0,
-            y: 0,
-            [COORDS[i]]: direction[COORDS[i]],
-          },
-        ),
-        target: new Vec2(
-          input.anchor.target ?? {
-            x: 0,
-            y: 0,
-            [COORDS[j]]: direction[COORDS[j]] * -1,
-          },
-        ),
-      });
-    }
-  }
+  const options = sources.flatMap((source) =>
+    targets.map((target) => ({ source, target })),
+  );
 
   let minDistance = Infinity;
   let best = options[0];
@@ -161,6 +151,19 @@ export function arrowNormals(input: {
   }
 
   return best;
+}
+
+/**
+ * The sides of a note that look toward `direction` (a sign on each axis). Ends
+ * level with each other have none on that axis.
+ */
+function facingSides(direction: Vec2): Vec2[] {
+  const sides = COORDS.filter((coord) => direction[coord] !== 0).map(
+    (coord) => new Vec2({ x: 0, y: 0, [coord]: direction[coord] }),
+  );
+
+  // The ends are on top of each other: there is no way to face
+  return sides.length > 0 ? sides : [new Vec2()];
 }
 
 /**
@@ -222,6 +225,45 @@ export function arrowHeadPos(input: {
       .mul(input.anchor != null ? new Vec2(input.anchor) : input.normal)
       .grow(new Vec2(ARROW_OFFSET)),
   );
+}
+
+/** The two control points of a curved arrow, from its head positions. */
+export function arrowCurveControls(input: {
+  normals: ArrowEnds<Vec2>;
+  headPos: ArrowEnds<Vec2>;
+}): ArrowEnds<Vec2> {
+  const diff = input.headPos.target.sub(input.headPos.source);
+  const length = diff.length();
+
+  const controlOffset = (normal: Vec2, toOther: Vec2) => {
+    // How far the other end is along the way this end leaves its note
+    const dot = normal.dot(toOther);
+    // Heads on top of each other have no direction between them
+    const cosine = length > 0 ? dot / length : 0;
+
+    const minDot = 50;
+    const dotMultiplier = 0.6;
+
+    const modifiedDot =
+      dot > minDot ? dot : minDot - (dot - minDot) * dotMultiplier;
+
+    return lerp(
+      modifiedDot * 0.75,
+      Math.abs(dot) * 0.5,
+      (Math.max(0.785, cosine) - 0.785) / (1 - 0.785),
+    );
+  };
+
+  const { source, target } = input.normals;
+
+  return {
+    source: input.headPos.source.add(
+      source.mulScalar(controlOffset(source, diff)),
+    ),
+    target: input.headPos.target.add(
+      target.mulScalar(controlOffset(target, diff.mulScalar(-1))),
+    ),
+  };
 }
 
 /** The angle each head points at. */
