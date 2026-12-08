@@ -110,7 +110,7 @@ const research = buildScene({
   ],
   arrows: [
     ['Interview takeaways', 'Quote', { from: 'right', to: 'top' }],
-    ['Pain points', 'Next steps', { from: 'right', to: 'left' }],
+    ['Pain points', 'Next steps', { from: 'bottom', to: 'left' }],
   ],
 });
 

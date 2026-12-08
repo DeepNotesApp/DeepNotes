@@ -16,7 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const { logIn, register, run, waitUntilSaved } = require('./lib');
-const { encodeClipboard } = require('./scene');
+const { encodeClipboard, fingerprint } = require('./scene');
 const scenes = require('./scenes');
 
 const OUTPUT = (process.env.E2E_OUTPUT_DIR ?? '/output') + '/screenshots';
@@ -290,7 +290,12 @@ run('screenshots', async ({ openPage, check }) => {
   fs.writeFileSync(
     path.join(OUTPUT, 'manifest.json'),
     JSON.stringify(
-      { viewport: VIEWPORT, scale: SCALE, images: manifest },
+      {
+        viewport: VIEWPORT,
+        scale: SCALE,
+        scenes: fingerprint(scenes),
+        images: manifest,
+      },
       null,
       2,
     ),

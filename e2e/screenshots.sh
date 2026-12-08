@@ -11,7 +11,9 @@
 # Pictures come out of the Playwright container on purpose: fonts and
 # antialiasing differ between machines, so only that environment is used. In CI
 # the "Homepage screenshots" workflow does the same and uploads them as an
-# artifact for review.
+# artifact for review. Nothing commits them: after changing a scene, copy the
+# artifact's screenshots/ into apps/client/public/screenshots (the self-test,
+# browser/selftest-scene.js, fails until then).
 set -euo pipefail
 cd "$(dirname "$0")"
 
