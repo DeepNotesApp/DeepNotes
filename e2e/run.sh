@@ -100,6 +100,9 @@ compose up -d --wait --no-deps $APP $REALTIME $COLLAB $SCHEDULER "$CLIENT"
 
 browser() { compose run --rm -T -e E2E_WAIT_FILE browser node "$@"; }
 
+browser diag.js
+exit
+
 # Homepage screenshots instead of the tests: the same stack, see screenshots.sh
 if [ -n "${E2E_SCREENSHOTS:-}" ]; then
   browser screenshots.js
