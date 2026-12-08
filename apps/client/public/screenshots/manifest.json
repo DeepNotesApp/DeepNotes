@@ -4,6 +4,7 @@
     "height": 900
   },
   "scale": 2,
+  "scenes": "0c029353d59959adda057cab5d3ee5d1973df991dd1ffeb0bd0c00ec0e215242",
   "images": [
     {
       "file": "canvas-dark.webp",
@@ -11,7 +12,7 @@
       "theme": "dark",
       "width": 2880,
       "height": 1800,
-      "bytes": 115092
+      "bytes": 115218
     },
     {
       "file": "notes-dark.webp",
@@ -19,7 +20,7 @@
       "theme": "dark",
       "width": 2880,
       "height": 1800,
-      "bytes": 120012
+      "bytes": 120872
     },
     {
       "file": "boards-dark.webp",
@@ -27,7 +28,7 @@
       "theme": "dark",
       "width": 2880,
       "height": 1800,
-      "bytes": 138180
+      "bytes": 141582
     },
     {
       "file": "canvas-light.webp",
@@ -35,7 +36,7 @@
       "theme": "light",
       "width": 2880,
       "height": 1800,
-      "bytes": 119240
+      "bytes": 120948
     },
     {
       "file": "notes-light.webp",
@@ -43,7 +44,7 @@
       "theme": "light",
       "width": 2880,
       "height": 1800,
-      "bytes": 124252
+      "bytes": 125382
     },
     {
       "file": "boards-light.webp",
@@ -51,7 +52,7 @@
       "theme": "light",
       "width": 2880,
       "height": 1800,
-      "bytes": 142026
+      "bytes": 144310
     }
   ]
 }

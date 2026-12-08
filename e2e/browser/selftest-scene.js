@@ -1,13 +1,15 @@
 // Checks the screenshot scenes without a browser or Docker (needs `pnpm
 // install` and the packages built, unlike the rest of this folder):
-// `node e2e/browser/selftest-scene.js`
+// `node e2e/browser/selftest-scene.js` (scripts/test-integration.sh runs it)
 //
 //  1. what scene.js encrypts is read back by the app's own crypto package, with
 //     the app's own key and context, so the format cannot drift unnoticed;
 //  2. every document is valid for the editor's real schema (a typo in a node or
 //     mark name would only show up in CI otherwise);
-//  3. every index in a scene points at something.
+//  3. every index in a scene points at something;
+//  4. the pictures on the homepage were taken from these scenes.
 const assert = require('assert');
+const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '../..');
@@ -29,7 +31,7 @@ const { base64ToBytes } = req('@stdlib/base64');
 process.env.NODE_PATH = path.join(root, 'apps/client/node_modules');
 require('module').Module._initPaths();
 
-const { encodeClipboard } = require('./scene');
+const { encodeClipboard, fingerprint } = require('./scene');
 const scenes = require('./scenes');
 
 // The app's own task item (features/text-editor/task-item.ts) is TypeScript:
@@ -52,7 +54,7 @@ const schema = getSchema([
 
 // Same key as CLIPBOARD_KEY in the app, read from the source so that a
 // change there fails here
-const source = require('fs').readFileSync(
+const source = fs.readFileSync(
   path.join(root, 'apps/client/src/features/canvas/elems/clipboard-codec.ts'),
   'utf8',
 );
@@ -105,6 +107,27 @@ const keyBytes = JSON.parse(
       `ok   ${name}: ${scene.notes.length} notes, ${scene.arrows.length} arrows, ${encoded.length} chars`,
     );
   }
+
+  const pictures = path.join(root, 'apps/client/public/screenshots');
+  const manifest = require(path.join(pictures, 'manifest.json'));
+  const retake =
+    'run the "Homepage screenshots" workflow and commit its pictures and manifest.json (see e2e/screenshots.sh)';
+
+  assert.strictEqual(
+    manifest.scenes,
+    fingerprint(scenes),
+    `the scenes changed since the homepage pictures were taken: ${retake}`,
+  );
+  // A run of only one theme would leave the other one's pictures behind
+  assert.deepStrictEqual(
+    manifest.images.map((image) => image.file).sort(),
+    fs
+      .readdirSync(pictures)
+      .filter((file) => file.endsWith('.webp'))
+      .sort(),
+    `the manifest does not list every homepage picture: ${retake}`,
+  );
+  console.log('ok   the homepage pictures match the scenes');
 })().catch((error) => {
   console.error('FAIL', error.message);
   process.exit(1);

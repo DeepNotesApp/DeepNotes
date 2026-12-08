@@ -10,6 +10,9 @@ cd "$(dirname "$0")/.."
 # worktree has none, and an old build would test old code
 pnpm run repo:build
 
+# The homepage screenshot scenes, and whether their pictures are up to date
+node e2e/browser/selftest-scene.js
+
 PG=deepnotes-test-postgres
 KEYDB=deepnotes-test-keydb
 

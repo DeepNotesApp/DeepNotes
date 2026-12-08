@@ -13,6 +13,7 @@
 // key that is public in the client bundle (it only keeps pasted text from being
 // mistaken for something else). selftest-scene.js checks this file against the
 // app's own crypto package, so a change there cannot go unnoticed.
+const { createHash } = require('crypto');
 const sodium = require('libsodium-wrappers-sumo');
 const { pack } = require('msgpackr');
 
@@ -44,6 +45,11 @@ async function encodeClipboard(scene) {
 
   return Buffer.concat([nonce, ciphertext]).toString('base64');
 }
+
+// Kept in the manifest of the pictures, to tell when the scenes have changed
+// since they were taken
+const fingerprint = (scenes) =>
+  createHash('sha256').update(JSON.stringify(scenes)).digest('hex');
 
 // Text, as ProseMirror JSON. `text('a', 'bold')` marks it
 const text = (value, ...marks) => ({
@@ -189,6 +195,7 @@ module.exports = {
   bullets,
   doc,
   encodeClipboard,
+  fingerprint,
   heading,
   paragraph,
   tasks,
