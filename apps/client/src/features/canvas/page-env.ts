@@ -36,12 +36,6 @@ export interface PageEnv {
   /** Where the page is drawn (the browser's document, or a fake). */
   dom: CanvasDom;
 
-  /**
-   * Opens the on-screen keyboard ahead of a text field that is not drawn yet,
-   * until the returned function is called (see `hold-keyboard.ts`).
-   */
-  holdKeyboard(): () => void;
-
   /** The connection that syncs a page's document with the server. */
   createPageWebsocket(collab: PageCollab): PageWebsocket;
 

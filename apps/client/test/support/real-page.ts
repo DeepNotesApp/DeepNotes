@@ -49,7 +49,6 @@ export function createRealPage(
       userId: () => 'user-1',
       groupMemberName: () => undefined,
       notifyError: () => undefined,
-      holdKeyboard: () => noop,
       pageGroupId: () => 'group-1',
       routeElemId: () => '',
       isGroupPublic: () => true,
