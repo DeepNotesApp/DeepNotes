@@ -11,6 +11,8 @@
       pointer-events: none;
 
       font-size: 12px;
+
+      z-index: var(--z-toolbar);
     "
   >
     <div

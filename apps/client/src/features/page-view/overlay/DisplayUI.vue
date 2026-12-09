@@ -35,6 +35,11 @@ defineProps<{ page: Page }>();
   bottom: 0;
 
   pointer-events: none;
+
+  /* Explicit, so that it never depends on paint order: the canvas below
+     stacks its notes up to 2147483647, and iOS Safari lets those through
+     once a pan promotes the transformed canvas to its own GPU layer */
+  z-index: var(--z-toolbar);
 }
 
 .bottom-row {

@@ -209,6 +209,9 @@ watchEffect(() => {
   bottom: 0;
   left: 0;
 
+  /* A real stacking context that sits below the overlay (z-index: 0, not
+     auto), so the notes' huge z-indexes stay inside it */
+  z-index: 0;
   isolation: isolate;
 
   :deep() {
