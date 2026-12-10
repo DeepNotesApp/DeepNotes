@@ -75,6 +75,7 @@ run('phone', async ({ openPage, check }) => {
   await check('so does the first one after a reload', async () => {
     await page.reload({ waitUntil: 'networkidle' });
     await openedPage(page);
-    await makeNote(page, 200, 500);
+    // Beside the notes, which fit to screen has put in the middle
+    await makeNote(page, 80, 500);
   });
 });
