@@ -178,6 +178,7 @@ parallel presence browser presence.js
 parallel tabs browser tabs.js
 parallel wake browser wake.js
 parallel phone browser phone.js
+parallel fit browser fit.js
 parallel legacy-email legacy_email
 parallel_wait
 

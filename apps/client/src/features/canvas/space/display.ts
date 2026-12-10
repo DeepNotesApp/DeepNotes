@@ -17,3 +17,18 @@ export function getDisplayRect(dom: CanvasDom): Rect {
     new Vec2(domRect.right, domRect.bottom),
   );
 }
+
+/**
+ * How far down from the top of the display the controls floating over it reach.
+ * They say so themselves, with the `data-covers-canvas-top` attribute.
+ */
+export function getCoveredTop(dom: CanvasDom): number {
+  const top = getDisplayRect(dom).topLeft.y;
+
+  return Math.max(
+    0,
+    ...dom
+      .queryAll('[data-covers-canvas-top]')
+      .map((elem) => elem.getBoundingClientRect().bottom - top),
+  );
+}
