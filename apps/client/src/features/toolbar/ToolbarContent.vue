@@ -4,7 +4,10 @@
     ref="toolbarRef"
     class="format-toolbar"
   >
-    <div class="pill">
+    <div
+      class="pill"
+      data-covers-canvas-top
+    >
       <template
         v-for="(numSubgroups, groupIndex) in toolbarStructure"
         :key="groupIndex"

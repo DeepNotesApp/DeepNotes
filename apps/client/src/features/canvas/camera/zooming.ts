@@ -4,6 +4,7 @@ import { isCtrlDown } from 'src/shared/utils/misc';
 
 import type { Page } from '../page';
 import type { IRegionElemsOutput } from '../regions/region';
+import { fitCamera } from './fit';
 
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<
@@ -65,7 +66,10 @@ export class PageZooming {
     }
   }
 
-  /** Frames the selection, or else everything on the page. */
+  /**
+   * Frames the selection, or else everything on the page, in what the controls
+   * floating over the canvas leave free.
+   */
   fitToScreen() {
     let regionElems: IRegionElemsOutput;
 
@@ -78,26 +82,14 @@ export class PageZooming {
       regionElems = this.page.root.react;
     }
 
-    const worldRect = this.page.regions.getWorldRect(regionElems);
+    const { pos, zoom } = fitCamera({
+      viewSize: this.page.rects.fromDisplay().size,
+      coveredTop: this.page.rects.coveredTop(),
+      content: this.page.regions.getWorldRect(regionElems),
+    });
 
-    if (worldRect == null) {
-      this.page.camera.pos = new Vec2();
-      this.resetZoom();
-      return;
-    }
-
-    const displayRect = this.page.rects.fromDisplay();
-
-    this.page.camera.pos = worldRect.center;
-
-    this.page.camera.zoom = Math.min(
-      (Math.min(60, displayRect.size.x / 4) - displayRect.size.x / 2) /
-        (worldRect.topLeft.x - this.page.camera.pos.x),
-      (Math.min(60, displayRect.size.y / 4) - displayRect.size.y / 2) /
-        (worldRect.topLeft.y - this.page.camera.pos.y),
-    );
-
-    this.page.camera.zoom = Math.min(this.page.camera.zoom, 1);
+    this.page.camera.pos = pos;
+    this.page.camera.zoom = zoom;
 
     this.page.display.fix();
   }

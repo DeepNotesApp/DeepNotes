@@ -63,9 +63,11 @@ import { saveAs } from 'file-saver';
 import html2canvas from 'html2canvas';
 import type { IRegionElemsOutput } from 'src/features/canvas/regions/region';
 import { usePages } from 'src/features/pages/use-pages';
+import { makeColorsReadable } from 'src/features/toolbar/screenshot-colors';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { nextTick, ref } from 'vue';
 
@@ -103,29 +105,38 @@ async function takeScreenshot() {
 
   const finalMargin = parseInt(String(margin.value));
 
-  const canvas = await html2canvas(
-    document.querySelector(
-      `.display-world[data-page-id="${page.id}"]`,
-    ) as HTMLElement,
-    {
-      scale: (1 / page.camera.zoom) * (scale.value / 100),
+  let canvas: HTMLCanvasElement;
 
-      x: -finalMargin * page.camera.zoom + displayRect.topLeft.x,
-      y: -finalMargin * page.camera.zoom + displayRect.topLeft.y,
+  try {
+    canvas = await html2canvas(
+      document.querySelector(
+        `.display-world[data-page-id="${page.id}"]`,
+      ) as HTMLElement,
+      {
+        scale: (1 / page.camera.zoom) * (scale.value / 100),
 
-      width: Math.round(
-        (finalMargin + worldRect.size.x + finalMargin) * page.camera.zoom,
-      ),
-      height: Math.round(
-        (finalMargin + worldRect.size.y + finalMargin) * page.camera.zoom,
-      ),
+        x: -finalMargin * page.camera.zoom + displayRect.topLeft.x,
+        y: -finalMargin * page.camera.zoom + displayRect.topLeft.y,
 
-      useCORS: true,
-      allowTaint: true,
-    },
-  );
+        width: Math.round(
+          (finalMargin + worldRect.size.x + finalMargin) * page.camera.zoom,
+        ),
+        height: Math.round(
+          (finalMargin + worldRect.size.y + finalMargin) * page.camera.zoom,
+        ),
 
-  page.selection.set(...selectedElems);
+        useCORS: true,
+        allowTaint: true,
+
+        onclone: makeColorsReadable,
+      },
+    );
+  } catch (error) {
+    handleError(error);
+    return;
+  } finally {
+    page.selection.set(...selectedElems);
+  }
 
   const dataUrl = canvas.toDataURL('image/png');
 
