@@ -128,8 +128,12 @@ run('fit', async ({ openPage, check }) => {
 
     await createNote(page, 500, 150, 'Upper note');
     await createNote(page, 900, 780, 'Lower note');
-    // Nothing is being edited or selected
-    await page.mouse.click(1200, 450);
+    // Empty canvas, between the sidebars: with a note selected, fit to screen
+    // would frame only that one
+    await page.mouse.click(1000, 450);
+    await page.locator('.note-arrow-handle').first().waitFor({
+      state: 'detached',
+    });
   });
 
   await check('fit to screen centers below the toolbar', async () => {
