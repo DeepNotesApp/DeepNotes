@@ -442,8 +442,6 @@ export class DataAbstraction<
   ) {
     this._inflightReads.clear();
 
-    classLogger.sub('hmset').info(`${prefix}:${suffix}`);
-
     const dataHash: DataHash | undefined = this.dataHashes[prefix];
 
     const key = `${prefix}:${suffix}`;
@@ -634,8 +632,6 @@ export class DataAbstraction<
 
   private _handleDataUpdate(params: DataUpdateParams) {
     const fullKey = `${params.key}>${params.field}`;
-
-    classLogger.sub('handleDataUpdate').info(fullKey);
 
     for (const listener of this._updates.get(fullKey)?.listeners ?? []) {
       listener(params);

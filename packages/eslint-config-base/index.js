@@ -49,6 +49,13 @@ module.exports = {
           'PropertyDefinition[definite=true], VariableDeclarator[definite=true]',
         message: 'Hold it in an optional field, or pass it forward.',
       },
+      // Server logs are stored and searchable: values hold addresses, keys
+      // and notes. Errors may be dumped; log a count or an id otherwise
+      {
+        selector:
+          'CallExpression[callee.property.name=/^(info|debug|verbose)$/][arguments.0.value=/%[oOj]/]',
+        message: 'Do not log whole values: name the thing, or log its id.',
+      },
     ],
     '@typescript-eslint/no-non-null-assertion': 'error',
     // `@ts-ignore` stays silent once the error is gone; `@ts-expect-error`

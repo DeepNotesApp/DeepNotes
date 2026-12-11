@@ -1,12 +1,9 @@
 import type { DeepNotesNotification } from '@deeplib/misc';
 import { openNotification } from 'src/core/notification-content';
 import type { Pages } from 'src/features/pages/pages';
-import { mainLogger } from 'src/shared/utils/logger';
 
 import type { NotificationInfo } from './notifications';
 import { getNotificationInfo } from './notifications';
-
-const logger = mainLogger.sub('receiveNotification');
 
 /** What receiving a notification needs from the app. */
 export interface NotificationEnv {
@@ -32,9 +29,6 @@ export async function receiveNotification(
   env.addToList(notification);
 
   const content = openNotification(notification, env.decryptKey);
-
-  logger.info('notification: %o', notification);
-  logger.info('content: %o', content);
 
   for (const userId of [content.agentId, content.patientId]) {
     if (userId != null) {

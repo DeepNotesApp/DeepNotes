@@ -225,8 +225,6 @@ export const RealtimeClient = once(
       >(prefix: DataPrefix_, suffix: string, field: DataField, value: unknown) {
         const fullKey = getFullKey(prefix, suffix, field);
 
-        this._logger.sub('hset').info(`${fullKey}: ${value}`);
-
         // Set subscribed value
 
         if (fullKey in this.subscriptions) {
@@ -253,8 +251,6 @@ export const RealtimeClient = once(
 
       private _flushHSetBuffer = throttle(
         () => {
-          this._logger.sub('_flushHSetBuffer').info(this._hsetBuffer.entries());
-
           for (const [fullKey, value] of this._hsetBuffer) {
             const [key, field] = splitStr(fullKey, '>', 2);
             const [prefix, suffix] = splitStr(key, ':', 2);
@@ -299,10 +295,6 @@ export const RealtimeClient = once(
         if (this.commandBuffer.length === 0 || !this.connected) {
           return;
         }
-
-        this._logger
-          .sub('flushCommandBuffer')
-          .info('Flushing commands... %o', JSON.stringify(this.commandBuffer));
 
         const encoder = new encoding.Encoder();
 
@@ -458,10 +450,6 @@ export const RealtimeClient = once(
 
             ctx.pending.delete(fullKey);
           }
-
-          this._logger
-            .sub('_handleDataNotification')
-            .info(`${fullKey}: %o`, value);
         }
       }
       private _handleUserNotification(decoder: decoding.Decoder) {

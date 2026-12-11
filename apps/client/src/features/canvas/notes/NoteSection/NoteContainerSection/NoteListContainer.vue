@@ -71,8 +71,6 @@
           :index="index"
           @resize="
             () => {
-              logger.info('DisplayNote resize %o', note.id);
-
               void onResize();
 
               void updateChildPositions();
@@ -121,7 +119,6 @@ import type { Page } from 'src/features/canvas/page';
 import DisplayArrows from 'src/features/canvas/world/DisplayArrows.vue';
 import InterregionalArrows from 'src/features/canvas/world/InterregionalArrows.vue';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { mainLogger } from 'src/shared/utils/logger';
 import {
   createDoubleClickChecker,
   debounceTick,
@@ -131,8 +128,6 @@ import { nextTick, ref } from 'vue';
 
 const page = injectStrict<Page>('page');
 const note = injectStrict<PageNote>('note');
-
-const logger = mainLogger.sub('NoteListContainer');
 
 const checkDoubleClick = createDoubleClickChecker();
 
@@ -165,8 +160,6 @@ const frameElem = ref<Element>();
 const hideUI = ref(false);
 
 const updateChildPositions = debounceTick(async () => {
-  logger.info('updateChildPositions %o', note.id);
-
   const originPos = note.getOriginWorldPos();
 
   if (originPos == null) {
@@ -191,8 +184,6 @@ const updateChildPositions = debounceTick(async () => {
 });
 
 const onResize = debounceTick(async function () {
-  logger.info('onResize %o', note.id);
-
   // Update overflow
 
   hideUI.value = true;
@@ -213,8 +204,6 @@ const onResize = debounceTick(async function () {
 useResizeObserver(
   () => containerElem.value,
   () => {
-    logger.info('containerElem resize %o', note.id);
-
     void onResize();
   },
 );
@@ -222,8 +211,6 @@ useResizeObserver(
 useResizeObserver(
   () => frameElem.value,
   () => {
-    logger.info('frameElem resize %o', note.id);
-
     void onResize();
 
     void updateChildPositions();

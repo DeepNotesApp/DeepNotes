@@ -423,8 +423,6 @@ export class RealtimeConnection {
     for (const [prefix, suffix, field, resolvable] of hGetBuffer) {
       resolvable.resolve(results[`${prefix}:${suffix}`][field]);
     }
-
-    moduleLogger.sub('flushHGetBuffer').info('Results: %o', results);
   }
 
   private async _handleHSet(key: DataKey, value: unknown) {
@@ -483,10 +481,6 @@ export class RealtimeConnection {
       batch.values[field] = value;
     }
 
-    moduleLogger
-      .sub('flushHSetBuffer')
-      .info('Batches: %o', [...batches.values()]);
-
     // Flush
 
     const promises: PromiseLike<any>[] = [];
@@ -518,8 +512,6 @@ export class RealtimeConnection {
 
   private async _handleSubscribe(key: DataKey) {
     // Setup update listener
-
-    moduleLogger.sub('handleSubscribe').info('%o', key);
 
     const [prefix, suffix, field] = key;
 
@@ -603,8 +595,6 @@ export class RealtimeConnection {
     }
   }
   private async _handleUnsubscribe(key: DataKey) {
-    moduleLogger.sub('handleUnsubscribe').info('%o', key);
-
     const [prefix, suffix, field] = key;
 
     const fullKey = getFullKey(prefix, suffix, field);

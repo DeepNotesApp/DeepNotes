@@ -14,7 +14,6 @@ import {
   sendSesMail,
   testMail,
 } from '@deeplib/mail';
-import { mainLogger } from '@stdlib/misc';
 import { writeFileSync } from 'fs';
 import { resolve } from 'path';
 import readline from 'readline';
@@ -62,7 +61,7 @@ async function handleCommand(command: string) {
         showHelp();
         break;
       case 'hget':
-        mainLogger.info(
+        console.log(
           `Result: ${await dataAbstraction().hget(
             args[0] as any,
             args[1],
@@ -93,7 +92,7 @@ async function handleCommand(command: string) {
         break;
 
       case 'hash-email':
-        mainLogger.info(
+        console.log(
           `Result: '\\x${Buffer.from(hashUserEmail(args[0])).toString('hex')}'`,
         );
         break;
@@ -112,13 +111,13 @@ async function handleCommand(command: string) {
         await webOnlyNoticeCommand(args[0], args[1]);
         break;
       default:
-        mainLogger.error('Command unknown.');
+        console.error('Command unknown.');
         return;
     }
 
-    mainLogger.info('Command executed successfully.');
+    console.log('Command executed successfully.');
   } catch (error) {
-    mainLogger.error('Command failed with error: %o', error);
+    console.error('Command failed with error: %o', error);
   }
 }
 
@@ -134,18 +133,18 @@ async function rotateEmailKey(mode?: string) {
 
   const report = await rotateUserEmailKey({ knex, apply });
 
-  mainLogger.info(
+  console.log(
     `${report.users} users checked. ${report.outdated} ${
       apply ? 'moved to the new key' : 'would be moved to the new key'
     }.`,
   );
 
   for (const { userId, column } of report.unreadable) {
-    mainLogger.error(`Neither key can read ${column} of user ${userId}.`);
+    console.error(`Neither key can read ${column} of user ${userId}.`);
   }
 
   if (!apply) {
-    mainLogger.info('Nothing was changed.');
+    console.log('Nothing was changed.');
     return;
   }
 
@@ -157,7 +156,7 @@ async function rotateEmailKey(mode?: string) {
     );
   }
 
-  mainLogger.info('Verified: every address is readable with the new key.');
+  console.log('Verified: every address is readable with the new key.');
 }
 
 async function webOnlyNoticeCommand(mode?: string, argument?: string) {
@@ -184,7 +183,7 @@ async function webOnlyNoticeCommand(mode?: string, argument?: string) {
       send: sendMail,
     });
 
-    mainLogger.info('Result: %o', result);
+    console.log('Result:', result);
   } else if (mode == null) {
     const { recipients, alreadySent, unreadableUserIds } =
       await getNoticeRecipients(knex, NOTICE_SENT_LOG);
@@ -260,7 +259,7 @@ async function reviewFeedbackCommand(id?: string, response?: string) {
       }),
   });
 
-  mainLogger.info(
+  console.log(
     result.status === 'thanked'
       ? `Marked as read, and the sender was told at ${result.to}.`
       : 'Marked as read. There is no address to tell the sender at.',

@@ -115,8 +115,6 @@ watchEffect(() => {
 
   realtimeCtx.hget('page', props.page.id, 'encrypted-symmetric-keyring');
 
-  componentLogger.info('Changed values: %o', realtimeCtx.changed);
-
   if (
     props.page.peekStatus() === 'success' &&
     realtimeCtx.changed.size === 1 &&
@@ -132,7 +130,7 @@ watchEffect(() => {
   componentLogger.info('Checking if all required values arrived');
 
   if (realtimeCtx.loading) {
-    componentLogger.info('Missing required values: %o', realtimeCtx.pending);
+    componentLogger.info('Missing required values');
     return;
   }
 
