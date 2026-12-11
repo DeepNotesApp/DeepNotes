@@ -53,7 +53,7 @@ export function registerUsersChangeEmailFinish(routes: WebsocketRoutes) {
     url: '/trpc/users.account.emailChange.finish',
 
     async lockCommunication({ ctx, performCommunication }) {
-      await ctx.usingLocks([[`user-lock:${ctx.userId}`]], performCommunication);
+      await ctx.usingLocks([`user-lock:${ctx.userId}`], performCommunication);
     },
 
     procedures: [
@@ -209,7 +209,7 @@ export async function changeEmailStep2({
         { dtrx },
       ),
 
-      invalidateAllSessions(ctx.userId, { dtrx }),
+      invalidateAllSessions(ctx.dataAbstraction, ctx.userId, { dtrx }),
     ]);
 
     const customerId = user.customer_id;

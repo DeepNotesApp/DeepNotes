@@ -38,7 +38,7 @@ export function registerGroupsMakePrivate(routes: WebsocketRoutes) {
 
     async lockCommunication({ ctx, input, performCommunication }) {
       await ctx.usingLocks(
-        [[`user-lock:${ctx.userId}`], [`group-lock:${input.groupId}`]],
+        [`user-lock:${ctx.userId}`, `group-lock:${input.groupId}`],
         performCommunication,
       );
     },
@@ -79,7 +79,11 @@ export async function makePrivateStep1({
 
   // Return group key rotation values
 
-  return await getGroupKeyRotationValues(input.groupId, ctx.userId);
+  return await getGroupKeyRotationValues(
+    ctx.dataAbstraction,
+    input.groupId,
+    ctx.userId,
+  );
 }
 
 export async function makePrivateStep2({
@@ -88,6 +92,7 @@ export async function makePrivateStep2({
 }: InferProcedureOpts<typeof baseProcedureStep2>) {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     return await rotateGroupKeys({
+      dataAbstraction: ctx.dataAbstraction,
       ...input,
 
       groupId: (ctx as Context).groupId,

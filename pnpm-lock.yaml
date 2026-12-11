@@ -118,12 +118,12 @@ importers:
       '@stdlib/db':
         specifier: workspace:*
         version: link:../../packages/@stdlib/db
+      '@stdlib/locks':
+        specifier: workspace:*
+        version: link:../../packages/@stdlib/locks
       '@stdlib/misc':
         specifier: workspace:*
         version: link:../../packages/@stdlib/misc
-      '@stdlib/redlock':
-        specifier: workspace:*
-        version: link:../../packages/@stdlib/redlock
       '@trpc/server':
         specifier: ^10.45.4
         version: 10.45.4
@@ -151,9 +151,6 @@ importers:
       otplib:
         specifier: ^12.0.1
         version: 12.0.1
-      redlock:
-        specifier: 5.0.0-beta.2
-        version: 5.0.0-beta.2
       stripe:
         specifier: ^14.3.0
         version: 14.3.0
@@ -191,9 +188,12 @@ importers:
       '@stdlib/data':
         specifier: workspace:*
         version: link:../../packages/@stdlib/data
-      '@stdlib/redlock':
+      '@stdlib/db':
         specifier: workspace:*
-        version: link:../../packages/@stdlib/redlock
+        version: link:../../packages/@stdlib/db
+      '@stdlib/locks':
+        specifier: workspace:*
+        version: link:../../packages/@stdlib/locks
       '@trpc/server':
         specifier: ^10.45.4
         version: 10.45.4
@@ -523,12 +523,12 @@ importers:
       '@stdlib/db':
         specifier: workspace:*
         version: link:../../packages/@stdlib/db
+      '@stdlib/locks':
+        specifier: workspace:*
+        version: link:../../packages/@stdlib/locks
       '@stdlib/misc':
         specifier: workspace:*
         version: link:../../packages/@stdlib/misc
-      '@stdlib/redlock':
-        specifier: workspace:*
-        version: link:../../packages/@stdlib/redlock
       knex:
         specifier: 2.5.1
         version: 2.5.1(pg@8.11.3)
@@ -600,6 +600,9 @@ importers:
       '@stdlib/data':
         specifier: workspace:*
         version: link:../../packages/@stdlib/data
+      '@stdlib/db':
+        specifier: workspace:*
+        version: link:../../packages/@stdlib/db
       '@stdlib/misc':
         specifier: workspace:*
         version: link:../../packages/@stdlib/misc
@@ -643,9 +646,12 @@ importers:
       '@stdlib/data':
         specifier: workspace:*
         version: link:../../packages/@stdlib/data
-      '@stdlib/redlock':
+      '@stdlib/db':
         specifier: workspace:*
-        version: link:../../packages/@stdlib/redlock
+        version: link:../../packages/@stdlib/db
+      '@stdlib/locks':
+        specifier: workspace:*
+        version: link:../../packages/@stdlib/locks
       libsodium-wrappers-sumo:
         specifier: ^0.7.13
         version: 0.7.13
@@ -680,12 +686,15 @@ importers:
       '@stdlib/data':
         specifier: workspace:*
         version: link:../../@stdlib/data
+      '@stdlib/db':
+        specifier: workspace:*
+        version: link:../../@stdlib/db
+      '@stdlib/locks':
+        specifier: workspace:*
+        version: link:../../@stdlib/locks
       '@stdlib/misc':
         specifier: workspace:*
         version: link:../../@stdlib/misc
-      ioredis:
-        specifier: ^5.3.1
-        version: 5.11.1
       knex:
         specifier: 2.5.1
         version: 2.5.1(pg@8.11.3)
@@ -846,18 +855,18 @@ importers:
 
   packages/@stdlib/data:
     dependencies:
-      '@deepnotes/simple-lru-cache':
-        specifier: ^0.0.2
-        version: 0.0.2
       '@stdlib/base64':
         specifier: workspace:*
         version: link:../base64
+      '@stdlib/db':
+        specifier: workspace:*
+        version: link:../db
+      '@stdlib/locks':
+        specifier: workspace:*
+        version: link:../locks
       '@stdlib/misc':
         specifier: workspace:*
         version: link:../misc
-      ioredis:
-        specifier: ^5.3.1
-        version: 5.11.1
       lodash:
         specifier: ^4.18.1
         version: 4.18.1
@@ -884,6 +893,16 @@ importers:
         specifier: 3.0.1
         version: 3.0.1(knex@2.5.1(pg@8.11.3))
 
+  packages/@stdlib/locks:
+    dependencies:
+      '@stdlib/db':
+        specifier: workspace:*
+        version: link:../db
+    devDependencies:
+      knex:
+        specifier: 2.5.1
+        version: 2.5.1(pg@8.11.3)
+
   packages/@stdlib/misc:
     dependencies:
       lodash:
@@ -896,16 +915,6 @@ importers:
       '@types/lodash':
         specifier: ^4.14.200
         version: 4.14.200
-
-  packages/@stdlib/redlock:
-    dependencies:
-      redlock:
-        specifier: 5.0.0-beta.2
-        version: 5.0.0-beta.2
-    devDependencies:
-      knex:
-        specifier: 2.5.1
-        version: 2.5.1(pg@8.11.3)
 
   packages/@stdlib/testing: {}
 
@@ -1027,9 +1036,6 @@ packages:
   '@deepnotes/html2canvas@1.4.2':
     resolution: {integrity: sha512-JXDQkAZ8CJs6feHad9tTSyalZVd74MedZFFcgCAkNo227daCtNvE9cv50qUh1zAJaHvF//G7Nmky7h3G3fYFkw==}
     engines: {node: '>=8.0.0'}
-
-  '@deepnotes/simple-lru-cache@0.0.2':
-    resolution: {integrity: sha512-jD3J8lvxoq2xKgsTXD7GwWU02fBqrdpIXtIAqdb/yxbmGxByt7BrDGnaUTRF6STVq9lTri7bQmlWq+qqF+zHog==}
 
   '@deepnotes/superjson@1.12.4':
     resolution: {integrity: sha512-5qT4by0h8kzPy59adyvlp6y9MQri9jAm5rCNuB9boMpauibceeetbUoMU59fPJZhdArKEndhiMvGss5sp/+6SA==}
@@ -1884,9 +1890,6 @@ packages:
   '@inquirer/figures@1.0.15':
     resolution: {integrity: sha512-t2IEY+unGHOzAaVM5Xx6DEWKeXlDDcNPeDyUpsRc6CUhBfU3VQOEl+Vssh7VNp1dR8MdUJBWhuObjXCsVpjN5g==}
     engines: {node: '>=18'}
-
-  '@ioredis/commands@1.10.0':
-    resolution: {integrity: sha512-UmeW7z4LfctwoQ5wkhVzgq8tXkreED2xZGpX+Bg+zA+WJFZCT6c062AfCK/Dfk81xZnnwdhJCUMkitihRaoC2Q==}
 
   '@isaacs/cliui@8.0.2':
     resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
@@ -3610,10 +3613,6 @@ packages:
     resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
     engines: {node: '>=6'}
 
-  cluster-key-slot@1.1.1:
-    resolution: {integrity: sha512-rwHwUfXL40Chm1r08yrhU3qpUvdVlgkKNeyeGPOxnW8/SyVDvgRaed/Uz54AqWNaTCAThlj6QAs3TZcKI0xDEw==}
-    engines: {node: '>=0.10.0'}
-
   color-convert@1.9.3:
     resolution: {integrity: sha512-QfAUtd+vFdAtFQcC8CCyYt1fYWxSqAiK2cSD6zDB8N3cpsEBAvRxp9zOGg6G/SHHJYAT88/az/IuDGALsNVbGg==}
 
@@ -3966,10 +3965,6 @@ packages:
 
   delegates@1.0.0:
     resolution: {integrity: sha512-bd2L678uiWATM6m5Z1VzNCErI3jiGzt6HGY8OVICs40JQq/HALfbyNJmp0UDakEY4pMMaN0Ly5om/B1VI/+xfQ==}
-
-  denque@2.1.0:
-    resolution: {integrity: sha512-HVQE3AAb/pxF8fQAoiqpvg9i3evqug3hoiwakOyZAwJm+6vZehbkYXZ0l4JxS+I3QxM97v5aaRNhj8v5oBhekw==}
-    engines: {node: '>=0.10'}
 
   depd@2.0.0:
     resolution: {integrity: sha512-g7nH6P6dyDioJogAAGprGpCtVImJhpPk/roCzdb3fIh61/s/nPsfR6onyMwkCAR/OlC3yBC0lESvUoQEAssIrw==}
@@ -4742,10 +4737,6 @@ packages:
     resolution: {integrity: sha512-Ju0Bz/cEia55xDwUWEa8+olFpCiQoypjnQySseKtmjNrnps3P+xfpUmGr90T7yjlVJmOtybRvPXhKMbHr+fWnw==}
     engines: {node: '>= 0.10'}
 
-  ioredis@5.11.1:
-    resolution: {integrity: sha512-ehuGcf94bQXhfagULNXrJdfnWO38v070jxSx/qE87Kjzmu2fU7ro5EFAb+OPituLqgfyuQaym5DlrNydW2sJ9A==}
-    engines: {node: '>=12.22.0'}
-
   ip@2.0.0:
     resolution: {integrity: sha512-WKa+XuLG1A1R0UWhl2+1XQSi+fZWMsYKffMZTTYsiZaUD8k2yDAj5atimTUD2TZkyCkNEeYE5NhFZmupOGtjYQ==}
 
@@ -5430,10 +5421,6 @@ packages:
     resolution: {integrity: sha512-SQkEP4hmNWjlniS5zdnfIXTk1x7Ome85RDzHlTbBtzE97Gfwz/Ipw4v/Ryk20DWIy3yCNVLVlGKApCnmvYoJbA==}
     engines: {node: '>=10'}
 
-  node-abort-controller@3.1.1:
-    resolution: {integrity: sha512-AGK2yQKIjRuqnc6VkX2Xj5d+QW8xZ87pa1UK6yA6ouUyuxfHuMP6umE5QK7UmTeOAymo+Zx1Fxiuw9rVx8taHQ==}
-    deprecated: This package is no longer needed on supported Node.js versions. Node.js 16+ includes AbortController and AbortSignal as built-in globals. All Node.js versions requiring this polyfill are end-of-life. Use the built-in globals instead.
-
   node-addon-api@1.7.2:
     resolution: {integrity: sha512-ibPK3iA+vaY1eEjESkQkM0BbCqFOaZMiXRTtdB0u7b4djtY6JnsjvPdUHVMg6xQt3B8fpTTWHI9A+ADjM9frzg==}
 
@@ -6039,18 +6026,6 @@ packages:
     resolution: {integrity: sha512-6tDA8g98We0zd0GvVeMT9arEOnTw9qM03L9cJXaCjrip1OO764RDBLBfrB4cwzNGDj5OA5ioymC9GkizgWJDUg==}
     engines: {node: '>=8'}
 
-  redis-errors@1.2.0:
-    resolution: {integrity: sha512-1qny3OExCf0UvUV/5wpYKf2YwPcOqXzkwKKSmKHiE6ZMQs5heeE/c8eXK+PNllPvmjgAbfnsbpkGZWy8cBpn9w==}
-    engines: {node: '>=4'}
-
-  redis-parser@3.0.0:
-    resolution: {integrity: sha512-DJnGAeenTdpMEH6uAJRK/uiyEIH9WVsUmoLwzudwGJUwZPp80PDBWPHXSAGNPwNvIXAbe7MSUB1zQFugFml66A==}
-    engines: {node: '>=4'}
-
-  redlock@5.0.0-beta.2:
-    resolution: {integrity: sha512-2RDWXg5jgRptDrB1w9O/JgSZC0j7y4SlaXnor93H/UJm/QyDiFgBKNtrh0TI6oCXqYSaSoXxFh6Sd3VtYfhRXw==}
-    engines: {node: '>=12'}
-
   regenerator-runtime@0.14.0:
     resolution: {integrity: sha512-srw17NI0TUWHuGa5CFGGmhfNIeja30WMBfbslPNhf6JrqQlLN5gcrvig1oqPxiVaXb0oW0XRKtH6Nngs5lKCIA==}
 
@@ -6487,9 +6462,6 @@ packages:
 
   stackback@0.0.2:
     resolution: {integrity: sha512-1XMJE5fQo1jGH6Y/7ebnwPOBEkIEnT4QF32d5R1+VXdXveM0IBMJt8zfaxX1P3QhVwrYe+576+jkANtSS2mBbw==}
-
-  standard-as-callback@2.1.0:
-    resolution: {integrity: sha512-qoRRSyROncaz1z0mvYqIE4lCd9p2R90i6GxW3uZv5ucSu8tU7B5HXUP1gG8pVZsYNVaXjk8ClXHPttLyxAL48A==}
 
   standard-version@9.5.0:
     resolution: {integrity: sha512-3zWJ/mmZQsOaO+fOlsa0+QK90pwhNd042qEcw6hKFNoLFs7peGyvPffpEBbK/DSGPbyOvli0mUIFv5A4qTjh2Q==}
@@ -7357,8 +7329,6 @@ snapshots:
       css-line-break: 2.1.0
       text-segmentation: 1.0.3
 
-  '@deepnotes/simple-lru-cache@0.0.2': {}
-
   '@deepnotes/superjson@1.12.4':
     dependencies:
       copy-anything: 3.0.5
@@ -7914,8 +7884,6 @@ snapshots:
       '@types/node': 20.9.1
 
   '@inquirer/figures@1.0.15': {}
-
-  '@ioredis/commands@1.10.0': {}
 
   '@isaacs/cliui@8.0.2':
     dependencies:
@@ -9759,8 +9727,6 @@ snapshots:
 
   clsx@2.1.1: {}
 
-  cluster-key-slot@1.1.1: {}
-
   color-convert@1.9.3:
     dependencies:
       color-name: 1.1.3
@@ -10129,8 +10095,6 @@ snapshots:
 
   delegates@1.0.0:
     optional: true
-
-  denque@2.1.0: {}
 
   depd@2.0.0: {}
 
@@ -11138,18 +11102,6 @@ snapshots:
 
   interpret@2.2.0: {}
 
-  ioredis@5.11.1:
-    dependencies:
-      '@ioredis/commands': 1.10.0
-      cluster-key-slot: 1.1.1
-      debug: 4.4.3
-      denque: 2.1.0
-      redis-errors: 1.2.0
-      redis-parser: 3.0.0
-      standard-as-callback: 2.1.0
-    transitivePeerDependencies:
-      - supports-color
-
   ip@2.0.0:
     optional: true
 
@@ -11768,8 +11720,6 @@ snapshots:
     dependencies:
       semver: 7.8.6
     optional: true
-
-  node-abort-controller@3.1.1: {}
 
   node-addon-api@1.7.2:
     optional: true
@@ -12441,16 +12391,6 @@ snapshots:
       indent-string: 4.0.0
       strip-indent: 3.0.0
 
-  redis-errors@1.2.0: {}
-
-  redis-parser@3.0.0:
-    dependencies:
-      redis-errors: 1.2.0
-
-  redlock@5.0.0-beta.2:
-    dependencies:
-      node-abort-controller: 3.1.1
-
   regenerator-runtime@0.14.0: {}
 
   relateurl@0.2.7: {}
@@ -12929,8 +12869,6 @@ snapshots:
   stack-trace@1.0.0-pre2: {}
 
   stackback@0.0.2: {}
-
-  standard-as-callback@2.1.0: {}
 
   standard-version@9.5.0:
     dependencies:

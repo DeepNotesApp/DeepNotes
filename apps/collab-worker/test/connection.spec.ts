@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const hget = vi.fn();
+const getPageAccess = vi.fn();
 const insertPageUpdate = vi.fn();
 
 vi.mock('../src/data', () => ({
-  dataAbstraction: () => ({ hget }),
+  getPageAccess: (...args: unknown[]) => getPageAccess(...args),
   insertPageUpdate: (...args: unknown[]) => insertPageUpdate(...args),
 }));
 
@@ -69,23 +69,15 @@ beforeEach(() => {
 
   insertPageUpdate.mockResolvedValue(5);
 
-  hget.mockImplementation(async (hash: string, _id: string, field: string) => {
-    if (hash === 'session' && field === 'invalidated') {
-      return state.invalidated;
-    }
-    if (hash === 'user' && field === 'plan') {
-      return state.plan;
-    }
-    if (hash === 'page' && field === 'group-id') {
-      return 'group-1';
-    }
-    if (hash === 'page' && field === 'free') {
-      return state.free;
-    }
-    if (hash === 'group-member' && field === 'role') {
-      return state.role;
-    }
-  });
+  getPageAccess.mockImplementation(async () => ({
+    userId: 'user-1',
+    sessionInvalidated: state.invalidated,
+    userPlan: state.plan,
+    pageGroupId: 'group-1',
+    pageIsFree: state.free,
+    groupIsPublic: false,
+    role: state.role,
+  }));
 });
 
 describe('who may change a page', () => {
@@ -202,10 +194,10 @@ describe('who may change a page', () => {
       await receive(...SINGLE_UPDATE);
       await receive(...SINGLE_UPDATE);
 
-      const readsAfterTwo = hget.mock.calls.length;
+      const readsAfterTwo = getPageAccess.mock.calls.length;
 
       // Within the window: nothing more was read for the second message
-      expect(readsAfterTwo).toBe(5);
+      expect(readsAfterTwo).toBe(1);
 
       // A role removed meanwhile is noticed after the window
       state.role = 'viewer';
@@ -218,5 +210,16 @@ describe('who may change a page', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('closes the connection when a message cannot be stored, to have it sent again', async () => {
+    insertPageUpdate.mockRejectedValue(new Error('database is down'));
+
+    const { receive, socket } = createConnection();
+
+    await receive(...SINGLE_UPDATE);
+
+    expect(socket.close).toHaveBeenCalledWith(1011);
+    expect(socket.send).not.toHaveBeenCalled();
   });
 });

@@ -1,48 +1,32 @@
-import type { Cluster, Redis } from 'ioredis';
+import type { SqlRunner } from '@stdlib/db';
+import { mainLogger } from '@stdlib/misc';
 
-export type PubSubListener = (channel: Buffer, message: Buffer) => void;
+const moduleLogger = mainLogger.sub('pubsub.ts');
+
+export type PubSubListener = (message: Buffer) => unknown;
 
 /**
  * The slice of messaging the servers use: publish a binary message on a named
  * channel, and receive the messages of the channels you subscribed to. A
  * message may also reach the process that sent it. Delivery is best effort:
  * nothing is kept for subscribers that were not listening.
- *
- * It has the shape of an ioredis subscriber, so both can be used the same way.
  */
 export interface PubSub {
-  publish(channel: string, message: Uint8Array): Promise<unknown>;
+  publish(channel: string, message: Uint8Array): Promise<void>;
 
-  subscribe(...channels: string[]): Promise<unknown>;
-  unsubscribe(...channels: string[]): Promise<unknown>;
+  /**
+   * Resolves once messages are being received. Each subscription is its own:
+   * ending one never silences another to the same channel.
+   */
+  subscribe(channel: string, listener: PubSubListener): Promise<() => void>;
 
-  on(event: 'messageBuffer', listener: PubSubListener): unknown;
-  off(event: 'messageBuffer', listener: PubSubListener): unknown;
-}
+  /**
+   * `listener` runs each time receiving resumes after a break, in which
+   * messages were lost. Returns the function that removes it.
+   */
+  onGap(listener: () => unknown): () => void;
 
-export class RedisPubSub implements PubSub {
-  constructor(
-    private readonly publisher: Redis | Cluster,
-    private readonly subscriber: Redis | Cluster,
-  ) {}
-
-  publish(channel: string, message: Uint8Array) {
-    return this.publisher.publish(channel, Buffer.from(message));
-  }
-
-  subscribe(...channels: string[]) {
-    return this.subscriber.subscribe(...channels);
-  }
-  unsubscribe(...channels: string[]) {
-    return this.subscriber.unsubscribe(...channels);
-  }
-
-  on(event: 'messageBuffer', listener: PubSubListener) {
-    return this.subscriber.on(event, listener);
-  }
-  off(event: 'messageBuffer', listener: PubSubListener) {
-    return this.subscriber.off(event, listener);
-  }
+  close(): Promise<void>;
 }
 
 /** The part of a `pg` client that listening needs. */
@@ -57,8 +41,10 @@ export interface ListenClient {
   on(event: 'error' | 'end', listener: (error?: Error) => void): unknown;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name
-export type SqlRunner = (sql: string, params: unknown[]) => Promise<any[]>;
+export interface PostgresPubSubOptions {
+  /** Every listener runs through this, to give it its connections. */
+  deliver?: (fn: () => void) => void;
+}
 
 const PG_CHANNEL = 'deepnotes_pubsub';
 
@@ -68,19 +54,34 @@ const MAX_INLINE_BYTES = 4500; // before base64 and JSON
 
 const RECONNECT_DELAY_MS = 1000;
 
-// Set once the table exists. A plain flag, not a promise, because a Worker
-// can't share a pending operation between requests.
-let tableCreated = false;
+// A connection can die without a word (a dropped network, a suspended host):
+// it is asked now and then whether it is still there
+const HEARTBEAT_MS = 20_000;
+const REPLY_TIMEOUT_MS = 10_000;
 
-// Two processes creating the table at once can collide inside Postgres
-const isCreationRace = (error: unknown) => {
-  const { code } = (error ?? {}) as { code?: unknown };
+// Timers are objects in Node and numbers in some Workers runtimes
+const unref = (timer: unknown) => (timer as { unref?: () => void }).unref?.();
 
-  return code === '23505' || code === '42P07';
-};
+async function within<T>(milliseconds: number, promise: Promise<T>) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(
+          () => reject(new Error('The database did not answer.')),
+          milliseconds,
+        );
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /**
- * Messaging over Postgres LISTEN/NOTIFY, for hosts without Redis.
+ * Messaging over Postgres LISTEN/NOTIFY.
  *
  * - Sending is a plain statement, so it works through connection poolers.
  * - Receiving needs one long-lived connection of its own per process, and it
@@ -89,49 +90,27 @@ const isCreationRace = (error: unknown) => {
  * - Everything goes through one Postgres channel; each process keeps only the
  *   messages of the channels it subscribed to. Every process is woken for
  *   every message, which is fine at small scale and wasteful at large scale.
- * - If the connection drops, messages sent meanwhile are lost, as with Redis.
+ * - Messages sent while the connection is down are lost: see `onGap`.
  */
 export class PostgresPubSub implements PubSub {
-  private readonly channels = new Set<string>();
-  private readonly listeners = new Set<PubSubListener>();
+  private readonly channels = new Map<string, Set<PubSubListener>>();
+  private readonly gapListeners = new Set<() => unknown>();
 
   private client?: ListenClient;
   private started?: Promise<void>;
+  private reconnectTimer?: ReturnType<typeof setTimeout>;
+  private heartbeat?: ReturnType<typeof setInterval>;
+  private lost = false;
   private closed = false;
-  private tableReady?: Promise<void>;
+
+  // Messages are handled in the order they arrive, though some need a query
+  private received: Promise<void> = Promise.resolve();
 
   constructor(
     private readonly run: SqlRunner,
     private readonly createClient: () => ListenClient,
+    private readonly options: PostgresPubSubOptions = {},
   ) {}
-
-  private ensureTable() {
-    if (tableCreated) {
-      return Promise.resolve();
-    }
-
-    return (this.tableReady ??= this.run(
-      `CREATE UNLOGGED TABLE IF NOT EXISTS pubsub_messages (
-         id bigserial PRIMARY KEY,
-         channel text NOT NULL,
-         data bytea NOT NULL,
-         created_at timestamptz NOT NULL DEFAULT now()
-       )`,
-      [],
-    )
-      .then(() => undefined)
-      .catch((error) => {
-        if (isCreationRace(error)) {
-          return;
-        }
-
-        this.tableReady = undefined;
-        throw error;
-      })
-      .then(() => {
-        tableCreated = true;
-      }));
-  }
 
   /** Starts listening, the first time something needs to be received. */
   private start(): Promise<void> {
@@ -143,34 +122,97 @@ export class PostgresPubSub implements PubSub {
 
   private async connect() {
     const client = this.createClient();
-    this.client = client;
 
-    client.on('notification', (msg) => {
-      if (msg.payload != null) {
-        void this.receive(msg.payload).catch(() => undefined);
+    const onLoss = () => this.handleLoss(client);
+
+    client.on('notification', ({ payload }) => {
+      if (payload != null) {
+        this.received = this.received
+          .then(() => this.receive(payload))
+          .catch((error) => {
+            moduleLogger.error('Failed to receive a message: %o', error);
+          });
       }
     });
+    client.on('error', onLoss);
+    client.on('end', onLoss);
 
-    const reconnect = () => {
-      if (this.closed || this.client !== client) {
-        return;
-      }
-
-      this.client = undefined;
-      this.started = undefined;
-
+    try {
+      await within(REPLY_TIMEOUT_MS, client.connect());
+      await within(REPLY_TIMEOUT_MS, client.query(`LISTEN ${PG_CHANNEL}`));
+    } catch (error) {
       void client.end().catch(() => undefined);
+      throw error;
+    }
 
-      setTimeout(() => {
-        void this.start().catch(reconnect);
-      }, RECONNECT_DELAY_MS).unref();
+    if (this.closed) {
+      void client.end().catch(() => undefined);
+      return;
+    }
+
+    this.client = client;
+
+    this.heartbeat = setInterval(() => {
+      void within(REPLY_TIMEOUT_MS, client.query('SELECT 1')).catch(onLoss);
+    }, HEARTBEAT_MS);
+    unref(this.heartbeat);
+
+    if (this.lost) {
+      this.lost = false;
+
+      for (const listener of [...this.gapListeners]) {
+        this.dispatch(listener);
+      }
+    }
+  }
+
+  private handleLoss(client: ListenClient) {
+    if (this.closed || this.client !== client) {
+      return;
+    }
+
+    moduleLogger.error('Lost the listening connection.');
+
+    clearInterval(this.heartbeat);
+
+    this.client = undefined;
+    this.started = undefined;
+    this.lost = true;
+
+    void client.end().catch(() => undefined);
+
+    this.reconnectLater();
+  }
+
+  private reconnectLater() {
+    clearTimeout(this.reconnectTimer);
+
+    this.reconnectTimer = setTimeout(() => {
+      if (!this.closed) {
+        void this.start().catch(() => this.reconnectLater());
+      }
+    }, RECONNECT_DELAY_MS);
+    unref(this.reconnectTimer);
+  }
+
+  /** One listener failing must not keep the message from the others */
+  private dispatch(listener: () => unknown) {
+    const run = () => {
+      const report = (error: unknown) =>
+        moduleLogger.error('A listener failed: %o', error);
+
+      try {
+        void Promise.resolve(listener()).catch(report);
+      } catch (error) {
+        report(error);
+      }
     };
 
-    client.on('error', reconnect);
-    client.on('end', reconnect);
-
-    await client.connect();
-    await client.query(`LISTEN ${PG_CHANNEL}`);
+    if (this.options.deliver != null) {
+      this.options.deliver(run);
+    } else {
+      run();
+    }
   }
 
   private async receive(payload: string) {
@@ -205,10 +247,8 @@ export class PostgresPubSub implements PubSub {
       data = Buffer.from(rows[0].data);
     }
 
-    const channelBuffer = Buffer.from(channel);
-
-    for (const listener of [...this.listeners]) {
-      listener(channelBuffer, data);
+    for (const listener of [...(this.channels.get(channel) ?? [])]) {
+      this.dispatch(() => listener(data));
     }
   }
 
@@ -221,54 +261,63 @@ export class PostgresPubSub implements PubSub {
         d: Buffer.from(message).toString('base64'),
       });
     } else {
-      await this.ensureTable();
-
       const rows = await this.run(
         'INSERT INTO pubsub_messages (channel, data) VALUES ($1, $2) RETURNING id',
         [channel, Buffer.from(message)],
       );
 
       payload = JSON.stringify({ c: channel, r: String(rows[0].id) });
-
-      // Only needed for a moment, so tidy up now and then
-      if (Math.random() < 0.05) {
-        this.run(
-          `DELETE FROM pubsub_messages WHERE created_at < now() - interval '1 minute'`,
-          [],
-        ).catch(() => undefined);
-      }
     }
 
     await this.run('SELECT pg_notify($1, $2)', [PG_CHANNEL, payload]);
   }
 
-  async subscribe(...channels: string[]) {
-    for (const channel of channels) {
-      this.channels.add(channel);
+  async subscribe(channel: string, listener: PubSubListener) {
+    // A function of its own, so the same listener can subscribe twice
+    const subscription: PubSubListener = (message) => listener(message);
+
+    let subscriptions = this.channels.get(channel);
+
+    if (subscriptions == null) {
+      subscriptions = new Set();
+      this.channels.set(channel, subscriptions);
     }
 
-    await this.start();
-  }
+    subscriptions.add(subscription);
 
-  async unsubscribe(...channels: string[]) {
-    for (const channel of channels) {
-      this.channels.delete(channel);
+    const unsubscribe = () => {
+      const current = this.channels.get(channel);
+
+      current?.delete(subscription);
+
+      if (current?.size === 0) {
+        this.channels.delete(channel);
+      }
+    };
+
+    try {
+      await this.start();
+    } catch (error) {
+      unsubscribe();
+      throw error;
     }
+
+    return unsubscribe;
   }
 
-  on(_event: 'messageBuffer', listener: PubSubListener) {
-    this.listeners.add(listener);
+  onGap(listener: () => unknown) {
+    this.gapListeners.add(listener);
 
-    return this;
-  }
-  off(_event: 'messageBuffer', listener: PubSubListener) {
-    this.listeners.delete(listener);
-
-    return this;
+    return () => {
+      this.gapListeners.delete(listener);
+    };
   }
 
   async close() {
     this.closed = true;
+
+    clearTimeout(this.reconnectTimer);
+    clearInterval(this.heartbeat);
 
     await this.client?.end();
   }

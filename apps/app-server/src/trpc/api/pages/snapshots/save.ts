@@ -1,6 +1,5 @@
 import { insertPageSnapshot } from '@deeplib/data';
 import { isNanoID } from '@stdlib/misc';
-import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
@@ -25,7 +24,7 @@ export async function save({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await usingPageLocks(ctx, input.pageId, async (groupId, signals) => {
+  return await usingPageLocks(ctx, input.pageId, async (groupId) => {
     return await ctx.dataAbstraction.transaction(async (dtrx) => {
       // Assert agent is subscribed
 
@@ -54,8 +53,6 @@ export async function save({
 
         dtrx,
       });
-
-      checkRedlockSignalAborted(signals);
     });
   });
 }

@@ -30,9 +30,9 @@ export function registerGroupsJoinRequestsReject(routes: WebsocketRoutes) {
     async lockCommunication({ ctx, input, performCommunication }) {
       await ctx.usingLocks(
         [
-          [`user-lock:${ctx.userId}`],
-          [`user-lock:${input.patientId}`],
-          [`group-lock:${input.groupId}`],
+          `user-lock:${ctx.userId}`,
+          `user-lock:${input.patientId}`,
+          `group-lock:${input.groupId}`,
         ],
         performCommunication,
       );
@@ -104,9 +104,11 @@ export async function rejectStep1({
 }
 
 export async function rejectStep2({
+  ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedureStep2>) {
   await notifyUsers(
+    ctx.dataAbstraction,
     input.notifications.map(({ recipients, encryptedContent }) => ({
       type: 'group-request-rejected',
 

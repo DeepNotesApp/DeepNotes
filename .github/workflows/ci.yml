@@ -75,9 +75,8 @@ jobs:
       # The client's own lint skips the rules that need type information (it is
       # the slow part); this one adds them (floating promises...)
       - run: pnpm --filter @deepnotes/client run lint:types
-      # Includes the tests that need Postgres and Redis (the Redis backends are
-      # still in the code, though production no longer uses Redis)
       - run: node scripts/check-workflow-secrets.mjs
+      # Includes the tests that need Postgres
       - run: bash scripts/test-integration.sh
 
   # What production runs, all together: the static client and the app, realtime,

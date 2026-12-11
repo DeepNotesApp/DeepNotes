@@ -25,7 +25,8 @@ function page(overrides: { drop?: string[]; extra?: string } = {}) {
     'og:image:height': '<meta property="og:image:height" content="628">',
     'og:image:alt': '<meta property="og:image:alt" content="A picture">',
     'twitter:card': '<meta name="twitter:card" content="summary_large_image">',
-    'twitter:title': '<meta name="twitter:title" content="Pricing - DeepNotes">',
+    'twitter:title':
+      '<meta name="twitter:title" content="Pricing - DeepNotes">',
     'twitter:description':
       '<meta name="twitter:description" content="Plans and prices.">',
     'twitter:image': `<meta name="twitter:image" content="${SITE}/meta-image.png">`,
@@ -110,8 +111,12 @@ describe('checkSeo', () => {
     const ld = (body: string) =>
       page({ extra: `<script type="application/ld+json">${body}</script>` });
 
-    expect(problemsOf(ld('{"@context":"https://schema.org","@type":"Article"}'))).toEqual([]);
-    expect(problemsOf(ld('{nope'))).toContain('a JSON-LD block is not valid JSON');
+    expect(
+      problemsOf(ld('{"@context":"https://schema.org","@type":"Article"}')),
+    ).toEqual([]);
+    expect(problemsOf(ld('{nope'))).toContain(
+      'a JSON-LD block is not valid JSON',
+    );
     expect(problemsOf(ld('{"a":1}'))).toContain(
       'a JSON-LD block has no @context/@type',
     );
@@ -123,12 +128,18 @@ describe('checkSeo', () => {
     expect(problemsOf(withImg('<img src="/a.webp">'))).toContain(
       '1 <img> without an alt attribute',
     );
-    expect(problemsOf(withImg('<img src="/a.webp" alt="A thing">'))).toEqual([]);
+    expect(problemsOf(withImg('<img src="/a.webp" alt="A thing">'))).toEqual(
+      [],
+    );
     expect(problemsOf(withImg('<img src="/a.webp" alt="">'))).toEqual([]);
   });
 
   it('only warns about a missing h1', () => {
-    const result = checkSeo('/pricing', page().replace('<h1>Pricing</h1>', ''), SITE);
+    const result = checkSeo(
+      '/pricing',
+      page().replace('<h1>Pricing</h1>', ''),
+      SITE,
+    );
 
     expect(result.problems).toEqual([]);
     expect(result.warnings).toContain('no <h1>');
@@ -141,7 +152,10 @@ describe('headTags', () => {
       '<head><meta content="a &amp; b" property=og:title><title>T &amp; U</title></head>',
     );
 
-    expect(tags.meta[0]).toMatchObject({ property: 'og:title', content: 'a & b' });
+    expect(tags.meta[0]).toMatchObject({
+      property: 'og:title',
+      content: 'a & b',
+    });
     expect(tags.title).toBe('T & U');
   });
 });

@@ -44,7 +44,7 @@ export function registerUsersChangePassword(routes: WebsocketRoutes) {
     url: '/trpc/users.account.changePassword',
 
     async lockCommunication({ ctx, performCommunication }) {
-      await ctx.usingLocks([[`user-lock:${ctx.userId}`]], performCommunication);
+      await ctx.usingLocks([`user-lock:${ctx.userId}`], performCommunication);
     },
 
     procedures: [
@@ -151,6 +151,6 @@ export async function changePasswordStep2({
       { dtrx },
     );
 
-    await invalidateAllSessions(ctx.userId, { dtrx });
+    await invalidateAllSessions(ctx.dataAbstraction, ctx.userId, { dtrx });
   });
 }

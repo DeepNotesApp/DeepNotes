@@ -1,4 +1,4 @@
-// Needs a throwaway KeyDB and Postgres: run it with scripts/test-integration.sh
+// Needs a throwaway Postgres: run it with scripts/test-integration.sh
 import {
   afterAll,
   beforeAll,
@@ -18,7 +18,6 @@ const DAY = 24 * 60 * 60 * 1000;
 // always kept, older ones go once they are over 14 days old
 describe.skipIf(!enabled)('page snapshot retention', () => {
   let knex: any;
-  let redis: any;
   let createGroup: ReturnType<typeof groupFixture>;
   let take: (pageId: string, type?: string) => Promise<void>;
   let infos: (pageId: string) => Promise<{ id: string; type: string }[]>;
@@ -56,7 +55,6 @@ describe.skipIf(!enabled)('page snapshot retention', () => {
     const support = await import('./support/data');
     support.getKnex();
     knex = (await import('@deeplib/db')).UserModel.knex();
-    redis = support.getRedis();
     createGroup = groupFixture(knex);
 
     const { insertPageSnapshot } = await import('@deeplib/data');
@@ -86,7 +84,6 @@ describe.skipIf(!enabled)('page snapshot retention', () => {
 
   afterAll(async () => {
     vi.unstubAllEnvs();
-    await redis?.quit();
     await knex?.destroy();
   });
 
@@ -105,7 +102,7 @@ describe.skipIf(!enabled)('page snapshot retention', () => {
     );
 
     expect(await stored(pageId)).toBe(0);
-    expect(await infos(pageId)).toBeUndefined();
+    expect(await infos(pageId)).toEqual([]);
   });
 
   it('lists the newest first, with their kind', async () => {

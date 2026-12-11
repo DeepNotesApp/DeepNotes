@@ -1,5 +1,5 @@
+import { checkLockSignals } from '@stdlib/locks';
 import { isNanoID } from '@stdlib/misc';
-import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { TRPCError } from '@trpc/server';
 import { once, pull } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
@@ -21,35 +21,32 @@ export async function removeRecentPages({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await ctx.usingLocks(
-    [[`user-lock:${ctx.userId}`]],
-    async (signals) => {
-      // Get recent page IDs
+  return await ctx.usingLocks([`user-lock:${ctx.userId}`], async (signals) => {
+    // Get recent page IDs
 
-      const recentPageIds: string[] = await ctx.dataAbstraction.hget(
-        'user',
-        ctx.userId,
-        'recent-page-ids',
-      );
+    const recentPageIds: string[] = await ctx.dataAbstraction.hget(
+      'user',
+      ctx.userId,
+      'recent-page-ids',
+    );
 
-      // Remove page ID from recent page IDs
+    // Remove page ID from recent page IDs
 
-      const originalLength = recentPageIds.length;
+    const originalLength = recentPageIds.length;
 
-      if (pull(recentPageIds, ...input.pageIds).length === originalLength) {
-        throw new TRPCError({
-          message: 'Recent page not found.',
-          code: 'NOT_FOUND',
-        });
-      }
-
-      checkRedlockSignalAborted(signals);
-
-      // Update recent page IDs
-
-      await ctx.dataAbstraction.patch('user', ctx.userId, {
-        recent_page_ids: recentPageIds,
+    if (pull(recentPageIds, ...input.pageIds).length === originalLength) {
+      throw new TRPCError({
+        message: 'Recent page not found.',
+        code: 'NOT_FOUND',
       });
-    },
-  );
+    }
+
+    checkLockSignals(signals);
+
+    // Update recent page IDs
+
+    await ctx.dataAbstraction.patch('user', ctx.userId, {
+      recent_page_ids: recentPageIds,
+    });
+  });
 }

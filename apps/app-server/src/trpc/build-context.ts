@@ -1,8 +1,7 @@
-import type { RateLimitStore } from '@deeplib/data';
-import type { dataHashes } from '@deeplib/data';
-import type { DataAbstraction } from '@stdlib/data';
+import type { AppDataAbstraction, RateLimitStore } from '@deeplib/data';
+import type { GroupRolePermission } from '@deeplib/misc';
+import type { LockSignal } from '@stdlib/locks';
 import type { IncomingHttpHeaders } from 'http';
-import type { usingLocks } from 'src/data/redlock';
 import { stripe } from 'src/stripe';
 import {
   assertCorrectGroupPassword,
@@ -63,8 +62,14 @@ const noResponse: ResponseLike = {
 /** What a request needs that holds a database connection or a cache */
 export interface Services {
   rateLimits: RateLimitStore;
-  dataAbstraction: DataAbstraction<typeof dataHashes>;
-  usingLocks: typeof usingLocks;
+  dataAbstraction: AppDataAbstraction;
+
+  /** `usingLocks` of @stdlib/locks, with a locker already chosen */
+  usingLocks<T>(
+    resources: string[],
+    routine: (signals: LockSignal[]) => Promise<T>,
+    signals?: LockSignal[],
+  ): Promise<T>;
 }
 
 export function buildContext(input: {
@@ -72,21 +77,29 @@ export function buildContext(input: {
   res?: ResponseLike;
   services: Services;
 }) {
+  const { dataAbstraction } = input.services;
+
   return {
     req: input.req,
     res: input.res ?? noResponse,
 
     rateLimits: input.services.rateLimits,
-    dataAbstraction: input.services.dataAbstraction,
+    dataAbstraction,
 
     usingLocks: input.services.usingLocks,
 
-    assertSufficientGroupPermissions,
+    assertSufficientGroupPermissions: (check: {
+      userId: string | null | undefined;
+      groupId: string | null | undefined;
+      permission: GroupRolePermission;
+    }) => assertSufficientGroupPermissions({ ...check, dataAbstraction }),
     assertCorrectGroupPassword,
 
     assertCorrectUserPassword,
-    assertUserSubscribed,
-    assertNonDemoAccount,
+    assertUserSubscribed: (check: { userId: string }) =>
+      assertUserSubscribed({ ...check, dataAbstraction }),
+    assertNonDemoAccount: (check: { userId: string }) =>
+      assertNonDemoAccount({ ...check, dataAbstraction }),
 
     stripe,
   };

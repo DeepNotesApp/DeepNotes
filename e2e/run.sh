@@ -41,8 +41,7 @@ mkdir -p "$E2E_OUTPUT"
 rm -f "$E2E_OUTPUT"/*.png "$E2E_OUTPUT"/*.log "$E2E_OUTPUT"/state.json
 
 # What production runs: the static client and the app, realtime, collab and
-# scheduler Workers in workerd, with Postgres only (each Worker sets its backends in
-# wrangler.jsonc). No Redis exists: anything that still needs it fails loudly.
+# scheduler Workers in workerd, with Postgres only.
 APP=app-worker
 REALTIME=realtime-worker
 COLLAB=collab-worker

@@ -1,12 +1,14 @@
 import { createWorkerKnex, withKnex } from '@deeplib/workers/knex';
+import { knexRunner } from '@stdlib/db';
+import type { Locker } from '@stdlib/locks';
+import { PostgresLocker } from '@stdlib/locks';
 import { mainLogger } from '@stdlib/misc';
-import type { Locker } from '@stdlib/redlock';
-import { knexRunner, PostgresLocker } from '@stdlib/redlock';
 import { DurableObject } from 'cloudflare:workers';
 import type { Knex } from 'knex';
 
 import { AwarenessStore } from './awareness';
 import { CollabConnection } from './connection';
+import { createRoomDataAbstraction } from './data';
 import { PendingRequests } from './pending-requests';
 
 const moduleLogger = mainLogger.sub('room.ts');
@@ -16,11 +18,13 @@ const IDLE_DATABASE_MS = 30 * 1000;
 
 /**
  * One page: every browser editing it is connected here, so an update reaches
- * the others by a plain loop, with no Redis in between. A page is only ever in
+ * the others by a plain loop. A page is only ever in
  * one Durable Object, which Cloudflare guarantees by name.
  */
 export class CollabRoom extends DurableObject {
   private _pageId = '';
+
+  readonly dataAbstraction = createRoomDataAbstraction();
 
   readonly awareness = new AwarenessStore();
 

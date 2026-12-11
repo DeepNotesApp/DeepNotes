@@ -79,7 +79,7 @@ export function registerUsersRotateKeys(routes: WebsocketRoutes) {
     url: '/trpc/users.account.rotateKeys',
 
     async lockCommunication({ ctx, performCommunication }) {
-      await ctx.usingLocks([[`user-lock:${ctx.userId}`]], performCommunication);
+      await ctx.usingLocks([`user-lock:${ctx.userId}`], performCommunication);
     },
 
     procedures: [
@@ -308,6 +308,8 @@ export async function rotateKeysStep2({
       ),
     ]);
 
-    await invalidateAllSessions(ctx.userId);
+    await invalidateAllSessions(ctx.dataAbstraction, ctx.userId, {
+      dtrx,
+    });
   });
 }

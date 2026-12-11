@@ -1,10 +1,14 @@
-import { createPubSub, dataHashes, knexSqlRunner } from '@deeplib/data';
-import { createRateLimitStore } from '@deeplib/data';
-import { createRedisInstance } from '@deeplib/data';
+import type { RateLimitStore } from '@deeplib/data';
+import {
+  createPubSub,
+  dataHashes,
+  PostgresRateLimitStore,
+} from '@deeplib/data';
 import { createWorkerKnex, withKnex } from '@deeplib/workers/knex';
 import { startSodium } from '@deeplib/workers/sodium';
-import type { PubSub, PubSubListener } from '@stdlib/data';
+import type { PubSub } from '@stdlib/data';
 import { DataAbstraction } from '@stdlib/data';
+import { knexRunner } from '@stdlib/db';
 import { mainLogger } from '@stdlib/misc';
 import { DurableObject } from 'cloudflare:workers';
 import type { Knex } from 'knex';
@@ -17,11 +21,14 @@ const moduleLogger = mainLogger.sub('hub.ts');
 // An empty hub keeps its database connections this long, for someone coming back
 const IDLE_DATABASE_MS = 30 * 1000;
 
+// WebSocket close code: try again
+const SERVICE_RESTART = 1012;
+
 interface Services {
   knex: Knex;
-  pubsub: PubSub & { close?: () => Promise<unknown> };
+  pubsub: PubSub;
   dataAbstraction: DataAbstraction<typeof dataHashes>;
-  rateLimits: ReturnType<typeof createRateLimitStore>;
+  rateLimits: RateLimitStore;
 }
 
 /**
@@ -49,61 +56,31 @@ export class RealtimeHub extends DurableObject {
     }
 
     // Queries go through Hyperdrive when there is one; the LISTEN connection
-    // below can't (poolers drop it) and uses POSTGRES_* directly
+    // can't (poolers drop it) and uses POSTGRES_* directly
     const knex = createWorkerKnex({
       hyperdrive: this.env.HYPERDRIVE?.connectionString,
     });
-    const sql = knexSqlRunner(knex);
+    const sql = knexRunner(knex);
 
-    const basePubSub = createPubSub({
-      publisher: () => {
-        throw new Error('Redis is not available in a Worker');
-      },
-      subscriber: () => {
-        throw new Error('Redis is not available in a Worker');
-      },
-      sql,
-    }) as unknown as Services['pubsub'];
-
-    // The messages arrive from the LISTEN connection, outside of any request:
+    // Messages arrive from the LISTEN connection, outside of any request:
     // whoever listens gets this hub's database back
-    const wrapped = new Map<PubSubListener, PubSubListener>();
+    const pubsub = createPubSub(sql, {
+      deliver: (fn) => withKnex(knex, fn),
+    });
 
-    const pubsub: Services['pubsub'] = {
-      publish: (channel, message) => basePubSub.publish(channel, message),
-      subscribe: (...channels) => basePubSub.subscribe(...channels),
-      unsubscribe: (...channels) => basePubSub.unsubscribe(...channels),
-      on: (event, listener) => {
-        const inHub: PubSubListener = (channel, message) =>
-          withKnex(knex, () => listener(channel, message));
-
-        wrapped.set(listener, inHub);
-
-        return basePubSub.on(event, inHub);
-      },
-      off: (event, listener) => {
-        const inHub = wrapped.get(listener);
-
-        wrapped.delete(listener);
-
-        return inHub != null ? basePubSub.off(event, inHub) : undefined;
-      },
-      close: () => basePubSub.close?.() ?? Promise.resolve(),
-    };
-
-    // Never connects: every Redis-backed feature is switched off in wrangler.jsonc
-    const redis = createRedisInstance();
-
-    const dataAbstraction = withKnex(
-      knex,
-      () => new DataAbstraction(dataHashes, redis, pubsub),
-    );
+    // Whatever changed while this hub was not listening is unknown to it. A
+    // browser that connects anew asks for everything again, so have them all do
+    pubsub.onGap(() => {
+      for (const connection of [...this._connections]) {
+        connection.destroySocket(SERVICE_RESTART);
+      }
+    });
 
     this._services = {
       knex,
       pubsub,
-      dataAbstraction,
-      rateLimits: createRateLimitStore({ redis: () => redis, sql }),
+      dataAbstraction: new DataAbstraction(dataHashes, pubsub),
+      rateLimits: new PostgresRateLimitStore(sql),
     };
 
     return this._services;
@@ -152,7 +129,8 @@ export class RealtimeHub extends DurableObject {
 
         this._services = undefined;
 
-        void Promise.resolve(pubsub.close?.())
+        void pubsub
+          .close()
           .catch(() => undefined)
           .then(() => knex.destroy());
       }, IDLE_DATABASE_MS);

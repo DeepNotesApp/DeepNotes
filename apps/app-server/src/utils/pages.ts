@@ -1,6 +1,6 @@
+import type { AppDataAbstraction } from '@deeplib/data';
 import { PageLinkModel } from '@deeplib/db';
 import { once, pull } from 'lodash';
-import type { dataAbstraction } from 'src/data/data-abstraction';
 import { recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
@@ -27,7 +27,7 @@ export const pageKeyRotationSchema = once(() =>
 export async function addPageBacklink(input: {
   targetPageId: string;
   sourcePageId: string;
-  dataAbstraction: ReturnType<typeof dataAbstraction>;
+  dataAbstraction: AppDataAbstraction;
 }) {
   // Insert page link
 

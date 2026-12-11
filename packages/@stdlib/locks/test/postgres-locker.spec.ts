@@ -1,7 +1,9 @@
 import Knex from 'knex';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 
-import { knexRunner, PostgresLocker } from '../src/postgres-locker';
+import { knexRunner } from '@stdlib/db';
+
+import { assertLocksHeld, PostgresLocker, usingLocks } from '../src';
 
 describe.skipIf(!process.env.INTEGRATION_TESTS)('PostgresLocker', () => {
   const knex = Knex({
@@ -19,7 +21,6 @@ describe.skipIf(!process.env.INTEGRATION_TESTS)('PostgresLocker', () => {
   const run = knexRunner(knex);
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-  beforeAll(() => run('DROP TABLE IF EXISTS locks', []));
   afterAll(() => knex.destroy());
 
   it('never lets two holders in at once', async () => {
@@ -129,5 +130,81 @@ describe.skipIf(!process.env.INTEGRATION_TESTS)('PostgresLocker', () => {
       expect(signal.aborted).toBe(true);
       expect(signal.error?.message).toMatch(/Lost locks/);
     });
+  });
+
+  it('aborts when the lease runs out because it could not be extended', async () => {
+    const failing: typeof run = async (sql, params) => {
+      if (sql.startsWith('UPDATE locks')) throw new Error('database blip');
+      return await run(sql, params);
+    };
+
+    await new PostgresLocker(failing).using(['blip'], 600, async (signal) => {
+      await sleep(900);
+
+      expect(signal.error?.message).toMatch(/lease expired/);
+      await expect(signal.assertHeld()).rejects.toThrow(/lease expired/);
+    });
+  });
+
+  it('takes all the locks of a call at once', async () => {
+    const locker = new PostgresLocker(run, { retryCount: 100, retryDelay: 10 });
+
+    // Taken one at a time, these two orders would wait for each other
+    await Promise.all(
+      Array.from({ length: 10 }, (_, i) =>
+        usingLocks(locker, i % 2 ? ['p', 'q'] : ['q', 'p'], () => sleep(5)),
+      ),
+    );
+  });
+
+  it('refuses to commit once the locks were taken over', async () => {
+    const locker = new PostgresLocker(run);
+
+    await run('CREATE TABLE IF NOT EXISTS fenced (value int)', []);
+
+    await usingLocks(locker, ['fence'], async () => {
+      await run(
+        `UPDATE locks SET token = 'other' WHERE resource = 'fence'`,
+        [],
+      );
+
+      await expect(
+        knex.transaction(async (trx) => {
+          await trx.raw('INSERT INTO fenced VALUES (1)');
+          await assertLocksHeld(trx);
+        }),
+      ).rejects.toThrow(/Lost locks/);
+    });
+
+    expect(await run('SELECT * FROM fenced', [])).toEqual([]);
+    await run(`DELETE FROM locks WHERE resource = 'fence'`, []);
+  });
+
+  it('keeps others out of an expired lock until the commit it let through', async () => {
+    const locker = new PostgresLocker(run, { retryCount: 0 });
+    const order: string[] = [];
+    let other: Promise<unknown> | undefined;
+
+    await usingLocks(locker, ['pinned'], async () => {
+      await knex.transaction(async (trx) => {
+        await assertLocksHeld(trx);
+
+        // The lease runs out while the transaction is still open
+        await trx.raw(
+          `UPDATE locks SET expires_at = now() - interval '1 second'
+           WHERE resource = 'pinned'`,
+        );
+
+        other = locker.using(['pinned'], 5000, async () => {
+          order.push('other holder');
+        });
+
+        await sleep(300);
+        order.push('commit');
+      });
+    });
+
+    await other;
+    expect(order).toEqual(['commit', 'other holder']);
   });
 });

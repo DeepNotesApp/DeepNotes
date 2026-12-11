@@ -1,4 +1,4 @@
-// Needs a throwaway KeyDB and Postgres: run it with scripts/test-integration.sh
+// Needs a throwaway Postgres: run it with scripts/test-integration.sh
 import type { WithUserLock } from '@deeplib/data';
 import { randomBytes } from 'crypto';
 import {
@@ -18,7 +18,6 @@ const DAY = 24 * 60 * 60 * 1000;
 
 describe.skipIf(!enabled)('permanent deletion of pages and groups', () => {
   let knex: any;
-  let redis: any;
   let clean: (
     options?: { now?: Date; batchSize?: number },
     withUserLock?: WithUserLock,
@@ -46,17 +45,15 @@ describe.skipIf(!enabled)('permanent deletion of pages and groups', () => {
     support.getKnex();
     knex = (await import('@deeplib/db')).UserModel.knex();
     createGroup = groupFixture(knex);
-    redis = support.getRedis();
 
     const { cleanDeletedObjects } = await import('@deeplib/data');
 
-    const { knexRunner, PostgresLocker, usingLocks } = await import(
-      '@stdlib/redlock'
-    );
+    const { knexRunner } = await import('@stdlib/db');
+    const { PostgresLocker, usingLocks } = await import('@stdlib/locks');
     const locker = new PostgresLocker(knexRunner(knex));
 
     userLock = (userId, action) =>
-      usingLocks(locker, [[`user-lock:${userId}`]], action);
+      usingLocks(locker, [`user-lock:${userId}`], action);
 
     clean = (options, withUserLock = userLock) =>
       cleanDeletedObjects(support.dataAbstraction(), withUserLock, options);
@@ -71,7 +68,6 @@ describe.skipIf(!enabled)('permanent deletion of pages and groups', () => {
 
   afterAll(async () => {
     vi.unstubAllEnvs();
-    await redis?.quit();
     await knex?.destroy();
   });
 
@@ -185,13 +181,18 @@ describe.skipIf(!enabled)('permanent deletion of pages and groups', () => {
       free: true,
       ownerSlots: 5,
     });
-    let done: Promise<boolean> | undefined;
+    // The job is not part of the request below: started from out here, it does
+    // not inherit its lock
+    let start!: () => void;
+    const done = new Promise<void>((resolve) => (start = resolve)).then(() =>
+      clean(),
+    );
 
     // A request creating a page: it holds the lock, reads, and writes later
     await userLock(owner.userId as string, async () => {
       const used = await slots(owner.userId);
 
-      done = clean();
+      start();
       await new Promise((resolve) => setTimeout(resolve, 500));
 
       await knex('users')

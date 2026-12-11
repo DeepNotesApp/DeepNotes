@@ -6,8 +6,12 @@ import {
   RealtimeCommandType,
   RealtimeServerMessageType,
 } from '@deeplib/misc';
-import type { DataHash, DataUpdateListener } from '@stdlib/data';
-import { bytesToText, getFullKey } from '@stdlib/misc';
+import type {
+  DataHash,
+  DataUpdateListener,
+  UpdateSubscription,
+} from '@stdlib/data';
+import { getFullKey } from '@stdlib/misc';
 import {
   allAsyncProps,
   objectifyPromiseResults,
@@ -24,6 +28,10 @@ import { allowEmailLookup } from './lookup-limit';
 import { isSettableValueSizeAllowed } from './value-size';
 
 const moduleLogger = mainLogger.sub('connection.ts');
+
+// WebSocket close codes
+const NORMAL_CLOSURE = 1000;
+const INTERNAL_ERROR = 1011;
 
 interface RealtimeCommand {
   id: number;
@@ -54,7 +62,8 @@ export class RealtimeConnection {
 
   userId?: string;
 
-  private readonly _listeners = new Map<string, DataUpdateListener>();
+  private readonly _listeners = new Map<string, UpdateSubscription>();
+  private _unsubscribeNotifications?: () => void;
 
   private _hGetBuffer: [...DataKey, Resolvable<any>][] = [];
   private _hSetBuffer: [...DataKey, any, Resolvable<void>][] = [];
@@ -96,6 +105,16 @@ export class RealtimeConnection {
     return this._hub.services().pubsub;
   }
 
+  /**
+   * For what cannot be answered right (the database is away, say): a browser
+   * that connects anew asks again, where an empty answer would be believed
+   */
+  private _fail = (error: unknown) => {
+    moduleLogger.error('Connection error: %o', error);
+
+    this.destroySocket(INTERNAL_ERROR);
+  };
+
   /** A closed socket throws when written to */
   private _send(bytes: Uint8Array) {
     if (this._closed) {
@@ -134,49 +153,59 @@ export class RealtimeConnection {
 
     this._setupPromise = new Resolvable();
 
-    if (this.sessionId != null) {
-      let sessionInvalidated;
-
-      [this.userId, sessionInvalidated] = await Promise.all([
-        this._dataAbstraction.hget('session', this.sessionId, 'user-id'),
-
-        this._checkSessionInvalidated(),
-      ]);
-
-      if (this.userId == null || sessionInvalidated) {
-        this.destroySocket();
-        throw new Error('Invalid session.');
-      }
-
-      this._pubsub.on('messageBuffer', this._handleUserNotification);
-
-      await this._pubsub.subscribe(`user-notification:${this.userId}`);
+    try {
+      await this._authenticate();
+    } catch (error) {
+      this.destroySocket(INTERNAL_ERROR);
+      throw error;
     }
 
     this._setupPromise.resolve();
   }
 
-  private _handleUserNotification = async (
-    channelBuffer: Buffer,
-    messageBuffer: Buffer,
-  ) => {
-    if (bytesToText(channelBuffer) === `user-notification:${this.userId}`) {
-      if (await this._checkSessionInvalidated()) {
-        return;
-      }
-
-      const encoder = encoding.createEncoder();
-
-      encoding.writeVarUint(
-        encoder,
-        RealtimeServerMessageType.USER_NOTIFICATION,
-      );
-
-      encoding.writeVarUint8Array(encoder, messageBuffer);
-
-      this._send(encoding.toUint8Array(encoder));
+  private async _authenticate() {
+    if (this.sessionId == null) {
+      return;
     }
-  };
+
+    let sessionInvalidated;
+
+    [this.userId, sessionInvalidated] = await Promise.all([
+      this._dataAbstraction.hget('session', this.sessionId, 'user-id'),
+
+      this._checkSessionInvalidated(),
+    ]);
+
+    if (this.userId == null || sessionInvalidated) {
+      throw new Error('Invalid session.');
+    }
+
+    const unsubscribe = await this._pubsub.subscribe(
+      `user-notification:${this.userId}`,
+      (message) => this._handleUserNotification(message).catch(this._fail),
+    );
+
+    // It may have closed while we waited
+    if (this._closed) {
+      unsubscribe();
+    } else {
+      this._unsubscribeNotifications = unsubscribe;
+    }
+  }
+
+  private async _handleUserNotification(message: Buffer) {
+    if (await this._checkSessionInvalidated()) {
+      return;
+    }
+
+    const encoder = encoding.createEncoder();
+
+    encoding.writeVarUint(encoder, RealtimeServerMessageType.USER_NOTIFICATION);
+
+    encoding.writeVarUint8Array(encoder, message);
+
+    this._send(encoding.toUint8Array(encoder));
+  }
 
   private async _handleMessage(message: ArrayBuffer) {
     if (await this._checkSessionInvalidated()) {
@@ -224,6 +253,18 @@ export class RealtimeConnection {
     }
 
     const results = await Promise.allSettled(promises);
+
+    for (const [index, result] of results.entries()) {
+      if (result.status === 'rejected') {
+        // A write is never asked for again: report it, and carry on
+        if (commands[index].type === RealtimeCommandType.HSET) {
+          moduleLogger.error('Failed to write: %o', result.reason);
+        } else {
+          this._fail(result.reason);
+          return;
+        }
+      }
+    }
 
     if (this._dataNotificationBuffer.length > 0) {
       this._flushDataNotificationBuffer();
@@ -367,7 +408,17 @@ export class RealtimeConnection {
 
     // Resolve
 
-    const results = await allAsyncProps(objPromises);
+    let results: Record<string, Record<string, any>>;
+
+    try {
+      results = await allAsyncProps(objPromises);
+    } catch (error) {
+      for (const [, , , resolvable] of hGetBuffer) {
+        resolvable.reject(error);
+      }
+
+      return;
+    }
 
     for (const [prefix, suffix, field, resolvable] of hGetBuffer) {
       resolvable.resolve(results[`${prefix}:${suffix}`][field]);
@@ -450,7 +501,15 @@ export class RealtimeConnection {
 
     // Resolve
 
-    await Promise.all(promises);
+    try {
+      await Promise.all(promises);
+    } catch (error) {
+      for (const [, , , , resolvable] of hSetBuffer) {
+        resolvable.reject(error);
+      }
+
+      return;
+    }
 
     for (const [, , , , resolvable] of hSetBuffer) {
       resolvable.resolve();
@@ -472,39 +531,58 @@ export class RealtimeConnection {
 
     // Subscribe to value
 
-    if (fieldInfo?.notifyUpdates && !this._listeners.has(fullKey)) {
-      const updateListener: DataUpdateListener = async ({ value, origin }) => {
+    // Set once a change was heard: what is read below may be older than it
+    let changed = false;
+
+    if (
+      !this._closed &&
+      fieldInfo?.notifyUpdates &&
+      !this._listeners.has(fullKey)
+    ) {
+      // One change at a time, so that none overtakes the one before it
+      let delivered = Promise.resolve();
+
+      const updateListener: DataUpdateListener = ({ value, origin }) => {
         if (this.socket === origin) {
           return;
         }
 
-        if (await this._checkSessionInvalidated()) {
-          return;
-        }
+        changed = true;
 
-        if (
-          !(await fieldInfo?.userGettable?.({
-            dataAbstraction: this._dataAbstraction,
-            userId: this.userId,
-            suffix,
-          }))
-        ) {
-          return;
-        }
+        delivered = delivered
+          .then(async () => {
+            if (await this._checkSessionInvalidated()) {
+              return;
+            }
 
-        this._dataNotificationBuffer.push([prefix, suffix, field, value]);
+            if (
+              !(await fieldInfo?.userGettable?.({
+                dataAbstraction: this._dataAbstraction,
+                userId: this.userId,
+                suffix,
+              }))
+            ) {
+              return;
+            }
 
-        this._flushDataNotificationBuffer();
+            this._dataNotificationBuffer.push([prefix, suffix, field, value]);
+
+            this._flushDataNotificationBuffer();
+          })
+          .catch(this._fail);
       };
 
-      await this._dataAbstraction.addUpdateListener(
+      const subscription = this._dataAbstraction.addUpdateListener(
         prefix,
         suffix,
         field,
         updateListener,
       );
 
-      this._listeners.set(fullKey, updateListener);
+      // Remembered before waiting: closing or asking twice must find it
+      this._listeners.set(fullKey, subscription);
+
+      await subscription.ready;
     }
 
     if (
@@ -517,7 +595,9 @@ export class RealtimeConnection {
     ) {
       const value = await this._dataAbstraction.hget(prefix, suffix, field);
 
-      this._dataNotificationBuffer.push([prefix, suffix, field, value]);
+      if (!changed) {
+        this._dataNotificationBuffer.push([prefix, suffix, field, value]);
+      }
     } else {
       this._dataNotificationBuffer.push([prefix, suffix, field, undefined]);
     }
@@ -529,15 +609,8 @@ export class RealtimeConnection {
 
     const fullKey = getFullKey(prefix, suffix, field);
 
-    const updateListener = this._listeners.get(fullKey);
-
-    if (updateListener == null) {
-      return;
-    }
-
+    this._listeners.get(fullKey)?.remove();
     this._listeners.delete(fullKey);
-
-    await this._dataAbstraction.removeUpdateListener(updateListener);
   }
 
   _flushDataNotificationBuffer = debounce(() => {
@@ -563,7 +636,7 @@ export class RealtimeConnection {
     this._send(encoding.toUint8Array(encoder));
   });
 
-  destroySocket() {
+  destroySocket(code = NORMAL_CLOSURE) {
     if (this._closed) {
       return;
     }
@@ -571,26 +644,18 @@ export class RealtimeConnection {
     this._closed = true;
 
     try {
-      this.socket.close(1000);
+      this.socket.close(code);
     } catch {
       // Already closed
     }
 
-    // Unsubscribe from user notifications
+    this._unsubscribeNotifications?.();
 
-    if (this.userId != null) {
-      void this._pubsub
-        .unsubscribe(`user-notification:${this.userId}`)
-        ?.catch?.(() => undefined);
-
-      this._pubsub.off('messageBuffer', this._handleUserNotification);
+    for (const subscription of this._listeners.values()) {
+      subscription.remove();
     }
 
-    // Remove update listeners
-
-    for (const updateListener of this._listeners.values()) {
-      void this._dataAbstraction.removeUpdateListener(updateListener);
-    }
+    this._listeners.clear();
 
     this._hub.removeConnection(this);
   }

@@ -1,4 +1,4 @@
-// Needs a throwaway KeyDB and Postgres: run it with scripts/test-integration.sh
+// Needs a throwaway Postgres: run it with scripts/test-integration.sh
 //
 // Every field the realtime protocol exposes has its own rule for who may read
 // and write it, and this is the main thing that keeps one user's data from
@@ -29,7 +29,6 @@ type Actor = (typeof ACTORS)[number];
 
 describe.skipIf(!enabled)('authorization matrix', () => {
   let knex: any;
-  let redis: any;
   let dataHashes: any;
   let dataAbstraction: any;
 
@@ -168,7 +167,6 @@ describe.skipIf(!enabled)('authorization matrix', () => {
 
     (await import('./support/data')).getKnex();
     knex = (await import('@deeplib/db')).UserModel.knex();
-    redis = (await import('./support/data')).getRedis();
     dataHashes = (await import('@deeplib/data')).dataHashes;
     dataAbstraction = (await import('./support/data')).dataAbstraction();
 
@@ -210,7 +208,6 @@ describe.skipIf(!enabled)('authorization matrix', () => {
   });
 
   afterAll(async () => {
-    await redis?.quit();
     await knex?.destroy();
   });
 

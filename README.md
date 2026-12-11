@@ -46,7 +46,7 @@ Layout: `apps/client` (Vue 3 + Quasar), `apps/{app,realtime,collab,scheduler}-wo
 
 - `pnpm test`: unit tests (after `pnpm run repo:build`).
 - `pnpm check`: build, lint, type-check and unit tests, about 17 s (everything the fast loop needs). `pnpm check:full` adds the client's type-aware lint, which takes about a minute and which CI runs.
-- `bash scripts/test-integration.sh`: also the tests that need Postgres and KeyDB, in throwaway containers (production uses Postgres alone, but the Redis backends are kept as supported options and these tests keep them working). Add `REDIS_SERVER=valkey` to use Valkey. Each test file runs in its own clone of the migrated database, so files run in parallel.
+- `bash scripts/test-integration.sh`: also the tests that need Postgres, in a throwaway container.
 - `bash e2e/run.sh`: the production stack (static client plus the four Workers in workerd, Postgres only) driven by a real browser. Needs Node, pnpm and Docker, and runs in CI (locally only with `E2E_LOCAL=1`: it rewrites the Workers' `.dev.vars`). CI runs it on every push.
 
 ## Self-hosting
@@ -62,7 +62,7 @@ DeepNotes runs on **Cloudflare Workers and one Postgres database**. That is what
 | `apps/scheduler-worker` | Clean-up jobs and the daily feedback digest mail (cron triggers) |
 | Postgres 15+ | All persistent data: Neon, Supabase, Aiven, Render, RDS, your own |
 
-There is no Redis in this setup: every backend (locks, page updates, messaging, awareness, rate limits) is Postgres, pinned in each `wrangler.jsonc`, and the data cache is off. Redis (or Valkey, Upstash) stays supported as an optional backend for the day the database needs relief (`*_BACKEND=redis`, see `template.env`), but that path has not been run on Workers: try it in a preview deploy first. Workers KV is eventually consistent, so it could serve at most the data cache, never locks, rate limits, messaging or page updates.
+Postgres is the only datastore: locks, rate limits, messaging between services and page updates all live in it (the app Worker's flood limit is Cloudflare's rate limiter).
 
 If you modify DeepNotes and run it as a service, the AGPL-3.0 requires you to offer your users the source.
 
@@ -74,7 +74,7 @@ Copy `template.env` to `.env` (or set the same names in your host). Every servic
 - **URLs:** `CLIENT_URL`, `APP_SERVER_URL`, `REALTIME_SERVER_URL` and `COLLAB_SERVER_URL` are the public URLs. The client has them built in (section 3), so a change needs a rebuild.
 - **Postgres:** `POSTGRES_URL`, or `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DATABASE`. `POSTGRES_SSL` is on unless set to `false`. Set `POSTGRES_POOL_MAX` low (for example 3) on plans with few connections: each Worker isolate opens its own pool.
 - **Direct connection:** each realtime process holds one LISTEN connection that must be direct. Transaction poolers (PgBouncer in transaction mode, Neon's pooled host, Supabase port 6543) drop LISTEN. If `POSTGRES_URL` points at a pooler, set `POSTGRES_DIRECT_URL` to the direct address.
-- **Tables the code creates itself:** `locks`, `rate_limits`, `pubsub_messages`. The database user needs `CREATE` rights. Messages over about 4 KB wait in `pubsub_messages` and are cleaned after a minute. Every process is woken for every message: fine for a small deployment, wasteful for a large one. Awareness (cursors) is one small write per cursor update, the busiest Postgres backend; it was not measured.
+- **Messaging** runs over LISTEN/NOTIFY: every listening process is woken for every message, which is fine for a small deployment and wasteful for a large one. Messages over about 4 KB wait in `pubsub_messages`; the scheduler removes them, and expired locks and rate limits.
 - **Mail:** Amazon SES is the only provider, unless `SEND_EMAILS=false`. Set `SES_REGION`, `SES_ACCESS_KEY_ID`, `SES_SECRET_ACCESS_KEY` (and optionally `SES_CONFIGURATION_SET`). The sender domain must be verified in SES (`MAIL_FROM` in `packages/@deeplib/mail/src/from.ts`); a new SES account is in the sandbox (verified addresses only) until AWS grants production access. The IAM user needs `ses:SendEmail` on the identity and configuration set. The daily feedback digest goes to `FEEDBACK_DIGEST_TO` (default: the sender address); in the sandbox that address must be verified in SES.
 - **Bot check:** optional Cloudflare Turnstile on the feedback form for visitors who are not signed in. Create a widget in the Cloudflare dashboard (Turnstile), then set `TURNSTILE_SITE_KEY` (public, built into the client) and `TURNSTILE_SECRET_KEY`. Without them the form works unchecked.
 - **Billing:** Stripe, with `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_MONTHLY_PRICE_ID`, `STRIPE_YEARLY_PRICE_ID`. The webhook endpoint is `/stripe/webhook` on the app Worker, for `customer.subscription.updated` and `customer.subscription.deleted`.

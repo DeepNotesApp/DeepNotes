@@ -1,4 +1,4 @@
-import type { dataAbstraction } from 'src/data/data-abstraction';
+import type { AppDataAbstraction } from '@deeplib/data';
 import type { Context } from 'src/trpc/build-context';
 import Stripe from 'stripe';
 
@@ -38,7 +38,7 @@ export async function webhook({ ctx }: { ctx: Context }) {
 
 async function getUserIdFromEvent(input: {
   event: Stripe.Event;
-  dataAbstraction: ReturnType<typeof dataAbstraction>;
+  dataAbstraction: AppDataAbstraction;
 }) {
   // The events this handles (subscriptions) carry the customer's id
   const { customer } = input.event.data.object as { customer?: unknown };
@@ -64,7 +64,7 @@ async function getUserIdFromEvent(input: {
 
 async function customerSubscriptionUpdated(input: {
   event: Stripe.Event;
-  dataAbstraction: ReturnType<typeof dataAbstraction>;
+  dataAbstraction: AppDataAbstraction;
 }) {
   const subscription = input.event.data.object as Stripe.Subscription;
 
@@ -94,7 +94,7 @@ async function customerSubscriptionUpdated(input: {
 
 async function customerSubscriptionDeleted(input: {
   event: Stripe.Event;
-  dataAbstraction: ReturnType<typeof dataAbstraction>;
+  dataAbstraction: AppDataAbstraction;
 }) {
   // Reset the user's plan to Basic
 

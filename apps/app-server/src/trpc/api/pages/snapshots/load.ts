@@ -1,6 +1,6 @@
 import { PageSnapshotModel } from '@deeplib/db';
+import { checkLockSignals } from '@stdlib/locks';
 import { isNanoID } from '@stdlib/misc';
-import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
@@ -49,7 +49,7 @@ export async function load({
       });
     }
 
-    checkRedlockSignalAborted(signals);
+    checkLockSignals(signals);
 
     return {
       encryptedSymmetricKey: snapshot.encrypted_symmetric_key,

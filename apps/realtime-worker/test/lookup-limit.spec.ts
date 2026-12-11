@@ -1,23 +1,26 @@
-// Needs a throwaway KeyDB: run it with scripts/test-integration.sh
+// Needs a throwaway Postgres: run it with scripts/test-integration.sh
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const enabled = process.env.INTEGRATION_TESTS === 'true';
 
 describe.skipIf(!enabled)('email look-up limit', () => {
-  let redis: any;
+  let knex: any;
   let limit: typeof import('../src/lookup-limit');
   let store: import('@deeplib/data').RateLimitStore;
 
   beforeAll(async () => {
-    redis = (await import('./support/data')).getRedis();
-    limit = await import('../src/lookup-limit');
-    store = new (await import('@deeplib/data')).RedisRateLimitStore(
-      () => redis,
+    const { getKnex } = await import('./support/data');
+    const { modelSqlRunner, PostgresRateLimitStore } = await import(
+      '@deeplib/data'
     );
+
+    knex = getKnex();
+    limit = await import('../src/lookup-limit');
+    store = new PostgresRateLimitStore(modelSqlRunner);
   });
 
   afterAll(async () => {
-    await redis?.quit();
+    await knex?.destroy();
   });
 
   it('allows the limit, then refuses, per user', async () => {
@@ -31,18 +34,12 @@ describe.skipIf(!enabled)('email look-up limit', () => {
     expect(await limit.allowEmailLookup(store, 'user-b')).toBe(true);
   });
 
-  it('expires the counter so it cannot stay stuck', async () => {
+  it('counts in a window that ends', async () => {
     await limit.allowEmailLookup(store, 'user-c');
 
-    const ttl = await redis.ttl('email-lookups:user-c');
+    const { ttlSeconds } = await store.peek('email-lookups:user-c');
 
-    expect(ttl).toBeGreaterThan(0);
-    expect(ttl).toBeLessThanOrEqual(limit.EMAIL_LOOKUP_WINDOW_SECONDS);
-
-    // A counter that lost its expiration is repaired on the next look-up
-    await redis.persist('email-lookups:user-c');
-    await limit.allowEmailLookup(store, 'user-c');
-
-    expect(await redis.ttl('email-lookups:user-c')).toBeGreaterThan(0);
+    expect(ttlSeconds).toBeGreaterThan(0);
+    expect(ttlSeconds).toBeLessThanOrEqual(limit.EMAIL_LOOKUP_WINDOW_SECONDS);
   });
 });

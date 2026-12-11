@@ -38,9 +38,6 @@ if (enabled) {
 
   // Vitest itself sets DEV, which would turn the cookies' `secure` off
   vi.stubEnv('DEV', '');
-
-  // As the Workers run
-  vi.stubEnv('RATE_LIMIT_BACKEND', 'postgres');
 }
 
 describe.skipIf(!enabled)('login', () => {
@@ -86,6 +83,7 @@ describe.skipIf(!enabled)('login', () => {
 
     await dataAbstraction.transaction(async (dtrx: any) => {
       await registerUser({
+        dataAbstraction,
         ip: newIp(),
         userAgent: 'registration',
         email: user.email,
@@ -190,17 +188,15 @@ describe.skipIf(!enabled)('login', () => {
   };
 
   beforeAll(async () => {
-    const [knexModule, dataModule, rateLimitModule, loginModule] =
-      await Promise.all([
-        import('../src/data/knex'),
-        import('../src/data/data-abstraction'),
-        import('../src/data/rate-limits'),
-        import('../src/trpc/api/sessions/login'),
-      ]);
+    const [support, data, loginModule] = await Promise.all([
+      import('../../../packages/@deeplib/data/test/support/data'),
+      import('@deeplib/data'),
+      import('../src/trpc/api/sessions/login'),
+    ]);
 
-    knex = knexModule.knex;
-    dataAbstraction = dataModule.dataAbstraction();
-    rateLimits = rateLimitModule.getRateLimits();
+    knex = support.getKnex();
+    dataAbstraction = support.dataAbstraction();
+    rateLimits = new data.PostgresRateLimitStore(data.modelSqlRunner);
     login = loginModule.login;
 
     ({ authenticator } = await import('otplib'));

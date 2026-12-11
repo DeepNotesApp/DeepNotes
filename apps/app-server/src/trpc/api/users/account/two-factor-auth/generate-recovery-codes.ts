@@ -1,4 +1,3 @@
-import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { TRPCError } from '@trpc/server';
 import sodium from 'libsodium-wrappers-sumo';
 import { once } from 'lodash';
@@ -21,56 +20,49 @@ export async function generateRecoveryCodes({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await ctx.usingLocks(
-    [[`user-lock:${ctx.userId}`]],
-    async (signals) => {
-      return await ctx.dataAbstraction.transaction(async (dtrx) => {
-        // Assert correct password
+  return await ctx.usingLocks([`user-lock:${ctx.userId}`], async () => {
+    return await ctx.dataAbstraction.transaction(async (dtrx) => {
+      // Assert correct password
 
-        await ctx.assertCorrectUserPassword({
-          userId: ctx.userId,
-          loginHash: input.loginHash,
-        });
+      await ctx.assertCorrectUserPassword({
+        userId: ctx.userId,
+        loginHash: input.loginHash,
+      });
 
-        // Check if two-factor authentication is enabled
+      // Check if two-factor authentication is enabled
 
-        if (
-          !(await ctx.dataAbstraction.hget(
-            'user',
-            ctx.userId,
-            'two-factor-auth-enabled',
-          ))
-        ) {
-          throw new TRPCError({
-            code: 'BAD_REQUEST',
-            message: 'Two factor authentication is not enabled.',
-          });
-        }
-
-        // Generate recovery codes
-
-        const recoveryCodes = Array(6)
-          .fill(null)
-          .map(() => sodium.to_hex(sodium.randombytes_buf(16)));
-        // Save recovery codes
-
-        await ctx.dataAbstraction.patch(
+      if (
+        !(await ctx.dataAbstraction.hget(
           'user',
           ctx.userId,
-          {
-            encrypted_recovery_codes: encryptRecoveryCodes(
-              recoveryCodes.map((recoveryCode) =>
-                hashRecoveryCode(recoveryCode),
-              ),
-            ),
-          },
-          { dtrx },
-        );
+          'two-factor-auth-enabled',
+        ))
+      ) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Two factor authentication is not enabled.',
+        });
+      }
 
-        checkRedlockSignalAborted(signals);
+      // Generate recovery codes
 
-        return recoveryCodes;
-      });
-    },
-  );
+      const recoveryCodes = Array(6)
+        .fill(null)
+        .map(() => sodium.to_hex(sodium.randombytes_buf(16)));
+      // Save recovery codes
+
+      await ctx.dataAbstraction.patch(
+        'user',
+        ctx.userId,
+        {
+          encrypted_recovery_codes: encryptRecoveryCodes(
+            recoveryCodes.map((recoveryCode) => hashRecoveryCode(recoveryCode)),
+          ),
+        },
+        { dtrx },
+      );
+
+      return recoveryCodes;
+    });
+  });
 }

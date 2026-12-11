@@ -1,4 +1,4 @@
-import { getAllPageUpdates, hget } from '@deeplib/data';
+import { getPageUpdates, hget } from '@deeplib/data';
 import { PageSnapshotModel, PageUpdateModel } from '@deeplib/db';
 import { patchMultiple } from '@stdlib/db';
 import {
@@ -8,7 +8,6 @@ import {
   objFromEntries,
 } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import { getRedis } from 'src/data/redis';
 import type {
   InferProcedureContext,
   InferProcedureInput,
@@ -56,7 +55,7 @@ export function registerPagesMove(routes: WebsocketRoutes) {
       (ctx as Context).setAsMainPage = input.setAsMainPage;
 
       return await ctx.usingLocks(
-        [[`user-lock:${ctx.userId}`], [`page-lock:${input.pageId}`]],
+        [`user-lock:${ctx.userId}`, `page-lock:${input.pageId}`],
         async (signals) => {
           // Get source group ID
 
@@ -76,10 +75,7 @@ export function registerPagesMove(routes: WebsocketRoutes) {
           (ctx as Context).sourceGroupId = sourceGroupId;
 
           return await ctx.usingLocks(
-            [
-              [`group-lock:${sourceGroupId}`],
-              [`group-lock:${input.destGroupId}`],
-            ],
+            [`group-lock:${sourceGroupId}`, `group-lock:${input.destGroupId}`],
 
             performCommunication,
 
@@ -142,6 +138,7 @@ export async function moveStep1({
 
     if (input.groupCreation != null) {
       await createGroup({
+        dataAbstraction: ctx.dataAbstraction,
         userId: ctx.userId,
 
         groupId: input.destGroupId,
@@ -169,7 +166,7 @@ export async function moveStep1({
         ))(),
 
       pageEncryptedUpdates: (async () =>
-        (await getAllPageUpdates(input.pageId, getRedis())).map(
+        (await getPageUpdates(input.pageId)).map(
           (pageUpdate) => pageUpdate[1],
         ))(),
       pageEncryptedSnapshots: (async () =>
@@ -295,18 +292,6 @@ export async function moveStep2({
         dataAbstraction: ctx.dataAbstraction,
         dtrx,
       });
-
-      // With Postgres holding the updates there is nothing in Redis to clear
-      if (process.env.PAGE_UPDATES_BACKEND !== 'postgres') {
-        ctx.dataAbstraction.addToTransaction(dtrx, () =>
-          getRedis().del(
-            `page-update-index:{${(ctx as Context).pageId}}`,
-            `page-update-cache:{${(ctx as Context).pageId}}`,
-            `page-update-buffer:{${(ctx as Context).pageId}}`,
-            `page-awareness-buffer:{${(ctx as Context).pageId}}`,
-          ),
-        );
-      }
     }
   });
 }

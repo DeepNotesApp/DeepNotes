@@ -31,7 +31,7 @@
     { "path": "../../packages/@stdlib/data/tsconfig.json" },
     { "path": "../../packages/@stdlib/db/tsconfig.json" },
     { "path": "../../packages/@stdlib/misc/tsconfig.json" },
-    { "path": "../../packages/@stdlib/redlock/tsconfig.json" }
+    { "path": "../../packages/@stdlib/locks/tsconfig.json" }
   ],
 
   "include": ["src/**/*.ts"],

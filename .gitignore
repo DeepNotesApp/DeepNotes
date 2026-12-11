@@ -18,7 +18,6 @@ web-only-notice-preview.html
 deploy-*.sh
 
 postgres_data
-keydb_data
 
 /.turbo
 # Browser test output

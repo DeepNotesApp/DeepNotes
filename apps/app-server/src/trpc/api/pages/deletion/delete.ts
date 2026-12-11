@@ -1,5 +1,4 @@
 import { addMonths, isNanoID } from '@stdlib/misc';
-import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
@@ -20,7 +19,7 @@ export async function delete_({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await usingPageLocks(ctx, input.pageId, async (groupId, signals) => {
+  return await usingPageLocks(ctx, input.pageId, async (groupId) => {
     return await ctx.dataAbstraction.transaction(async (dtrx) => {
       // Check permissions
 
@@ -55,8 +54,6 @@ export async function delete_({
         { permanent_deletion_date: addMonths(new Date(), 1) },
         { dtrx },
       );
-
-      checkRedlockSignalAborted(signals);
     });
   });
 }

@@ -1,4 +1,3 @@
-import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import { authenticator } from 'otplib';
@@ -19,61 +18,56 @@ export async function request({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await ctx.usingLocks(
-    [[`user-lock:${ctx.userId}`]],
-    async (signals) => {
-      return await ctx.dataAbstraction.transaction(async (dtrx) => {
-        // Assert correct password
+  return await ctx.usingLocks([`user-lock:${ctx.userId}`], async () => {
+    return await ctx.dataAbstraction.transaction(async (dtrx) => {
+      // Assert correct password
 
-        await ctx.assertCorrectUserPassword({
-          userId: ctx.userId,
-          loginHash: input.loginHash,
-        });
+      await ctx.assertCorrectUserPassword({
+        userId: ctx.userId,
+        loginHash: input.loginHash,
+      });
 
-        // Assert non-demo account
+      // Assert non-demo account
 
-        await ctx.assertNonDemoAccount({ userId: ctx.userId });
+      await ctx.assertNonDemoAccount({ userId: ctx.userId });
 
-        // Check if two-factor authentication is already enabled
+      // Check if two-factor authentication is already enabled
 
-        if (
-          await ctx.dataAbstraction.hget(
-            'user',
-            ctx.userId,
-            'two-factor-auth-enabled',
-          )
-        ) {
-          throw new TRPCError({
-            code: 'BAD_REQUEST',
-            message: 'Two factor authentication is already enabled.',
-          });
-        }
-
-        // Generate a new authenticator secret
-
-        const authenticatorSecret = authenticator.generateSecret();
-
-        await ctx.dataAbstraction.patch(
+      if (
+        await ctx.dataAbstraction.hget(
           'user',
           ctx.userId,
-          {
-            encrypted_authenticator_secret:
-              encryptUserAuthenticatorSecret(authenticatorSecret),
-          },
-          { dtrx },
-        );
+          'two-factor-auth-enabled',
+        )
+      ) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Two factor authentication is already enabled.',
+        });
+      }
 
-        checkRedlockSignalAborted(signals);
+      // Generate a new authenticator secret
 
-        return {
-          secret: authenticatorSecret,
-          keyUri: authenticator.keyuri(
-            await ctx.dataAbstraction.hget('user', ctx.userId, 'email'),
-            'DeepNotes',
-            authenticatorSecret,
-          ),
-        };
-      });
-    },
-  );
+      const authenticatorSecret = authenticator.generateSecret();
+
+      await ctx.dataAbstraction.patch(
+        'user',
+        ctx.userId,
+        {
+          encrypted_authenticator_secret:
+            encryptUserAuthenticatorSecret(authenticatorSecret),
+        },
+        { dtrx },
+      );
+
+      return {
+        secret: authenticatorSecret,
+        keyUri: authenticator.keyuri(
+          await ctx.dataAbstraction.hget('user', ctx.userId, 'email'),
+          'DeepNotes',
+          authenticatorSecret,
+        ),
+      };
+    });
+  });
 }

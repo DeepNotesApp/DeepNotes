@@ -1,0 +1,88 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { RealtimeConnection } from '../src/connection';
+
+function create(options: {
+  hget?: (...args: string[]) => Promise<unknown>;
+  subscribe?: () => Promise<() => void>;
+}) {
+  const unsubscribe = vi.fn();
+  const socket = {
+    addEventListener: vi.fn(),
+    send: vi.fn(),
+    close: vi.fn(),
+  };
+
+  const services = {
+    dataAbstraction: {
+      hget:
+        options.hget ??
+        (async (_prefix: string, _suffix: string, field: string) =>
+          field === 'user-id' ? 'user-1' : false),
+    },
+    pubsub: {
+      subscribe: options.subscribe ?? (async () => unsubscribe),
+    },
+  };
+
+  const hub = {
+    run: (fn: () => unknown) => fn(),
+    services: () => services,
+    removeConnection: vi.fn(),
+  };
+
+  const connection = new RealtimeConnection(
+    hub as any,
+    socket as any,
+    'session-1',
+  );
+
+  return { connection, socket, hub, unsubscribe };
+}
+
+describe('RealtimeConnection', () => {
+  it('closes for the browser to try again when the database is away', async () => {
+    const { connection, socket } = create({
+      hget: async () => {
+        throw new Error('database is down');
+      },
+    });
+
+    await expect(connection.setup()).rejects.toThrow(/down/);
+
+    expect(socket.close.mock.calls[0][0]).toBe(1011);
+  });
+
+  it('stops listening for notifications when it closes', async () => {
+    const { connection, unsubscribe } = create({});
+
+    await connection.setup();
+    expect(unsubscribe).not.toHaveBeenCalled();
+
+    connection.destroySocket();
+    connection.destroySocket();
+
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops listening even if it closed while it was subscribing', async () => {
+    const unsubscribe = vi.fn();
+    let subscribed!: () => void;
+
+    const { connection } = create({
+      subscribe: () =>
+        new Promise((resolve) => {
+          subscribed = () => resolve(unsubscribe);
+        }),
+    });
+
+    const setup = connection.setup();
+    await vi.waitFor(() => expect(subscribed).toBeDefined());
+
+    connection.destroySocket();
+    subscribed();
+    await setup;
+
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+});

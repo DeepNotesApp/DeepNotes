@@ -1,5 +1,5 @@
+import { checkLockSignals } from '@stdlib/locks';
 import { isNanoID } from '@stdlib/misc';
-import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { TRPCError } from '@trpc/server';
 import { once, pull } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
@@ -21,35 +21,32 @@ export async function removeFavoritePage({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await ctx.usingLocks(
-    [[`user-lock:${ctx.userId}`]],
-    async (signals) => {
-      // Get favorite page IDs
+  return await ctx.usingLocks([`user-lock:${ctx.userId}`], async (signals) => {
+    // Get favorite page IDs
 
-      const favoritePageIds: string[] = await ctx.dataAbstraction.hget(
-        'user',
-        ctx.userId,
-        'favorite-page-ids',
-      );
+    const favoritePageIds: string[] = await ctx.dataAbstraction.hget(
+      'user',
+      ctx.userId,
+      'favorite-page-ids',
+    );
 
-      // Remove page ID from favorite page IDs
+    // Remove page ID from favorite page IDs
 
-      const originalLength = favoritePageIds.length;
+    const originalLength = favoritePageIds.length;
 
-      if (pull(favoritePageIds, ...input.pageIds).length === originalLength) {
-        throw new TRPCError({
-          message: 'Favorite page not found.',
-          code: 'NOT_FOUND',
-        });
-      }
-
-      checkRedlockSignalAborted(signals);
-
-      // Update favorite page IDs
-
-      await ctx.dataAbstraction.patch('user', ctx.userId, {
-        favorite_page_ids: favoritePageIds,
+    if (pull(favoritePageIds, ...input.pageIds).length === originalLength) {
+      throw new TRPCError({
+        message: 'Favorite page not found.',
+        code: 'NOT_FOUND',
       });
-    },
-  );
+    }
+
+    checkLockSignals(signals);
+
+    // Update favorite page IDs
+
+    await ctx.dataAbstraction.patch('user', ctx.userId, {
+      favorite_page_ids: favoritePageIds,
+    });
+  });
 }

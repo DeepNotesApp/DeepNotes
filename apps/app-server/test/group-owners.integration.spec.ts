@@ -32,10 +32,12 @@ describe.skipIf(!enabled)('the last owner of a group', () => {
   let countGroupOwners: typeof import('../src/utils/groups').countGroupOwners;
 
   beforeAll(async () => {
-    knex = (await import('../src/data/knex')).knex;
-    dataAbstraction = (
-      await import('../src/data/data-abstraction')
-    ).dataAbstraction();
+    const support = await import(
+      '../../../packages/@deeplib/data/test/support/data'
+    );
+
+    knex = support.getKnex();
+    dataAbstraction = support.dataAbstraction();
     removeUser = (await import('../src/websocket/groups/remove-user'))
       .removeUserStep1;
     changeRole = (await import('../src/websocket/groups/change-user-role'))

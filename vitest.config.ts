@@ -40,7 +40,6 @@ export default defineConfig({
 
     // Each integration test file works in a clone of the migrated database
     // and may wipe the tables it uses, so files can run at the same time
-    // (Redis is still shared: those tests use keys and channels of their own)
     setupFiles:
       process.env.INTEGRATION_TESTS === 'true'
         ? ['packages/@deeplib/data/test/support/own-database.ts']

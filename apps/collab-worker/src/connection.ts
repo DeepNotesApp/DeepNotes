@@ -1,4 +1,4 @@
-import { getStoredPageUpdates, insertPageSnapshot } from '@deeplib/data';
+import { getPageUpdates, insertPageSnapshot } from '@deeplib/data';
 import { PageSnapshotModel, PageUpdateModel } from '@deeplib/db';
 import {
   type AllUpdatesUnmergedResponse,
@@ -15,11 +15,12 @@ import {
 } from '@deeplib/misc';
 import { bytesToBase64 } from '@stdlib/base64';
 import { patchMultiple } from '@stdlib/db';
+import { checkLockSignals, usingLocks } from '@stdlib/locks';
 import { addDays, addMinutes, mainLogger } from '@stdlib/misc';
-import { checkRedlockSignalAborted, usingLocks } from '@stdlib/redlock';
 import { randomBytes } from 'crypto';
 
-import { dataAbstraction, insertPageUpdate } from './data';
+import type { PageAccess } from './data';
+import { getPageAccess, insertPageUpdate } from './data';
 import type { CollabRoom } from './room';
 
 const moduleLogger = mainLogger.sub('connection.ts');
@@ -30,14 +31,7 @@ const moduleLogger = mainLogger.sub('connection.ts');
 // edit apply within this time, not instantly.
 const PERMISSIONS_TTL_MS = 5000;
 
-interface Permissions {
-  readAt: number;
-  sessionInvalidated: boolean;
-  userPlan: string;
-  pageGroupId: string;
-  pageIsFree: boolean;
-  role: string;
-}
+type Permissions = PageAccess & { readAt: number };
 
 /**
  * One browser connected to a page. This is the protocol of the Node collab
@@ -75,6 +69,10 @@ export class CollabConnection {
         );
       } catch (error) {
         moduleLogger.error('Message handling error: %o', error);
+
+        // The message was not stored. Only a new connection makes the browser
+        // send what was never acknowledged
+        this.destroy();
       }
     });
 
@@ -122,44 +120,23 @@ export class CollabConnection {
   private async _setup() {
     // Check user permissions
 
-    const pageId = this.pageId;
+    const access = await getPageAccess(this.pageId, this.sessionId);
 
-    const groupId = await dataAbstraction().hget('page', pageId, 'group-id');
-
-    if (groupId == null) {
+    if (access.pageGroupId == null) {
       throw new Error('The page does not exist.');
     }
 
-    const groupIsPublic = await dataAbstraction().hget(
-      'group',
-      groupId,
-      'is-public',
-    );
-
     if (this.sessionId != null) {
-      const [userId, sessionInvalidated] = await Promise.all([
-        dataAbstraction().hget('session', this.sessionId, 'user-id'),
-        dataAbstraction().hget('session', this.sessionId, 'invalidated'),
-      ]);
+      this.userId = access.userId;
 
-      this.userId = userId;
-
-      if (this.userId == null || sessionInvalidated) {
+      if (this.userId == null || access.sessionInvalidated) {
         throw new Error('Invalid session.');
       }
 
-      if (!groupIsPublic) {
-        const groupMemberRole = await dataAbstraction().hget(
-          'group-member',
-          `${groupId}:${this.userId}`,
-          'role',
-        );
-
-        if (groupMemberRole == null) {
-          throw new Error('User is not a member of the group.');
-        }
+      if (!access.groupIsPublic && access.role == null) {
+        throw new Error('User is not a member of the group.');
       }
-    } else if (!groupIsPublic) {
+    } else if (!access.groupIsPublic) {
       throw new Error('Unauthenticated users can only access public groups.');
     }
 
@@ -181,15 +158,14 @@ export class CollabConnection {
 
       [nextSnapshotDate, nextSnapshotUpdateIndex, nextKeyRotationDate],
     ] = await Promise.all([
-      // Every update is stored at once, so there is no Redis to read from
-      getStoredPageUpdates(pageId),
+      getPageUpdates(pageId),
 
       // Only a signed-in user has a plan; a visitor of a public page has none
       this.userId == null
         ? undefined
-        : dataAbstraction().hget('user', this.userId, 'plan'),
+        : this._room.dataAbstraction.hget('user', this.userId, 'plan'),
 
-      dataAbstraction().hmget('page', pageId, [
+      this._room.dataAbstraction.hmget('page', pageId, [
         'next-snapshot-date',
         'next-snapshot-update-index',
 
@@ -207,7 +183,7 @@ export class CollabConnection {
       pageUpdateIndex >= nextSnapshotUpdateIndex;
 
     if (createSnapshot) {
-      void dataAbstraction().patch('page', pageId, {
+      void this._room.dataAbstraction.patch('page', pageId, {
         next_snapshot_date: addMinutes(new Date(), 15),
         next_snapshot_update_index: pageUpdateIndex + 200,
       });
@@ -262,9 +238,9 @@ export class CollabConnection {
 
     await usingLocks(
       this._room.locker(),
-      [[`page-lock:${pageId}`]],
+      [`page-lock:${pageId}`],
       async (signals) => {
-        const groupId = await dataAbstraction().hget(
+        const groupId = await this._room.dataAbstraction.hget(
           'page',
           pageId,
           'group-id',
@@ -272,23 +248,23 @@ export class CollabConnection {
 
         await usingLocks(
           this._room.locker(),
-          [[`group-lock:${groupId}`]],
+          [`group-lock:${groupId}`],
           async (signals) => {
             // Recheck page key rotation, but within locks
 
-            const nextKeyRotationDate = await dataAbstraction().hget(
+            const nextKeyRotationDate = await this._room.dataAbstraction.hget(
               'page',
               pageId,
               'next-key-rotation-date',
             );
 
-            checkRedlockSignalAborted(signals);
+            checkLockSignals(signals);
 
             if (new Date() < nextKeyRotationDate) {
               return;
             }
 
-            await dataAbstraction().patch('page', pageId, {
+            await this._room.dataAbstraction.patch('page', pageId, {
               next_key_rotation_date: addDays(new Date(), 7),
             });
 
@@ -297,13 +273,13 @@ export class CollabConnection {
               pageEncryptedAbsoluteTitle,
               pageSnapshots,
             ] = await Promise.all([
-              dataAbstraction().hget(
+              this._room.dataAbstraction.hget(
                 'page',
                 pageId,
                 'encrypted-relative-title',
               ),
 
-              dataAbstraction().hget(
+              this._room.dataAbstraction.hget(
                 'page',
                 pageId,
                 'encrypted-absolute-title',
@@ -349,34 +325,9 @@ export class CollabConnection {
       return this._permissions;
     }
 
-    const pageId = this.pageId;
-
-    const [sessionInvalidated, userPlan, pageGroupId, pageIsFree] =
-      await Promise.all([
-        this.sessionId == null
-          ? undefined
-          : dataAbstraction().hget('session', this.sessionId, 'invalidated'),
-        // Only a signed-in user has a plan; a visitor of a public page has none
-        this.userId == null
-          ? undefined
-          : dataAbstraction().hget('user', this.userId, 'plan'),
-        dataAbstraction().hget('page', pageId, 'group-id'),
-        dataAbstraction().hget('page', pageId, 'free'),
-      ]);
-
-    const role = await dataAbstraction().hget(
-      'group-member',
-      `${pageGroupId}:${this.userId}`,
-      'role',
-    );
-
     return (this._permissions = {
       readAt: Date.now(),
-      sessionInvalidated: !!sessionInvalidated,
-      userPlan,
-      pageGroupId,
-      pageIsFree: !!pageIsFree,
-      role,
+      ...(await getPageAccess(this.pageId, this.sessionId)),
     });
   }
 
@@ -401,7 +352,7 @@ export class CollabConnection {
     // Check if has permission to edit
 
     if (
-      !rolesMap()[permissions.role]?.permissions.editGroupPages ||
+      !rolesMap()[permissions.role ?? '']?.permissions.editGroupPages ||
       (permissions.userPlan !== 'pro' && !permissions.pageIsFree)
     ) {
       moduleLogger.info('Ignored message from unauthorized user');
@@ -410,7 +361,16 @@ export class CollabConnection {
 
     const bytes = new Uint8Array(messageBuffer);
 
-    const message = decodeClientMessage(bytes);
+    let message: ReturnType<typeof decodeClientMessage>;
+
+    try {
+      message = decodeClientMessage(bytes);
+    } catch (error) {
+      // Sending it again would not make it readable: the connection stays
+      moduleLogger.error('Unreadable message: %o', error);
+
+      return;
+    }
 
     moduleLogger.info(
       `[page:${this.pageId}] Message of type ${message.type} (${bytes.length} bytes)`,
@@ -460,9 +420,9 @@ export class CollabConnection {
 
     await usingLocks(
       this._room.locker(),
-      [[`page-lock:${pageId}`]],
+      [`page-lock:${pageId}`],
       async (signals) => {
-        const groupId = await dataAbstraction().hget(
+        const groupId = await this._room.dataAbstraction.hget(
           'page',
           pageId,
           'group-id',
@@ -470,13 +430,13 @@ export class CollabConnection {
 
         await usingLocks(
           this._room.locker(),
-          [[`group-lock:${groupId}`]],
-          async (signals) => {
-            await dataAbstraction().transaction(async (dtrx) => {
+          [`group-lock:${groupId}`],
+          async () => {
+            await this._room.dataAbstraction.transaction(async (dtrx) => {
               // Rotate page key
 
               if (response.rotation != null) {
-                await dataAbstraction().patch(
+                await this._room.dataAbstraction.patch(
                   'page',
                   pageId,
                   {
@@ -511,7 +471,7 @@ export class CollabConnection {
 
               if (response.snapshot != null) {
                 await insertPageSnapshot({
-                  dataAbstraction: dataAbstraction(),
+                  dataAbstraction: this._room.dataAbstraction,
                   pageId,
                   authorId: userId,
                   encryptedSymmetricKey:
@@ -539,8 +499,6 @@ export class CollabConnection {
                 })
                 .onConflict(['page_id', 'index'])
                 .ignore();
-
-              checkRedlockSignalAborted(signals);
 
               moduleLogger.info(
                 `[page:${pageId}] Doc all updates merged message handled`,
