@@ -48,15 +48,22 @@ export const PageWebsocket = once(
 
       syncPromise?: Resolvable;
 
+      /** The server holds changes of this page that could not be read here. */
+      incomplete = false;
+
+      private readonly _notifyError: (message: string) => void;
+
       constructor(input: {
         collab: PageCollab;
         beforeConnect?: () => Promise<boolean>;
+        notifyError: (message: string) => void;
       }) {
         super(
           `${process.env.COLLAB_SERVER_URL}/page:${input.collab.page.id}`,
           input.beforeConnect,
         );
 
+        this._notifyError = input.notifyError;
         this.page = input.collab.page;
         this.collab = input.collab;
 
@@ -310,15 +317,22 @@ export const PageWebsocket = once(
         }
       }
 
-      /** A peer's update we cannot read (other keys, damaged) is skipped. */
+      /**
+       * An update we cannot read (other keys, damaged) is skipped.
+       * Returns whether it was applied.
+       */
       private _applyOrSkip(apply: () => void) {
         try {
           apply();
+
+          return true;
         } catch (error) {
           this._logger.warn(
             'Ignored an update that could not be applied: %o',
             error,
           );
+
+          return false;
         }
       }
 
@@ -376,17 +390,35 @@ export const PageWebsocket = once(
           return;
         }
 
+        let skipped = 0;
+
         this.doc.transact(() => {
           for (const encryptedUpdate of message.updates) {
-            this._applyOrSkip(() =>
+            const applied = this._applyOrSkip(() =>
               Y.applyUpdateV2(
                 this.doc,
                 decryptDocUpdate(pageKeyring, this.page.id, encryptedUpdate),
                 this,
               ),
             );
+
+            if (!applied) {
+              skipped++;
+            }
           }
         });
+
+        if (skipped > 0) {
+          this._logger.error(`Could not read ${skipped} stored updates`);
+
+          if (!this.incomplete) {
+            this._notifyError(
+              'Some changes to this page could not be read. Reload the page to try again.',
+            );
+          }
+        }
+
+        this.incomplete = skipped > 0;
 
         this.syncPromise?.resolve();
         this.syncPromise = undefined;
@@ -394,9 +426,10 @@ export const PageWebsocket = once(
         this.doc.on('updateV2', this._handleDocUpdate);
 
         // The server asks for an answer when the page key is due for rotation
-        // or a snapshot is wanted
+        // or a snapshot is wanted. The answer replaces the stored updates, so a
+        // document that lacks some of them must not be sent
 
-        if (message.requestId != null) {
+        if (message.requestId != null && !this.incomplete) {
           void this._answerRequest(
             message,
             message.requestId,

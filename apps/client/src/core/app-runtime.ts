@@ -78,7 +78,12 @@ export async function initAppRuntime() {
           $quasar().notify({ message, type: 'negative' }),
         tiptap: () => appRuntime.tiptap(),
         createPageWebsocket: (collab) =>
-          new (PageWebsocket())({ collab, beforeConnect: sessionReady }),
+          new (PageWebsocket())({
+            collab,
+            beforeConnect: sessionReady,
+            notifyError: (message) =>
+              $quasar().notify({ message, type: 'negative' }),
+          }),
         createRealtimeContext: () => new (RealtimeContext())(),
         pageGroupId: (pageId) => pageGroupIds()(pageId).get(),
         routeElemId: () =>
