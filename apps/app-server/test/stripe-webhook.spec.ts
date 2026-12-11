@@ -5,28 +5,56 @@ import { isSignatureError, webhook } from '../src/stripe-webhook';
 
 const KNOWN = 'cus_known';
 
-function setup(event: object) {
+const PRODUCT = 'prod_deepnotes';
+
+const subscription = (
+  status: string,
+  customer = KNOWN,
+  { id = 'sub_1', product = PRODUCT } = {},
+) => ({
+  id,
+  status,
+  customer,
+  items: { data: [{ price: { product } }] },
+});
+
+/**
+ * `stored` is the subscription the user's plan comes from; `atStripe` is what
+ * Stripe holds now (by default, what the event says)
+ */
+function setup(
+  event: any,
+  {
+    stored = 'sub_1' as string | null,
+    atStripe = undefined as ReturnType<typeof subscription>[] | undefined,
+  } = {},
+) {
+  const held = atStripe ?? [event.data.object];
   const patch = vi.fn(async () => undefined);
-  const hget = vi.fn(async (_hash: string, id: string) =>
-    id === KNOWN ? 'user-1' : undefined,
-  );
+  const hget = vi.fn(async (hash: string, id: string) => {
+    if (hash === 'user') {
+      return stored;
+    }
+
+    return id === KNOWN ? 'user-1' : undefined;
+  });
 
   const ctx = {
     req: { rawBody: '{}', headers: { 'stripe-signature': 'x' } },
     stripe: {
       webhooks: { constructEventAsync: vi.fn(async () => event) },
+      prices: { retrieve: vi.fn(async () => ({ product: PRODUCT })) },
+      subscriptions: {
+        retrieve: vi.fn(async (id: string) => held.find((s) => s.id === id)),
+        list: vi.fn(async () => ({ data: held })),
+      },
     },
     dataAbstraction: { hget, patch },
+    usingLocks: (_resources: string[], routine: () => unknown) => routine(),
   };
 
   return { patch, run: () => webhook({ ctx: ctx as any }) };
 }
-
-const subscription = (status: string, customer = KNOWN) => ({
-  id: 'sub_1',
-  status,
-  customer,
-});
 
 describe('Stripe webhook', () => {
   beforeEach(() => {
@@ -151,5 +179,79 @@ describe('Stripe webhook', () => {
       ),
     ).toBe(true);
     expect(isSignatureError(new Error('x'))).toBe(false);
+  });
+
+  const deleted = (object = subscription('canceled')) => ({
+    id: 'evt_8',
+    type: 'customer.subscription.deleted',
+    data: { object },
+  });
+  const activated = (object = subscription('active')) => ({
+    id: 'evt_9',
+    type: 'customer.subscription.updated',
+    data: { object, previous_attributes: { status: 'incomplete' } },
+  });
+
+  it('upgrades for a subscription that is born active', async () => {
+    const { patch, run } = setup({
+      id: 'evt_10',
+      type: 'customer.subscription.created',
+      data: { object: subscription('active') },
+    });
+
+    await run();
+
+    expect(patch).toHaveBeenCalledWith('user', 'user-1', {
+      plan: 'pro',
+      subscription_id: 'sub_1',
+    });
+  });
+
+  it('does not upgrade for another product of the account', async () => {
+    const { patch, run } = setup(
+      activated(subscription('active', KNOWN, { product: 'prod_other' })),
+    );
+
+    await run();
+
+    expect(patch).not.toHaveBeenCalled();
+  });
+
+  it('does not upgrade for an event that Stripe has since undone', async () => {
+    const { patch, run } = setup(activated(), {
+      atStripe: [subscription('canceled')],
+    });
+
+    await run();
+
+    expect(patch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['another subscription', 'sub_2'],
+    ['no subscription (a manual or Apple plan)', null],
+  ])('keeps the plan of a user whose Pro comes from %s', async (_, stored) => {
+    const { patch, run } = setup(deleted(), { stored });
+
+    await run();
+
+    expect(patch).not.toHaveBeenCalled();
+  });
+
+  it('keeps Pro for someone who still pays for a second subscription', async () => {
+    const { patch, run } = setup(deleted(), {
+      atStripe: [
+        subscription('canceled'),
+        subscription('active', KNOWN, { id: 'sub_3', product: 'prod_other' }),
+        subscription('active', KNOWN, { id: 'sub_2' }),
+      ],
+    });
+
+    await run();
+
+    expect(patch).toHaveBeenCalledWith('user', 'user-1', {
+      plan: 'pro',
+      subscription_id: 'sub_2',
+    });
   });
 });

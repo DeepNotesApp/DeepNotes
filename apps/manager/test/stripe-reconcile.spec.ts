@@ -16,7 +16,8 @@ const sub = (
   id: string,
   customerId: string,
   status = 'active',
-): StripeSubscriptionInfo => ({ id, customerId, status });
+  isPro = true,
+): StripeSubscriptionInfo => ({ id, customerId, status, isPro });
 
 describe('billing reconciliation', () => {
   it('finds nothing when everything agrees', () => {
@@ -40,6 +41,19 @@ describe('billing reconciliation', () => {
       noAccount: [],
       proWithoutStripe: 0,
     });
+  });
+
+  it('ignores what other products of the Stripe account sell', () => {
+    const result = findBillingMismatches(
+      [
+        sub('sub_1', 'cus_1', 'active', false),
+        sub('sub_2', 'cus_2', 'active', false),
+      ],
+      [user({ id: 'a', customerId: 'cus_1' })],
+    );
+
+    expect(result.shouldBePro).toEqual([]);
+    expect(result.noAccount).toEqual([]);
   });
 
   it('finds a missed upgrade', () => {

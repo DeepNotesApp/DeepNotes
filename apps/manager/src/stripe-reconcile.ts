@@ -1,7 +1,11 @@
+import { PAYING_STATUSES } from '@deeplib/data';
+
 export interface StripeSubscriptionInfo {
   id: string;
   customerId: string;
   status: string;
+  /** Of one of this app's products: the account sells others too */
+  isPro: boolean;
 }
 
 export interface UserBillingInfo {
@@ -21,9 +25,6 @@ export interface BillingMismatches {
   /** Pro without a Stripe subscription (Apple or manual): not checked here */
   proWithoutStripe: number;
 }
-
-// past_due is still being retried by Stripe, and the app keeps Pro meanwhile
-const PAYING_STATUSES = new Set(['active', 'past_due']);
 
 /**
  * Compares Stripe's subscriptions with the plans stored in the database.
@@ -56,7 +57,7 @@ export function findBillingMismatches(
   };
 
   for (const subscription of subscriptions) {
-    if (!PAYING_STATUSES.has(subscription.status)) {
+    if (!subscription.isPro || !PAYING_STATUSES.has(subscription.status)) {
       continue;
     }
 

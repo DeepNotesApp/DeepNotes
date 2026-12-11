@@ -1,3 +1,8 @@
+import {
+  getProProductIds,
+  isProSubscription,
+  PAYING_STATUSES,
+} from '@deeplib/data';
 import { checkLockSignals } from '@stdlib/locks';
 import { mainLogger } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
@@ -40,9 +45,9 @@ export async function createCheckoutSession({
       // Got customer ID, get subscription information
 
       try {
-        customer = (await ctx.stripe.customers.retrieve(customerId, {
-          expand: ['subscriptions'],
-        })) as Stripe.Customer;
+        customer = (await ctx.stripe.customers.retrieve(
+          customerId,
+        )) as Stripe.Customer;
       } catch (error) {
         mainLogger.error(error);
       }
@@ -57,7 +62,6 @@ export async function createCheckoutSession({
         await ctx.stripe.customers.list({
           email,
           limit: 1,
-          expand: ['data.subscriptions'],
         })
       ).data[0];
 
@@ -76,15 +80,25 @@ export async function createCheckoutSession({
       });
     }
 
-    // Check if user already has an active subscription
+    // Check if user already pays for this app (the customer may also be
+    // subscribed to other products of the account)
 
-    if (customer?.subscriptions?.data?.[0] != null) {
-      // User already has an active subscription
+    const [subscriptions, proProductIds] = await Promise.all([
+      ctx.stripe.subscriptions.list({ customer: customer.id, limit: 100 }),
+      getProProductIds(ctx.stripe),
+    ]);
+    const paid = subscriptions.data.find(
+      (subscription) =>
+        PAYING_STATUSES.has(subscription.status) &&
+        isProSubscription(subscription, proProductIds),
+    );
+
+    if (paid != null) {
       // Update database with subscription ID
 
       await ctx.dataAbstraction.patch('user', ctx.userId, {
         plan: 'pro',
-        subscription_id: customer.subscriptions.data[0].id,
+        subscription_id: paid.id,
       });
 
       throw new TRPCError({
@@ -112,7 +126,8 @@ export async function createCheckoutSession({
 
       customer: customer.id,
 
-      success_url: `${ctx.req.headers['origin']}/subscribed#/subscribed`,
+      // The configured address, not what the request says its origin is
+      success_url: `${process.env.CLIENT_URL}/subscribed#/subscribed`,
     });
 
     if (session.url == null) {
