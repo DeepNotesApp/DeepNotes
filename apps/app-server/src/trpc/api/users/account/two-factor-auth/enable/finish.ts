@@ -36,7 +36,7 @@ export async function finish({
 
       // Get authenticator secret from the database.
 
-      const user = await UserModel.query()
+      const user = await UserModel.query(dtrx.trx)
         .findById(ctx.userId)
         .select('encrypted_authenticator_secret');
 

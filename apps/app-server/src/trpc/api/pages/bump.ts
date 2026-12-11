@@ -154,10 +154,11 @@ async function _updateLastParentId(input: {
 
   // Update last_parent_id
 
-  await input.dataAbstraction.patch(
+  // Not `patch`: someone else's page has no row for this user yet
+  await input.dataAbstraction.hmset(
     'user-page',
     `${input.userId}:${input.pageId}`,
-    { last_parent_id: input.parentPageId },
+    { 'last-parent-id': input.parentPageId },
   );
 }
 

@@ -62,7 +62,7 @@ export async function makePublic({
           // Clear group member access keyrings
 
           ...(
-            await GroupMemberModel.query()
+            await GroupMemberModel.query(dtrx.trx)
               .where('group_id', input.groupId)
               .select('user_id')
           ).map((groupMember) =>
@@ -77,7 +77,7 @@ export async function makePublic({
           // Clear group join invitation access keyrings
 
           ...(
-            await GroupJoinInvitationModel.query()
+            await GroupJoinInvitationModel.query(dtrx.trx)
               .where('group_id', input.groupId)
               .select('user_id')
           ).map((groupJoinInvitation) =>

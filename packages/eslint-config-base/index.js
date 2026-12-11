@@ -56,6 +56,18 @@ module.exports = {
           'CallExpression[callee.property.name=/^(info|debug|verbose)$/][arguments.0.value=/%[oOj]/]',
         message: 'Do not log whole values: name the thing, or log its id.',
       },
+      // Inside a transaction, a write on another connection is neither rolled
+      // back with it nor sees what it did
+      {
+        selector:
+          "CallExpression[callee.property.name='transaction'] CallExpression[callee.object.property.name='dataAbstraction'][callee.property.name=/^(insert|patch|delete|hset|hmset)$/]:not(:has(Property[key.name='dtrx']))",
+        message: 'Pass `{ dtrx }`: this write is part of the transaction.',
+      },
+      {
+        selector:
+          "CallExpression[callee.property.name='transaction'] CallExpression[callee.property.name='query'][arguments.length=0]",
+        message: 'Pass the transaction: `query(dtrx.trx)`.',
+      },
     ],
     '@typescript-eslint/no-non-null-assertion': 'error',
     // `@ts-ignore` stays silent once the error is gone; `@ts-expect-error`

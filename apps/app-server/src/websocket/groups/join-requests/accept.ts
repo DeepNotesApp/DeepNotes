@@ -129,6 +129,7 @@ export async function acceptStep1({
 
           encrypted_name: encryptedName,
         },
+        { dtrx },
       ),
     ]);
 

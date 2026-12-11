@@ -172,7 +172,7 @@ export async function moveStep1({
       pageEncryptedSnapshots: (async () =>
         objFromEntries(
           (
-            await PageSnapshotModel.query()
+            await PageSnapshotModel.query(dtrx.trx)
               .where('page_id', input.pageId)
               .select('id', 'encrypted_symmetric_key', 'encrypted_data')
               .orderBy('id')

@@ -200,7 +200,7 @@ describe.skipIf(!enabled)('demo account purge', () => {
     });
     await knex('group_members').insert(
       [
-        { user_id: stuck.id, group_id: sharedGroupId, role: 'member' },
+        { user_id: stuck.id, group_id: sharedGroupId, role: 'owner' },
         { user_id: guestId, group_id: sharedGroupId, role: 'member' },
       ].map((member) => ({
         ...member,
