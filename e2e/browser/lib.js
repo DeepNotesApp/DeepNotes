@@ -41,12 +41,18 @@ async function run(name, test) {
       ws.on('close', () => note(`ws close ${ws.url()}`));
       ws.on('socketerror', (e) => note(`ws error ${ws.url()} ${e}`));
     });
-    page.on(
-      'console',
-      (message) =>
-        message.type() === 'error' &&
-        problems.push('console: ' + message.text()),
-    );
+    page.on('console', (message) => {
+      if (message.type() !== 'error') {
+        return;
+      }
+
+      problems.push('console: ' + message.text());
+
+      // The app must work under its own Content-Security-Policy
+      if (message.text().includes('Content Security Policy')) {
+        pageErrors.push(message.text());
+      }
+    });
     page.on('requestfailed', (request) =>
       problems.push(
         `request failed: ${request.url()} ${request.failure()?.errorText}`,

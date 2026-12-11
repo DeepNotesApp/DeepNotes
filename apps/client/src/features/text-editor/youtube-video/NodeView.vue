@@ -12,6 +12,7 @@
       :height="frameSize(node.attrs.height)"
       title="YouTube video"
       allowfullscreen
+      referrerpolicy="strict-origin-when-cross-origin"
       :style="{
         'pointer-events': pointerDown ? 'none' : undefined,
       }"

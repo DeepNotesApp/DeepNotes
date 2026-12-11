@@ -3,12 +3,15 @@
 //
 // Static files cannot carry a nonce, so each page names the exact inline
 // scripts it contains by their hash: an injected script has no hash and does
-// not run. It is sent as Report-Only first: the browser reports what it would
-// block (to `report-uri`, logged by the API Worker) and blocks nothing. Switch
-// REPORT_ONLY off once the reports are quiet.
+// not run. What the browser blocks it also reports (to `report-uri`, logged by
+// the API Worker). To try a stricter rule without blocking, set REPORT_ONLY.
+//
+// Cloudflare adds an inline script of its own to pages when "JavaScript
+// detections" is on for the zone. It differs on every request, so it cannot be
+// listed, and is blocked: the app does not need it.
 import { createHash } from 'node:crypto';
 
-export const REPORT_ONLY = true;
+export const REPORT_ONLY = false;
 
 // The values of `type` that make a script run
 const RUNS = new Set([
@@ -84,22 +87,22 @@ export function buildPolicy(scriptHashes, servers = {}) {
       'script-src',
       "'self'",
       "'wasm-unsafe-eval'",
+      // A report shows how the blocked script begins, to tell whose it is
+      "'report-sample'",
       ...scriptHashes,
       'https://js.stripe.com',
       'https://challenges.cloudflare.com',
+      // Cloudflare Web Analytics, which Cloudflare adds to the pages itself
+      'https://static.cloudflareinsights.com',
     ],
     // Vue writes style attributes
     ['style-src', "'self'", "'unsafe-inline'"],
     ['img-src', "'self'", 'data:', 'blob:', 'https:'],
     ['font-src', "'self'", 'data:'],
     ['media-src', "'self'", 'data:', 'blob:', 'https:'],
-    [
-      'connect-src',
-      "'self'",
-      ...apiOrigins,
-      'https://api.stripe.com',
-      'https://r.stripe.com',
-    ],
+    // Besides the servers: embedding an image reads it from wherever it is
+    // (its address can be any, as `img-src` already allows)
+    ['connect-src', "'self'", ...apiOrigins, 'data:', 'blob:', 'https:'],
     [
       'frame-src',
       'https://js.stripe.com',
