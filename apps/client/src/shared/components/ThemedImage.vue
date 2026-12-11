@@ -36,7 +36,10 @@
     </button>
 
     <!-- Not a Quasar dialog: its scroll lock jumps the page to the top -->
-    <Teleport to="body">
+    <Teleport
+      v-if="mounted"
+      to="body"
+    >
       <Transition name="lightbox-fade">
         <ImageLightboxContent
           v-if="open"
@@ -53,6 +56,7 @@
 
 <script setup lang="ts">
 import { Maximize2 } from '@lucide/vue';
+import { useMounted } from '@vueuse/core';
 import { ref } from 'vue';
 
 import ImageLightboxContent from './ImageLightboxContent.vue';
@@ -66,6 +70,10 @@ defineProps<{
   width: number;
   height: number;
 }>();
+
+// The prerendered HTML has no teleports, and hydrating one that the server
+// rendered would not match: it appears once the page is mounted
+const mounted = useMounted();
 
 const open = ref(false);
 // The theme is read when the viewer opens, so it shows the picture on screen

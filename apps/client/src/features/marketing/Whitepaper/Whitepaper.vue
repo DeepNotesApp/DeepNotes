@@ -36,7 +36,10 @@
           ></div>
 
           <!-- The figures come from v-html, so they cannot be components -->
-          <Teleport to="body">
+          <Teleport
+            v-if="mounted"
+            to="body"
+          >
             <Transition name="lightbox-fade">
               <ImageLightboxContent
                 v-if="viewing"
@@ -57,6 +60,7 @@
 </template>
 
 <script setup lang="ts">
+import { useMounted } from '@vueuse/core';
 import { marked } from 'marked';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
 import { uiStore } from 'src/core/stores';
@@ -67,6 +71,10 @@ import { useMeta } from 'src/shared/utils/use-meta';
 import { ref } from 'vue';
 
 import WhitepaperItems from './WhitepaperItems.vue';
+
+// The prerendered HTML has no teleports, and hydrating one that the server
+// rendered would not match: it appears once the page is mounted
+const mounted = useMounted();
 
 const viewing = ref<{
   src: string;
