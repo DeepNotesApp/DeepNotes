@@ -1,147 +1,145 @@
-export const YOUTUBE_REGEX =
-  /^(https?:\/\/)?(www\.|music\.)?(youtube\.com|youtu\.be)(?!.*\/channel\/)(?!\/@)(.+)?$/;
-export interface GetEmbedUrlOptions {
-  url: string;
-  allowFullscreen?: boolean;
-  autoplay?: boolean;
-  ccLanguage?: string;
-  ccLoadPolicy?: boolean;
-  controls?: boolean;
-  disableKBcontrols?: boolean;
-  enableIFrameApi?: boolean;
-  endTime?: number;
-  interfaceLanguage?: string;
-  ivLoadPolicy?: number;
-  loop?: boolean;
-  modestBranding?: boolean;
-  nocookie?: boolean;
-  origin?: string;
-  playlist?: string;
-  progressBarColor?: string;
-  startAt?: number;
+/**
+ * What a video node stores is written by whoever can edit the page (it also
+ * arrives in pasted and imported notes), and every viewer's browser loads it in
+ * a frame. So the stored string is never used as an address: only an id and a
+ * few numbers are read out of it, and the address is built here.
+ */
+
+const EMBED_BASE = 'https://www.youtube-nocookie.com/embed/';
+
+const YOUTUBE_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'music.youtube.com',
+  'youtube-nocookie.com',
+  'www.youtube-nocookie.com',
+]);
+const SHORT_HOSTS = new Set(['youtu.be', 'www.youtu.be']);
+
+/** An address typed without its scheme, such as `youtube.com/watch?v=x` */
+const SCHEMELESS =
+  /^(?:\/\/)?(?:(?:www|m|music)\.)?(?:youtube\.com|youtube-nocookie\.com|youtu\.be)\//i;
+
+const ID = /^[\w-]+$/;
+
+export interface YoutubeVideo {
+  videoId?: string;
+  playlistId?: string;
+  startSeconds?: number;
 }
 
-export const getYoutubeEmbedUrl = (nocookie?: boolean) => {
-  return nocookie
-    ? 'https://www.youtube-nocookie.com/embed/'
-    : 'https://www.youtube.com/embed/';
-};
+/** `90`, `90s`, `1h2m3s` -> seconds */
+function parseTime(value: string | null) {
+  const match = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(value ?? '');
 
-export const getEmbedUrlFromYoutubeUrl = (options: GetEmbedUrlOptions) => {
-  const {
-    url,
-    allowFullscreen,
-    autoplay,
-    ccLanguage,
-    ccLoadPolicy,
-    controls,
-    disableKBcontrols,
-    enableIFrameApi,
-    endTime,
-    interfaceLanguage,
-    ivLoadPolicy,
-    loop,
-    modestBranding,
-    nocookie,
-    origin,
-    playlist,
-    progressBarColor,
-    startAt,
-  } = options;
-
-  // if is already an embed url, return it
-  if (url.includes('/embed/')) {
-    return url;
+  if (match == null) {
+    return undefined;
   }
 
-  // if is a youtu.be url, get the id after the /
-  if (url.includes('youtu.be')) {
-    const id = url.split('/').pop();
+  const [, hours, minutes, seconds] = match;
+  const total =
+    Number(hours ?? 0) * 3600 +
+    Number(minutes ?? 0) * 60 +
+    Number(seconds ?? 0);
 
-    if (!id) {
-      return null;
-    }
-    return `${getYoutubeEmbedUrl(nocookie)}${id}`;
-  }
+  return total > 0 && Number.isSafeInteger(total) ? total : undefined;
+}
 
-  const videoIdRegex = /v=([-\w]+)/gm;
-  const matches = videoIdRegex.exec(url);
-
-  if (!matches || !matches[1]) {
+/** The video or playlist a stored address means, or `null` if it is neither */
+export function parseYoutubeUrl(stored: unknown): YoutubeVideo | null {
+  if (typeof stored !== 'string') {
     return null;
   }
 
-  let outputUrl = `${getYoutubeEmbedUrl(nocookie)}${matches[1]}`;
+  let address = stored.trim();
 
-  const params = [];
-
-  if (allowFullscreen === false) {
-    params.push('fs=0');
+  if (SCHEMELESS.test(address)) {
+    address = `https://${address.replace(/^\/\//, '')}`;
   }
 
-  if (autoplay) {
-    params.push('autoplay=1');
+  let url: URL;
+
+  try {
+    url = new URL(address);
+  } catch {
+    return null;
   }
 
-  if (ccLanguage) {
-    params.push(`cc_lang_pref=${ccLanguage}`);
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+    return null;
   }
 
-  if (ccLoadPolicy) {
-    params.push('cc_load_policy=1');
+  const segments = url.pathname.split('/').filter(Boolean);
+
+  let videoId: string | undefined;
+
+  if (SHORT_HOSTS.has(url.hostname)) {
+    videoId = segments[0];
+  } else if (YOUTUBE_HOSTS.has(url.hostname)) {
+    if (segments[0] === 'watch') {
+      videoId = url.searchParams.get('v') ?? undefined;
+    } else if (['embed', 'shorts', 'live', 'v'].includes(segments[0])) {
+      videoId = segments[1];
+    } else if (segments[0] !== 'playlist') {
+      return null;
+    }
+  } else {
+    return null;
   }
 
-  if (!controls) {
-    params.push('controls=0');
+  // "videoseries" is how an embed address spells a playlist
+  if (videoId === 'videoseries' || !ID.test(videoId ?? '')) {
+    videoId = undefined;
   }
 
-  if (disableKBcontrols) {
-    params.push('disablekb=1');
+  const list = url.searchParams.get('list');
+  const playlistId = list != null && ID.test(list) ? list : undefined;
+
+  if (videoId == null && playlistId == null) {
+    return null;
   }
 
-  if (enableIFrameApi) {
-    params.push('enablejsapi=1');
+  return {
+    videoId,
+    playlistId,
+    startSeconds: parseTime(
+      url.searchParams.get('start') ?? url.searchParams.get('t'),
+    ),
+  };
+}
+
+/** The address of the frame, or `null` when there must be no frame */
+export function getYoutubeEmbedUrl(stored: unknown, start?: unknown) {
+  const video = parseYoutubeUrl(stored);
+
+  if (video == null) {
+    return null;
   }
 
-  if (endTime) {
-    params.push(`end=${endTime}`);
+  const url = new URL(`${EMBED_BASE}${video.videoId ?? 'videoseries'}`);
+
+  if (video.playlistId != null) {
+    url.searchParams.set('list', video.playlistId);
   }
 
-  if (interfaceLanguage) {
-    params.push(`hl=${interfaceLanguage}`);
+  const startSeconds =
+    typeof start === 'number' && Number.isSafeInteger(start) && start > 0
+      ? start
+      : video.startSeconds;
+
+  if (startSeconds != null) {
+    url.searchParams.set('start', String(startSeconds));
   }
 
-  if (ivLoadPolicy) {
-    params.push(`iv_load_policy=${ivLoadPolicy}`);
-  }
+  return url.toString();
+}
 
-  if (loop) {
-    params.push('loop=1');
-  }
+/** A width or height as the document may hold it, if it is a sane number */
+export function frameSize(value: unknown) {
+  const size = typeof value === 'string' ? Number(value) : value;
 
-  if (modestBranding) {
-    params.push('modestbranding=1');
-  }
-
-  if (origin) {
-    params.push(`origin=${origin}`);
-  }
-
-  if (playlist) {
-    params.push(`playlist=${playlist}`);
-  }
-
-  if (startAt) {
-    params.push(`start=${startAt}`);
-  }
-
-  if (progressBarColor) {
-    params.push(`color=${progressBarColor}`);
-  }
-
-  if (params.length) {
-    outputUrl += `?${params.join('&')}`;
-  }
-
-  return outputUrl;
-};
+  return typeof size === 'number' && Number.isFinite(size) && size > 0
+    ? size
+    : undefined;
+}
