@@ -1,4 +1,5 @@
 import { isNanoID } from '@stdlib/misc';
+import { TRPCError } from '@trpc/server';
 import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
 import { getGroupKeyRotationValues } from 'src/utils/group-key-rotation';
@@ -79,6 +80,29 @@ export async function rotateKeysStep2({
   }
 
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
+    // A rotation only renews keys, and whoever manages members may do it.
+    // Making the group public or private asks for more, and has its own way
+    const isPublic = await ctx.dataAbstraction.hget(
+      'group',
+      groupId,
+      'is-public',
+      { dtrx },
+    );
+    const memberAccessKeyrings = [
+      ...Object.values(input.groupMembers),
+      ...Object.values(input.groupJoinInvitations),
+    ].map((value) => value.encryptedAccessKeyring);
+
+    if (
+      (input.groupAccessKeyring != null) !== isPublic ||
+      memberAccessKeyrings.some((keyring) => (keyring == null) !== isPublic)
+    ) {
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: 'Rotating keys cannot change who can read the group.',
+      });
+    }
+
     return await rotateGroupKeys({
       dataAbstraction: ctx.dataAbstraction,
       ...input,

@@ -63,6 +63,8 @@ describe.skipIf(!enabled)('writes named by the browser', () => {
       groupEncryptedPrivateKeyring: bytes('private'),
       groupMembers: {
         [userId]: {
+          // The group is private: each member has the access keyring
+          encryptedAccessKeyring: bytes('access'),
           encryptedInternalKeyring: bytes('internal'),
           encryptedName: null,
         },
@@ -112,6 +114,38 @@ describe.skipIf(!enabled)('writes named by the browser', () => {
           Buffer.from([1]),
         );
       }
+    });
+
+    it.each([
+      ['makes a private group public', { groupAccessKeyring: bytes('open') }],
+      [
+        'leaves a member without the key of a private group',
+        {
+          groupMembers: (userId: string) => ({
+            [userId]: {
+              encryptedInternalKeyring: bytes('internal'),
+              encryptedName: null,
+            },
+          }),
+        },
+      ],
+    ])('writes nothing when it %s', async (_title, changes) => {
+      const user = await createUser(knex);
+      const input = rotation(user.id, [user.pageId]);
+
+      await expect(
+        rotate(user.id, user.groupId, {
+          ...input,
+          ...changes,
+          ...('groupMembers' in changes && {
+            groupMembers: changes.groupMembers(user.id),
+          }),
+        }),
+      ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+
+      expect((await pageRow(user.pageId)).encrypted_symmetric_keyring).toEqual(
+        Buffer.from([1]),
+      );
     });
 
     it('writes nothing when it names a stranger as a member', async () => {
