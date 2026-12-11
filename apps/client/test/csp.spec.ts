@@ -94,7 +94,7 @@ describe('policy', () => {
   it('still builds without server addresses (a local build)', () => {
     const local = buildPolicy([], {}) as string;
 
-    expect(local).toContain("connect-src 'self' https://api.stripe.com");
+    expect(local).toContain("connect-src 'self' data: blob: https:");
     expect(local).not.toContain('report-uri');
     expect(local).not.toContain('undefined');
   });
