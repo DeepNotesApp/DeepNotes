@@ -61,6 +61,13 @@
           v-model="repeatPassword"
         />
 
+        <Gap style="height: 12px" />
+
+        <div class="password-warning">
+          Keep your password safe. It cannot be reset or recovered: if you
+          forget it, your notes cannot be read again.
+        </div>
+
         <Gap style="height: 20px" />
 
         <div style="display: flex">
@@ -226,6 +233,11 @@ async function register() {
 </script>
 
 <style scoped lang="scss">
+.password-warning {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
 .q-page :deep() {
   .q-field__label {
     font-size: 18px;
