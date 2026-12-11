@@ -3,6 +3,7 @@
 // The collab Worker's storage against a real database. The connection is the
 // real one; only the socket and the room around it are stand-ins.
 import { randomBytes } from 'crypto';
+import { decodeServerMessage } from '@deeplib/misc';
 import { bytesToBase64 } from '@stdlib/base64';
 import { encoding } from 'lib0';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -68,6 +69,7 @@ describe.skipIf(!enabled)('collab storage', () => {
       run: (fn: () => unknown) => withKnex(fn),
       locker: () => locker,
       dataAbstraction: createRoomDataAbstraction(),
+      addConnection: vi.fn(),
       removeConnection: vi.fn(),
       broadcastExcept: vi.fn(),
       awareness: { add: vi.fn(), list: () => [] },
@@ -97,6 +99,7 @@ describe.skipIf(!enabled)('collab storage', () => {
     connection.userId = userId;
 
     return {
+      connection,
       room,
       socket,
       receive: (message: Uint8Array) =>
@@ -529,6 +532,99 @@ describe.skipIf(!enabled)('collab storage', () => {
       const last = Array.from(socket.send.mock.calls.at(-1)![0] as Uint8Array);
 
       expect(last.slice(0, 2)).toEqual([0, 0]);
+    });
+  });
+
+  describe('asking for the stored updates back merged', () => {
+    /** A page with `count` updates, ending at `last`, with nothing else due */
+    async function createLog(count: number, last = count) {
+      const pageId = await createPage();
+
+      await knex('pages')
+        .where('id', pageId)
+        .update({
+          next_key_rotation_date: new Date(Date.now() + 86400_000),
+          next_snapshot_date: new Date(Date.now() + 86400_000),
+        });
+      await knex('page_updates').insert(
+        Array.from({ length: count }, (_, i) => ({
+          page_id: pageId,
+          index: last - i,
+          encrypted_data: Buffer.from([1]),
+        })),
+      );
+
+      return pageId;
+    }
+
+    async function join(pageId: string, role: string) {
+      await knex('group_members')
+        .insert({
+          user_id: userId,
+          group_id: groupId,
+          role,
+          encrypted_internal_keyring: Buffer.alloc(1),
+        })
+        .onConflict(['user_id', 'group_id'])
+        .merge(['role']);
+      await knex('users').where('id', userId).update({ plan: 'pro' });
+
+      const pending = new Map<string, MergeRequest>();
+      const room = connect(pageId, pending);
+
+      await room.connection.setup();
+
+      return { ...room, pending };
+    }
+
+    /** The messages that carry the stored updates */
+    const logsSent = (send: any) =>
+      send.mock.calls
+        .map(([message]: [Uint8Array]) => message)
+        .filter((m: Uint8Array) => m[0] === 0 && m[1] === 0)
+        .map(decodeServerMessage);
+
+    it.each([
+      ['asks once they have piled up', 100, 1],
+      ['does not ask before that', 99, 0],
+    ])('%s', async (_title, count, requests) => {
+      const { socket, pending } = await join(await createLog(count), 'member');
+
+      expect(pending.size).toBe(requests);
+
+      const [{ doc }] = logsSent(socket.send);
+
+      expect(doc.requestId != null).toBe(requests === 1);
+      expect(doc.rotation).toBeUndefined();
+      expect(doc.createSnapshot).toBe(false);
+    });
+
+    it('asks nobody whose answer would not be stored', async () => {
+      const pageId = await createLog(100);
+
+      await knex('pages')
+        .where('id', pageId)
+        .update({ next_key_rotation_date: new Date(0) });
+
+      const { pending } = await join(pageId, 'viewer');
+
+      expect(pending.size).toBe(0);
+      // The rotation is still due for whoever can do it
+      expect(
+        (await knex('pages').where('id', pageId).first())
+          .next_key_rotation_date,
+      ).toEqual(new Date(0));
+    });
+
+    it('sends a long editing session the log again only to ask', async () => {
+      const pageId = await createLog(10, 199);
+      const { socket, receive } = await join(pageId, 'member');
+
+      // The update that gets index 200
+      await receive(bytes(0, 1, 1, 1, 1));
+
+      expect((await updatesOf(pageId)).at(-1)[0]).toBe(200);
+      expect(logsSent(socket.send)).toHaveLength(1);
     });
   });
 

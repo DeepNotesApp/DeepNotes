@@ -39,6 +39,28 @@ const moduleLogger = mainLogger.sub('connection.ts');
 // edit apply within this time, not instantly.
 const PERMISSIONS_TTL_MS = 5000;
 
+// A browser is asked to merge the stored updates once this many have piled up,
+// or this many bytes on top of the first (the last merge)
+const MERGE_AFTER_UPDATES = 100;
+const MERGE_AFTER_BYTES = 1024 * 1024;
+
+function isMergeDue(pageUpdates: [number, Uint8Array][]) {
+  return (
+    pageUpdates.length >= MERGE_AFTER_UPDATES ||
+    pageUpdates.slice(1).reduce((total, [, data]) => total + data.length, 0) >=
+      MERGE_AFTER_BYTES
+  );
+}
+
+/** Whether what someone with this access sends is stored */
+function canWrite(access: PageAccess) {
+  return (
+    !access.sessionInvalidated &&
+    !!rolesMap()[access.role ?? '']?.permissions.editGroupPages &&
+    (access.userPlan === 'pro' || access.pageIsFree)
+  );
+}
+
 type Permissions = PageAccess & { readAt: number };
 
 /**
@@ -152,17 +174,24 @@ export class CollabConnection {
 
     this._room.addConnection(this);
 
-    await this._sendDocAllUpdatesUnmergedMessage();
+    await this._sendDocAllUpdatesUnmergedMessage(access);
     this._sendAwarenessSyncMessage();
   }
 
-  private async _sendDocAllUpdatesUnmergedMessage() {
+  /**
+   * Sends the stored updates, and asks for them back merged (and for a new key
+   * or a snapshot) when one of these is due. Only someone whose answer would be
+   * stored is asked. `onlyIfAsking` is for a connection that has them already.
+   */
+  private async _sendDocAllUpdatesUnmergedMessage(
+    access: PageAccess,
+    { onlyIfAsking = false } = {},
+  ) {
     const pageId = this.pageId;
+    const isWriter = this.userId != null && canWrite(access);
 
     const [
       pageUpdates,
-
-      userPlan,
 
       [
         nextSnapshotDate,
@@ -172,11 +201,6 @@ export class CollabConnection {
       ],
     ] = await Promise.all([
       getPageUpdates(pageId),
-
-      // Only a signed-in user has a plan; a visitor of a public page has none
-      this.userId == null
-        ? undefined
-        : this._room.dataAbstraction.hget('user', this.userId, 'plan'),
 
       this._room.dataAbstraction.hmget('page', pageId, [
         'next-snapshot-date',
@@ -193,7 +217,8 @@ export class CollabConnection {
     const pageUpdateIndex = pageUpdates.at(-1)?.[0] ?? 0;
 
     const createSnapshot =
-      userPlan === 'pro' &&
+      isWriter &&
+      access.userPlan === 'pro' &&
       new Date() >= nextSnapshotDate &&
       pageUpdateIndex >= nextSnapshotUpdateIndex;
 
@@ -209,7 +234,7 @@ export class CollabConnection {
     // Built apart, so that a failure can't leave half of it in the message
     let rotationValues: Uint8Array | undefined;
 
-    if (new Date() >= nextKeyRotationDate) {
+    if (isWriter && new Date() >= nextKeyRotationDate) {
       try {
         rotationValues = await this._getKeyRotationValues();
       } catch (error) {
@@ -223,7 +248,13 @@ export class CollabConnection {
 
     let requestIdBytes: Uint8Array | undefined;
 
-    if (rotatePageKey || createSnapshot) {
+    // A browser reads the id of a request that asks for neither of the others
+    // only if it also refuses to merge what it cannot read in full
+    if (
+      rotatePageKey ||
+      createSnapshot ||
+      (isWriter && isMergeDue(pageUpdates))
+    ) {
       requestIdBytes = randomBytes(16);
 
       this._room.addPendingRequest(bytesToBase64(requestIdBytes), {
@@ -232,6 +263,10 @@ export class CollabConnection {
         rotation: rotatePageKey,
         snapshot: createSnapshot,
       });
+    }
+
+    if (onlyIfAsking && requestIdBytes == null) {
+      return;
     }
 
     // Send message
@@ -371,10 +406,7 @@ export class CollabConnection {
 
     // Check if has permission to edit
 
-    if (
-      !rolesMap()[permissions.role ?? '']?.permissions.editGroupPages ||
-      (permissions.userPlan !== 'pro' && !permissions.pageIsFree)
-    ) {
+    if (!canWrite(permissions)) {
       moduleLogger.info('Ignored message from unauthorized user');
       return;
     }
@@ -585,10 +617,13 @@ export class CollabConnection {
       `[page:${pageId}] Doc single update message handled (index: ${updateIndex}, size: ${encryptedData.length})`,
     );
 
-    // Send merge updates message periodically
+    // A long editing session piles up updates without anyone joining
 
-    if (updateIndex % 100 === 0) {
-      await this._sendDocAllUpdatesUnmergedMessage();
+    if (updateIndex % MERGE_AFTER_UPDATES === 0) {
+      await this._sendDocAllUpdatesUnmergedMessage(
+        await this._getPermissions(),
+        { onlyIfAsking: true },
+      );
     }
   }
 }

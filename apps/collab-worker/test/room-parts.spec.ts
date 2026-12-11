@@ -31,7 +31,7 @@ describe('PendingRequests', () => {
     requests.add('a', 'asked');
     requests.add('b', 'asked');
 
-    vi.advanceTimersByTime(29_999);
+    vi.advanceTimersByTime(5 * 60_000 - 1);
 
     expect(requests.take('a')).toBe('asked');
 
@@ -57,7 +57,7 @@ describe('PendingRequests', () => {
       requests.add(`old-${i}`, 'asked');
     }
 
-    vi.advanceTimersByTime(31_000);
+    vi.advanceTimersByTime(5 * 60_000 + 1);
 
     requests.add('new', 'asked');
 

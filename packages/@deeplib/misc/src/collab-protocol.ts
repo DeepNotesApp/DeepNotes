@@ -47,7 +47,10 @@ export interface AllUpdatesUnmergedMessage {
 
   createSnapshot: boolean;
 
-  /** Written only when the client has something to answer (rotation or snapshot) */
+  /**
+   * Written only when the client has something to answer: a rotation, a
+   * snapshot or just the merged updates
+   */
   requestId?: Uint8Array;
 }
 
@@ -438,10 +441,9 @@ function decodeServerDocMessage(decoder: decoding.Decoder): ServerDocMessage {
 
       const createSnapshot = readFlag(decoder);
 
-      const requestId =
-        rotation != null || createSnapshot
-          ? decoding.readVarUint8Array(decoder)
-          : undefined;
+      const requestId = decoding.hasContent(decoder)
+        ? decoding.readVarUint8Array(decoder)
+        : undefined;
 
       return {
         type,

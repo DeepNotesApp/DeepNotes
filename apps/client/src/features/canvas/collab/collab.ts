@@ -75,6 +75,12 @@ export class PageCollab {
     logger.info('syncPromise finished');
 
     if (this.store.page.noteIds == null) {
+      // Laying out an empty page writes to the document: over a page whose own
+      // content could not be read, that would overwrite it
+      if (this.websocket.incomplete) {
+        throw new Error('The page could not be read.');
+      }
+
       this.reset();
     }
   }
