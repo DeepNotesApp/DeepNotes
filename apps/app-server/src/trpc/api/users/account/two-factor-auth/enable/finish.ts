@@ -4,7 +4,7 @@ import sodium from 'libsodium-wrappers-sumo';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
-import { checkAuthenticatorToken } from 'src/utils/authenticator';
+import { useAuthenticatorToken } from 'src/utils/authenticator';
 import {
   decryptUserAuthenticatorSecret,
   encryptRecoveryCodes,
@@ -65,7 +65,12 @@ export async function finish({
       // Check if the authenticator token is correct
 
       if (
-        !checkAuthenticatorToken(input.authenticatorToken, authenticatorSecret)
+        !(await useAuthenticatorToken({
+          limits: ctx.rateLimits,
+          userId: ctx.userId,
+          token: input.authenticatorToken,
+          secret: authenticatorSecret,
+        }))
       ) {
         throw new TRPCError({
           code: 'BAD_REQUEST',

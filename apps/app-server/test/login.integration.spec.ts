@@ -145,6 +145,7 @@ describe.skipIf(!enabled)('login', () => {
       userAgent?: string;
       loginHash?: Uint8Array;
       extra?: Record<string, unknown>;
+      cookies?: Record<string, string>;
     } = {},
   ) {
     const ip = options.ip ?? defaultIp;
@@ -154,7 +155,7 @@ describe.skipIf(!enabled)('login', () => {
       ctx: {
         req: {
           headers: { 'user-agent': options.userAgent ?? 'test-browser' },
-          cookies: {},
+          cookies: options.cookies ?? {},
           socket: { remoteAddress: ip },
           trustedClientIp: ip,
         },
@@ -620,7 +621,7 @@ describe.skipIf(!enabled)('login', () => {
       expect(refused?.message).toBe('Incorrect email or password.');
     });
 
-    it('trusts the device when asked to, but only that device', async () => {
+    it('trusts the browser when asked to, by what only it holds', async () => {
       fresh();
       const user = await createUser();
 
@@ -628,23 +629,53 @@ describe.skipIf(!enabled)('login', () => {
 
       const token = () => authenticator.generate(AUTHENTICATOR_SECRET);
 
-      await attempt(user, {
+      const { result, res } = attempt(user, {
         extra: { authenticatorToken: token(), rememberDevice: true },
-      }).result;
+      });
+      await result;
 
-      // Same browser, same place: no token needed
-      expect((await attempt(user).result).userId).toBe(user.userId);
+      const [, trustedDevice, options] = res.setCookie.mock.calls.find(
+        ([name]: any[]) => name === 'trustedDevice',
+      )!;
 
-      // Another browser is a new device
+      expect(options.httpOnly).toBe(true);
+
+      // The browser that holds it needs no token, wherever it is
+      const cookies = { trustedDevice };
       expect(
-        (await rejection(attempt(user, { userAgent: 'another' }).result))
+        (await attempt(user, { cookies, ip: newIp() }).result).userId,
+      ).toBe(user.userId);
+
+      // The same address and browser name are not enough
+      expect((await rejection(attempt(user).result))?.message).toBe(
+        'Requires two-factor authentication.',
+      );
+
+      // Nor is another account's token
+      const other = await createUser();
+      await enableTwoFactor(other, []);
+
+      expect(
+        (await rejection(attempt(other, { cookies, ip: newIp() }).result))
           ?.message,
       ).toBe('Requires two-factor authentication.');
+    });
 
-      // So is another address
-      expect(
-        (await rejection(attempt(user, { ip: newIp() }).result))?.message,
-      ).toBe('Requires two-factor authentication.');
+    it('takes a code only once', async () => {
+      fresh();
+      const user = await createUser();
+
+      await enableTwoFactor(user, []);
+
+      const extra = {
+        authenticatorToken: authenticator.generate(AUTHENTICATOR_SECRET),
+      };
+
+      await attempt(user, { extra }).result;
+
+      expect((await rejection(attempt(user, { extra }).result))?.message).toBe(
+        'Invalid authenticator token.',
+      );
     });
 
     it('does not trust the device unless asked', async () => {

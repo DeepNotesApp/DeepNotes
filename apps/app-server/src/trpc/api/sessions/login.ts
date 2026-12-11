@@ -1,5 +1,4 @@
 import { hashUserEmail } from '@deeplib/data';
-import type { DeviceModel } from '@deeplib/db';
 import { UserModel } from '@deeplib/db';
 import { cipherContext } from '@deeplib/misc';
 import {
@@ -16,7 +15,7 @@ import { nanoid } from 'nanoid';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { publicProcedure } from 'src/trpc/helpers';
 import type { Attempt } from 'src/utils/attempts';
-import { checkAuthenticatorToken } from 'src/utils/authenticator';
+import { useAuthenticatorToken } from 'src/utils/authenticator';
 import { getClientIp, ipLimitKey } from 'src/utils/client-ip';
 import {
   decryptRecoveryCodes,
@@ -26,7 +25,12 @@ import {
   encryptRecoveryCodes,
   verifyRecoveryCode,
 } from 'src/utils/crypto';
-import { getUserDevice, isKnownDevice } from 'src/utils/devices';
+import {
+  getUserDevice,
+  isKnownDevice,
+  isTrustedDevice,
+  trustDevice,
+} from 'src/utils/devices';
 import { emailSubject, withMailCooldown } from 'src/utils/email-cooldown';
 import { generateSessionValues } from 'src/utils/sessions';
 import { z } from 'zod';
@@ -217,7 +221,7 @@ async function _login(
 
     if (user.two_factor_auth_enabled) {
       await _checkTwoFactorAuth({
-        device,
+        ctx,
 
         attempt,
 
@@ -276,7 +280,7 @@ async function _login(
 }
 
 async function _checkTwoFactorAuth(input: {
-  device: DeviceModel;
+  ctx: InferProcedureOpts<typeof baseProcedure>['ctx'];
 
   authenticatorToken?: string;
   recoveryCode?: string;
@@ -289,7 +293,9 @@ async function _checkTwoFactorAuth(input: {
 
   dtrx: DataTransaction;
 }) {
-  if (input.device.trusted) {
+  const { ctx, user, dtrx } = input;
+
+  if (await isTrustedDevice({ req: ctx.req, userId: user.id, dtrx })) {
     return;
   }
 
@@ -297,20 +303,25 @@ async function _checkTwoFactorAuth(input: {
     // Check authenticator token
 
     if (
-      checkAuthenticatorToken(
-        input.authenticatorToken,
-        decryptUserAuthenticatorSecret(
+      await useAuthenticatorToken({
+        limits: ctx.rateLimits,
+        userId: user.id,
+        token: input.authenticatorToken,
+        secret: decryptUserAuthenticatorSecret(
           required(
-            input.user.encrypted_authenticator_secret,
+            user.encrypted_authenticator_secret,
             'the authenticator secret of a user with two-factor authentication',
           ),
         ),
-      )
+      })
     ) {
       if (input.rememberDevice) {
-        // Mark device as trusted
-
-        await input.device.$query(input.dtrx.trx).patch({ trusted: true });
+        await trustDevice({
+          req: ctx.req,
+          res: ctx.res,
+          userId: user.id,
+          dtrx,
+        });
       }
 
       return;

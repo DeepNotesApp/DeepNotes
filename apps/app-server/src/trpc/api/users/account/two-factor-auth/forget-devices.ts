@@ -1,8 +1,8 @@
-import { DeviceModel } from '@deeplib/db';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
+import { forgetTrustedDevicesOf } from 'src/utils/devices';
 import { z } from 'zod';
 
 const baseProcedure = authProcedure.input(
@@ -45,9 +45,7 @@ export async function forgetTrustedDevices({
 
       // Forget all devices
 
-      await DeviceModel.query(dtrx.trx)
-        .where('user_id', ctx.userId)
-        .patch({ trusted: false });
+      await forgetTrustedDevicesOf(ctx.userId, { dtrx });
     });
   });
 }

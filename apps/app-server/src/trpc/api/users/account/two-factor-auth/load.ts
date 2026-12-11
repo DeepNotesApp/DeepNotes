@@ -6,16 +6,26 @@ import { once } from 'lodash';
 import { authenticator } from 'otplib';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
+import { limitWrongPasswords } from 'src/utils/attempts';
+import { useAuthenticatorToken } from 'src/utils/authenticator';
 import { decryptUserAuthenticatorSecret } from 'src/utils/crypto';
 import { z } from 'zod';
 
 const baseProcedure = authProcedure.input(
   z.object({
     loginHash: z.instanceof(Uint8Array),
+
+    // Asked for to show the secret again
+    authenticatorToken: z
+      .string()
+      .regex(/^\d{6}$/)
+      .optional(),
   }),
 );
 
-export const loadProcedure = once(() => baseProcedure.query(load));
+// A mutation, although it changes nothing: a query's input travels in the URL,
+// which is logged
+export const loadProcedure = once(() => baseProcedure.mutation(load));
 
 export async function load({
   ctx,
@@ -59,10 +69,38 @@ export async function load({
       });
     }
 
+    // Whoever has no more than the password and a session must not be able to
+    // make a copy of the second factor
+    const token = input.authenticatorToken;
+
+    if (token == null) {
+      return {};
+    }
+
     // Decrypt authenticator secret
 
     const authenticatorSecret = decryptUserAuthenticatorSecret(
       user.encrypted_authenticator_secret,
+    );
+
+    await limitWrongPasswords(
+      ctx.rateLimits,
+      `authenticator-failures:${ctx.userId}`,
+      async () => {
+        if (
+          !(await useAuthenticatorToken({
+            limits: ctx.rateLimits,
+            userId: ctx.userId,
+            token,
+            secret: authenticatorSecret,
+          }))
+        ) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'Authenticator token is incorrect.',
+          });
+        }
+      },
     );
 
     // Return 2FA infos

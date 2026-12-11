@@ -27,30 +27,40 @@
         <q-card-section
           style="padding: 20px; display: flex; flex-direction: column"
         >
-          <div>Scan the following QR code to add another device:</div>
+          <template v-if="secret == null">
+            <DeepBtn
+              label="Add another authenticator"
+              color="primary"
+              @click="showSecret()"
+            />
+          </template>
 
-          <Gap style="height: 8px" />
+          <template v-else>
+            <div>Scan the following QR code to add another device:</div>
 
-          <div>
-            <canvas
-              ref="canvasElem"
-              width="175"
-              height="175"
-            ></canvas>
-          </div>
+            <Gap style="height: 8px" />
 
-          <Gap style="height: 8px" />
+            <div>
+              <canvas
+                ref="canvasElem"
+                width="175"
+                height="175"
+              ></canvas>
+            </div>
 
-          <div>Or use the following code:</div>
+            <Gap style="height: 8px" />
 
-          <Gap style="height: 8px" />
+            <div>Or use the following code:</div>
 
-          <TextField
-            :model-value="secret"
-            readonly
-            dense
-            copy-btn
-          />
+            <Gap style="height: 8px" />
+
+            <TextField
+              :model-value="secret"
+              readonly
+              dense
+              copy-btn
+            />
+          </template>
 
           <Gap style="height: 16px" />
 
@@ -91,8 +101,6 @@
             @click="disableTwoFactorAuth()"
           />
         </q-card-section>
-
-        <LoadingOverlay v-if="loading" />
       </div>
     </template>
 
@@ -110,19 +118,18 @@
 </template>
 
 <script setup lang="ts">
-import { BREAKPOINT_SM_MIN, sleep } from '@stdlib/misc';
+import { BREAKPOINT_SM_MIN } from '@stdlib/misc';
 import QRCode from 'qrcode';
 import { uiStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
-import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
 import TextField from 'src/shared/components/TextField.vue';
 import { $quasar } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
 import RecoveryCodeDialog from './RecoveryCodeDialog.vue';
 
@@ -130,25 +137,54 @@ const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 
 const props = defineProps<{
   loginHash: Uint8Array;
-  secret: string;
-  keyUri: string;
 }>();
 
 const maximized = computed(() => uiStore().width < BREAKPOINT_SM_MIN);
 
 const canvasElem = ref<HTMLElement>();
+const secret = ref<string>();
 
-const loading = ref(true);
+async function showSecret() {
+  try {
+    const authenticatorToken = await asyncDialog<string>({
+      title: 'Add another authenticator',
+      message: 'Enter the current code of your authenticator app:',
+      color: 'primary',
+      prompt: {
+        type: 'text',
+        model: '',
+        filled: true,
+        inputmode: 'numeric',
+        maxlength: 6,
+        autocomplete: 'one-time-code',
+      },
+      style: {
+        maxWidth: '350px',
+      },
+      cancel: true,
+    });
 
-onMounted(async () => {
-  await sleep();
+    const response = await trpcClient.users.account.twoFactorAuth.load.mutate({
+      loginHash: props.loginHash,
+      authenticatorToken,
+    });
 
-  await QRCode.toCanvas(canvasElem.value, props.keyUri, {
-    width: 175,
-  });
+    if (response.keyUri == null) {
+      return;
+    }
 
-  loading.value = false;
-});
+    secret.value = response.secret;
+
+    // The canvas exists once the secret is shown
+    await nextTick();
+
+    await QRCode.toCanvas(canvasElem.value, response.keyUri, {
+      width: 175,
+    });
+  } catch (error) {
+    handleError(error);
+  }
+}
 
 async function forgetTrustedDevices() {
   try {
