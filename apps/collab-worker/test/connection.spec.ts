@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const getPageAccess = vi.fn();
 const insertPageUpdate = vi.fn();
@@ -221,5 +221,75 @@ describe('who may change a page', () => {
 
     expect(socket.close).toHaveBeenCalledWith(1011);
     expect(socket.send).not.toHaveBeenCalled();
+  });
+});
+
+describe('what happens on the page', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const member = {
+    userId: 'user-1',
+    sessionInvalidated: false,
+    pageGroupId: 'group-1',
+    groupIsPublic: false,
+    role: 'member',
+  };
+  const message = new Uint8Array([1, 2, 3]);
+
+  it('reaches a member', async () => {
+    getPageAccess.mockResolvedValue(member);
+    const { connection, socket } = createConnection();
+
+    await connection.deliver(message);
+
+    expect(socket.send).toHaveBeenCalledWith(message);
+  });
+
+  it.each([
+    ['was removed from the group', { role: undefined }],
+    ['signed out', { sessionInvalidated: true }],
+  ])(
+    'stops reaching someone who %s, within seconds',
+    async (_title, change) => {
+      getPageAccess.mockResolvedValue(member);
+      const { connection, socket } = createConnection();
+
+      await connection.deliver(message);
+      getPageAccess.mockResolvedValue({ ...member, ...change });
+      vi.advanceTimersByTime(5001);
+      await connection.deliver(message);
+
+      expect(socket.send).toHaveBeenCalledOnce();
+      expect(socket.close).toHaveBeenCalled();
+    },
+  );
+
+  it('reaches a visitor only while the group is public', async () => {
+    getPageAccess.mockResolvedValue({ ...member, groupIsPublic: true });
+    const { connection, socket } = createConnection({ signedIn: false });
+
+    await connection.deliver(message);
+    getPageAccess.mockResolvedValue({ ...member, sessionInvalidated: true });
+    vi.advanceTimersByTime(5001);
+    await connection.deliver(message);
+
+    expect(socket.send).toHaveBeenCalledOnce();
+    expect(socket.close).toHaveBeenCalled();
+  });
+
+  it('is not sent when the permission cannot be read', async () => {
+    getPageAccess.mockRejectedValue(new Error('no database'));
+    const { connection, socket } = createConnection();
+
+    await connection.deliver(message);
+
+    expect(socket.send).not.toHaveBeenCalled();
+    expect(socket.close).toHaveBeenCalled();
   });
 });

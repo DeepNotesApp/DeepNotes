@@ -94,22 +94,22 @@ describe.skipIf(!process.env.INTEGRATION_TESTS)('PostgresLocker', () => {
 
   it('extends the lease while the routine runs, and aborts if it is lost', async () => {
     // An extension runs at max(lease - 2 * threshold, lease / 2) after the
-    // last one. With a 4000 ms lease and a 2000 ms threshold that is 2000 ms,
-    // so a stall of the event loop has to outlast 2000 ms to lose the lease
-    // (a 150 ms threshold left 300 ms and failed on busy machines).
+    // last one. With a 6000 ms lease and a 3000 ms threshold that is 3000 ms,
+    // so a stall of the event loop has to outlast 3000 ms to lose the lease
+    // (smaller margins failed on busy machines).
     const long = new PostgresLocker(run, {
       retryCount: 0,
-      extensionThreshold: 2000,
+      extensionThreshold: 3000,
     });
 
     // Held longer than the lease: only extensions keep it ours
-    await long.using(['long'], 4000, async (signal) => {
-      await sleep(4600);
+    await long.using(['long'], 6000, async (signal) => {
+      await sleep(6600);
       expect(signal.aborted).toBe(false);
       await expect(
         new PostgresLocker(run, { retryCount: 0 }).using(
           ['long'],
-          4000,
+          6000,
           async () => 1,
         ),
       ).rejects.toThrow(/Could not acquire/);
@@ -130,7 +130,7 @@ describe.skipIf(!process.env.INTEGRATION_TESTS)('PostgresLocker', () => {
       expect(signal.aborted).toBe(true);
       expect(signal.error?.message).toMatch(/Lost locks/);
     });
-  });
+  }, 20_000);
 
   it('aborts when the lease runs out because it could not be extended', async () => {
     const failing: typeof run = async (sql, params) => {

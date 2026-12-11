@@ -27,7 +27,7 @@ The last owner cannot be removed. A user may leave a group.
 - Join/remove/role changes send encrypted notifications.
 
 ## Live editing
-Edits are Yjs updates, encrypted on the sender's browser, relayed by a per-page room and stored. Presence shows collaborators' names and cursors. The room re-checks permissions every few seconds, so a role change or revoked session takes effect within about 5 s, not instantly. A signed-out visitor to a public page receives live updates but cannot send.
+Edits are Yjs updates, encrypted on the sender's browser, relayed by a per-page room and stored. Presence shows collaborators' names and cursors. The room re-checks permissions every few seconds, so a role change, a removal or a revoked session takes effect within about 5 s, both on what someone may send and on what they are sent. A signed-out visitor to a public page receives live updates but cannot send.
 
 ## Deletion
 Deleting a group (owner/admin) hides it for one month, then purges it ([pages.md](pages.md)). Deleting an account deletes groups the user is alone in; it is refused if a shared group would be left without an owner.

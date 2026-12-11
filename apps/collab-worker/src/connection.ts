@@ -61,7 +61,31 @@ function canWrite(access: PageAccess) {
   );
 }
 
-type Permissions = PageAccess & { readAt: number };
+interface Permissions {
+  readAt: number;
+  access: Promise<PageAccess>;
+}
+
+/** Why someone with this access may not read the page; undefined if they may */
+function readRefusal(access: PageAccess, signedIn: boolean) {
+  if (access.pageGroupId == null) {
+    return 'The page does not exist.';
+  }
+
+  if (signedIn) {
+    if (access.userId == null || access.sessionInvalidated) {
+      return 'Invalid session.';
+    }
+
+    if (!access.groupIsPublic && access.role == null) {
+      return 'User is not a member of the group.';
+    }
+  } else if (!access.groupIsPublic) {
+    return 'Unauthenticated users can only access public groups.';
+  }
+
+  return undefined;
+}
 
 /**
  * One browser connected to a page. This is the protocol of the Node collab
@@ -151,23 +175,14 @@ export class CollabConnection {
     // Check user permissions
 
     const access = await getPageAccess(this.pageId, this.sessionId);
+    const refusal = readRefusal(access, this.sessionId != null);
 
-    if (access.pageGroupId == null) {
-      throw new Error('The page does not exist.');
+    if (refusal != null) {
+      throw new Error(refusal);
     }
 
     if (this.sessionId != null) {
       this.userId = access.userId;
-
-      if (this.userId == null || access.sessionInvalidated) {
-        throw new Error('Invalid session.');
-      }
-
-      if (!access.groupIsPublic && access.role == null) {
-        throw new Error('User is not a member of the group.');
-      }
-    } else if (!access.groupIsPublic) {
-      throw new Error('Unauthenticated users can only access public groups.');
     }
 
     // Join the room
@@ -372,18 +387,41 @@ export class CollabConnection {
     );
   }
 
-  private async _getPermissions() {
+  private _getPermissions() {
     if (
       this._permissions != null &&
       Date.now() - this._permissions.readAt < PERMISSIONS_TTL_MS
     ) {
-      return this._permissions;
+      return this._permissions.access;
     }
 
-    return (this._permissions = {
+    // Kept while on its way, so that what asks meanwhile waits for it too
+    this._permissions = {
       readAt: Date.now(),
-      ...(await getPageAccess(this.pageId, this.sessionId)),
-    });
+      access: getPageAccess(this.pageId, this.sessionId),
+    };
+
+    return this._permissions.access;
+  }
+
+  /**
+   * Sends what happens on the page, to someone who may still read it. Nothing
+   * tells a room that a member was removed, so it is asked here.
+   */
+  async deliver(message: Uint8Array) {
+    try {
+      const access = await this._getPermissions();
+
+      if (readRefusal(access, this.sessionId != null) == null) {
+        this.send(message);
+
+        return;
+      }
+    } catch (error) {
+      moduleLogger.error('Permission check failed: %o', error);
+    }
+
+    this.destroy();
   }
 
   private async _handleMessage(messageBuffer: ArrayBuffer) {

@@ -44,5 +44,8 @@ export default defineConfig({
       process.env.INTEGRATION_TESTS === 'true'
         ? ['packages/@deeplib/data/test/support/own-database.ts']
         : [],
+
+    // With that many files at once, setting one up can take a while
+    ...(process.env.INTEGRATION_TESTS === 'true' && { hookTimeout: 30_000 }),
   },
 });

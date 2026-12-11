@@ -114,7 +114,8 @@ export class CollabRoom extends DurableObject {
   broadcastExcept(message: Uint8Array, exception: CollabConnection) {
     for (const connection of this._connections) {
       if (connection !== exception) {
-        connection.send(message);
+        // Not waited for: the sender's update is stored and acknowledged anyway
+        void connection.deliver(message);
       }
     }
   }
