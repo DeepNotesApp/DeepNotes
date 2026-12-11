@@ -4,7 +4,9 @@ import './stripe';
 
 import {
   deleteUser as deleteUserAndData,
+  getProProductIds,
   hashUserEmail,
+  isProSubscription,
   reviewFeedback,
 } from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
@@ -22,7 +24,10 @@ import { dataAbstraction } from './data/data-abstraction';
 import { initKnex } from './data/knex';
 import { checkRotationKeys, rotateUserEmailKey } from './rotate-user-email-key';
 import { stripe } from './stripe';
-import { findBillingMismatches } from './stripe-reconcile';
+import {
+  findBillingMismatches,
+  type StripeSubscriptionInfo,
+} from './stripe-reconcile';
 import { getNoticeRecipients, sendWebOnlyNotice } from './web-only-notice';
 import { webOnlyNotice } from './web-only-notice-mail';
 
@@ -268,8 +273,8 @@ async function reviewFeedbackCommand(id?: string, response?: string) {
 
 /** Compares Stripe's subscriptions with users' plans. Changes nothing. */
 async function checkStripe() {
-  const subscriptions: { id: string; customerId: string; status: string }[] =
-    [];
+  const subscriptions: StripeSubscriptionInfo[] = [];
+  const proProductIds = await getProProductIds(stripe);
 
   for await (const subscription of stripe.subscriptions.list({
     status: 'all',
@@ -282,6 +287,7 @@ async function checkStripe() {
           ? subscription.customer
           : subscription.customer.id,
       status: subscription.status,
+      isPro: isProSubscription(subscription, proProductIds),
     });
   }
 

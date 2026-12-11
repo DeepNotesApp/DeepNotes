@@ -1,4 +1,9 @@
 import type { AppDataAbstraction } from '@deeplib/data';
+import {
+  getProProductIds,
+  isProSubscription,
+  PAYING_STATUSES,
+} from '@deeplib/data';
 import type { Context } from 'src/trpc/build-context';
 import Stripe from 'stripe';
 
@@ -23,16 +28,20 @@ export async function webhook({ ctx }: { ctx: Context }) {
   );
 
   switch (event.type) {
+    // A subscription may be born paid (a trial, a full discount) and never
+    // be updated
+    case 'customer.subscription.created':
+      return await subscriptionStarted({ ctx, event });
     case 'customer.subscription.updated':
-      return await customerSubscriptionUpdated({
-        event: event,
-        dataAbstraction: ctx.dataAbstraction,
-      });
+      // Scheduling or undoing a cancelation changes `cancel_at` and not
+      // `status`. `previous_attributes` is missing from some events.
+      if ('status' in (event.data.previous_attributes ?? {})) {
+        return await subscriptionStarted({ ctx, event });
+      }
+
+      return;
     case 'customer.subscription.deleted':
-      return await customerSubscriptionDeleted({
-        event: event,
-        dataAbstraction: ctx.dataAbstraction,
-      });
+      return await subscriptionDeleted({ ctx, event });
   }
 }
 
@@ -62,60 +71,106 @@ async function getUserIdFromEvent(input: {
   return userId ?? null;
 }
 
-async function customerSubscriptionUpdated(input: {
+async function subscriptionStarted({
+  ctx,
+  event,
+}: {
+  ctx: Context;
   event: Stripe.Event;
-  dataAbstraction: AppDataAbstraction;
 }) {
-  const subscription = input.event.data.object as Stripe.Subscription;
+  const { id, status } = event.data.object as Stripe.Subscription;
 
-  // Scheduling or undoing a cancelation changes `cancel_at` and not `status`,
-  // so it never gets here. `previous_attributes` is missing from some events.
-  const previous = input.event.data.previous_attributes ?? {};
-
-  if ('status' in previous && subscription.status === 'active') {
-    // Handle a new subscription
-
-    const userId = await getUserIdFromEvent({
-      event: input.event,
-      dataAbstraction: input.dataAbstraction,
-    });
-
-    if (userId == null) {
-      return;
-    }
-
-    await input.dataAbstraction.patch('user', userId, {
-      plan: 'pro',
-
-      subscription_id: subscription.id,
-    });
-  }
-}
-
-async function customerSubscriptionDeleted(input: {
-  event: Stripe.Event;
-  dataAbstraction: AppDataAbstraction;
-}) {
-  // Reset the user's plan to Basic
-
-  const subscription = input.event.data.object as Stripe.Subscription;
-
-  if (subscription.status !== 'canceled') {
+  if (status !== 'active' && status !== 'trialing') {
     return;
   }
 
   const userId = await getUserIdFromEvent({
-    event: input.event,
-    dataAbstraction: input.dataAbstraction,
+    event,
+    dataAbstraction: ctx.dataAbstraction,
   });
 
   if (userId == null) {
     return;
   }
 
-  await input.dataAbstraction.patch('user', userId, {
-    plan: 'basic',
+  await ctx.usingLocks([`user-lock:${userId}`], async () => {
+    // Events can arrive late and out of order: ask what it is now
+    const subscription = await ctx.stripe.subscriptions.retrieve(id);
 
-    subscription_id: null,
+    if (
+      !PAYING_STATUSES.has(subscription.status) ||
+      !isProSubscription(subscription, await getProProductIds(ctx.stripe))
+    ) {
+      return;
+    }
+
+    await ctx.dataAbstraction.patch('user', userId, {
+      plan: 'pro',
+
+      subscription_id: id,
+    });
+  });
+}
+
+/**
+ * Reset the user's plan to Basic, if the subscription that ended is the one
+ * their Pro comes from: not another product's, nor one beside a manual or
+ * Apple plan.
+ */
+async function subscriptionDeleted({
+  ctx,
+  event,
+}: {
+  ctx: Context;
+  event: Stripe.Event;
+}) {
+  const ended = event.data.object as Stripe.Subscription;
+
+  if (ended.status !== 'canceled') {
+    return;
+  }
+
+  const userId = await getUserIdFromEvent({
+    event,
+    dataAbstraction: ctx.dataAbstraction,
+  });
+
+  if (userId == null) {
+    return;
+  }
+
+  await ctx.usingLocks([`user-lock:${userId}`], async () => {
+    const subscriptionId = await ctx.dataAbstraction.hget(
+      'user',
+      userId,
+      'subscription-id',
+    );
+
+    if (subscriptionId !== ended.id) {
+      return;
+    }
+
+    // Someone who subscribed twice keeps what they still pay for
+    const [others, proProductIds] = await Promise.all([
+      ctx.stripe.subscriptions.list({
+        customer: ended.customer as string,
+        limit: 100,
+      }),
+      getProProductIds(ctx.stripe),
+    ]);
+    const remaining = others.data.find(
+      (other) =>
+        other.id !== ended.id &&
+        PAYING_STATUSES.has(other.status) &&
+        isProSubscription(other, proProductIds),
+    );
+
+    await ctx.dataAbstraction.patch(
+      'user',
+      userId,
+      remaining != null
+        ? { plan: 'pro', subscription_id: remaining.id }
+        : { plan: 'basic', subscription_id: null },
+    );
   });
 }
