@@ -49,12 +49,14 @@ describe('Keyring', () => {
     expect(first).not.toBe(second);
     expect(second).not.toBe(third);
 
-    const before = second.rotationDate.getTime();
+    // Each key is dated on its own, so the dates may be a millisecond apart
+    const before = [second, third].map((key) => key.rotationDate.getTime());
 
     first.rotationDate = new Date(0);
 
-    expect(second.rotationDate.getTime()).toBe(before);
-    expect(third.rotationDate.getTime()).toBe(before);
+    expect([second, third].map((key) => key.rotationDate.getTime())).toEqual(
+      before,
+    );
   });
 
   it('should have correct metadata on raw keyring', () => {
