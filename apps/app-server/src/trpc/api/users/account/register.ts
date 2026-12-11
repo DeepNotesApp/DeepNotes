@@ -1,4 +1,4 @@
-import { hashUserEmail } from '@deeplib/data';
+import { consumeRateLimit, hashUserEmail } from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
 import { registrationMail, sendMail } from '@deeplib/mail';
 import { required, w3cEmailRegex } from '@stdlib/misc';
@@ -6,9 +6,9 @@ import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { publicProcedure } from 'src/trpc/helpers';
-import { getClientIp } from 'src/utils/client-ip';
+import { getClientIp, ipLimitKey } from 'src/utils/client-ip';
 import { derivePasswordValues } from 'src/utils/crypto';
-import { withVerificationEmailCooldown } from 'src/utils/email-cooldown';
+import { emailSubject, withMailCooldown } from 'src/utils/email-cooldown';
 import { registerUser, userRegistrationSchema } from 'src/utils/users';
 import { z } from 'zod';
 
@@ -26,12 +26,30 @@ const baseProcedure = publicProcedure.input(
     .merge(userRegistrationSchema()),
 );
 
+// Several people may share an address (a school, an office)
+const MAX_REGISTRATIONS_PER_HOUR = 30;
+
 export const registerProcedure = once(() => baseProcedure.mutation(register));
 
 export async function register({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
+  // Each registration mails an address its sender chose
+  if (
+    !(await consumeRateLimit(
+      ctx.rateLimits,
+      `registrations:${ipLimitKey(getClientIp(ctx.req))}`,
+      MAX_REGISTRATIONS_PER_HOUR,
+      60 * 60,
+    ))
+  ) {
+    throw new TRPCError({
+      code: 'TOO_MANY_REQUESTS',
+      message: 'Too many registrations. Please try again later.',
+    });
+  }
+
   const emailVerificationCode = await ctx.dataAbstraction.transaction(
     async (dtrx) => {
       // Get user
@@ -59,11 +77,14 @@ export async function register({
         } else {
           const resendCode = user.email_verification_code;
 
-          await withVerificationEmailCooldown(ctx.rateLimits, input.email, () =>
-            sendRegistrationEmail({
-              email: input.email,
-              emailVerificationCode: resendCode,
-            }),
+          await withMailCooldown(
+            ctx.rateLimits,
+            emailSubject(input.email),
+            () =>
+              sendRegistrationEmail({
+                email: input.email,
+                emailVerificationCode: resendCode,
+              }),
           );
 
           throw new TRPCError({

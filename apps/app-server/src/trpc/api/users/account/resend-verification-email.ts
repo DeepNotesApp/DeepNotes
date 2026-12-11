@@ -5,7 +5,7 @@ import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { publicProcedure } from 'src/trpc/helpers';
-import { withVerificationEmailCooldown } from 'src/utils/email-cooldown';
+import { emailSubject, withMailCooldown } from 'src/utils/email-cooldown';
 import { z } from 'zod';
 
 import { sendRegistrationEmail } from './register';
@@ -54,7 +54,7 @@ export async function resendVerificationEmail({
 
   // Send email
 
-  await withVerificationEmailCooldown(ctx.rateLimits, input.email, () =>
+  await withMailCooldown(ctx.rateLimits, emailSubject(input.email), () =>
     sendRegistrationEmail({
       email: input.email,
       emailVerificationCode: user.email_verification_code,

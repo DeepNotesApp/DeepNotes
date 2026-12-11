@@ -1,4 +1,5 @@
-import { DeviceModel } from '@deeplib/db';
+import { hashUserEmail } from '@deeplib/data';
+import { DeviceModel, UserModel } from '@deeplib/db';
 import type { DataTransaction } from '@stdlib/data';
 import { getDeviceHash } from 'src/utils/crypto';
 
@@ -28,4 +29,34 @@ export async function getUserDevice(input: {
   }
 
   return device;
+}
+
+/** Whether this browser, from this address, has signed in to the account */
+export async function isKnownDevice(input: {
+  email: string;
+  ip: string;
+  userAgent: string;
+}) {
+  const user = await UserModel.query()
+    .where('email_hash', Buffer.from(hashUserEmail(input.email)))
+    .select('id')
+    .first();
+
+  if (user == null) {
+    return false;
+  }
+
+  const device = await DeviceModel.query()
+    .where('user_id', user.id)
+    .where(
+      'hash',
+      getDeviceHash({
+        ip: input.ip,
+        userAgent: input.userAgent,
+        userId: user.id,
+      }),
+    )
+    .first();
+
+  return device != null;
 }

@@ -3,6 +3,7 @@ import type { GroupRolePermission } from '@deeplib/misc';
 import type { LockSignal } from '@stdlib/locks';
 import type { IncomingHttpHeaders } from 'http';
 import { stripe } from 'src/stripe';
+import { limitWrongPasswords } from 'src/utils/attempts';
 import {
   assertCorrectGroupPassword,
   assertSufficientGroupPermissions,
@@ -93,9 +94,26 @@ export function buildContext(input: {
       groupId: string | null | undefined;
       permission: GroupRolePermission;
     }) => assertSufficientGroupPermissions({ ...check, dataAbstraction }),
-    assertCorrectGroupPassword,
+    assertCorrectGroupPassword: (check: {
+      userId: string;
+      groupId: string;
+      groupPasswordHash: Uint8Array;
+    }) =>
+      limitWrongPasswords(
+        input.services.rateLimits,
+        `group-password-failures:${check.groupId}:${check.userId}`,
+        () => assertCorrectGroupPassword(check),
+      ),
 
-    assertCorrectUserPassword,
+    assertCorrectUserPassword: (check: {
+      userId: string;
+      loginHash: Uint8Array;
+    }) =>
+      limitWrongPasswords(
+        input.services.rateLimits,
+        `password-failures:${check.userId}`,
+        () => assertCorrectUserPassword(check),
+      ),
     assertUserSubscribed: (check: { userId: string }) =>
       assertUserSubscribed({ ...check, dataAbstraction }),
     assertNonDemoAccount: (check: { userId: string }) =>

@@ -321,6 +321,49 @@ describe.skipIf(!enabled)('login', () => {
   });
 
   describe('failed attempts', () => {
+    /** As many wrong guesses as an address takes, each from somewhere else */
+    async function exhaustAddress(user: TestUser) {
+      for (let i = 0; i < 20; i++) {
+        await rejection(
+          attempt(user, { ip: newIp(), loginHash: wrong() }).result,
+        );
+      }
+    }
+
+    it('block an address after twenty, wherever they come from', async () => {
+      fresh();
+      const user = await createUser();
+
+      await exhaustAddress(user);
+
+      expect(
+        (await rejection(attempt(user, { ip: newIp() }).result))?.code,
+      ).toBe('TOO_MANY_REQUESTS');
+    }, 60_000);
+
+    it('do not lock the owner out of a device that has signed in before', async () => {
+      fresh();
+      const user = await createUser();
+      await attempt(user).result;
+
+      await exhaustAddress(user);
+
+      expect((await attempt(user).result).userId).toBe(user.userId);
+    }, 60_000);
+
+    it('from one address do not block it for others', async () => {
+      fresh();
+      const user = await createUser();
+
+      for (let i = 0; i < 4; i++) {
+        await rejection(attempt(user, { loginHash: wrong() }).result);
+      }
+
+      expect((await attempt(user, { ip: newIp() }).result).userId).toBe(
+        user.userId,
+      );
+    });
+
     it('block the fifth, even with the right password, naming the wait', async () => {
       fresh();
       const user = await createUser();
@@ -421,39 +464,11 @@ describe.skipIf(!enabled)('login', () => {
       expect(after.count).toBe(4);
     });
 
-    it('follow the address: other accounts are blocked from the same place', async () => {
-      fresh();
-      const [a, b] = [await createUser(), await createUser()];
-
-      for (let i = 0; i < 4; i++) {
-        await rejection(attempt(a, { loginHash: wrong() }).result);
-      }
-
-      expect((await rejection(attempt(b).result))?.code).toBe(
-        'TOO_MANY_REQUESTS',
-      );
-    });
-
-    it('follow the account: a guesser who changes address is still stopped', async () => {
+    it('follow the IP: ten guesses at any addresses, known or not, block it', async () => {
       fresh();
       const user = await createUser();
 
-      for (let i = 0; i < 4; i++) {
-        await rejection(
-          attempt(user, { loginHash: wrong(), ip: newIp() }).result,
-        );
-      }
-
-      expect(
-        (await rejection(attempt(user, { ip: newIp() }).result))?.code,
-      ).toBe('TOO_MANY_REQUESTS');
-    });
-
-    it('count guesses at unknown addresses too', async () => {
-      fresh();
-      const user = await createUser();
-
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 10; i++) {
         await rejection(
           attempt({ email: `ghost${i}@example.test`, loginHash: wrong() })
             .result,
@@ -463,7 +478,7 @@ describe.skipIf(!enabled)('login', () => {
       expect((await rejection(attempt(user).result))?.code).toBe(
         'TOO_MANY_REQUESTS',
       );
-    });
+    }, 60_000);
   });
 
   describe('an address that is not verified yet', () => {

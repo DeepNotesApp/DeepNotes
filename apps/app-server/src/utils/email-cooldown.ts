@@ -4,19 +4,20 @@ import { bytesToBase64 } from '@stdlib/base64';
 import { TRPCError } from '@trpc/server';
 
 const COOLDOWN_SECONDS = 60;
+const MAX_PER_DAY = 10;
+const DAY_SECONDS = 24 * 60 * 60;
 
 /**
- * Anyone can ask for a verification email to be sent again, so allow one per
- * address and minute.
+ * Anyone can ask for a mail with a code to be sent, so allow one per `subject`
+ * (an address, an account) a minute, and only so many a day.
  */
-export async function withVerificationEmailCooldown(
+export async function withMailCooldown(
   limits: RateLimitStore,
-  email: string,
+  subject: string,
   send: () => Promise<void>,
 ) {
-  const key = `verification-email-cooldown:${bytesToBase64(
-    hashUserEmail(email),
-  )}`;
+  const key = `mail-cooldown:${subject}`;
+  const dailyKey = `mail-daily:${subject}`;
 
   // The first hit in the window claims the cooldown; later ones are refused
   if ((await limits.hit(key, COOLDOWN_SECONDS)) > 1) {
@@ -27,12 +28,22 @@ export async function withVerificationEmailCooldown(
     });
   }
 
+  if ((await limits.hit(dailyKey, DAY_SECONDS)) > MAX_PER_DAY) {
+    throw new TRPCError({
+      code: 'TOO_MANY_REQUESTS',
+      message: 'Too many verification emails today. Please try again tomorrow.',
+    });
+  }
+
   try {
     await send();
   } catch (error) {
     // Nothing was sent, so don't make the person wait
-    await limits.clear(key);
+    await Promise.all([limits.clear(key), limits.release(dailyKey)]);
 
     throw error;
   }
 }
+
+export const emailSubject = (email: string) =>
+  bytesToBase64(hashUserEmail(email));

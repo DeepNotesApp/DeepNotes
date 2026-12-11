@@ -15,6 +15,7 @@ import { once } from 'lodash';
 import { nanoid } from 'nanoid';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { publicProcedure } from 'src/trpc/helpers';
+import type { Attempt } from 'src/utils/attempts';
 import { checkAuthenticatorToken } from 'src/utils/authenticator';
 import { getClientIp, ipLimitKey } from 'src/utils/client-ip';
 import {
@@ -25,12 +26,12 @@ import {
   encryptRecoveryCodes,
   verifyRecoveryCode,
 } from 'src/utils/crypto';
-import { getUserDevice } from 'src/utils/devices';
+import { getUserDevice, isKnownDevice } from 'src/utils/devices';
+import { emailSubject, withMailCooldown } from 'src/utils/email-cooldown';
 import { generateSessionValues } from 'src/utils/sessions';
 import { z } from 'zod';
 
 import { sendRegistrationEmail } from '../users/account/register';
-import type { LoginAttempt } from './login-attempts';
 import { reserveLoginAttempt } from './login-attempts';
 
 const baseProcedure = publicProcedure.input(
@@ -73,6 +74,13 @@ export async function login(
 
     ip: ipLimitKey(getClientIp(opts.ctx.req)),
     email: opts.input.email,
+
+    isKnownDevice: () =>
+      isKnownDevice({
+        email: opts.input.email,
+        ip: getClientIp(opts.ctx.req),
+        userAgent: opts.ctx.req.headers['user-agent'] ?? '',
+      }),
   });
 
   try {
@@ -86,7 +94,7 @@ export async function login(
 
 async function _login(
   { ctx, input }: InferProcedureOpts<typeof baseProcedure>,
-  attempt: LoginAttempt,
+  attempt: Attempt,
 ) {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     // Get user data
@@ -120,6 +128,10 @@ async function _login(
 
     if (user == null) {
       attempt.keep();
+
+      // As long as checking a password takes, or the time tells who has an
+      // account
+      derivePasswordValues({ password: input.loginHash });
 
       throw new TRPCError({
         message: 'Incorrect email or password.',
@@ -178,10 +190,12 @@ async function _login(
     // Check if email is verified
 
     if (!user.email_verified) {
-      await sendRegistrationEmail({
-        email: input.email,
-        emailVerificationCode: user.email_verification_code,
-      });
+      await withMailCooldown(ctx.rateLimits, emailSubject(input.email), () =>
+        sendRegistrationEmail({
+          email: input.email,
+          emailVerificationCode: user.email_verification_code,
+        }),
+      );
 
       throw new TRPCError({
         message: 'Email awaiting verification. New email sent.',
@@ -271,7 +285,7 @@ async function _checkTwoFactorAuth(input: {
 
   user: UserModel;
 
-  attempt: LoginAttempt;
+  attempt: Attempt;
 
   dtrx: DataTransaction;
 }) {
