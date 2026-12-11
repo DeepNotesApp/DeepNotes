@@ -53,6 +53,28 @@ export function listMigrationFiles(directory = MIGRATIONS_DIRECTORY) {
   return names;
 }
 
+/**
+ * A `CREATE INDEX CONCURRENTLY` that fails leaves an index that is never used,
+ * which `IF NOT EXISTS` takes for done on the next run: don't record that.
+ */
+async function assertNoInvalidIndex(knex: Knex) {
+  const { rows } = await knex.raw(
+    `SELECT c.relname FROM pg_index i
+     JOIN pg_class c ON c.oid = i.indexrelid
+     WHERE NOT i.indisvalid AND c.relnamespace = 'public'::regnamespace`,
+  );
+
+  if (rows.length > 0) {
+    const names = rows.map((row: { relname: string }) => row.relname);
+
+    throw new MigrationError(
+      `Invalid index (a concurrent build failed): ${names.join(
+        ', ',
+      )}. Drop it and migrate again.`,
+    );
+  }
+}
+
 function createSource(directory: string, adopted: string | null) {
   return {
     getMigrations: async () => listMigrationFiles(directory),
@@ -81,6 +103,10 @@ function createSource(directory: string, adopted: string | null) {
           // Knex reads every "?" as a binding, even with none given: escape
           // them, or jsonb operators (? ?| ?&) become $1
           await knex.raw(sql.replace(/\?/g, '\\?'));
+
+          if (!transaction) {
+            await assertNoInvalidIndex(knex);
+          }
         },
         // Forward only: a rollback of a production database is a new migration
         down: async () => {

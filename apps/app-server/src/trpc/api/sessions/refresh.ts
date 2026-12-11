@@ -9,6 +9,8 @@ import { generateSessionValues } from 'src/utils/sessions';
 
 const baseProcedure = publicProcedure;
 
+const ROTATION_GRACE_SECONDS = 30;
+
 export const refreshProcedure = once(() => baseProcedure.mutation(refresh));
 
 export async function refresh({
@@ -64,6 +66,17 @@ export async function refresh({
 
   // Check if session is valid
 
+  const rotatedKey = `refresh-code-rotated:${jwtPayload.rfc}`;
+
+  // A token this server signed, whose code was replaced long enough ago, is a
+  // copy someone kept: whoever holds the newer one is not to be trusted either,
+  // so the session ends. (Just replaced is two requests that crossed.)
+  if (session == null && (await ctx.rateLimits.peek(rotatedKey)).count === 0) {
+    await ctx.dataAbstraction.patch('session', jwtPayload.sid, {
+      invalidated: true,
+    });
+  }
+
   if (
     session == null ||
     session.invalidated ||
@@ -74,6 +87,8 @@ export async function refresh({
       code: 'UNAUTHORIZED',
     });
   }
+
+  await ctx.rateLimits.hit(rotatedKey, ROTATION_GRACE_SECONDS);
 
   const { sessionKey: newSessionKey } = await generateSessionValues({
     sessionId: session.id,

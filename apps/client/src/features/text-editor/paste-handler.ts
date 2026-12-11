@@ -3,6 +3,20 @@ import { Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
 import { mainLogger } from 'src/shared/utils/logger';
 
+import { fileForPastedImage } from './pasted-files';
+
+function countImages(content: Fragment) {
+  let count = 0;
+
+  content.descendants((node) => {
+    if (node.type.name === 'image') {
+      count++;
+    }
+  });
+
+  return count;
+}
+
 export const ProsemirrorPasteHandlerPlugin = new Plugin({
   props: {
     handlePaste(view: EditorView, event: ClipboardEvent, slice: Slice) {
@@ -18,8 +32,6 @@ export const ProsemirrorPasteHandlerPlugin = new Plugin({
                   if (node.attrs.src.startsWith('data:image')) {
                     return;
                   }
-
-                  const pastedFile = event.clipboardData?.files[0];
 
                   const imageBlob: Blob =
                     pastedFile ?? (await (await fetch(node.attrs.src)).blob());
@@ -50,6 +62,11 @@ export const ProsemirrorPasteHandlerPlugin = new Plugin({
 
         await Promise.all(promises);
       }
+
+      const pastedFile = fileForPastedImage(
+        Array.from(event.clipboardData?.files ?? []),
+        countImages(slice.content),
+      );
 
       void embedImages(slice.content).then(() => {
         const { state } = view;

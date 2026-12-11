@@ -4,7 +4,7 @@ The only file that holds prices, limits and durations for plans. Public pricing 
 
 ## Basic (free)
 - Personal use: pages in your **personal group** only. No shared groups, public groups, passwords, roles or history.
-- Limit: **50 pages created** while on Basic, plus the main page made at sign-up (which is not counted). A slot comes back when a free page is deleted permanently, or expires in the trash and the daily purge removes it; a restored page takes its slot again. A permanently deleted page cannot be restored.
+- Limit: **50 pages created** while on Basic, plus the main page made at sign-up (which is not counted). A slot comes back when a free page is deleted permanently, or expires in the trash and the daily purge removes it; a restored page takes its slot again. A permanently deleted page or group cannot be restored. The slot is that of the user whose personal group the page is in, and also comes back when the page is moved out of that group. A personal group cannot be deleted.
 - Everything else is the same as Pro: full encryption, canvas, linking, two-factor authentication, sync across your devices.
 
 ## Pro

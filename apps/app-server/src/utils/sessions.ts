@@ -7,6 +7,7 @@ import { nanoid } from 'nanoid';
 import type { ResponseLike } from 'src/trpc/build-context';
 
 import { setCookies } from '../utils/cookies';
+import { forgetTrustedDevicesOf } from '../utils/devices';
 import { generateTokens } from '../utils/jwt';
 
 export async function generateSessionValues(input: {
@@ -79,7 +80,10 @@ export async function invalidateAllSessions(
   userId: string,
   params?: { dtrx?: DataTransaction },
 ) {
-  const sessions = await SessionModel.query()
+  // This is done when the password changes or may be known to someone else
+  await forgetTrustedDevicesOf(userId, params);
+
+  const sessions = await SessionModel.query(params?.dtrx?.trx)
     .where('user_id', userId)
     .whereNot('invalidated', true)
     .select('id');

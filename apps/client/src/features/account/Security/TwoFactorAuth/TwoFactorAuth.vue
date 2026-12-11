@@ -107,17 +107,14 @@ async function manageTwoFactorAuth() {
     const loginHash = (await deriveDeviceUserValues({ email, password }))
       .loginHash;
 
-    const response = await trpcClient.users.account.twoFactorAuth.load.query({
-      loginHash,
-    });
+    // Checks the password before the dialog opens
+    await trpcClient.users.account.twoFactorAuth.load.mutate({ loginHash });
 
     $quasar().dialog({
       component: ManageTwoFactorAuthDialog,
 
       componentProps: {
         loginHash,
-
-        ...response,
       },
     });
   } catch (error) {

@@ -31,16 +31,23 @@ export async function restore({
 
         // Check if group is deleted
 
-        if (
-          (await ctx.dataAbstraction.hget(
-            'group',
-            input.groupId,
-            'permanent-deletion-date',
-          )) == null
-        ) {
+        const permanentDeletionDate = await ctx.dataAbstraction.hget(
+          'group',
+          input.groupId,
+          'permanent-deletion-date',
+        );
+
+        if (permanentDeletionDate == null) {
           throw new TRPCError({
             code: 'BAD_REQUEST',
             message: 'Group is not deleted.',
+          });
+        }
+
+        if (new Date() > permanentDeletionDate) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'Cannot restore a permanently deleted group.',
           });
         }
 

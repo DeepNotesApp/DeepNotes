@@ -15,6 +15,7 @@ import type {
 } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
 import { bumpRecentItem } from 'src/utils';
+import { releaseFreePageSlot } from 'src/utils/free-pages';
 import { createGroup, groupCreationSchema } from 'src/utils/groups';
 import { pageKeyRotationSchema } from 'src/utils/pages';
 import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
@@ -243,6 +244,14 @@ export async function moveStep2({
     // Moving page to a different group, reencrypt all page data
 
     if ((ctx as Context).sourceGroupId !== (ctx as Context).destGroupId) {
+      // Only pages in their owner's personal group take one of the free slots
+      await releaseFreePageSlot({
+        ctx,
+        pageId: (ctx as Context).pageId,
+        groupId: (ctx as Context).sourceGroupId,
+        dtrx,
+      });
+
       await ctx.dataAbstraction.patch(
         'page',
         (ctx as Context).pageId,

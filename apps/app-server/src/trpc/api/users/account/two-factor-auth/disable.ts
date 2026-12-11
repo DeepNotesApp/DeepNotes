@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
+import { forgetTrustedDevicesOf } from 'src/utils/devices';
 import { z } from 'zod';
 
 const baseProcedure = authProcedure.input(
@@ -52,6 +53,9 @@ export async function disable({
         },
         { dtrx },
       );
+
+      // Turned on again, every device has to show the second factor anew
+      await forgetTrustedDevicesOf(ctx.userId, { dtrx });
     });
   });
 }

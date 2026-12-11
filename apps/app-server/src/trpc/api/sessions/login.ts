@@ -1,5 +1,4 @@
 import { hashUserEmail } from '@deeplib/data';
-import type { DeviceModel } from '@deeplib/db';
 import { UserModel } from '@deeplib/db';
 import { cipherContext } from '@deeplib/misc';
 import {
@@ -15,7 +14,8 @@ import { once } from 'lodash';
 import { nanoid } from 'nanoid';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { publicProcedure } from 'src/trpc/helpers';
-import { checkAuthenticatorToken } from 'src/utils/authenticator';
+import type { Attempt } from 'src/utils/attempts';
+import { useAuthenticatorToken } from 'src/utils/authenticator';
 import { getClientIp, ipLimitKey } from 'src/utils/client-ip';
 import {
   decryptRecoveryCodes,
@@ -25,12 +25,17 @@ import {
   encryptRecoveryCodes,
   verifyRecoveryCode,
 } from 'src/utils/crypto';
-import { getUserDevice } from 'src/utils/devices';
+import {
+  getUserDevice,
+  isKnownDevice,
+  isTrustedDevice,
+  trustDevice,
+} from 'src/utils/devices';
+import { emailSubject, withMailCooldown } from 'src/utils/email-cooldown';
 import { generateSessionValues } from 'src/utils/sessions';
 import { z } from 'zod';
 
 import { sendRegistrationEmail } from '../users/account/register';
-import type { LoginAttempt } from './login-attempts';
 import { reserveLoginAttempt } from './login-attempts';
 
 const baseProcedure = publicProcedure.input(
@@ -73,6 +78,13 @@ export async function login(
 
     ip: ipLimitKey(getClientIp(opts.ctx.req)),
     email: opts.input.email,
+
+    isKnownDevice: () =>
+      isKnownDevice({
+        email: opts.input.email,
+        ip: getClientIp(opts.ctx.req),
+        userAgent: opts.ctx.req.headers['user-agent'] ?? '',
+      }),
   });
 
   try {
@@ -86,7 +98,7 @@ export async function login(
 
 async function _login(
   { ctx, input }: InferProcedureOpts<typeof baseProcedure>,
-  attempt: LoginAttempt,
+  attempt: Attempt,
 ) {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     // Get user data
@@ -120,6 +132,10 @@ async function _login(
 
     if (user == null) {
       attempt.keep();
+
+      // As long as checking a password takes, or the time tells who has an
+      // account
+      derivePasswordValues({ password: input.loginHash });
 
       throw new TRPCError({
         message: 'Incorrect email or password.',
@@ -178,10 +194,12 @@ async function _login(
     // Check if email is verified
 
     if (!user.email_verified) {
-      await sendRegistrationEmail({
-        email: input.email,
-        emailVerificationCode: user.email_verification_code,
-      });
+      await withMailCooldown(ctx.rateLimits, emailSubject(input.email), () =>
+        sendRegistrationEmail({
+          email: input.email,
+          emailVerificationCode: user.email_verification_code,
+        }),
+      );
 
       throw new TRPCError({
         message: 'Email awaiting verification. New email sent.',
@@ -203,7 +221,7 @@ async function _login(
 
     if (user.two_factor_auth_enabled) {
       await _checkTwoFactorAuth({
-        device,
+        ctx,
 
         attempt,
 
@@ -262,7 +280,7 @@ async function _login(
 }
 
 async function _checkTwoFactorAuth(input: {
-  device: DeviceModel;
+  ctx: InferProcedureOpts<typeof baseProcedure>['ctx'];
 
   authenticatorToken?: string;
   recoveryCode?: string;
@@ -271,11 +289,13 @@ async function _checkTwoFactorAuth(input: {
 
   user: UserModel;
 
-  attempt: LoginAttempt;
+  attempt: Attempt;
 
   dtrx: DataTransaction;
 }) {
-  if (input.device.trusted) {
+  const { ctx, user, dtrx } = input;
+
+  if (await isTrustedDevice({ req: ctx.req, userId: user.id, dtrx })) {
     return;
   }
 
@@ -283,20 +303,25 @@ async function _checkTwoFactorAuth(input: {
     // Check authenticator token
 
     if (
-      checkAuthenticatorToken(
-        input.authenticatorToken,
-        decryptUserAuthenticatorSecret(
+      await useAuthenticatorToken({
+        limits: ctx.rateLimits,
+        userId: user.id,
+        token: input.authenticatorToken,
+        secret: decryptUserAuthenticatorSecret(
           required(
-            input.user.encrypted_authenticator_secret,
+            user.encrypted_authenticator_secret,
             'the authenticator secret of a user with two-factor authentication',
           ),
         ),
-      )
+      })
     ) {
       if (input.rememberDevice) {
-        // Mark device as trusted
-
-        await input.device.$query(input.dtrx.trx).patch({ trusted: true });
+        await trustDevice({
+          req: ctx.req,
+          res: ctx.res,
+          userId: user.id,
+          dtrx,
+        });
       }
 
       return;

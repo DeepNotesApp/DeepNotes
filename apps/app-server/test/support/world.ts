@@ -105,6 +105,8 @@ export async function createUser(knex: any, plan = 'pro'): Promise<User> {
     id: groupId,
     mainPageId: pageId,
   });
+  // Only a personal group has an owner
+  await knex('groups').where('id', groupId).update({ user_id: id });
   await createPage(knex, groupId, pageId);
 
   return {

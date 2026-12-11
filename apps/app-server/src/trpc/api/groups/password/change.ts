@@ -45,6 +45,7 @@ export async function change({
         // Check if given group password is correct
 
         await ctx.assertCorrectGroupPassword({
+          userId: ctx.userId,
           groupId: input.groupId,
           groupPasswordHash: input.groupCurrentPasswordHash,
         });
