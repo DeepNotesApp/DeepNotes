@@ -7,6 +7,7 @@ import type { DataTransaction } from '@stdlib/data';
 import { TRPCError } from '@trpc/server';
 import sodium from 'libsodium-wrappers-sumo';
 import { once } from 'lodash';
+import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 import {
@@ -25,18 +26,18 @@ export const GroupRoleEnum = z.enum([
 
 export const groupCreationSchema = once(() =>
   z.object({
-    groupEncryptedName: z.instanceof(Uint8Array),
-    groupPasswordHash: z.instanceof(Uint8Array).optional(),
+    groupEncryptedName: valueBytes(),
+    groupPasswordHash: valueBytes().optional(),
     groupIsPublic: z.boolean(),
 
-    groupAccessKeyring: z.instanceof(Uint8Array),
-    groupEncryptedInternalKeyring: z.instanceof(Uint8Array),
-    groupEncryptedContentKeyring: z.instanceof(Uint8Array),
+    groupAccessKeyring: valueBytes(),
+    groupEncryptedInternalKeyring: valueBytes(),
+    groupEncryptedContentKeyring: valueBytes(),
 
-    groupPublicKeyring: z.instanceof(Uint8Array),
-    groupEncryptedPrivateKeyring: z.instanceof(Uint8Array),
+    groupPublicKeyring: valueBytes(),
+    groupEncryptedPrivateKeyring: valueBytes(),
 
-    groupOwnerEncryptedName: z.instanceof(Uint8Array),
+    groupOwnerEncryptedName: valueBytes(),
   }),
 );
 export type GroupCreationSchema = z.infer<

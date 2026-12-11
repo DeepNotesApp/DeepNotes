@@ -10,11 +10,12 @@ import {
   encryptRecoveryCodes,
   hashRecoveryCode,
 } from 'src/utils/crypto';
+import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 const baseProcedure = authProcedure.input(
   z.object({
-    loginHash: z.instanceof(Uint8Array),
+    loginHash: valueBytes(),
     authenticatorToken: z.string().regex(/^\d{6}$/),
   }),
 );

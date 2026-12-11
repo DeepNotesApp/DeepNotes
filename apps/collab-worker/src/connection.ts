@@ -17,6 +17,7 @@ import {
   encodeSingleUpdateMessage,
   rolesMap,
 } from '@deeplib/misc';
+import { TokenBucket } from '@deeplib/workers/token-bucket';
 import { bytesToBase64 } from '@stdlib/base64';
 import { checkLockSignals, usingLocks } from '@stdlib/locks';
 import {
@@ -95,6 +96,11 @@ function readRefusal(access: PageAccess, signedIn: boolean) {
  */
 export class CollabConnection {
   readonly sessionId?: string;
+
+  // Far above what editing sends, even all that was typed while offline: they
+  // stop a connection that only floods the database
+  private readonly _messages = new TokenBucket(20_000, 200);
+  private readonly _bytes = new TokenBucket(256 * 1024 * 1024, 2 * 1024 * 1024);
 
   userId?: string;
 
@@ -429,6 +435,14 @@ export class CollabConnection {
     const userId = this.userId;
 
     if (this.sessionId == null || userId == null) {
+      return;
+    }
+
+    if (!this._messages.take() || !this._bytes.take(messageBuffer.byteLength)) {
+      moduleLogger.warn(`[page:${this.pageId}] Too much from one connection`);
+
+      this.destroy();
+
       return;
     }
 

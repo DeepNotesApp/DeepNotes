@@ -1,9 +1,9 @@
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
-import { z } from 'zod';
+import { contentBytes } from 'src/utils/zod-bytes';
 
-const baseProcedure = authProcedure.input(z.instanceof(Uint8Array));
+const baseProcedure = authProcedure.input(contentBytes());
 
 export const setEncryptedDefaultNoteProcedure = once(() =>
   baseProcedure.mutation(setEncryptedDefaultNote),

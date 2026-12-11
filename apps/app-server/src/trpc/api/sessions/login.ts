@@ -33,6 +33,7 @@ import {
 } from 'src/utils/devices';
 import { emailSubject, withMailCooldown } from 'src/utils/email-cooldown';
 import { generateSessionValues } from 'src/utils/sessions';
+import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 import { sendRegistrationEmail } from '../users/account/register';
@@ -50,10 +51,10 @@ const baseProcedure = publicProcedure.input(
           ? email
           : email.toLowerCase(),
       ),
-    loginHash: z.instanceof(Uint8Array),
+    loginHash: valueBytes(),
     // Derived from the address with its capital letters, which only matters for
     // the accounts listed in EMAIL_CASE_SENSITIVITY_EXCEPTIONS
-    caseSensitiveLoginHash: z.instanceof(Uint8Array).optional(),
+    caseSensitiveLoginHash: valueBytes().optional(),
     rememberSession: z.boolean(),
 
     authenticatorToken: z.string().optional(),

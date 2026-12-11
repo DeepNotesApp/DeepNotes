@@ -22,13 +22,14 @@ import {
 import { invalidateAllSessions } from 'src/utils/sessions';
 import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
 import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 const MAX_CODE_FAILURES = 10;
 
 const baseProcedureStep1 = authProcedure.input(
   z.object({
-    oldLoginHash: z.instanceof(Uint8Array),
+    oldLoginHash: valueBytes(),
 
     emailVerificationCode: z.string().regex(/^\d{6}$/),
   }),
@@ -38,10 +39,10 @@ export const finishProcedureStep1 =
 
 const baseProcedureStep2 = authProcedure.input(
   z.object({
-    newLoginHash: z.instanceof(Uint8Array),
+    newLoginHash: valueBytes(),
 
-    newEncryptedPrivateKeyring: z.instanceof(Uint8Array),
-    newEncryptedSymmetricKeyring: z.instanceof(Uint8Array),
+    newEncryptedPrivateKeyring: valueBytes(),
+    newEncryptedSymmetricKeyring: valueBytes(),
   }),
 );
 export const finishProcedureStep2 =

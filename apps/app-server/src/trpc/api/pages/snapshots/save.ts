@@ -3,6 +3,7 @@ import { isNanoID } from '@stdlib/misc';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
+import { contentBytes, valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 import { usingPageLocks } from '../page-locks';
@@ -11,8 +12,8 @@ const baseProcedure = authProcedure.input(
   z.object({
     pageId: z.string().refine(isNanoID),
 
-    encryptedSymmetricKey: z.instanceof(Uint8Array),
-    encryptedData: z.instanceof(Uint8Array),
+    encryptedSymmetricKey: valueBytes(),
+    encryptedData: contentBytes(),
 
     preRestore: z.boolean().optional(),
   }),

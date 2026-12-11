@@ -9,11 +9,12 @@ import { authProcedure } from 'src/trpc/helpers';
 import { limitWrongPasswords } from 'src/utils/attempts';
 import { useAuthenticatorToken } from 'src/utils/authenticator';
 import { decryptUserAuthenticatorSecret } from 'src/utils/crypto';
+import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 const baseProcedure = authProcedure.input(
   z.object({
-    loginHash: z.instanceof(Uint8Array),
+    loginHash: valueBytes(),
 
     // Asked for to show the secret again
     authenticatorToken: z

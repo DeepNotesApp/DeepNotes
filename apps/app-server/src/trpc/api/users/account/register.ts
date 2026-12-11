@@ -10,6 +10,7 @@ import { getClientIp, ipLimitKey } from 'src/utils/client-ip';
 import { derivePasswordValues } from 'src/utils/crypto';
 import { emailSubject, withMailCooldown } from 'src/utils/email-cooldown';
 import { registerUser, userRegistrationSchema } from 'src/utils/users';
+import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 import { verifyEmail } from './verify-email';
@@ -21,7 +22,7 @@ const baseProcedure = publicProcedure.input(
         .string()
         .regex(w3cEmailRegex)
         .transform((email) => email.toLowerCase()),
-      loginHash: z.instanceof(Uint8Array),
+      loginHash: valueBytes(),
     })
     .merge(userRegistrationSchema()),
 );

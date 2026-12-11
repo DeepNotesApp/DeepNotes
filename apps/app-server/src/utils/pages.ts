@@ -1,24 +1,25 @@
 import type { AppDataAbstraction } from '@deeplib/data';
 import { PageLinkModel } from '@deeplib/db';
 import { once, pull } from 'lodash';
+import { contentBytes, valueBytes } from 'src/utils/zod-bytes';
 import { recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
 export const pageCreationSchema = once(() =>
   z.object({
-    pageEncryptedSymmetricKeyring: z.instanceof(Uint8Array),
-    pageEncryptedRelativeTitle: z.instanceof(Uint8Array),
-    pageEncryptedAbsoluteTitle: z.instanceof(Uint8Array),
+    pageEncryptedSymmetricKeyring: valueBytes(),
+    pageEncryptedRelativeTitle: valueBytes(),
+    pageEncryptedAbsoluteTitle: valueBytes(),
   }),
 );
 
 export const pageKeyRotationSchema = once(() =>
   pageCreationSchema().extend({
-    pageEncryptedUpdate: z.instanceof(Uint8Array),
+    pageEncryptedUpdate: contentBytes(),
     pageEncryptedSnapshots: recordOf(
       z.object({
-        encryptedSymmetricKey: z.instanceof(Uint8Array),
-        encryptedData: z.instanceof(Uint8Array),
+        encryptedSymmetricKey: valueBytes(),
+        encryptedData: contentBytes(),
       }),
     ),
   }),
