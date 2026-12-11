@@ -1,3 +1,12 @@
+/** What a client was asked to merge, which its answer has to match */
+export interface MergeRequest {
+  updateIndex: number;
+  /** The page's keyring as it was then */
+  pageKeyring: Uint8Array;
+  rotation: boolean;
+  snapshot: boolean;
+}
+
 // A client has this long to answer a request for merged updates
 const PENDING_REQUEST_TTL_MS = 30 * 1000;
 
@@ -6,32 +15,40 @@ const PENDING_REQUEST_TTL_MS = 30 * 1000;
  * answer to. An answer is only believed once, and only if it comes in time:
  * otherwise anyone who can send a message could replay or forge one.
  */
-export class PendingRequests {
-  private readonly _expirations = new Map<string, number>();
+export class PendingRequests<Request> {
+  private readonly _requests = new Map<
+    string,
+    { request: Request; expiresAt: number }
+  >();
 
   /** How many are remembered, expired or not */
   get size() {
-    return this._expirations.size;
+    return this._requests.size;
   }
 
-  add(requestId: string) {
+  add(requestId: string, request: Request) {
     const now = Date.now();
 
-    for (const [id, expiresAt] of this._expirations) {
+    for (const [id, { expiresAt }] of this._requests) {
       if (expiresAt <= now) {
-        this._expirations.delete(id);
+        this._requests.delete(id);
       }
     }
 
-    this._expirations.set(requestId, now + PENDING_REQUEST_TTL_MS);
+    this._requests.set(requestId, {
+      request,
+      expiresAt: now + PENDING_REQUEST_TTL_MS,
+    });
   }
 
-  /** True once per request, and only before it expires */
-  take(requestId: string) {
-    const expiresAt = this._expirations.get(requestId);
+  /** What was asked: once per request, and only before it expires */
+  take(requestId: string): Request | undefined {
+    const pending = this._requests.get(requestId);
 
-    this._expirations.delete(requestId);
+    this._requests.delete(requestId);
 
-    return expiresAt != null && expiresAt > Date.now();
+    return pending != null && pending.expiresAt > Date.now()
+      ? pending.request
+      : undefined;
   }
 }

@@ -7,6 +7,8 @@ import { bytesToBase64 } from '@stdlib/base64';
 import { encoding } from 'lib0';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import type { MergeRequest } from '../src/pending-requests';
+
 const enabled = process.env.INTEGRATION_TESTS === 'true';
 
 describe.skipIf(!enabled)('collab storage', () => {
@@ -50,7 +52,16 @@ describe.skipIf(!enabled)('collab storage', () => {
     ]);
   }
 
-  function connect(pageId: string, pending: Set<string>) {
+  /** What the server remembers of a request it made of a page made here */
+  const asked = (changes: Partial<MergeRequest> = {}): MergeRequest => ({
+    updateIndex: 4,
+    pageKeyring: bytes(3),
+    rotation: false,
+    snapshot: false,
+    ...changes,
+  });
+
+  function connect(pageId: string, pending: Map<string, MergeRequest>) {
     const listeners = new Map<string, (event: any) => unknown>();
 
     const room = {
@@ -60,8 +71,13 @@ describe.skipIf(!enabled)('collab storage', () => {
       removeConnection: vi.fn(),
       broadcastExcept: vi.fn(),
       awareness: { add: vi.fn(), list: () => [] },
-      addPendingRequest: (id: string) => pending.add(id),
-      takePendingRequest: (id: string) => pending.delete(id),
+      addPendingRequest: (id: string, request: MergeRequest) =>
+        pending.set(id, request),
+      takePendingRequest: (id: string) => {
+        const request = pending.get(id);
+        pending.delete(id);
+        return request;
+      },
     };
 
     const socket = {
@@ -251,12 +267,12 @@ describe.skipIf(!enabled)('collab storage', () => {
   });
 
   describe('the answer to "here are all updates unmerged"', () => {
-    async function setup() {
+    async function setup(request: Partial<MergeRequest> = {}) {
       const pageId = await createPage();
-      const pending = new Set<string>();
+      const pending = new Map<string, MergeRequest>();
       const requestId = bytes(0xaa, 0xbb);
 
-      pending.add(bytesToBase64(requestId));
+      pending.set(bytesToBase64(requestId), asked(request));
 
       for (const value of [1, 2, 3, 4]) {
         await insertPageUpdate(pageId, bytes(value));
@@ -290,7 +306,7 @@ describe.skipIf(!enabled)('collab storage', () => {
     }
 
     it('merges: older updates go, the merged one takes the index of the last', async () => {
-      const { pageId, pending, requestId } = await setup();
+      const { pageId, pending, requestId } = await setup({ updateIndex: 3 });
       const { receive } = connect(pageId, pending);
 
       await receive(response({ requestId, updateIndex: 3, update: [9, 9] }));
@@ -303,7 +319,7 @@ describe.skipIf(!enabled)('collab storage', () => {
     });
 
     it('answers a request only once', async () => {
-      const { pageId, pending, requestId } = await setup();
+      const { pageId, pending, requestId } = await setup({ updateIndex: 3 });
       const { receive } = connect(pageId, pending);
 
       await receive(response({ requestId, updateIndex: 3, update: [9] }));
@@ -327,7 +343,9 @@ describe.skipIf(!enabled)('collab storage', () => {
     });
 
     it('rotates the page key, the titles and the keys of the old snapshots, together with the merge', async () => {
-      const { pageId, pending, requestId, oldSnapshotId } = await setup();
+      const { pageId, pending, requestId, oldSnapshotId } = await setup({
+        rotation: true,
+      });
       const { receive } = connect(pageId, pending);
 
       await receive(
@@ -355,8 +373,50 @@ describe.skipIf(!enabled)('collab storage', () => {
       expect(await updatesOf(pageId)).toEqual([[4, [9]]]);
     });
 
+    it.each([
+      ['another index than asked', {}, { updateIndex: 3 }],
+      ['a rotation nobody asked for', {}, { rotate: { snapshotKeys: [] } }],
+      ['a snapshot nobody asked for', {}, { snapshot: true }],
+      ['a page whose key changed since', { pageKeyring: bytes(9) }, {}],
+    ])('ignores an answer with %s', async (_title, request, answer) => {
+      const { pageId, pending, requestId } = await setup(request);
+      const { receive } = connect(pageId, pending);
+
+      await receive(
+        response({ requestId, updateIndex: 4, update: [9], ...answer }),
+      );
+
+      expect((await updatesOf(pageId)).length).toBe(4);
+
+      const [page] = await knex('pages').where('id', pageId);
+
+      expect(Array.from(page.encrypted_symmetric_keyring)).toEqual([3]);
+    });
+
+    it('leaves the snapshots of other pages alone when rotating', async () => {
+      const other = await setup();
+      const { pageId, pending, requestId } = await setup({ rotation: true });
+      const { receive } = connect(pageId, pending);
+
+      await receive(
+        response({
+          requestId,
+          rotate: { snapshotKeys: [[other.oldSnapshotId, 0x77]] },
+          updateIndex: 4,
+          update: [9],
+        }),
+      );
+
+      const [snapshot] = await knex('page_snapshots').where(
+        'id',
+        other.oldSnapshotId,
+      );
+
+      expect(Array.from(snapshot.encrypted_symmetric_key)).toEqual([1]);
+    });
+
     it('creates the periodic snapshot the server asked for', async () => {
-      const { pageId, pending, requestId } = await setup();
+      const { pageId, pending, requestId } = await setup({ snapshot: true });
       const { receive } = connect(pageId, pending);
 
       await receive(
@@ -374,7 +434,10 @@ describe.skipIf(!enabled)('collab storage', () => {
     });
 
     it('changes nothing when part of it fails: all or nothing', async () => {
-      const { pageId, pending, requestId, oldSnapshotId } = await setup();
+      const { pageId, pending, requestId, oldSnapshotId } = await setup({
+        rotation: true,
+        snapshot: true,
+      });
       const { receive } = connect(pageId, pending);
 
       // The snapshot is written after the key rotation, in the same
@@ -446,7 +509,7 @@ describe.skipIf(!enabled)('collab storage', () => {
 
       await knex('users').where('id', userId).update({ plan: 'pro' });
 
-      const pending = new Set<string>();
+      const pending = new Map<string, MergeRequest>();
       const { receive, socket } = connect(pageId, pending);
 
       for (let i = 1; i <= 100; i++) {

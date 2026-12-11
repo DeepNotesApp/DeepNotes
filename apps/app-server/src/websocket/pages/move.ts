@@ -1,6 +1,5 @@
-import { getPageUpdates, hget } from '@deeplib/data';
+import { getPageUpdates, hget, updatePageSnapshots } from '@deeplib/data';
 import { PageSnapshotModel, PageUpdateModel } from '@deeplib/db';
-import { patchMultiple } from '@stdlib/db';
 import {
   allAsyncProps,
   isNanoID,
@@ -8,6 +7,7 @@ import {
   objFromEntries,
 } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
+import { has } from 'lodash';
 import type {
   InferProcedureContext,
   InferProcedureInput,
@@ -255,24 +255,24 @@ export async function moveStep2({
         { dtrx },
       );
 
-      await patchMultiple(
-        'page_snapshots',
+      // The page gets a new key and the old one is not carried over: a
+      // snapshot left out could never be read again
+      const snapshots = await PageSnapshotModel.query(dtrx.trx)
+        .where('page_id', (ctx as Context).pageId)
+        .select('id');
 
-        ['id', 'encrypted_symmetric_key', 'encrypted_data'],
-        ['char(21)', 'bytea', 'bytea'],
-        objEntries(input.pageEncryptedSnapshots).map(
-          ([snapshotId, { encryptedSymmetricKey, encryptedData }]) => [
-            snapshotId,
-            encryptedSymmetricKey,
-            encryptedData,
-          ],
-        ),
+      if (snapshots.some(({ id }) => !has(input.pageEncryptedSnapshots, id))) {
+        throw new TRPCError({
+          code: 'CONFLICT',
+          message: 'The page changed while it was being moved. Try again.',
+        });
+      }
 
-        'page_snapshots.id = values.id',
-        `encrypted_symmetric_key = values.encrypted_symmetric_key,
-         encrypted_data = values.encrypted_data`,
-        { trx: dtrx.trx },
-      );
+      await updatePageSnapshots({
+        pageId: (ctx as Context).pageId,
+        snapshots: objEntries(input.pageEncryptedSnapshots),
+        dtrx,
+      });
 
       await PageUpdateModel.query(dtrx.trx)
         .where('page_id', (ctx as Context).pageId)
