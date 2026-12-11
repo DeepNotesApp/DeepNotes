@@ -30,6 +30,15 @@
     clickable
     dense
     style="font-weight: 500; font-size: 15px"
+    @click="scrollToAnchor('subscription-and-refunds')"
+  >
+    <q-item-section>Subscription and refunds</q-item-section>
+  </q-item>
+
+  <q-item
+    clickable
+    dense
+    style="font-weight: 500; font-size: 15px"
     @click="scrollToAnchor('account-suspension')"
   >
     <q-item-section>Account suspension</q-item-section>

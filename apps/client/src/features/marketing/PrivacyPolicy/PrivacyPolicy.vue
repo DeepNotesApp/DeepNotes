@@ -10,7 +10,12 @@
               'max-height': `calc(100vh - ${uiStore().headerHeight}px)`,
             }"
           >
-            <q-list style="padding: 80px 0">
+            <q-list
+              tag="nav"
+              role="navigation"
+              aria-label="Contents"
+              style="padding: 80px 0"
+            >
               <PrivacyPolicyItems />
             </q-list>
           </div>

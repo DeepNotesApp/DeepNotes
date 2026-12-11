@@ -62,7 +62,7 @@ describe('checkSeo', () => {
     expect(problemsOf(page({ drop: ['canonical'] }))).toContain(
       'no canonical link',
     );
-    expect(problemsOf(page(), '/help').join()).toContain('canonical is');
+    expect(problemsOf(page(), '/whitepaper').join()).toContain('canonical is');
     expect(
       problemsOf(page({ extra: `<link rel="canonical" href="${SITE}/x">` })),
     ).toContain('more than one canonical link');

@@ -8,8 +8,6 @@ describe('which pages skip the editor stack', () => {
   it('lets the public pages skip it', () => {
     for (const p of [
       '/',
-      '/help',
-      '/help/creating-group',
       '/download',
       '/whitepaper',
       '/articles/comparing-obsidian',
@@ -32,7 +30,7 @@ describe('which pages skip the editor stack', () => {
       '/pricing',
       '/pricing/x',
       '/pricingx',
-      '/helper',
+      '/downloads',
       '/nope',
     ]) {
       expect(isPublicPath(p), p).toBe(false);

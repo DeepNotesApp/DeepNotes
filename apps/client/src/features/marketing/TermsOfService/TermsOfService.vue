@@ -10,7 +10,12 @@
               'max-height': `calc(100vh - ${uiStore().headerHeight}px)`,
             }"
           >
-            <q-list style="padding: 80px 0">
+            <q-list
+              tag="nav"
+              role="navigation"
+              aria-label="Contents"
+              style="padding: 80px 0"
+            >
               <TermsOfServiceItems />
             </q-list>
           </div>
@@ -74,6 +79,10 @@ const html = marked(`
 
   You must be a human. Accounts registered by “bots” or other automated methods are not permitted.
 
+  ### Password
+
+  Your notes are end-to-end encrypted with keys derived from your password. We do not have your password and cannot reset or recover it: if you forget it, your notes cannot be read again.
+
   <br/>
 
   ## Acceptable Use
@@ -88,6 +97,18 @@ const html = marked(`
 
   We do not accept the display of inappropriate content on public groups.
   
+  <br/>
+
+  ## Subscription and Refunds
+
+  ### Refunds
+
+  We offer a 100% refund within 7 days of your purchase, no questions asked. To ask for one, email us at contact@deepnotes.app.
+
+  ### Expiration
+
+  When your subscription expires, the pages created during it become read-only. You can still view them.
+
   <br/>
 
   ## Account Suspension

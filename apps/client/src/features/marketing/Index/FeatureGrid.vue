@@ -25,7 +25,7 @@
 import { Code, KeyRound, Layers, Lock, Orbit, Users } from '@lucide/vue';
 import Card from 'src/shared/ui/card/Card.vue';
 
-// Same claims the rest of the site makes (help pages, whitepaper)
+// Same claims the rest of the site makes (whitepaper, terms of service)
 const FEATURES = [
   {
     icon: Orbit,

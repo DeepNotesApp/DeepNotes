@@ -63,7 +63,6 @@ const COLUMNS = [
     links: [
       { label: 'Pricing', to: 'pricing' },
       { label: 'Whitepaper', to: 'whitepaper' },
-      { label: 'Help', to: 'help' },
     ],
   },
   {

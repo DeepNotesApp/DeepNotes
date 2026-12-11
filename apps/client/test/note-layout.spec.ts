@@ -371,7 +371,7 @@ describe('links', () => {
   it('sees links to other DeepNotes pages as internal', () => {
     expect(isExternalLink('https://deepnotes.app/pages/abc')).toBe(false);
     expect(isExternalLink('https://example.com')).toBe(true);
-    expect(isExternalLink('https://deepnotes.app/help')).toBe(true);
+    expect(isExternalLink('https://deepnotes.app/whitepaper')).toBe(true);
     // A look-alike host must not pass as internal
     expect(isExternalLink('https://deepnotes.app.evil.example/pages/x')).toBe(
       true,
