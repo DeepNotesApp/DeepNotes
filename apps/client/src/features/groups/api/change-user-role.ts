@@ -1,8 +1,14 @@
 import type { GroupRoleID } from '@deeplib/misc';
 import { rolesMap } from '@deeplib/misc';
 import type {
-  changeUserRoleProcedureStep1,
-  changeUserRoleProcedureStep2,
+  StepInput,
+  StepOutput,
+} from '@deepnotes/app-server/src/utils/websocket-endpoints';
+import type {
+  changeUserRoleStep1,
+  changeUserRoleStep1Input,
+  changeUserRoleStep2,
+  changeUserRoleStep2Input,
 } from '@deepnotes/app-server/src/websocket/groups/change-user-role';
 import { groupMemberNames } from 'src/core/computed/graph';
 import { groupNames } from 'src/core/computed/graph';
@@ -24,9 +30,7 @@ export async function changeUserRole(input: {
     steps: [step1, step2, step3],
   });
 
-  async function step1(): Promise<
-    (typeof changeUserRoleProcedureStep1)['_def']['_input_in']
-  > {
+  async function step1(): Promise<StepInput<typeof changeUserRoleStep1Input>> {
     return {
       groupId: input.groupId,
       patientId: input.patientId,
@@ -35,8 +39,8 @@ export async function changeUserRole(input: {
   }
 
   async function step2(
-    input_: (typeof changeUserRoleProcedureStep1)['_def']['_output_out'],
-  ): Promise<(typeof changeUserRoleProcedureStep2)['_def']['_input_in']> {
+    input_: StepOutput<typeof changeUserRoleStep1>,
+  ): Promise<StepInput<typeof changeUserRoleStep2Input>> {
     const agentId = authStore().userId;
     const roleName = rolesMap()[input.role].name;
 
@@ -88,9 +92,7 @@ export async function changeUserRole(input: {
     };
   }
 
-  async function step3(
-    _input: (typeof changeUserRoleProcedureStep2)['_def']['_output_out'],
-  ) {
+  async function step3(_input: StepOutput<typeof changeUserRoleStep2>) {
     //
   }
 

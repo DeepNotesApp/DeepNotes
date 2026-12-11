@@ -1,55 +1,57 @@
 import { canManageRole } from '@deeplib/misc';
 import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
-import { authProcedure } from 'src/trpc/helpers';
 import { getGroupMembers, GroupRoleEnum } from 'src/utils/groups';
-import type { NotificationsResponse } from 'src/utils/notifications';
+import type {
+  NotificationFlowState,
+  NotificationsResponse,
+} from 'src/utils/notifications';
 import {
   answerWithRecipients,
   notifyFlowRecipients,
 } from 'src/utils/notifications';
 import { notificationsRequestSchema } from 'src/utils/notifications';
-import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
-import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import type { StepOpts, WebsocketRoutes } from 'src/utils/websocket-endpoints';
+import {
+  createWebsocketEndpoint,
+  defineStep,
+} from 'src/utils/websocket-endpoints';
 import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
-const baseProcedureStep1 = authProcedure.input(
-  z.object({
-    groupId: z.string().refine(isNanoID),
+export const acceptStep1Input = z.object({
+  groupId: z.string().refine(isNanoID),
 
-    patientId: z.string().refine(isNanoID),
-    targetRole: GroupRoleEnum,
+  patientId: z.string().refine(isNanoID),
+  targetRole: GroupRoleEnum,
 
-    encryptedAccessKeyring: valueBytes(),
-    encryptedInternalKeyring: valueBytes(),
-  }),
-);
-export const acceptProcedureStep1 = baseProcedureStep1.mutation(acceptStep1);
+  encryptedAccessKeyring: valueBytes(),
+  encryptedInternalKeyring: valueBytes(),
+});
 
-const baseProcedureStep2 = authProcedure.input(notificationsRequestSchema);
-export const acceptProcedureStep2 = baseProcedureStep2.mutation(acceptStep2);
+export const acceptStep2Input = notificationsRequestSchema;
+
+type State = NotificationFlowState;
 
 export function registerGroupsJoinRequestsAccept(routes: WebsocketRoutes) {
-  createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
+  createWebsocketEndpoint<z.infer<typeof acceptStep1Input>, State>({
     routes,
     url: '/trpc/groups.joinRequests.accept',
 
-    async lockCommunication({ ctx, input, performCommunication }) {
+    async lockCommunication({ ctx, input, communicate }) {
       await ctx.usingLocks(
         [
           `user-lock:${ctx.userId}`,
           `user-lock:${input.patientId}`,
           `group-lock:${input.groupId}`,
         ],
-        performCommunication,
+        (signals) => communicate({}, signals),
       );
     },
 
-    procedures: [
-      [acceptProcedureStep1, acceptStep1],
-      [acceptProcedureStep2, acceptStep2],
+    steps: [
+      defineStep(acceptStep1Input, acceptStep1),
+      defineStep(acceptStep2Input, acceptStep2),
     ],
   });
 }
@@ -57,9 +59,8 @@ export function registerGroupsJoinRequestsAccept(routes: WebsocketRoutes) {
 export async function acceptStep1({
   ctx,
   input,
-}: InferProcedureOpts<
-  typeof baseProcedureStep1
->): Promise<NotificationsResponse> {
+  state,
+}: StepOpts<typeof acceptStep1Input, State>): Promise<NotificationsResponse> {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     // Assert that user is subscribed
 
@@ -138,6 +139,7 @@ export async function acceptStep1({
 
     return answerWithRecipients(
       ctx,
+      state,
       await getGroupMembers(input.groupId, [input.patientId]),
     );
   });
@@ -146,9 +148,11 @@ export async function acceptStep1({
 export async function acceptStep2({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep2>) {
+  state,
+}: StepOpts<typeof acceptStep2Input, State>) {
   await notifyFlowRecipients(
     ctx,
+    state,
     'group-request-accepted',
     input.notifications,
   );

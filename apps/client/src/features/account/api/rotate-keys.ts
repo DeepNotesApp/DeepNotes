@@ -1,7 +1,13 @@
 import { cipherContext } from '@deeplib/misc';
 import type {
-  rotateKeysProcedureStep1,
-  rotateKeysProcedureStep2,
+  StepInput,
+  StepOutput,
+} from '@deepnotes/app-server/src/utils/websocket-endpoints';
+import type {
+  rotateKeysStep1,
+  rotateKeysStep1Input,
+  rotateKeysStep2,
+  rotateKeysStep2Input,
 } from '@deepnotes/app-server/src/websocket/users/account/rotate-keys';
 import {
   createKeyring,
@@ -44,15 +50,15 @@ export async function rotateUserKeys(input: { password: string }) {
     steps: [step1, step2, step3],
   });
 
-  function step1(): (typeof rotateKeysProcedureStep1)['_def']['_input_in'] {
+  function step1(): StepInput<typeof rotateKeysStep1Input> {
     return {
       loginHash: derivedUserValues.loginHash,
     };
   }
 
   async function step2(
-    input: (typeof rotateKeysProcedureStep1)['_def']['_output_out'],
-  ): Promise<(typeof rotateKeysProcedureStep2)['_def']['_input_in']> {
+    input: StepOutput<typeof rotateKeysStep1>,
+  ): Promise<StepInput<typeof rotateKeysStep2Input>> {
     const oldSymmetricKeyring = createSymmetricKeyring(
       input.userEncryptedSymmetricKeyring,
     ).unwrapSymmetric(derivedUserValues.masterKey, {
@@ -206,9 +212,7 @@ export async function rotateUserKeys(input: { password: string }) {
     };
   }
 
-  async function step3(
-    _input: (typeof rotateKeysProcedureStep2)['_def']['_output_out'],
-  ) {
+  async function step3(_input: StepOutput<typeof rotateKeysStep2>) {
     //
   }
 

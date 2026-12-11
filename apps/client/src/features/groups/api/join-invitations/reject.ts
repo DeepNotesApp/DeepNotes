@@ -1,6 +1,12 @@
 import type {
-  rejectProcedureStep1,
-  rejectProcedureStep2,
+  StepInput,
+  StepOutput,
+} from '@deepnotes/app-server/src/utils/websocket-endpoints';
+import type {
+  rejectStep1,
+  rejectStep1Input,
+  rejectStep2,
+  rejectStep2Input,
 } from '@deepnotes/app-server/src/websocket/groups/join-invitations/reject';
 import { groupInvitationNames } from 'src/core/computed/graph';
 import { createNotifications } from 'src/core/notification-crypto';
@@ -21,17 +27,15 @@ export async function rejectJoinInvitation(input: { groupId: string }) {
     steps: [step1, step2, step3],
   });
 
-  async function step1(): Promise<
-    (typeof rejectProcedureStep1)['_def']['_input_in']
-  > {
+  async function step1(): Promise<StepInput<typeof rejectStep1Input>> {
     return {
       groupId: input.groupId,
     };
   }
 
   async function step2(
-    input_: (typeof rejectProcedureStep1)['_def']['_output_out'],
-  ): Promise<(typeof rejectProcedureStep2)['_def']['_input_in']> {
+    input_: StepOutput<typeof rejectStep1>,
+  ): Promise<StepInput<typeof rejectStep2Input>> {
     return {
       notifications: await createNotifications({
         recipients: input_.notificationRecipients,
@@ -55,9 +59,7 @@ export async function rejectJoinInvitation(input: { groupId: string }) {
     };
   }
 
-  async function step3(
-    _input: (typeof rejectProcedureStep2)['_def']['_output_out'],
-  ) {
+  async function step3(_input: StepOutput<typeof rejectStep2>) {
     //
   }
 

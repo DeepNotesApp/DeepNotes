@@ -31,22 +31,24 @@ export const notificationsResponseSchema = z.object({
 export type NotificationsResponse = z.infer<typeof notificationsResponseSchema>;
 
 /**
- * Who each multi-step exchange may notify. The server decides it in the first
- * step; the browser only encrypts for them. Kept per connection, by its
- * context.
+ * What a flow that notifies shares between its steps: who it may notify. The
+ * server decides it in the first step; the browser only encrypts for them.
  */
-const flowRecipients = new WeakMap<object, Set<string>>();
+export interface NotificationFlowState {
+  recipients?: Set<string>;
+}
 
 /** The first step's answer: the people the second step's messages are for */
 export function answerWithRecipients(
   ctx: { userId: string },
+  state: NotificationFlowState,
   users: { userId: string; publicKeyring: Uint8Array }[],
 ): NotificationsResponse {
-  flowRecipients.set(
-    ctx,
-    // Whoever acts is told too, member or not (when leaving, say)
-    new Set([ctx.userId, ...users.map(({ userId }) => userId)]),
-  );
+  // Whoever acts is told too, member or not (when leaving, say)
+  state.recipients = new Set([
+    ctx.userId,
+    ...users.map(({ userId }) => userId),
+  ]);
 
   return {
     notificationRecipients: objFromEntries(
@@ -61,10 +63,11 @@ const MAX_NOTIFICATIONS_PER_ACTION = 3;
 /** The second step: stores what the browser encrypted for those people */
 export async function notifyFlowRecipients(
   ctx: { dataAbstraction: AppDataAbstraction },
+  state: NotificationFlowState,
   type: DeepNotesNotificationType,
   notifications: z.infer<typeof notificationRequestSchema>[],
 ) {
-  const allowed = flowRecipients.get(ctx);
+  const allowed = state.recipients;
 
   if (
     allowed == null ||

@@ -1,7 +1,13 @@
 import { cipherContext } from '@deeplib/misc';
 import type {
-  moveProcedureStep1,
-  moveProcedureStep2,
+  StepInput,
+  StepOutput,
+} from '@deepnotes/app-server/src/utils/websocket-endpoints';
+import type {
+  moveStep1,
+  moveStep1Input,
+  moveStep2,
+  moveStep2Input,
 } from '@deepnotes/app-server/src/websocket/pages/move';
 import type { Keyring, SymmetricKeyring } from '@stdlib/crypto';
 import { DataLayer } from '@stdlib/crypto';
@@ -58,12 +64,10 @@ export async function movePage(input: {
 
   let destGroupContentKeyring: SymmetricKeyring | undefined;
 
-  async function step1(): Promise<
-    (typeof moveProcedureStep1)['_def']['_input_in']
-  > {
+  async function step1(): Promise<StepInput<typeof moveStep1Input>> {
     let destGroupId: string;
 
-    let groupCreation: (typeof moveProcedureStep1)['_def']['_input_in']['groupCreation'];
+    let groupCreation: StepInput<typeof moveStep1Input>['groupCreation'];
 
     if (input.groupCreation != null) {
       if (input.groupCreation.groupName === '') {
@@ -190,8 +194,8 @@ export async function movePage(input: {
   }
 
   async function step2(
-    input_: (typeof moveProcedureStep1)['_def']['_output_out'],
-  ): Promise<(typeof moveProcedureStep2)['_def']['_input_in']> {
+    input_: StepOutput<typeof moveStep1>,
+  ): Promise<StepInput<typeof moveStep2Input>> {
     const sourceGroupId = await services.realtime.hget(
       'page',
       input.pageId,
@@ -243,9 +247,7 @@ export async function movePage(input: {
     };
   }
 
-  async function step3(
-    _input: (typeof moveProcedureStep2)['_def']['_output_out'],
-  ) {
+  async function step3(_input: StepOutput<typeof moveStep2>) {
     //
   }
 

@@ -1,49 +1,51 @@
 import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
-import { authProcedure } from 'src/trpc/helpers';
 import { getGroupManagers } from 'src/utils/groups';
-import type { NotificationsResponse } from 'src/utils/notifications';
+import type {
+  NotificationFlowState,
+  NotificationsResponse,
+} from 'src/utils/notifications';
 import {
   answerWithRecipients,
   notifyFlowRecipients,
 } from 'src/utils/notifications';
 import { notificationsRequestSchema } from 'src/utils/notifications';
-import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
-import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import type { StepOpts, WebsocketRoutes } from 'src/utils/websocket-endpoints';
+import {
+  createWebsocketEndpoint,
+  defineStep,
+} from 'src/utils/websocket-endpoints';
 import { z } from 'zod';
 
-const baseProcedureStep1 = authProcedure.input(
-  z.object({
-    groupId: z.string().refine(isNanoID),
+export const rejectStep1Input = z.object({
+  groupId: z.string().refine(isNanoID),
 
-    patientId: z.string().refine(isNanoID),
-  }),
-);
-export const rejectProcedureStep1 = baseProcedureStep1.mutation(rejectStep1);
+  patientId: z.string().refine(isNanoID),
+});
 
-const baseProcedureStep2 = authProcedure.input(notificationsRequestSchema);
-export const rejectProcedureStep2 = baseProcedureStep2.mutation(rejectStep2);
+export const rejectStep2Input = notificationsRequestSchema;
+
+type State = NotificationFlowState;
 
 export function registerGroupsJoinRequestsReject(routes: WebsocketRoutes) {
-  createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
+  createWebsocketEndpoint<z.infer<typeof rejectStep1Input>, State>({
     routes,
     url: '/trpc/groups.joinRequests.reject',
 
-    async lockCommunication({ ctx, input, performCommunication }) {
+    async lockCommunication({ ctx, input, communicate }) {
       await ctx.usingLocks(
         [
           `user-lock:${ctx.userId}`,
           `user-lock:${input.patientId}`,
           `group-lock:${input.groupId}`,
         ],
-        performCommunication,
+        (signals) => communicate({}, signals),
       );
     },
 
-    procedures: [
-      [rejectProcedureStep1, rejectStep1],
-      [rejectProcedureStep2, rejectStep2],
+    steps: [
+      defineStep(rejectStep1Input, rejectStep1),
+      defineStep(rejectStep2Input, rejectStep2),
     ],
   });
 }
@@ -51,9 +53,8 @@ export function registerGroupsJoinRequestsReject(routes: WebsocketRoutes) {
 export async function rejectStep1({
   ctx,
   input,
-}: InferProcedureOpts<
-  typeof baseProcedureStep1
->): Promise<NotificationsResponse> {
+  state,
+}: StepOpts<typeof rejectStep1Input, State>): Promise<NotificationsResponse> {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     // Assert that user is subscribed
 
@@ -95,6 +96,7 @@ export async function rejectStep1({
 
     return answerWithRecipients(
       ctx,
+      state,
       await getGroupManagers(input.groupId, [input.patientId]),
     );
   });
@@ -103,9 +105,11 @@ export async function rejectStep1({
 export async function rejectStep2({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep2>) {
+  state,
+}: StepOpts<typeof rejectStep2Input, State>) {
   await notifyFlowRecipients(
     ctx,
+    state,
     'group-request-rejected',
     input.notifications,
   );

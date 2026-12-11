@@ -1,7 +1,13 @@
 import type { GroupRoleID } from '@deeplib/misc';
 import type {
-  sendProcedureStep1,
-  sendProcedureStep2,
+  StepInput,
+  StepOutput,
+} from '@deepnotes/app-server/src/utils/websocket-endpoints';
+import type {
+  sendStep1,
+  sendStep1Input,
+  sendStep2,
+  sendStep2Input,
 } from '@deepnotes/app-server/src/websocket/groups/join-invitations/send';
 import { createKeyring } from '@stdlib/crypto';
 import { textToBytes } from '@stdlib/misc';
@@ -61,9 +67,7 @@ export async function sendJoinInvitation(input: {
     steps: [step1, step2, step3],
   });
 
-  async function step1(): Promise<
-    (typeof sendProcedureStep1)['_def']['_input_in']
-  > {
+  async function step1(): Promise<StepInput<typeof sendStep1Input>> {
     if (accessKeyring == null || groupInternalKeyring == null) {
       throw new Error('Group keyrings not found.');
     }
@@ -97,8 +101,8 @@ export async function sendJoinInvitation(input: {
   }
 
   async function step2(
-    input_: (typeof sendProcedureStep1)['_def']['_output_out'],
-  ): Promise<(typeof sendProcedureStep2)['_def']['_input_in']> {
+    input_: StepOutput<typeof sendStep1>,
+  ): Promise<StepInput<typeof sendStep2Input>> {
     return {
       notifications: await createNotifications({
         recipients: input_.notificationRecipients,
@@ -138,9 +142,7 @@ export async function sendJoinInvitation(input: {
     };
   }
 
-  async function step3(
-    _input: (typeof sendProcedureStep2)['_def']['_output_out'],
-  ) {
+  async function step3(_input: StepOutput<typeof sendStep2>) {
     //
   }
 

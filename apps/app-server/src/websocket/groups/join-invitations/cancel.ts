@@ -2,50 +2,52 @@ import { hget } from '@deeplib/data';
 import { canManageRole } from '@deeplib/misc';
 import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
-import { authProcedure } from 'src/trpc/helpers';
 import { getGroupManagers } from 'src/utils/groups';
-import type { NotificationsResponse } from 'src/utils/notifications';
+import type {
+  NotificationFlowState,
+  NotificationsResponse,
+} from 'src/utils/notifications';
 import {
   answerWithRecipients,
   notifyFlowRecipients,
 } from 'src/utils/notifications';
 import { notificationsRequestSchema } from 'src/utils/notifications';
-import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
-import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import type { StepOpts, WebsocketRoutes } from 'src/utils/websocket-endpoints';
+import {
+  createWebsocketEndpoint,
+  defineStep,
+} from 'src/utils/websocket-endpoints';
 import { z } from 'zod';
 
-const baseProcedureStep1 = authProcedure.input(
-  z.object({
-    groupId: z.string().refine(isNanoID),
+export const cancelStep1Input = z.object({
+  groupId: z.string().refine(isNanoID),
 
-    patientId: z.string().refine(isNanoID),
-  }),
-);
-export const cancelProcedureStep1 = baseProcedureStep1.mutation(cancelStep1);
+  patientId: z.string().refine(isNanoID),
+});
 
-const baseProcedureStep2 = authProcedure.input(notificationsRequestSchema);
-export const cancelProcedureStep2 = baseProcedureStep2.mutation(cancelStep2);
+export const cancelStep2Input = notificationsRequestSchema;
+
+type State = NotificationFlowState;
 
 export function registerGroupsJoinInvitationsCancel(routes: WebsocketRoutes) {
-  createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
+  createWebsocketEndpoint<z.infer<typeof cancelStep1Input>, State>({
     routes,
     url: '/trpc/groups.joinInvitations.cancel',
 
-    async lockCommunication({ ctx, input, performCommunication }) {
+    async lockCommunication({ ctx, input, communicate }) {
       await ctx.usingLocks(
         [
           `user-lock:${ctx.userId}`,
           `user-lock:${input.patientId}`,
           `group-lock:${input.groupId}`,
         ],
-        performCommunication,
+        (signals) => communicate({}, signals),
       );
     },
 
-    procedures: [
-      [cancelProcedureStep1, cancelStep1],
-      [cancelProcedureStep2, cancelStep2],
+    steps: [
+      defineStep(cancelStep1Input, cancelStep1),
+      defineStep(cancelStep2Input, cancelStep2),
     ],
   });
 }
@@ -53,9 +55,8 @@ export function registerGroupsJoinInvitationsCancel(routes: WebsocketRoutes) {
 export async function cancelStep1({
   ctx,
   input,
-}: InferProcedureOpts<
-  typeof baseProcedureStep1
->): Promise<NotificationsResponse> {
+  state,
+}: StepOpts<typeof cancelStep1Input, State>): Promise<NotificationsResponse> {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     // Assert that user is subscribed
 
@@ -106,6 +107,7 @@ export async function cancelStep1({
 
     return answerWithRecipients(
       ctx,
+      state,
       await getGroupManagers(input.groupId, [input.patientId]),
     );
   });
@@ -114,9 +116,11 @@ export async function cancelStep1({
 export async function cancelStep2({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep2>) {
+  state,
+}: StepOpts<typeof cancelStep2Input, State>) {
   await notifyFlowRecipients(
     ctx,
+    state,
     'group-invitation-canceled',
     input.notifications,
   );

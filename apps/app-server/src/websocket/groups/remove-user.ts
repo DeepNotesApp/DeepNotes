@@ -2,39 +2,39 @@ import { hget } from '@deeplib/data';
 import { canManageRole } from '@deeplib/misc';
 import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
-import { authProcedure } from 'src/trpc/helpers';
 import { countGroupOwners, getGroupMembers } from 'src/utils/groups';
-import type { NotificationsResponse } from 'src/utils/notifications';
+import type {
+  NotificationFlowState,
+  NotificationsResponse,
+} from 'src/utils/notifications';
 import {
   answerWithRecipients,
   notifyFlowRecipients,
 } from 'src/utils/notifications';
 import { notificationsRequestSchema } from 'src/utils/notifications';
-import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
-import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import type { StepOpts, WebsocketRoutes } from 'src/utils/websocket-endpoints';
+import {
+  createWebsocketEndpoint,
+  defineStep,
+} from 'src/utils/websocket-endpoints';
 import { z } from 'zod';
 
-const baseProcedureStep1 = authProcedure.input(
-  z.object({
-    groupId: z.string().refine(isNanoID),
+export const removeUserStep1Input = z.object({
+  groupId: z.string().refine(isNanoID),
 
-    patientId: z.string().refine(isNanoID),
-  }),
-);
-export const removeUserProcedureStep1 =
-  baseProcedureStep1.mutation(removeUserStep1);
+  patientId: z.string().refine(isNanoID),
+});
 
-const baseProcedureStep2 = authProcedure.input(notificationsRequestSchema);
-export const removeUserProcedureStep2 =
-  baseProcedureStep2.mutation(removeUserStep2);
+export const removeUserStep2Input = notificationsRequestSchema;
+
+type State = NotificationFlowState;
 
 export function registerGroupsRemoveUser(routes: WebsocketRoutes) {
-  createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
+  createWebsocketEndpoint<z.infer<typeof removeUserStep1Input>, State>({
     routes,
     url: '/trpc/groups.removeUser',
 
-    async lockCommunication({ ctx, input, performCommunication }) {
+    async lockCommunication({ ctx, input, communicate }) {
       await ctx.usingLocks(
         [
           `user-lock:${ctx.userId}`,
@@ -43,13 +43,13 @@ export function registerGroupsRemoveUser(routes: WebsocketRoutes) {
             : []),
           `group-lock:${input.groupId}`,
         ],
-        performCommunication,
+        (signals) => communicate({}, signals),
       );
     },
 
-    procedures: [
-      [removeUserProcedureStep1, removeUserStep1],
-      [removeUserProcedureStep2, removeUserStep2],
+    steps: [
+      defineStep(removeUserStep1Input, removeUserStep1),
+      defineStep(removeUserStep2Input, removeUserStep2),
     ],
   });
 }
@@ -57,8 +57,10 @@ export function registerGroupsRemoveUser(routes: WebsocketRoutes) {
 export async function removeUserStep1({
   ctx,
   input,
-}: InferProcedureOpts<
-  typeof baseProcedureStep1
+  state,
+}: StepOpts<
+  typeof removeUserStep1Input,
+  State
 >): Promise<NotificationsResponse> {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     // Assert user is subscribed
@@ -109,6 +111,7 @@ export async function removeUserStep1({
 
     return answerWithRecipients(
       ctx,
+      state,
       await getGroupMembers(input.groupId, [input.patientId]),
     );
   });
@@ -117,6 +120,12 @@ export async function removeUserStep1({
 export async function removeUserStep2({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep2>) {
-  await notifyFlowRecipients(ctx, 'group-member-removed', input.notifications);
+  state,
+}: StepOpts<typeof removeUserStep2Input, State>) {
+  await notifyFlowRecipients(
+    ctx,
+    state,
+    'group-member-removed',
+    input.notifications,
+  );
 }

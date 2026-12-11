@@ -26,43 +26,25 @@ import { registerUsersRotateKeys } from 'src/websocket/users/account/rotate-keys
 
 import { createRequestServices } from './services';
 
-/**
- * The endpoints register themselves with `routes.get(url, options, handler)`
- * (`WebsocketRoutes`). This collects the handlers, to answer the upgrade
- * requests with them.
- */
-type EndpointHandler = Parameters<WebsocketRoutes['get']>[2];
+/** The endpoints register themselves here, by path */
+const endpoints: WebsocketRoutes = new Map();
 
-const endpoints = new Map<string, EndpointHandler>();
-
-{
-  const collector: WebsocketRoutes = {
-    get: (url, _options, handler) => {
-      endpoints.set(url, handler);
-    },
-  };
-
-  registerUsersChangePassword(collector);
-  registerUsersRotateKeys(collector);
-  registerUsersChangeEmailFinish(collector);
-
-  registerGroupsChangeUserRole(collector);
-  registerGroupsRemoveUser(collector);
-  registerGroupsRotateKeys(collector);
-  registerGroupsMakePrivate(collector);
-
-  registerGroupsJoinRequestsSend(collector);
-  registerGroupsJoinRequestsCancel(collector);
-  registerGroupsJoinRequestsReject(collector);
-  registerGroupsJoinRequestsAccept(collector);
-
-  registerGroupsJoinInvitationsSend(collector);
-  registerGroupsJoinInvitationsCancel(collector);
-  registerGroupsJoinInvitationsReject(collector);
-  registerGroupsJoinInvitationsAccept(collector);
-
-  registerPagesMove(collector);
-}
+registerUsersChangePassword(endpoints);
+registerUsersRotateKeys(endpoints);
+registerUsersChangeEmailFinish(endpoints);
+registerGroupsChangeUserRole(endpoints);
+registerGroupsRemoveUser(endpoints);
+registerGroupsRotateKeys(endpoints);
+registerGroupsMakePrivate(endpoints);
+registerGroupsJoinRequestsSend(endpoints);
+registerGroupsJoinRequestsCancel(endpoints);
+registerGroupsJoinRequestsReject(endpoints);
+registerGroupsJoinRequestsAccept(endpoints);
+registerGroupsJoinInvitationsSend(endpoints);
+registerGroupsJoinInvitationsCancel(endpoints);
+registerGroupsJoinInvitationsReject(endpoints);
+registerGroupsJoinInvitationsAccept(endpoints);
+registerPagesMove(endpoints);
 
 setWebsocketContextFactory(({ req }) =>
   buildContext({ req, services: req.services }),

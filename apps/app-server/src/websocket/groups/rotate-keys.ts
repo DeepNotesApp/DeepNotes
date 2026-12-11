@@ -1,48 +1,44 @@
 import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
-import { authProcedure } from 'src/trpc/helpers';
 import { getGroupKeyRotationValues } from 'src/utils/group-key-rotation';
 import { rotateGroupKeys } from 'src/utils/group-key-rotation';
 import { groupKeyRotationSchema } from 'src/utils/group-key-rotation';
-import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
-import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import type { StepOpts, WebsocketRoutes } from 'src/utils/websocket-endpoints';
+import {
+  createWebsocketEndpoint,
+  defineStep,
+} from 'src/utils/websocket-endpoints';
 import { z } from 'zod';
 
-const baseProcedureStep1 = authProcedure.input(
-  z.object({
-    groupId: z.string().refine(isNanoID),
-  }),
-);
-export const rotateKeysProcedureStep1 =
-  baseProcedureStep1.mutation(rotateKeysStep1);
+export const rotateKeysStep1Input = z.object({
+  groupId: z.string().refine(isNanoID),
+});
 
-const baseProcedureStep2 = authProcedure.input(groupKeyRotationSchema);
-export const rotateKeysProcedureStep2 =
-  baseProcedureStep2.mutation(rotateKeysStep2);
+export const rotateKeysStep2Input = groupKeyRotationSchema;
 
-/**
- * The group that step 1 checked and locked: step 2 rotates that one, whatever
- * the browser sends (it holds no lock for any other). Kept per connection, by
- * its context.
- */
-const lockedGroups = new WeakMap<object, string>();
+interface State {
+  /**
+   * The group that step 1 checked and locked: step 2 rotates that one, whatever
+   * the browser sends (it holds no lock for any other)
+   */
+  groupId: string;
+}
 
 export function registerGroupsRotateKeys(routes: WebsocketRoutes) {
-  createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
+  createWebsocketEndpoint<z.infer<typeof rotateKeysStep1Input>, State>({
     routes,
     url: '/trpc/groups.rotateKeys',
 
-    async lockCommunication({ ctx, input, performCommunication }) {
+    async lockCommunication({ ctx, input, communicate }) {
       await ctx.usingLocks(
         [`user-lock:${ctx.userId}`, `group-lock:${input.groupId}`],
-        performCommunication,
+        (signals) => communicate({ groupId: input.groupId }, signals),
       );
     },
 
-    procedures: [
-      [rotateKeysProcedureStep1, rotateKeysStep1],
-      [rotateKeysProcedureStep2, rotateKeysStep2],
+    steps: [
+      defineStep(rotateKeysStep1Input, rotateKeysStep1),
+      defineStep(rotateKeysStep2Input, rotateKeysStep2),
     ],
   });
 }
@@ -50,9 +46,7 @@ export function registerGroupsRotateKeys(routes: WebsocketRoutes) {
 export async function rotateKeysStep1({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep1>) {
-  lockedGroups.set(ctx, input.groupId);
-
+}: StepOpts<typeof rotateKeysStep1Input, State>) {
   // Check sufficient permissions
 
   await ctx.assertSufficientGroupPermissions({
@@ -71,13 +65,9 @@ export async function rotateKeysStep1({
 export async function rotateKeysStep2({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep2>) {
-  const groupId = lockedGroups.get(ctx);
-
-  // The endpoint hands over step 2 only after step 1 has answered
-  if (groupId == null) {
-    throw new Error('Step 2 came before step 1.');
-  }
+  state,
+}: StepOpts<typeof rotateKeysStep2Input, State>) {
+  const { groupId } = state;
 
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     // A rotation only renews keys, and whoever manages members may do it.

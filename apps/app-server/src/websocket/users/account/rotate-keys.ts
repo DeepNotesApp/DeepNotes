@@ -13,79 +13,70 @@ import {
 } from '@stdlib/crypto';
 import { objFromEntries } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import type {
-  InferProcedureContext,
-  InferProcedureInput,
-  InferProcedureOpts,
-} from 'src/trpc/helpers';
-import { authProcedure } from 'src/trpc/helpers';
 import {
   decryptUserRehashedLoginHash,
   derivePasswordValues,
 } from 'src/utils/crypto';
 import { invalidateAllSessions } from 'src/utils/sessions';
-import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
-import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import type { StepOpts, WebsocketRoutes } from 'src/utils/websocket-endpoints';
+import {
+  createWebsocketEndpoint,
+  defineStep,
+} from 'src/utils/websocket-endpoints';
 import { contentBytes, valueBytes } from 'src/utils/zod-bytes';
 import { recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
-const baseProcedureStep1 = authProcedure.input(
-  z.object({
-    loginHash: valueBytes(),
-  }),
-);
-export const rotateKeysProcedureStep1 =
-  baseProcedureStep1.mutation(rotateKeysStep1);
+export const rotateKeysStep1Input = z.object({
+  loginHash: valueBytes(),
+});
 
-const baseProcedureStep2 = authProcedure.input(
-  z.object({
-    userEncryptedSymmetricKeyring: valueBytes(),
-    userEncryptedPrivateKeyring: valueBytes(),
-    userPublicKeyring: valueBytes(),
+export const rotateKeysStep2Input = z.object({
+  userEncryptedSymmetricKeyring: valueBytes(),
+  userEncryptedPrivateKeyring: valueBytes(),
+  userPublicKeyring: valueBytes(),
 
-    userEncryptedDefaultNote: contentBytes(),
-    userEncryptedDefaultArrow: contentBytes(),
-    userEncryptedName: valueBytes().nullable(),
+  userEncryptedDefaultNote: contentBytes(),
+  userEncryptedDefaultArrow: contentBytes(),
+  userEncryptedName: valueBytes().nullable(),
 
-    groupJoinRequests: recordOf(
-      z.object({
-        encryptedNameForUser: valueBytes(),
-      }),
-    ),
-    groupJoinInvitations: recordOf(
-      z.object({
-        encryptedAccessKeyring: valueBytes().nullable(),
-        encryptedInternalKeyring: valueBytes(),
-      }),
-    ),
-    groupMembers: recordOf(
-      z.object({
-        encryptedAccessKeyring: valueBytes().nullable(),
-        encryptedInternalKeyring: valueBytes(),
-      }),
-    ),
-  }),
-);
-export const rotateKeysProcedureStep2 =
-  baseProcedureStep2.mutation(rotateKeysStep2);
+  groupJoinRequests: recordOf(
+    z.object({
+      encryptedNameForUser: valueBytes(),
+    }),
+  ),
+  groupJoinInvitations: recordOf(
+    z.object({
+      encryptedAccessKeyring: valueBytes().nullable(),
+      encryptedInternalKeyring: valueBytes(),
+    }),
+  ),
+  groupMembers: recordOf(
+    z.object({
+      encryptedAccessKeyring: valueBytes().nullable(),
+      encryptedInternalKeyring: valueBytes(),
+    }),
+  ),
+});
 
-interface Context extends InferProcedureContext<typeof baseProcedureStep1> {
+interface State {
   loginHash: Uint8Array;
 }
 
 export function registerUsersRotateKeys(routes: WebsocketRoutes) {
-  createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
+  createWebsocketEndpoint<z.infer<typeof rotateKeysStep1Input>, State>({
     routes,
     url: '/trpc/users.account.rotateKeys',
 
-    async lockCommunication({ ctx, performCommunication }) {
-      await ctx.usingLocks([`user-lock:${ctx.userId}`], performCommunication);
+    async lockCommunication({ ctx, input, communicate }) {
+      await ctx.usingLocks([`user-lock:${ctx.userId}`], (signals) =>
+        communicate({ loginHash: input.loginHash }, signals),
+      );
     },
 
-    procedures: [
-      [rotateKeysProcedureStep1, rotateKeysStep1],
-      [rotateKeysProcedureStep2, rotateKeysStep2],
+    steps: [
+      defineStep(rotateKeysStep1Input, rotateKeysStep1),
+      defineStep(rotateKeysStep2Input, rotateKeysStep2),
     ],
   });
 }
@@ -93,9 +84,7 @@ export function registerUsersRotateKeys(routes: WebsocketRoutes) {
 export async function rotateKeysStep1({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep1>) {
-  (ctx as Context).loginHash = input.loginHash;
-
+}: StepOpts<typeof rotateKeysStep1Input, State>) {
   // Assert correct old password
 
   await ctx.assertCorrectUserPassword({
@@ -219,7 +208,8 @@ export async function rotateKeysStep1({
 export async function rotateKeysStep2({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep2>) {
+  state,
+}: StepOpts<typeof rotateKeysStep2Input, State>) {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     const user = await UserModel.query(dtrx.trx)
       .findById(ctx.userId)
@@ -237,7 +227,7 @@ export async function rotateKeysStep2({
     );
 
     const passwordValues = derivePasswordValues({
-      password: (ctx as Context).loginHash,
+      password: state.loginHash,
       salt: passwordHashValues.saltBytes,
     });
 
