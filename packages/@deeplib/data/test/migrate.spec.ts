@@ -155,6 +155,30 @@ describe.skipIf(!enabled)('migrations on Postgres', () => {
     expect(path.rows[0].search_path).toContain('public');
   });
 
+  it('does not record a concurrent index that failed to build', async () => {
+    const knex = await newDatabase();
+    const create = (name: string) =>
+      `-- migrate:no-transaction\nCREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS ${name} ON public.t (a);\n`;
+
+    await knex.raw('create table public.t (a int)');
+    await knex.raw('insert into public.t values (1), (1)');
+
+    const directory = migrationsDirectory({
+      '20990101000000_unique_a.sql': create('t_a_idx'),
+    });
+
+    await expect(runMigrations(knex, directory)).rejects.toThrow(/could not create unique index/);
+    // Run again, the statement does nothing: the index is still unusable
+    await expect(runMigrations(knex, directory)).rejects.toThrow(
+      /Invalid index.*t_a_idx/,
+    );
+
+    await knex.raw('delete from public.t');
+    await knex.raw('drop index public.t_a_idx');
+
+    expect(await runMigrations(knex, directory)).toHaveLength(1);
+  });
+
   it('does not touch a database when only asked for the status', async () => {
     const knex = await newDatabase();
 
