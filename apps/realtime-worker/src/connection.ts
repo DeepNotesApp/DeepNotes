@@ -6,6 +6,7 @@ import {
   RealtimeCommandType,
   RealtimeServerMessageType,
 } from '@deeplib/misc';
+import { TokenBucket } from '@deeplib/workers/token-bucket';
 import type {
   DataHash,
   DataUpdateListener,
@@ -28,6 +29,12 @@ import { allowEmailLookup } from './lookup-limit';
 import { isSettableValueSizeAllowed } from './value-size';
 
 const moduleLogger = mainLogger.sub('connection.ts');
+
+// Far above what the app does with a page full of notes: they stop a connection
+// that only floods the database, or makes the hub remember without end
+const MAX_SUBSCRIPTIONS = 50_000;
+const MAX_COMMAND_BURST = 200_000;
+const COMMANDS_PER_SECOND = 500;
 
 // WebSocket close codes
 const NORMAL_CLOSURE = 1000;
@@ -59,6 +66,11 @@ export class RealtimeConnection {
   private _setupPromise?: Resolvable; // Necessary to delay message handling
 
   private _closed = false;
+
+  private readonly _commands = new TokenBucket(
+    MAX_COMMAND_BURST,
+    COMMANDS_PER_SECOND,
+  );
 
   userId?: string;
 
@@ -230,6 +242,13 @@ export class RealtimeConnection {
     const firstCommandId = decoding.readVarUint(decoder);
 
     const commandCount = decoding.readVarUint(decoder);
+
+    if (!this._commands.take(commandCount)) {
+      moduleLogger.warn('Too many commands from one connection');
+      this.destroySocket(INTERNAL_ERROR);
+
+      return;
+    }
 
     let commands: RealtimeCommand[] = [];
 
@@ -531,6 +550,13 @@ export class RealtimeConnection {
       fieldInfo?.notifyUpdates &&
       !this._listeners.has(fullKey)
     ) {
+      if (this._listeners.size >= MAX_SUBSCRIPTIONS) {
+        moduleLogger.warn('Too many subscriptions from one connection');
+        this.destroySocket(INTERNAL_ERROR);
+
+        return;
+      }
+
       // One change at a time, so that none overtakes the one before it
       let delivered = Promise.resolve();
 

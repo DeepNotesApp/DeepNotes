@@ -11,14 +11,15 @@ import {
 import { notificationsRequestSchema } from 'src/utils/notifications';
 import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
 import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 const baseProcedureStep1 = authProcedure.input(
   z.object({
     groupId: z.string().refine(isNanoID),
 
-    encryptedUserName: z.instanceof(Uint8Array),
-    encryptedUserNameForUser: z.instanceof(Uint8Array),
+    encryptedUserName: valueBytes(),
+    encryptedUserNameForUser: valueBytes(),
   }),
 );
 export const sendProcedureStep1 = baseProcedureStep1.mutation(sendStep1);

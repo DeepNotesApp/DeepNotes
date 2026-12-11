@@ -7,15 +7,16 @@ import {
   computePasswordHash,
   encryptGroupRehashedPasswordHash,
 } from 'src/utils/crypto';
+import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 const baseProcedure = authProcedure.input(
   z.object({
     groupId: z.string().refine(isNanoID),
 
-    groupPasswordHash: z.instanceof(Uint8Array),
+    groupPasswordHash: valueBytes(),
 
-    groupEncryptedContentKeyring: z.instanceof(Uint8Array),
+    groupEncryptedContentKeyring: valueBytes(),
   }),
 );
 

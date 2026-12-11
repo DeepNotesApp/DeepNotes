@@ -5,11 +5,12 @@ import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
 import { clearCookies } from 'src/utils/cookies';
+import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 const baseProcedure = authProcedure.input(
   z.object({
-    loginHash: z.instanceof(Uint8Array),
+    loginHash: valueBytes(),
   }),
 );
 

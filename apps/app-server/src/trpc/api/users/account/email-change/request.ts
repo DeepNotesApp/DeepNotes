@@ -8,11 +8,12 @@ import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
 import { withMailCooldown } from 'src/utils/email-cooldown';
+import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 const baseProcedure = authProcedure.input(
   z.object({
-    oldLoginHash: z.instanceof(Uint8Array),
+    oldLoginHash: valueBytes(),
 
     newEmail: z
       .string()

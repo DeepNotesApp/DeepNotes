@@ -22,6 +22,7 @@ import {
   encryptUserRehashedLoginHash,
 } from 'src/utils/crypto';
 import { createGroup } from 'src/utils/groups';
+import { contentBytes, valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 import { groupCreationSchema } from './groups';
@@ -33,13 +34,13 @@ export const userRegistrationSchema = once(() =>
     groupId: z.string().refine(isNanoID),
     pageId: z.string().refine(isNanoID),
 
-    userPublicKeyring: z.instanceof(Uint8Array),
-    userEncryptedPrivateKeyring: z.instanceof(Uint8Array),
-    userEncryptedSymmetricKeyring: z.instanceof(Uint8Array),
+    userPublicKeyring: valueBytes(),
+    userEncryptedPrivateKeyring: valueBytes(),
+    userEncryptedSymmetricKeyring: valueBytes(),
 
-    userEncryptedName: z.instanceof(Uint8Array).nullable(),
-    userEncryptedDefaultNote: z.instanceof(Uint8Array),
-    userEncryptedDefaultArrow: z.instanceof(Uint8Array),
+    userEncryptedName: valueBytes().nullable(),
+    userEncryptedDefaultNote: contentBytes(),
+    userEncryptedDefaultArrow: contentBytes(),
 
     groupCreation: groupCreationSchema(),
     pageCreation: pageCreationSchema(),

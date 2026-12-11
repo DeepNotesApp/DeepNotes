@@ -26,12 +26,13 @@ import {
 import { invalidateAllSessions } from 'src/utils/sessions';
 import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
 import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import { contentBytes, valueBytes } from 'src/utils/zod-bytes';
 import { recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
 const baseProcedureStep1 = authProcedure.input(
   z.object({
-    loginHash: z.instanceof(Uint8Array),
+    loginHash: valueBytes(),
   }),
 );
 export const rotateKeysProcedureStep1 =
@@ -39,29 +40,29 @@ export const rotateKeysProcedureStep1 =
 
 const baseProcedureStep2 = authProcedure.input(
   z.object({
-    userEncryptedSymmetricKeyring: z.instanceof(Uint8Array),
-    userEncryptedPrivateKeyring: z.instanceof(Uint8Array),
-    userPublicKeyring: z.instanceof(Uint8Array),
+    userEncryptedSymmetricKeyring: valueBytes(),
+    userEncryptedPrivateKeyring: valueBytes(),
+    userPublicKeyring: valueBytes(),
 
-    userEncryptedDefaultNote: z.instanceof(Uint8Array),
-    userEncryptedDefaultArrow: z.instanceof(Uint8Array),
-    userEncryptedName: z.instanceof(Uint8Array).nullable(),
+    userEncryptedDefaultNote: contentBytes(),
+    userEncryptedDefaultArrow: contentBytes(),
+    userEncryptedName: valueBytes().nullable(),
 
     groupJoinRequests: recordOf(
       z.object({
-        encryptedNameForUser: z.instanceof(Uint8Array),
+        encryptedNameForUser: valueBytes(),
       }),
     ),
     groupJoinInvitations: recordOf(
       z.object({
-        encryptedAccessKeyring: z.instanceof(Uint8Array).nullable(),
-        encryptedInternalKeyring: z.instanceof(Uint8Array),
+        encryptedAccessKeyring: valueBytes().nullable(),
+        encryptedInternalKeyring: valueBytes(),
       }),
     ),
     groupMembers: recordOf(
       z.object({
-        encryptedAccessKeyring: z.instanceof(Uint8Array).nullable(),
-        encryptedInternalKeyring: z.instanceof(Uint8Array),
+        encryptedAccessKeyring: valueBytes().nullable(),
+        encryptedInternalKeyring: valueBytes(),
       }),
     ),
   }),

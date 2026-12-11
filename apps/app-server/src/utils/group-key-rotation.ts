@@ -6,42 +6,43 @@ import type { DataTransaction } from '@stdlib/data';
 import { objFromEntries } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import { has } from 'lodash';
+import { valueBytes } from 'src/utils/zod-bytes';
 import { recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
 export const groupKeyRotationSchema = z.object({
-  groupAccessKeyring: z.instanceof(Uint8Array).optional(),
-  groupEncryptedName: z.instanceof(Uint8Array),
-  groupEncryptedContentKeyring: z.instanceof(Uint8Array),
+  groupAccessKeyring: valueBytes().optional(),
+  groupEncryptedName: valueBytes(),
+  groupEncryptedContentKeyring: valueBytes(),
 
-  groupPublicKeyring: z.instanceof(Uint8Array),
-  groupEncryptedPrivateKeyring: z.instanceof(Uint8Array),
+  groupPublicKeyring: valueBytes(),
+  groupEncryptedPrivateKeyring: valueBytes(),
 
   groupMembers: recordOf(
     z.object({
-      encryptedAccessKeyring: z.instanceof(Uint8Array).optional(),
-      encryptedInternalKeyring: z.instanceof(Uint8Array),
+      encryptedAccessKeyring: valueBytes().optional(),
+      encryptedInternalKeyring: valueBytes(),
 
-      encryptedName: z.instanceof(Uint8Array).nullable(),
+      encryptedName: valueBytes().nullable(),
     }),
   ),
   groupJoinInvitations: recordOf(
     z.object({
-      encryptedAccessKeyring: z.instanceof(Uint8Array).optional(),
-      encryptedInternalKeyring: z.instanceof(Uint8Array),
+      encryptedAccessKeyring: valueBytes().optional(),
+      encryptedInternalKeyring: valueBytes(),
 
-      encryptedName: z.instanceof(Uint8Array),
+      encryptedName: valueBytes(),
     }),
   ),
   groupJoinRequests: recordOf(
     z.object({
-      encryptedName: z.instanceof(Uint8Array),
+      encryptedName: valueBytes(),
     }),
   ),
 
   groupPages: recordOf(
     z.object({
-      encryptedSymmetricKeyring: z.instanceof(Uint8Array),
+      encryptedSymmetricKeyring: valueBytes(),
     }),
   ),
 });

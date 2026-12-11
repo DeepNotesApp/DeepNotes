@@ -12,6 +12,7 @@ import {
 import { notificationsRequestSchema } from 'src/utils/notifications';
 import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
 import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 const baseProcedureStep1 = authProcedure.input(
@@ -21,11 +22,11 @@ const baseProcedureStep1 = authProcedure.input(
     patientId: z.string().refine(isNanoID),
     invitationRole: GroupRoleEnum,
 
-    encryptedAccessKeyring: z.instanceof(Uint8Array),
-    encryptedInternalKeyring: z.instanceof(Uint8Array),
+    encryptedAccessKeyring: valueBytes(),
+    encryptedInternalKeyring: valueBytes(),
 
-    userEncryptedName: z.instanceof(Uint8Array),
-    userEncryptedNameForUser: z.instanceof(Uint8Array),
+    userEncryptedName: valueBytes(),
+    userEncryptedNameForUser: valueBytes(),
   }),
 );
 export const sendProcedureStep1 = baseProcedureStep1.mutation(sendStep1);

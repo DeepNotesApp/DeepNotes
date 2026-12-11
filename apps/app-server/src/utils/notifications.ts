@@ -8,15 +8,14 @@ import { objEntries, objFromEntries } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import { pack } from 'msgpackr';
 import { bigintToNumber } from 'src/utils/bigint';
+import { valueBytes } from 'src/utils/zod-bytes';
 import { arrayOf, recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
 export const notificationRequestSchema = z.object({
-  recipients: recordOf(
-    z.object({ encryptedSymmetricKey: z.instanceof(Uint8Array) }),
-  ),
+  recipients: recordOf(z.object({ encryptedSymmetricKey: valueBytes() })),
 
-  encryptedContent: z.instanceof(Uint8Array),
+  encryptedContent: valueBytes(),
 });
 export const notificationsRequestSchema = z.object({
   notifications: arrayOf(notificationRequestSchema),
@@ -25,7 +24,7 @@ export const notificationsRequestSchema = z.object({
 export const notificationsResponseSchema = z.object({
   notificationRecipients: recordOf(
     z.object({
-      publicKeyring: z.instanceof(Uint8Array),
+      publicKeyring: valueBytes(),
     }),
   ),
 });

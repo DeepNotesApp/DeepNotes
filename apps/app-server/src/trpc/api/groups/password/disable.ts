@@ -3,15 +3,16 @@ import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
+import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 const baseProcedure = authProcedure.input(
   z.object({
     groupId: z.string().refine(isNanoID),
 
-    groupPasswordHash: z.instanceof(Uint8Array),
+    groupPasswordHash: valueBytes(),
 
-    groupEncryptedContentKeyring: z.instanceof(Uint8Array),
+    groupEncryptedContentKeyring: valueBytes(),
   }),
 );
 

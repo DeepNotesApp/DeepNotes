@@ -13,6 +13,9 @@ How a change reaches users. The binding rules for agents are in `AGENTS.md`; thi
 - **Env files**: `template.env` and git-ignored `.env.prod` keep the same names in the same order (`node scripts/check-env-sync.mjs`); the deploy secrets list is `scripts/workers-secret-names.mjs`.
 - Local: `pnpm run dev` (creates `.env`, starts Postgres, builds, runs Workers and client at `http://localhost:60379`); `pnpm test`; `bash scripts/test-integration.sh`.
 
+## Limits
+The app Worker is behind Cloudflare's rate limiter (`wrangler.jsonc`, per IP and location). Each realtime and collab connection has its own budget (commands, subscriptions, messages, bytes; `TokenBucket`) and is closed past it. Every byte input of the API has a size limit (`apps/app-server/src/utils/zod-bytes.ts`: 256 KiB for keys, names and titles, 32 MiB for page content), and a value written through realtime is limited to 256 KiB.
+
 ## Content-Security-Policy
 The static client sends an enforced `Content-Security-Policy` header per page (`apps/client/scripts/csp.mjs`, written into `_headers` by `prerender.mjs`): scripts must be the site's own files, a third party it names (Stripe, Turnstile, Cloudflare Web Analytics), or an inline script whose hash is listed for that page. Images, media and `connect-src` take any `https:` address, because notes embed images from anywhere. Browsers report what is blocked to `POST /csp-report` on the app Worker, which logs 1 in 5 (Cloudflare Workers Logs, search "CSP report"; the report's `script-sample` shows how a blocked script begins). Expected there: browser extensions, and the inline script Cloudflare's JavaScript Detections adds to each response (`window.__CF$cv$params`), which cannot be hashed and is blocked unless that zone setting is off. `REPORT_ONLY = true` tries a stricter rule without blocking. The browser tests serve the built `_headers` and fail on anything the policy blocks.
 

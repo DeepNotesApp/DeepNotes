@@ -26,6 +26,7 @@
     "./knex": "./src/knex.ts",
     "./auth": "./src/auth.ts",
     "./cookies": "./src/cookies.ts",
+    "./token-bucket": "./src/token-bucket.ts",
     "./libsodium-sumo.cjs": "./generated/libsodium-sumo.cjs"
   },
   "devDependencies": {
