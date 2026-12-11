@@ -7,7 +7,7 @@
       class="rounded-lg"
       :to="{ name: 'login' }"
     >
-      Login
+      Log in
     </Button>
 
     <Button

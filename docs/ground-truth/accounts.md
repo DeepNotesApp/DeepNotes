@@ -1,7 +1,7 @@
 # Accounts and security
 
 ## Registration
-Email + password (strength-checked with zxcvbn). The browser derives keys and sends only a login hash, the public key and encrypted keys ([encryption.md](encryption.md)). A verification link by email (valid 1 hour) is required before first login;. There is no social login.
+Email + password (strength-checked with zxcvbn). The browser derives keys and sends only a login hash, the public key and encrypted keys ([encryption.md](encryption.md)). A verification link by email (valid 1 hour) is required before first login. There is no social login.
 
 ## Sign-in
 The browser derives the login hash; the server re-hashes it (Argon2id) and compares. Failures are limited: 4 wrong guesses per email or per IP in a 15-minute window (fixed by the first one; blocked tries do not extend it) block further tries. Each attempt is counted atomically before it is checked and given back unless it was a wrong guess, so guesses sent in parallel cannot slip under the limit (`apps/app-server/src/trpc/api/sessions/login-attempts.ts`). Optional two-factor authentication (TOTP app) with recovery codes and "remember this device".

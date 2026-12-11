@@ -107,7 +107,7 @@ async function register(page, { email, password }) {
   const inputs = page.locator('form input:not([type=checkbox])');
   const values = [email, password, password];
   for (let i = 0; i < values.length; i++) await inputs.nth(i).fill(values[i]);
-  await page.locator('form .q-checkbox').first().click();
+  await page.getByRole('checkbox', { name: /agree/i }).check();
   await page.getByRole('button', { name: /create account/i }).click();
   await page.waitForURL(/finish-registration|login/, { timeout: 60000 });
 }
@@ -116,7 +116,7 @@ async function logIn(page, { email, password }) {
   await page.goto(BASE + '/login', { waitUntil: 'networkidle' });
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.locator('input[autocomplete=current-password]').fill(password);
-  await page.getByRole('button', { name: /^login$/i }).click();
+  await page.getByRole('button', { name: /^log in$/i }).click();
   await page.waitForURL(/\/pages\//, { timeout: 60000 });
 }
 

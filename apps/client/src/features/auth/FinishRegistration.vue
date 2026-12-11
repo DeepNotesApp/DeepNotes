@@ -1,86 +1,102 @@
 <template>
-  <q-page>
-    <ResponsiveContainer style="padding: 180px 0; text-align: center">
-      <template v-if="registeredEmail != null">
-        <div style="font-size: 16px">
-          We've sent a verification link to<br />
-          <span style="color: var(--link)">{{ registeredEmail }}</span
-          >.<br />
-          Check your email to proceed.
-        </div>
+  <AuthLayout title="Check your email">
+    <div class="grid justify-items-center gap-5 text-center">
+      <Mail
+        class="text-muted-foreground"
+        :size="40"
+        :stroke-width="1.5"
+        aria-hidden="true"
+      />
 
-        <Gap style="height: 24px" />
+      <div class="leading-relaxed">
+        <template v-if="registeredEmail">
+          We've sent a verification link to
+          <strong class="block font-semibold wrap-anywhere">
+            {{ registeredEmail }}
+          </strong>
+          Open it to finish creating your account.
+        </template>
 
-        <DeepBtn
-          :label="`Resend verification email${
-            secondsRemaining > 0 ? ` (${secondsRemaining}s)` : ''
-          }`"
-          color="primary"
-          style="font-size: 16px; padding: 10px 22px"
-          @click="resendVerificationEmail()"
-          :disabled="secondsRemaining > 0"
-        />
+        <template v-else>
+          Open the verification link we sent you to finish creating your
+          account.
+        </template>
+      </div>
 
-        <Gap style="height: 64px" />
+      <Alert
+        v-if="error"
+        variant="destructive"
+        role="alert"
+        class="w-full"
+      >
+        {{ error }}
+      </Alert>
 
-        <DeepBtn
-          label="Go to login"
-          color="primary"
-          style="padding: 10px 22px"
-          :to="{ name: 'login' }"
-        />
-      </template>
-    </ResponsiveContainer>
-  </q-page>
+      <Button
+        v-if="registeredEmail"
+        variant="outline"
+        class="h-11 w-full"
+        :disabled="secondsRemaining > 0 || busy"
+        @click="submit()"
+      >
+        Resend verification email{{
+          secondsRemaining > 0 ? ` (${secondsRemaining}s)` : ''
+        }}
+      </Button>
+    </div>
+
+    <template #footer>
+      <router-link
+        :to="{ name: 'login' }"
+        class="font-medium"
+      >
+        Go to log in
+      </router-link>
+    </template>
+  </AuthLayout>
 </template>
 
 <script setup lang="ts">
+import { Mail } from '@lucide/vue';
+import { required } from '@stdlib/misc';
 import { useIntervalFn } from '@vueuse/core';
 import { appStorages } from 'src/core/app-storages';
 import { trpcClient } from 'src/core/trpc';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
+import AuthLayout from 'src/features/auth/ui/AuthLayout.vue';
+import { useSubmit } from 'src/features/auth/use-submit';
+import Alert from 'src/shared/ui/alert/Alert.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { $quasar } from 'src/shared/utils/helpers';
-import { handleError } from 'src/shared/utils/misc';
 import { useMeta } from 'src/shared/utils/use-meta';
-import { ref } from 'vue';
-
-// None while the server renders this page
-const registeredEmail = appStorages.isAvailable
-  ? appStorages.session.getItem('email')
-  : null;
+import { onMounted, ref } from 'vue';
 
 useMeta(() => ({
   title: 'Finish registration - DeepNotes',
 }));
 
+const registeredEmail = ref<string | null>(null);
+
+// Only the browser knows it: the server renders the page without
+onMounted(() => {
+  registeredEmail.value = appStorages.session.getItem('email');
+});
+
 const secondsRemaining = ref(60);
 
 useIntervalFn(() => {
-  secondsRemaining.value--;
+  secondsRemaining.value = Math.max(0, secondsRemaining.value - 1);
 }, 1000);
 
-async function resendVerificationEmail() {
-  try {
-    const email = registeredEmail;
+const { busy, error, submit } = useSubmit(async () => {
+  await trpcClient.users.account.resendVerificationEmail.mutate({
+    email: required(registeredEmail.value, 'the registered email'),
+  });
 
-    if (email == null) {
-      throw new Error(
-        'Your registration session was lost. Please register again.',
-      );
-    }
+  $quasar().notify({
+    message: 'Verification email resent.',
+    type: 'positive',
+  });
 
-    await trpcClient.users.account.resendVerificationEmail.mutate({ email });
-
-    $quasar().notify({
-      message: 'Verification email resent.',
-      type: 'positive',
-    });
-
-    secondsRemaining.value = 60;
-  } catch (error) {
-    handleError(error);
-  }
-}
+  secondsRemaining.value = 60;
+});
 </script>
