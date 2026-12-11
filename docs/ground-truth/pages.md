@@ -14,9 +14,13 @@ Also: recent pages, favorites, selected-pages actions, move page to another grou
 - "Delete permanently" expires it at once. A daily job purges expired pages, their snapshots and backlinks.
 - Deleted groups behave the same way (one month, then purged with their members and invitations).
 
+## Stored updates
+
+Each edit is stored as its own encrypted row. The server cannot read them, so a browser that can edit the page merges them: it is asked when it opens the page, and during a long session every 100 updates, once 100 rows or 1 MiB have piled up since the last merge (and when a page key rotation or a periodic snapshot is due). Its answer replaces the rows it was sent. A browser that cannot read all of them sends no answer and tells the user, so the rows stay as they are. A merged page over 32 MiB (the largest message the Worker receives) is not sent either. Specs: `apps/client/test/page-websocket.spec.ts`, `apps/collab-worker/test/storage.integration.spec.ts`.
+
 ## History (Pro)
 
-Snapshots are encrypted copies of a page. Kinds: **periodic**, **manual**, **pre-restore** (taken automatically before a restore). Periodic snapshots are taken when a Pro user opens a page that has at least 200 new updates and the last snapshot is over 15 minutes old. Saving and loading snapshots needs Pro.
+Snapshots are encrypted copies of a page. Kinds: **periodic**, **manual**, **pre-restore** (taken automatically before a restore). Periodic snapshots are taken when a Pro user who can edit it opens a page that has at least 200 new updates and the last snapshot is over 15 minutes old. Saving and loading snapshots needs Pro.
 
 Retention: the newest 10 snapshots are always kept; older ones are removed once they are over 14 days old. So "14 days" is exact only for pages with more than 10 snapshots; quiet pages keep their last 10 for longer. The trim stops at the first snapshot (from the oldest) that is not yet 14 days old, and recent snapshots beyond 10 are all kept. Specs: `apps/scheduler-worker/test/page-snapshots.spec.ts`.
 

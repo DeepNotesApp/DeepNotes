@@ -7,8 +7,9 @@ export interface MergeRequest {
   snapshot: boolean;
 }
 
-// A client has this long to answer a request for merged updates
-const PENDING_REQUEST_TTL_MS = 30 * 1000;
+// A client has this long to answer a request for merged updates: it downloads
+// the page's whole log first, and uploads it merged
+const PENDING_REQUEST_TTL_MS = 5 * 60 * 1000;
 
 /**
  * The requests this room made to its clients, and is still waiting for an

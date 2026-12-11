@@ -28,6 +28,10 @@ import * as awarenessProtocol from 'y-protocols/awareness';
 import type { CollabPage, PageCollab } from './collab';
 import type { IAwarenessChanges } from './presence';
 
+// The server's runtime refuses a larger message and drops the connection, which
+// would bring the same request again on the next one
+export const MAX_ANSWER_BYTES = 32 * 1024 * 1024 - 1024;
+
 export const PageWebsocket = once(
   () =>
     class extends ClientSocket() {
@@ -480,24 +484,31 @@ export const PageWebsocket = once(
 
         const document = Y.encodeStateAsUpdateV2(this.doc);
 
-        this.send(
-          encodeAllUpdatesUnmergedResponseMessage({
-            requestId,
-            rotation,
-            updateIndex: message.updateIndex,
-            encryptedUpdate: encryptDocUpdate(keyring, this.page.id, document),
-            snapshot: message.createSnapshot
-              ? createSnapshot({
-                  pageId: this.page.id,
-                  pageKeyring: keyring,
-                  document,
-                })
-              : undefined,
-          }),
-          () => {
-            this._logger.info('Doc all updates merged message sent');
-          },
-        );
+        const answer = encodeAllUpdatesUnmergedResponseMessage({
+          requestId,
+          rotation,
+          updateIndex: message.updateIndex,
+          encryptedUpdate: encryptDocUpdate(keyring, this.page.id, document),
+          snapshot: message.createSnapshot
+            ? createSnapshot({
+                pageId: this.page.id,
+                pageKeyring: keyring,
+                document,
+              })
+            : undefined,
+        });
+
+        if (answer.length > MAX_ANSWER_BYTES) {
+          this._logger.warn(
+            `The page is too large to merge (${answer.length} bytes)`,
+          );
+
+          return;
+        }
+
+        this.send(answer, () => {
+          this._logger.info('Doc all updates merged message sent');
+        });
       }
 
       override disconnect() {

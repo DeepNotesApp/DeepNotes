@@ -6,7 +6,10 @@ import { Y } from '@syncedstore/core';
 import { describe, expect, it, vi } from 'vitest';
 import { Awareness } from 'y-protocols/awareness';
 
-import { PageWebsocket } from '../src/features/canvas/collab/websocket';
+import {
+  MAX_ANSWER_BYTES,
+  PageWebsocket,
+} from '../src/features/canvas/collab/websocket';
 import { encryptDocUpdate } from '../src/core/page-crypto';
 
 const pageKeyring = createSymmetricKeyring();
@@ -44,7 +47,7 @@ function receive(updates: Uint8Array[]) {
       encodeAllUpdatesUnmergedMessage({
         updateIndex: updates.length,
         updates,
-        createSnapshot: true,
+        createSnapshot: false,
         requestId: new Uint8Array(16),
       }).slice().buffer,
     );
@@ -62,6 +65,19 @@ describe('the stored updates of a page', () => {
 
     expect(websocket.incomplete).toBe(false);
     expect(notifyError).not.toHaveBeenCalled();
+  });
+
+  it('are not sent back when the answer would not fit in a message', async () => {
+    const huge = new Y.Doc();
+
+    huge.getMap('map').set('bytes', new Uint8Array(MAX_ANSWER_BYTES));
+
+    const { send } = receive([
+      encryptDocUpdate(pageKeyring, 'p1', Y.encodeStateAsUpdateV2(huge)),
+    ]);
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(send).not.toHaveBeenCalled();
   });
 
   it('are left alone when one cannot be read, and the user is told once', async () => {
