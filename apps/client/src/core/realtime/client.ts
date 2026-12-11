@@ -58,11 +58,22 @@ export const RealtimeClient = once(
           notification: DeepNotesNotification,
         ) => Promise<void>,
         beforeConnect?: () => Promise<boolean>,
+        private readonly _onReconnect?: () => unknown,
       ) {
         super(process.env.REALTIME_SERVER_URL, beforeConnect);
       }
 
+      private _hasOpened = false;
+
       override onOpen() {
+        // Subscribed values are asked for again below. What the server only
+        // pushes (notifications) has to be loaded by whoever shows it
+        if (this._hasOpened) {
+          void this._onReconnect?.();
+        }
+
+        this._hasOpened = true;
+
         // The server knows nothing of this connection: every subscription is
         // made anew, which replaces whatever was still waiting to be sent
         const commands = this.commandBuffer.filter(
