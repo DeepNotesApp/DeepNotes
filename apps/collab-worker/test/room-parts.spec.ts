@@ -13,53 +13,53 @@ afterEach(() => {
 
 describe('PendingRequests', () => {
   it('believes an answer once', () => {
-    const requests = new PendingRequests();
+    const requests = new PendingRequests<string>();
 
-    requests.add('a');
+    requests.add('a', 'asked');
 
-    expect(requests.take('a')).toBe(true);
-    expect(requests.take('a')).toBe(false);
+    expect(requests.take('a')).toBe('asked');
+    expect(requests.take('a')).toBeUndefined();
   });
 
   it('does not believe an answer to a request it never made', () => {
-    expect(new PendingRequests().take('forged')).toBe(false);
+    expect(new PendingRequests<string>().take('forged')).toBeUndefined();
   });
 
   it('does not believe a late answer, and forgets it', () => {
-    const requests = new PendingRequests();
+    const requests = new PendingRequests<string>();
 
-    requests.add('a');
-    requests.add('b');
+    requests.add('a', 'asked');
+    requests.add('b', 'asked');
 
     vi.advanceTimersByTime(29_999);
 
-    expect(requests.take('a')).toBe(true);
+    expect(requests.take('a')).toBe('asked');
 
     vi.advanceTimersByTime(2);
 
-    expect(requests.take('b')).toBe(false);
+    expect(requests.take('b')).toBeUndefined();
   });
 
   it('keeps requests apart', () => {
-    const requests = new PendingRequests();
+    const requests = new PendingRequests<string>();
 
-    requests.add('a');
-    requests.add('b');
+    requests.add('a', 'asked');
+    requests.add('b', 'asked');
 
-    expect(requests.take('b')).toBe(true);
-    expect(requests.take('a')).toBe(true);
+    expect(requests.take('b')).toBe('asked');
+    expect(requests.take('a')).toBe('asked');
   });
 
   it('drops the expired ones when a new one comes, so it cannot grow forever', () => {
-    const requests = new PendingRequests();
+    const requests = new PendingRequests<string>();
 
     for (let i = 0; i < 1000; i++) {
-      requests.add(`old-${i}`);
+      requests.add(`old-${i}`, 'asked');
     }
 
     vi.advanceTimersByTime(31_000);
 
-    requests.add('new');
+    requests.add('new', 'asked');
 
     expect(requests.size).toBe(1);
   });

@@ -8,10 +8,22 @@ export async function patchMultiple(
   values: unknown[][],
   where: string,
   set: string,
+  /**
+   * What every updated row must also be, such as the page it belongs to. The
+   * ids in `values` often come from a client, and an id alone would let it
+   * write any row of the table.
+   */
+  scope: Record<string, string>,
   params?: { trx: TransactionOrKnex | undefined },
 ) {
   if (values.length === 0) {
     return;
+  }
+
+  const scoped = Object.entries(scope);
+
+  if (scoped.length === 0) {
+    throw new Error('A bulk update needs a scope.');
   }
 
   let query = Model.knex().raw(
@@ -27,10 +39,11 @@ export async function patchMultiple(
             .join(', ')}
       ) AS values (${columns.join(', ')})
       WHERE
-        ${where}
+        (${where})
+        ${scoped.map(([column]) => `AND ${table}.${column} = ?`).join(' ')}
     `,
 
-    [...values.flat()],
+    [...values.flat(), ...scoped.map(([, value]) => value)],
   );
 
   if (params?.trx) {

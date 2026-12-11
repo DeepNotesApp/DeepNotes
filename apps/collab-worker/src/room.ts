@@ -9,6 +9,7 @@ import type { Knex } from 'knex';
 import { AwarenessStore } from './awareness';
 import { CollabConnection } from './connection';
 import { createRoomDataAbstraction } from './data';
+import type { MergeRequest } from './pending-requests';
 import { PendingRequests } from './pending-requests';
 
 const moduleLogger = mainLogger.sub('room.ts');
@@ -29,7 +30,7 @@ export class CollabRoom extends DurableObject {
   readonly awareness = new AwarenessStore();
 
   private readonly _connections = new Set<CollabConnection>();
-  private readonly _pendingRequests = new PendingRequests();
+  private readonly _pendingRequests = new PendingRequests<MergeRequest>();
 
   private _knex?: Knex;
   private _locker?: Locker;
@@ -118,11 +119,11 @@ export class CollabRoom extends DurableObject {
     }
   }
 
-  addPendingRequest(requestId: string) {
-    this._pendingRequests.add(requestId);
+  addPendingRequest(requestId: string, request: MergeRequest) {
+    this._pendingRequests.add(requestId, request);
   }
 
-  /** True once per request, and only before it expires */
+  /** What was asked: once per request, and only before it expires */
   takePendingRequest(requestId: string) {
     return this._pendingRequests.take(requestId);
   }

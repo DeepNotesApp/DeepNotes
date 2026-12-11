@@ -4,6 +4,8 @@ import { GroupJoinInvitationModel, GroupJoinRequestModel } from '@deeplib/db';
 import { GroupMemberModel, PageModel } from '@deeplib/db';
 import type { DataTransaction } from '@stdlib/data';
 import { objFromEntries } from '@stdlib/misc';
+import { TRPCError } from '@trpc/server';
+import { has } from 'lodash';
 import { recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
@@ -165,6 +167,51 @@ export async function getGroupKeyRotationValues(
   };
 }
 
+/**
+ * What is written is chosen by the keys of these records, which the browser
+ * sends: they must be the rows of the group that was checked and locked. One
+ * that is missing would be left under the old keys, and one too many would be
+ * a row of another group.
+ */
+async function assertRotatesTheWholeGroup(
+  input: { groupId: string; dtrx?: DataTransaction } & GroupKeyRotationValues,
+) {
+  const trx = input.dtrx?.trx;
+
+  const [members, invitations, requests, pages] = await Promise.all([
+    GroupMemberModel.query(trx)
+      .where('group_id', input.groupId)
+      .select('user_id'),
+    GroupJoinInvitationModel.query(trx)
+      .where('group_id', input.groupId)
+      .select('user_id'),
+    GroupJoinRequestModel.query(trx)
+      .where('group_id', input.groupId)
+      .select('user_id'),
+    PageModel.query(trx).where('group_id', input.groupId).select('id'),
+  ]);
+
+  const sent: [Record<string, unknown>, string[]][] = [
+    [input.groupMembers, members.map((row) => row.user_id)],
+    [input.groupJoinInvitations, invitations.map((row) => row.user_id)],
+    [input.groupJoinRequests, requests.map((row) => row.user_id)],
+    [input.groupPages, pages.map((row) => row.id)],
+  ];
+
+  if (
+    sent.some(
+      ([record, ids]) =>
+        Object.keys(record).length !== ids.length ||
+        ids.some((id) => !has(record, id)),
+    )
+  ) {
+    throw new TRPCError({
+      code: 'CONFLICT',
+      message: 'The group changed while its keys were rotated. Try again.',
+    });
+  }
+}
+
 export async function rotateGroupKeys(
   input: {
     dataAbstraction: AppDataAbstraction;
@@ -174,6 +221,8 @@ export async function rotateGroupKeys(
     dtrx?: DataTransaction;
   } & GroupKeyRotationValues,
 ) {
+  await assertRotatesTheWholeGroup(input);
+
   await input.dataAbstraction.patch(
     'group',
     input.groupId,

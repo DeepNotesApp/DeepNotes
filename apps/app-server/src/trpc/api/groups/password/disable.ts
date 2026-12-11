@@ -29,19 +29,19 @@ export async function disable({
 
         await ctx.assertUserSubscribed({ userId: ctx.userId });
 
-        // Check if given group password is correct
-
-        await ctx.assertCorrectGroupPassword({
-          groupId: input.groupId,
-          groupPasswordHash: input.groupPasswordHash,
-        });
-
         // Check if user can edit group settings
 
         await ctx.assertSufficientGroupPermissions({
           userId: ctx.userId,
           groupId: input.groupId,
           permission: 'editGroupSettings',
+        });
+
+        // Check if given group password is correct
+
+        await ctx.assertCorrectGroupPassword({
+          groupId: input.groupId,
+          groupPasswordHash: input.groupPasswordHash,
         });
 
         // Check if group is password protected

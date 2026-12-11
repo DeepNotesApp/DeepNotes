@@ -1,4 +1,4 @@
-import { PageSnapshotModel } from '@deeplib/db';
+import { pageSnapshotQuery } from '@deeplib/data';
 import type { PageSnapshotInfo } from '@deeplib/misc';
 import { isNanoID } from '@stdlib/misc';
 import { once, remove } from 'lodash';
@@ -39,9 +39,11 @@ export async function delete_({
 
       // Remove page snapshot
 
-      await PageSnapshotModel.query(dtrx.trx)
-        .findById(input.snapshotId)
-        .delete();
+      await pageSnapshotQuery(
+        input.pageId,
+        input.snapshotId,
+        dtrx.trx,
+      ).delete();
 
       remove(
         pageSnapshotInfos,

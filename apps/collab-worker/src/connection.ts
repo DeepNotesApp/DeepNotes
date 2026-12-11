@@ -1,4 +1,8 @@
-import { getPageUpdates, insertPageSnapshot } from '@deeplib/data';
+import {
+  getPageUpdates,
+  insertPageSnapshot,
+  updatePageSnapshots,
+} from '@deeplib/data';
 import { PageSnapshotModel, PageUpdateModel } from '@deeplib/db';
 import {
   type AllUpdatesUnmergedResponse,
@@ -14,9 +18,13 @@ import {
   rolesMap,
 } from '@deeplib/misc';
 import { bytesToBase64 } from '@stdlib/base64';
-import { patchMultiple } from '@stdlib/db';
 import { checkLockSignals, usingLocks } from '@stdlib/locks';
-import { addDays, addMinutes, mainLogger } from '@stdlib/misc';
+import {
+  addDays,
+  addMinutes,
+  equalUint8Arrays,
+  mainLogger,
+} from '@stdlib/misc';
 import { randomBytes } from 'crypto';
 
 import type { PageAccess } from './data';
@@ -156,7 +164,12 @@ export class CollabConnection {
 
       userPlan,
 
-      [nextSnapshotDate, nextSnapshotUpdateIndex, nextKeyRotationDate],
+      [
+        nextSnapshotDate,
+        nextSnapshotUpdateIndex,
+        nextKeyRotationDate,
+        pageKeyring,
+      ],
     ] = await Promise.all([
       getPageUpdates(pageId),
 
@@ -170,6 +183,8 @@ export class CollabConnection {
         'next-snapshot-update-index',
 
         'next-key-rotation-date',
+
+        'encrypted-symmetric-keyring',
       ]),
     ]);
 
@@ -211,7 +226,12 @@ export class CollabConnection {
     if (rotatePageKey || createSnapshot) {
       requestIdBytes = randomBytes(16);
 
-      this._room.addPendingRequest(bytesToBase64(requestIdBytes));
+      this._room.addPendingRequest(bytesToBase64(requestIdBytes), {
+        updateIndex: pageUpdateIndex,
+        pageKeyring,
+        rotation: rotatePageKey,
+        snapshot: createSnapshot,
+      });
     }
 
     // Send message
@@ -410,8 +430,23 @@ export class CollabConnection {
 
     // Check if there's a pending request
 
-    if (!this._room.takePendingRequest(bytesToBase64(response.requestId))) {
+    const request = this._room.takePendingRequest(
+      bytesToBase64(response.requestId),
+    );
+
+    if (request == null) {
       moduleLogger.info(`[page:${pageId}] Response to an unknown request`);
+
+      return;
+    }
+
+    // The answer deletes updates and may replace the page key: only as asked
+    if (
+      response.updateIndex !== request.updateIndex ||
+      (response.rotation != null && !request.rotation) ||
+      (response.snapshot != null && !request.snapshot)
+    ) {
+      moduleLogger.warn(`[page:${pageId}] Response to something else`);
 
       return;
     }
@@ -433,6 +468,22 @@ export class CollabConnection {
           [`group-lock:${groupId}`],
           async () => {
             await this._room.dataAbstraction.transaction(async (dtrx) => {
+              // A move or a rotation of the group's keys since the request
+              // replaces the page's keyring: what the browser made then would
+              // overwrite the new data, or be locked with the old group key
+              const pageKeyring = await this._room.dataAbstraction.hget(
+                'page',
+                pageId,
+                'encrypted-symmetric-keyring',
+                { dtrx },
+              );
+
+              if (!equalUint8Arrays(pageKeyring, request.pageKeyring)) {
+                moduleLogger.info(`[page:${pageId}] The page key changed`);
+
+                return;
+              }
+
               // Rotate page key
 
               if (response.rotation != null) {
@@ -451,20 +502,17 @@ export class CollabConnection {
                   { dtrx },
                 );
 
-                await patchMultiple(
-                  'page_snapshots',
-
-                  ['id', 'encrypted_symmetric_key'],
-                  ['char(21)', 'bytea'],
-                  Array.from(
-                    response.rotation.encryptedSnapshotSymmetricKeys.entries(),
+                await updatePageSnapshots({
+                  pageId,
+                  snapshots: Array.from(
+                    response.rotation.encryptedSnapshotSymmetricKeys,
+                    ([id, encryptedSymmetricKey]) => [
+                      id,
+                      { encryptedSymmetricKey },
+                    ],
                   ),
-
-                  'page_snapshots.id = values.id',
-                  'encrypted_symmetric_key = values.encrypted_symmetric_key',
-
-                  { trx: dtrx.trx },
-                );
+                  dtrx,
+                });
               }
 
               // Create snapshot

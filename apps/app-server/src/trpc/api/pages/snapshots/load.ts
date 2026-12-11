@@ -1,4 +1,4 @@
-import { PageSnapshotModel } from '@deeplib/db';
+import { pageSnapshotQuery } from '@deeplib/data';
 import { checkLockSignals } from '@stdlib/locks';
 import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
@@ -38,9 +38,9 @@ export async function load({
 
     // Load page snapshot infos
 
-    const snapshot = await PageSnapshotModel.query()
-      .findById(input.snapshotId)
-      .select('encrypted_symmetric_key', 'encrypted_data');
+    const snapshot = await pageSnapshotQuery(input.pageId, input.snapshotId)
+      .select('encrypted_symmetric_key', 'encrypted_data')
+      .first();
 
     if (snapshot == null) {
       throw new TRPCError({

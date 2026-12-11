@@ -1,4 +1,5 @@
 import type { dataHashes } from '@deeplib/data';
+import { userHasPermission } from '@deeplib/data';
 import { GroupMemberModel, PageModel } from '@deeplib/db';
 import type { DataAbstraction } from '@stdlib/data';
 import { isNanoID, mainLogger } from '@stdlib/misc';
@@ -30,6 +31,18 @@ export async function bump({
     'group-id',
   );
 
+  // Nothing is remembered about a page the user cannot open (or that is gone)
+  if (
+    !(await userHasPermission(
+      ctx.dataAbstraction,
+      ctx.userId,
+      groupId,
+      'viewGroupPages',
+    ))
+  ) {
+    return;
+  }
+
   await Promise.all([
     _updateStartingPageId({
       userId: ctx.userId,
@@ -55,6 +68,8 @@ export async function bump({
     }),
 
     _updatePageBacklink({
+      userId: ctx.userId,
+      groupId,
       pageId: input.pageId,
       parentPageId: input.parentPageId,
       dataAbstraction: ctx.dataAbstraction,
@@ -173,21 +188,46 @@ async function _updateRecentGroupIds(input: {
   }
 }
 
+/** The same rule as `backlinks.create`: both pages must be editable */
 async function _updatePageBacklink(input: {
+  userId: string;
+  groupId: string;
   pageId: string;
   parentPageId?: string;
   dataAbstraction: DataAbstraction<typeof dataHashes>;
 }) {
-  if (input.parentPageId != null) {
-    try {
+  if (input.parentPageId == null) {
+    return;
+  }
+
+  try {
+    const parentGroupId = await input.dataAbstraction.hget(
+      'page',
+      input.parentPageId,
+      'group-id',
+    );
+
+    const editable = await Promise.all(
+      [input.groupId, parentGroupId].map((groupId) =>
+        userHasPermission(
+          input.dataAbstraction,
+          input.userId,
+          groupId,
+          'editGroupPages',
+        ),
+      ),
+    );
+
+    if (editable.every(Boolean)) {
       await addPageBacklink({
         targetPageId: input.pageId,
         sourcePageId: input.parentPageId,
         dataAbstraction: input.dataAbstraction,
       });
-    } catch (error) {
-      // Ignore error: Page doesn't need to exist for bump to succeed
     }
+  } catch (error) {
+    // The page was opened all the same: a missing link is not worth failing for
+    mainLogger.sub('api/pages/bump').error('Backlink failed: %o', error);
   }
 }
 
@@ -197,7 +237,8 @@ async function _updatePageLastActivityDate(input: { pageId: string }) {
       last_activity_date: new Date(),
     });
   } catch (error) {
-    // Ignore error: Page doesn't need to exist for bump to succeed
+    // Only orders the group's page list
+    mainLogger.sub('api/pages/bump').error('Page activity failed: %o', error);
   }
 }
 async function _updateGroupLastActivityDate(input: {
@@ -212,7 +253,10 @@ async function _updateGroupLastActivityDate(input: {
           last_activity_date: new Date(),
         });
     } catch (error) {
-      // Ignore error: Page doesn't need to exist for bump to succeed
+      // Only orders the user's group list
+      mainLogger
+        .sub('api/pages/bump')
+        .error('Group activity failed: %o', error);
     }
   }
 }
