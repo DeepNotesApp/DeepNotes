@@ -72,6 +72,41 @@ function isIn(blockList: BlockList, address: string) {
 const normalize = (address: string) =>
   address.trim().replace(/^::ffff:(?=\d+\.\d+\.\d+\.\d+$)/i, '');
 
+/**
+ * What limits count an address as. An IPv6 visitor holds at least a /64 and can
+ * change address within it at will, so the whole /64 counts as one.
+ */
+export function ipLimitKey(ip: string) {
+  const address = normalize(ip).split('%')[0];
+
+  if (isIP(address) !== 6) {
+    return address;
+  }
+
+  // A trailing dotted IPv4 part stands for the last two groups
+  const [head, tail] = address
+    .replace(/\d+\.\d+\.\d+\.\d+$/, '0:0')
+    .split('::');
+
+  const groups = (part?: string) => (part ? part.split(':') : []);
+  const before = groups(head);
+  const after = groups(tail);
+
+  const all =
+    tail == null
+      ? before
+      : [
+          ...before,
+          ...Array(8 - before.length - after.length).fill('0'),
+          ...after,
+        ];
+
+  return `${all
+    .slice(0, 4)
+    .map((group) => parseInt(group, 16).toString(16))
+    .join(':')}::/64`;
+}
+
 export function getClientIp(request: {
   headers: IncomingHttpHeaders;
   socket: { remoteAddress?: string };

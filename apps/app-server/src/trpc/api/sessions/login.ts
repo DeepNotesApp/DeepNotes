@@ -16,7 +16,7 @@ import { nanoid } from 'nanoid';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { publicProcedure } from 'src/trpc/helpers';
 import { checkAuthenticatorToken } from 'src/utils/authenticator';
-import { getClientIp } from 'src/utils/client-ip';
+import { getClientIp, ipLimitKey } from 'src/utils/client-ip';
 import {
   decryptRecoveryCodes,
   decryptUserAuthenticatorSecret,
@@ -71,7 +71,7 @@ export async function login(
   const attempt = await reserveLoginAttempt({
     limits: opts.ctx.rateLimits,
 
-    ip: getClientIp(opts.ctx.req),
+    ip: ipLimitKey(getClientIp(opts.ctx.req)),
     email: opts.input.email,
   });
 

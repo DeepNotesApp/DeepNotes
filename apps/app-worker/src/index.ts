@@ -8,7 +8,7 @@ import sodium from 'libsodium-wrappers-sumo';
 import { isSignatureError, webhook as stripeWebhook } from 'src/stripe-webhook';
 import { buildContext } from 'src/trpc/build-context';
 import { appRouter } from 'src/trpc/router';
-import { getClientIp } from 'src/utils/client-ip';
+import { ipLimitKey } from 'src/utils/client-ip';
 
 import { isCorsOriginAllowed } from './cors';
 import { handleCspReport } from './csp-report';
@@ -19,10 +19,11 @@ interface Env {
   // Postgres through Cloudflare Hyperdrive, which keeps the connections open
   // near the database. Optional: without it, every request connects itself.
   HYPERDRIVE?: { connectionString: string };
+  // Cloudflare's rate limiter: its limit is in wrangler.jsonc
+  FLOOD_LIMIT: {
+    limit(options: { key: string }): Promise<{ success: boolean }>;
+  };
 }
-
-const MAX_REQUESTS = 5 * 60 * 5;
-const WINDOW_SECONDS = 5 * 60;
 
 function withHeaders(
   response: Response,
@@ -98,23 +99,19 @@ async function handleTrpc(
   return withHeaders(response, origin, cookieJar.headers);
 }
 
-// A limiter that can't count must not take the site down with it
-async function isOverLimit(
-  request: Request,
-  request_: ReturnType<typeof createRequestServices>,
-) {
+/**
+ * Stops floods without a database query per request. The count is Cloudflare's,
+ * per location and approximate; the limits that guard accounts (logins, mails)
+ * are exact and counted in the database.
+ */
+async function isOverLimit(request: Request, env: Env) {
+  // A limiter that can't count must not take the site down with it
   try {
-    const ip = getClientIp({
-      headers: {},
-      socket: {},
-      trustedClientIp: request.headers.get('cf-connecting-ip') ?? '0.0.0.0',
-    });
-
-    const count = await request_.run(() =>
-      request_.services.rateLimits.hit(`http:${ip}`, WINDOW_SECONDS),
+    const key = ipLimitKey(
+      request.headers.get('cf-connecting-ip') ?? '0.0.0.0',
     );
 
-    return count > MAX_REQUESTS;
+    return !(await env.FLOOD_LIMIT.limit({ key })).success;
   } catch (error) {
     console.error('Rate limit failed:', error);
 
@@ -202,19 +199,19 @@ export default {
     const isWebSocket = request.headers.get('upgrade') === 'websocket';
 
     if (url.pathname.startsWith('/trpc/') && !isWebSocket) {
+      if (await isOverLimit(request, env)) {
+        return withHeaders(
+          new Response('Too many requests.', { status: 429 }),
+          origin,
+          [],
+        );
+      }
+
       // One set of database connections for the whole request, closed once the
       // response is made (nothing streams)
       const request_ = createRequestServices();
 
       try {
-        if (await isOverLimit(request, request_)) {
-          return withHeaders(
-            new Response('Too many requests.', { status: 429 }),
-            origin,
-            [],
-          );
-        }
-
         return await handleTrpc(request, origin, request_);
       } finally {
         await request_.close().catch(() => undefined);
@@ -222,14 +219,8 @@ export default {
     }
 
     if (isWebSocket && isMultiStepEndpoint(url.pathname)) {
-      const request_ = createRequestServices();
-
-      try {
-        if (await isOverLimit(request, request_)) {
-          return new Response('Too many requests.', { status: 429 });
-        }
-      } finally {
-        await request_.close().catch(() => undefined);
+      if (await isOverLimit(request, env)) {
+        return new Response('Too many requests.', { status: 429 });
       }
 
       return handleMultiStep(request, url.pathname);

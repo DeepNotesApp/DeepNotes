@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getClientIp } from '../src/utils/client-ip';
+import { getClientIp, ipLimitKey } from '../src/utils/client-ip';
 
 const request = (
   remoteAddress: string,
@@ -89,5 +89,22 @@ describe('client IP address', () => {
         }),
       ),
     ).toBe(CLOUDFLARE);
+  });
+});
+
+describe('what limits count an address as', () => {
+  it('is an IPv4 address itself', () => {
+    expect(ipLimitKey('203.0.113.7')).toBe('203.0.113.7');
+    expect(ipLimitKey('::ffff:203.0.113.7')).toBe('203.0.113.7');
+  });
+
+  it('is the /64 of an IPv6 address, however it is written', () => {
+    const key = '2001:db8:0:1::/64';
+
+    expect(ipLimitKey('2001:db8:0:1::1')).toBe(key);
+    expect(ipLimitKey('2001:0DB8:0000:0001:ffff:ffff:ffff:ffff')).toBe(key);
+    expect(ipLimitKey('2001:db8::1:0:0:0:1')).toBe(key);
+    expect(ipLimitKey('2001:db8:0:2::1')).not.toBe(key);
+    expect(ipLimitKey('::1')).toBe('0:0:0:0::/64');
   });
 });
