@@ -1,65 +1,83 @@
 <template>
-  <q-page>
-    <ResponsiveContainer
-      v-if="status !== undefined"
-      style="padding: 160px 0; text-align: center"
+  <AuthLayout :title="HEADINGS[status]">
+    <div
+      class="grid justify-items-center gap-5 text-center"
+      aria-live="polite"
     >
-      <template v-if="status">
-        <div style="font-size: 16px">Your email has been verified.</div>
+      <LoaderCircle
+        v-if="status === 'pending'"
+        class="animate-spin text-muted-foreground"
+        :size="40"
+        :stroke-width="1.5"
+        aria-label="Verifying"
+      />
 
-        <Gap style="height: 16px" />
-
-        <div>
-          <q-icon
-            name="done"
-            size="48px"
-            color="green"
-          />
-        </div>
-
-        <Gap style="height: 24px" />
-
-        <DeepBtn
-          label="Go to Login"
-          color="primary"
-          style="font-size: 16px; padding: 10px 22px"
-          :to="{ name: 'login' }"
+      <template v-else-if="status === 'verified'">
+        <CircleCheck
+          class="text-success"
+          :size="40"
+          :stroke-width="1.5"
+          aria-hidden="true"
         />
+
+        <div>Your account is ready.</div>
+
+        <Button
+          :as="RouterLink"
+          class="h-11 w-full"
+          :to="{ name: 'login' }"
+        >
+          Go to log in
+        </Button>
       </template>
 
       <template v-else>
-        <div style="font-size: 16px">Invalid email verification code.</div>
-
-        <Gap style="height: 24px" />
-
-        <DeepBtn
-          label="Go home"
-          color="primary"
-          style="font-size: 16px; padding: 10px 22px"
-          :to="{ name: 'home' }"
+        <CircleX
+          class="text-destructive"
+          :size="40"
+          :stroke-width="1.5"
+          aria-hidden="true"
         />
-      </template>
-    </ResponsiveContainer>
-  </q-page>
 
-  <LoadingOverlay v-if="status === undefined" />
+        <div>{{ error }}</div>
+
+        <Button
+          :as="RouterLink"
+          variant="outline"
+          class="h-11 w-full"
+          :to="{ name: 'home' }"
+        >
+          Go home
+        </Button>
+      </template>
+    </div>
+  </AuthLayout>
 </template>
 
 <script setup lang="ts">
+import { CircleCheck, CircleX, LoaderCircle } from '@lucide/vue';
 import { trpcClient } from 'src/core/trpc';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
-import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
+import AuthLayout from 'src/features/auth/ui/AuthLayout.vue';
+import Button from 'src/shared/ui/button/Button.vue';
+import { errorMessage } from 'src/shared/utils/error-message';
 import { route } from 'src/shared/utils/helpers';
 import { mainLogger } from 'src/shared/utils/logger';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { onMounted, ref } from 'vue';
+import { RouterLink } from 'vue-router';
+
 useMeta(() => ({
   title: 'Email verification - DeepNotes',
 }));
 
-const status = ref<boolean | undefined>(undefined);
+const HEADINGS = {
+  pending: 'Verifying your email',
+  verified: 'Email verified',
+  failed: 'Verification failed',
+};
+
+const status = ref<keyof typeof HEADINGS>('pending');
+const error = ref('');
 
 onMounted(async () => {
   try {
@@ -67,11 +85,12 @@ onMounted(async () => {
       emailVerificationCode: route().value.params.code as string,
     });
 
-    status.value = true;
-  } catch (error) {
-    mainLogger.error(error);
+    status.value = 'verified';
+  } catch (thrown) {
+    mainLogger.error(thrown);
 
-    status.value = false;
+    error.value = errorMessage(thrown);
+    status.value = 'failed';
   }
 });
 </script>

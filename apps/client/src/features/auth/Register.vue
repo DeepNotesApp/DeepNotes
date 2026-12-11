@@ -1,132 +1,123 @@
 <template>
-  <q-page>
-    <ResponsiveContainer style="padding: 96px 32px">
-      <q-form style="margin: 0px auto; max-width: 320px">
-        <h1
-          class="display-title"
-          style="margin-bottom: 28px; font-size: 1.75rem"
-        >
-          Create your account
-        </h1>
-
-        <q-input
-          label-slot
-          filled
-          stack-label
+  <AuthLayout
+    title="Create your account"
+    subtitle="Your notes are encrypted on your device, so only you can read them."
+  >
+    <form
+      class="grid gap-5"
+      novalidate
+      @submit.prevent="submit()"
+    >
+      <Field
+        id="email"
+        label="Email"
+        hint="The only information the server can read. Used to identify and contact you."
+      >
+        <Input
+          id="email"
+          v-model="email"
           type="email"
           name="email"
           autocomplete="username"
-          v-model="email"
+          aria-describedby="email-hint"
           :maxlength="maxEmailLength"
-        >
-          <template #label>
-            Email
+        />
+      </Field>
 
-            <q-icon
-              name="mdi-information"
-              size="18px"
-              style="margin-top: -4px; pointer-events: auto"
-            >
-              <q-tooltip
-                anchor="top middle"
-                self="bottom middle"
-                transition-show="jump-up"
-                transition-hide="jump-down"
-                max-width="230px"
-              >
-                This is the only information readable to the server. Used for
-                user identification and communication.
-              </q-tooltip>
-            </q-icon>
-          </template>
-        </q-input>
-
-        <Gap style="height: 12px" />
-
-        <EvaluatedPasswordField
-          label="Password"
-          stack-label
+      <Field
+        id="password"
+        label="Password"
+      >
+        <PasswordInput
+          id="password"
+          v-model="password"
           name="password"
           autocomplete="new-password"
-          v-model="password"
         />
 
-        <Gap style="height: 12px" />
+        <PasswordStrength :password="password" />
+      </Field>
 
-        <PasswordField
-          label="Repeat password"
-          stack-label
+      <Field
+        id="repeat-password"
+        label="Repeat password"
+      >
+        <PasswordInput
+          id="repeat-password"
+          v-model="repeatPassword"
           name="repeat-password"
           autocomplete="new-password"
-          v-model="repeatPassword"
         />
+      </Field>
 
-        <Gap style="height: 12px" />
+      <Alert>
+        Keep your password safe. It cannot be reset or recovered: if you forget
+        it, your notes cannot be read again.
+      </Alert>
 
-        <div class="password-warning">
-          Keep your password safe. It cannot be reset or recovered: if you
-          forget it, your notes cannot be read again.
-        </div>
-
-        <Gap style="height: 20px" />
-
-        <div style="display: flex">
-          <Checkbox
-            v-model="agree"
-            style="flex: none"
-          />
-
-          <div style="flex: 1">
-            I have read and agree to the<br />
-            <router-link :to="{ name: 'privacy-policy' }">
-              Privacy Policy
-            </router-link>
-            and
-            <router-link :to="{ name: 'terms-of-service' }">
-              Terms of Service</router-link
-            >.
-          </div>
-        </div>
-
-        <Gap style="height: 28px" />
-
-        <DeepBtn
-          label="Create account"
-          type="submit"
-          color="primary"
-          style="width: 100%; font-size: 16px; padding: 14px 0px"
-          delay
-          @click.prevent="register()"
-        />
-      </q-form>
-
-      <Gap style="height: 16px" />
-
-      <div style="text-align: center">
-        Already registered?
-
-        <router-link :to="{ name: 'login', query: $route.query }">
-          Log in
+      <Checkbox
+        id="agree"
+        v-model="agreed"
+      >
+        I have read and agree to the
+        <!-- A new tab, so what was typed stays here -->
+        <router-link
+          :to="{ name: 'privacy-policy' }"
+          target="_blank"
+          class="underline underline-offset-2"
+        >
+          Privacy Policy
         </router-link>
-      </div>
-    </ResponsiveContainer>
-  </q-page>
+        and
+        <router-link
+          :to="{ name: 'terms-of-service' }"
+          target="_blank"
+          class="underline underline-offset-2"
+          >Terms of Service</router-link
+        >.
+      </Checkbox>
+
+      <Alert
+        v-if="error"
+        variant="destructive"
+        role="alert"
+      >
+        {{ error }}
+      </Alert>
+
+      <SubmitButton :busy="busy">Create account</SubmitButton>
+    </form>
+
+    <template #footer>
+      Already registered?
+      <router-link
+        :to="{ name: 'login', query: $route.query }"
+        class="font-medium"
+      >
+        Log in
+      </router-link>
+    </template>
+  </AuthLayout>
 </template>
 
 <script setup lang="ts">
-import { maxEmailLength, w3cEmailRegex } from '@stdlib/misc';
+import { maxEmailLength } from '@stdlib/misc';
 import { appStorages } from 'src/core/app-storages';
 import { trpcClient } from 'src/core/trpc';
 import { deriveDeviceUserValues } from 'src/features/auth/derive-user-values';
 import { getRegistrationValues } from 'src/features/auth/register';
-import Checkbox from 'src/shared/components/Checkbox.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import PasswordField from 'src/shared/components/PasswordField.vue';
-import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
+import { registrationFormError } from 'src/features/auth/registration-form';
+import AuthLayout from 'src/features/auth/ui/AuthLayout.vue';
+import SubmitButton from 'src/features/auth/ui/SubmitButton.vue';
+import { useSubmit } from 'src/features/auth/use-submit';
+import PasswordStrength from 'src/shared/components/PasswordStrength.vue';
+import Alert from 'src/shared/ui/alert/Alert.vue';
+import Checkbox from 'src/shared/ui/checkbox/Checkbox.vue';
+import Field from 'src/shared/ui/field/Field.vue';
+import Input from 'src/shared/ui/input/Input.vue';
+import PasswordInput from 'src/shared/ui/input/PasswordInput.vue';
 import { $quasar, route, router } from 'src/shared/utils/helpers';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { asyncDialog } from 'src/shared/utils/misc';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';
 import { ref } from 'vue';
@@ -139,108 +130,80 @@ const email = ref('');
 const password = ref('');
 const repeatPassword = ref('');
 
-const agree = ref(false);
+const agreed = ref(false);
+
+const { busy, error, submit } = useSubmit(register);
 
 async function register() {
-  try {
-    // Check if email is valid
+  const formError = registrationFormError({
+    email: email.value,
+    password: password.value,
+    repeatPassword: repeatPassword.value,
+    agreed: agreed.value,
+  });
 
-    if (!w3cEmailRegex.test(email.value)) {
-      throw new Error('Email is invalid.');
-    }
+  if (formError != null) {
+    throw new Error(formError);
+  }
 
-    // Password validation
+  // Check password strength
 
-    if (password.value !== repeatPassword.value) {
-      throw new Error('Passwords do not match.');
-    }
+  const { score } = await zxcvbn(password.value);
 
-    // Check password strength
+  if (score <= 0) {
+    throw new Error('Password is too weak. Please use a stronger password.');
+  }
 
-    const zxcvbnResult = await zxcvbn(password.value);
+  if (score <= 2) {
+    await asyncDialog({
+      title: 'Weak password',
+      html: true,
+      message:
+        'Your password is relatively weak.<br/>Are you sure you want to continue?',
+      style: { width: 'max-content', padding: '4px 8px' },
 
-    if (zxcvbnResult.score <= 0) {
-      $quasar().notify({
-        html: true,
-        message: 'Password is too weak.<br/>Please use a stronger password.',
-        type: 'negative',
-      });
+      focus: 'cancel',
 
-      return;
-    }
+      cancel: { label: 'No', flat: true, color: 'primary' },
+      ok: { label: 'Yes', flat: true, color: 'negative' },
+    });
+  }
 
-    if (zxcvbnResult.score <= 2) {
-      await asyncDialog({
-        title: 'Weak password',
-        html: true,
-        message:
-          'Your password is relatively weak.<br/>Are you sure you want to continue?',
-        style: { width: 'max-content', padding: '4px 8px' },
+  const derivedUserValues = await deriveDeviceUserValues({
+    email: email.value,
+    password: password.value,
+  });
 
-        focus: 'cancel',
+  const registrationValues = await getRegistrationValues({
+    derivedUserValues,
+  });
 
-        cancel: { label: 'No', flat: true, color: 'primary' },
-        ok: { label: 'Yes', flat: true, color: 'negative' },
-      });
-    }
+  await trpcClient.users.account.register.mutate({
+    email: email.value,
+    loginHash: derivedUserValues.loginHash,
 
-    if (!agree.value) {
-      throw new Error(
-        'You must agree to the Terms of Service and Privacy Policy.',
-      );
-    }
+    ...registrationValues,
+  });
 
-    const derivedUserValues = await deriveDeviceUserValues({
-      email: email.value,
-      password: password.value,
+  appStorages.session.setItem('email', email.value);
+
+  if (process.env.SEND_EMAILS !== 'false') {
+    $quasar().notify({
+      message: 'Verification email sent.',
+      type: 'positive',
     });
 
-    const registrationValues = await getRegistrationValues({
-      derivedUserValues,
+    await router().push({
+      name: 'finish-registration',
+      query: route().value.query,
+    });
+  } else {
+    $quasar().notify({
+      message: 'User registered successfully.',
+      type: 'positive',
     });
 
-    await trpcClient.users.account.register.mutate({
-      email: email.value,
-      loginHash: derivedUserValues.loginHash,
-
-      ...registrationValues,
-    });
-
-    appStorages.session.setItem('email', email.value);
-
-    if (process.env.SEND_EMAILS !== 'false') {
-      $quasar().notify({
-        message: 'Verification email sent.',
-        type: 'positive',
-      });
-
-      await router().push({
-        name: 'finish-registration',
-        query: route().value.query,
-      });
-    } else {
-      $quasar().notify({
-        message: 'User registered successfully.',
-        type: 'positive',
-      });
-
-      await router().push({ name: 'login' });
-    }
-  } catch (error) {
-    handleError(error);
+    await router().push({ name: 'login' });
   }
 }
 </script>
-
-<style scoped lang="scss">
-.password-warning {
-  color: var(--muted-foreground);
-  font-size: 13px;
-}
-
-.q-page :deep() {
-  .q-field__label {
-    font-size: 18px;
-  }
-}
-</style>

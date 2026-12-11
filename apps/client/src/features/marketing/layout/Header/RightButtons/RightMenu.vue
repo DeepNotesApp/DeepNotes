@@ -33,7 +33,7 @@
               <q-item-section avatar>
                 <q-icon name="mdi-login" />
               </q-item-section>
-              <q-item-section>Login</q-item-section>
+              <q-item-section>Log in</q-item-section>
             </q-item>
 
             <q-item
@@ -43,7 +43,7 @@
               <q-item-section avatar>
                 <q-icon name="mdi-account-plus" />
               </q-item-section>
-              <q-item-section>Sign Up</q-item-section>
+              <q-item-section>Sign up</q-item-section>
             </q-item>
           </template>
 

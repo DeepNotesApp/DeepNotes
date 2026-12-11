@@ -1,102 +1,87 @@
 <template>
-  <TextField
-    label="Email"
-    v-model="email"
-    type="email"
-    name="email"
-    autocomplete="username"
-    :maxlength="maxEmailLength"
-  />
-
-  <Gap style="height: 12px" />
-
-  <PasswordField
-    label="Password"
-    v-model="password"
-    name="password"
-    autocomplete="current-password"
-  />
-
-  <Gap style="height: 16px" />
-
-  <Checkbox
-    label="Remember email"
-    v-model="rememberEmail"
-  />
-
-  <Gap style="height: 16px" />
-
-  <DeepBtn
-    label="Login"
-    type="submit"
-    color="primary"
-    style="width: 100%; font-size: 16px; padding: 14px 0px"
-    delay
-    @click="onSubmit()"
-  />
-
-  <Gap style="height: 16px" />
-
-  <div style="text-align: center">
-    Not registered yet?
-
-    <router-link :to="{ name: 'register', query: $route.query }">
-      Sign up
-    </router-link>
-  </div>
-
-  <Gap style="height: 24px" />
-
-  <details
-    style="text-align: center; cursor: default; user-select: none"
-    :open="additionalOptionsOpen"
-    @toggle="additionalOptionsOpen = ($event.target as HTMLDetailsElement).open"
+  <form
+    class="grid gap-5"
+    novalidate
+    @submit.prevent="submit()"
   >
-    <summary style="display: list-item">Additional options</summary>
-
-    <Gap style="height: 12px" />
-
-    <div>
-      <Checkbox
-        label="Remember session"
-        v-model="rememberSession"
+    <Field
+      id="email"
+      label="Email"
+    >
+      <Input
+        id="email"
+        v-model="email"
+        type="email"
+        name="email"
+        autocomplete="username"
+        :maxlength="maxEmailLength"
       />
+    </Field>
 
-      <q-icon
-        name="mdi-information"
-        size="17px"
-        style="margin-left: 6px; margin-top: 1px"
+    <Field
+      id="password"
+      label="Password"
+    >
+      <PasswordInput
+        id="password"
+        v-model="password"
+        name="password"
+        autocomplete="current-password"
+      />
+    </Field>
+
+    <div class="grid gap-3">
+      <Checkbox
+        id="remember-email"
+        v-model="rememberEmail"
       >
-        <q-tooltip
-          anchor="top middle"
-          self="bottom middle"
-          transition-show="jump-up"
-          transition-hide="jump-down"
-          max-width="233px"
-        >
-          This option is convenient, but reduces the security of your account.
-        </q-tooltip>
-      </q-icon>
+        Remember email
+      </Checkbox>
+
+      <Checkbox
+        id="remember-session"
+        v-model="rememberSession"
+        hint="Stay logged in on this device. Convenient, but less secure."
+      >
+        Remember session
+      </Checkbox>
     </div>
-  </details>
+
+    <Alert
+      v-if="error"
+      variant="destructive"
+      role="alert"
+    >
+      {{ error }}
+    </Alert>
+
+    <SubmitButton :busy="busy">Log in</SubmitButton>
+  </form>
 </template>
 
 <script setup lang="ts">
-import { maxEmailLength, w3cEmailRegex } from '@stdlib/misc';
+import { maxEmailLength, required, w3cEmailRegex } from '@stdlib/misc';
+import { useEventListener } from '@vueuse/core';
 import { appStorages } from 'src/core/app-storages';
 import { logInWithPassword } from 'src/features/auth/password-login';
-import Checkbox from 'src/shared/components/Checkbox.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import PasswordField from 'src/shared/components/PasswordField.vue';
-import TextField from 'src/shared/components/TextField.vue';
-import { handleError } from 'src/shared/utils/misc';
-import type { Ref } from 'vue';
+import SubmitButton from 'src/features/auth/ui/SubmitButton.vue';
+import { useSubmit } from 'src/features/auth/use-submit';
+import Alert from 'src/shared/ui/alert/Alert.vue';
+import Checkbox from 'src/shared/ui/checkbox/Checkbox.vue';
+import Field from 'src/shared/ui/field/Field.vue';
+import Input from 'src/shared/ui/input/Input.vue';
+import PasswordInput from 'src/shared/ui/input/PasswordInput.vue';
 import { inject, onMounted, ref, watch } from 'vue';
+
+import { loginFormKey } from './login-form';
+
+const { step, email, password, rememberSession } = required(
+  inject(loginFormKey),
+  'the login form',
+);
 
 // Email
 
-const email = inject('email') as Ref<string>;
 const rememberEmail = ref(false);
 
 watch([email, rememberEmail], () => {
@@ -115,10 +100,7 @@ onMounted(() => {
   rememberEmail.value = appStorages.local.getItem('email') != null;
 });
 
-// Additional options
-
-const additionalOptionsOpen = ref(true);
-const rememberSession = inject('rememberSession') as Ref<boolean>;
+// Session
 
 onMounted(() => {
   rememberSession.value =
@@ -131,33 +113,37 @@ watch(rememberSession, () => {
 
 // Login
 
-const authType = inject('authType') as Ref<string>;
-const password = inject('password') as Ref<string>;
+const { busy, error, submit, reset } = useSubmit(logIn, { leavesPage: true });
 
-async function onSubmit() {
+useEventListener(globalThis.window, 'pageshow', (event) => {
+  if (event.persisted) {
+    reset();
+  }
+});
+
+async function logIn() {
+  if (!w3cEmailRegex.test(email.value)) {
+    throw new Error('Invalid email.');
+  }
+
+  if (password.value.length === 0) {
+    throw new Error('Empty password.');
+  }
+
   try {
-    if (!w3cEmailRegex.test(email.value)) {
-      throw new Error('Invalid email.');
-    }
-
-    if (password.value.length === 0) {
-      throw new Error('Empty password.');
-    }
-
     await logInWithPassword({
       email: email.value,
       password: password.value,
       rememberSession: rememberSession.value,
     });
-  } catch (error) {
+  } catch (thrown) {
     if (
-      error instanceof Error &&
-      error.message === 'Requires two-factor authentication.' &&
-      authType.value === 'standard'
+      thrown instanceof Error &&
+      thrown.message === 'Requires two-factor authentication.'
     ) {
-      authType.value = 'authenticator';
+      step.value = 'authenticator';
     } else {
-      handleError(error);
+      throw thrown;
     }
   }
 }

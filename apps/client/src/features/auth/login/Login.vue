@@ -1,31 +1,35 @@
 <template>
-  <q-page>
-    <ResponsiveContainer style="padding: 96px 32px">
-      <div style="margin: 0px auto; max-width: 320px">
-        <h1
-          class="display-title"
-          style="margin-bottom: 28px; font-size: 1.75rem"
-        >
-          Log in
-        </h1>
+  <AuthLayout
+    :title="HEADINGS[step].title"
+    :subtitle="HEADINGS[step].subtitle"
+  >
+    <Standard v-if="step === 'standard'" />
+    <Authenticator v-else-if="step === 'authenticator'" />
+    <Recovery v-else />
 
-        <q-form>
-          <Standard v-if="authType === 'standard'" />
-          <Authenticator v-else-if="authType === 'authenticator'" />
-          <Recovery v-else-if="authType === 'recovery'" />
-        </q-form>
-      </div>
-    </ResponsiveContainer>
-  </q-page>
+    <template
+      v-if="step === 'standard'"
+      #footer
+    >
+      Not registered yet?
+      <router-link
+        :to="{ name: 'register', query: $route.query }"
+        class="font-medium"
+      >
+        Sign up
+      </router-link>
+    </template>
+  </AuthLayout>
 </template>
 
 <script setup lang="ts">
 import { appStorages } from 'src/core/app-storages';
-import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
+import AuthLayout from 'src/features/auth/ui/AuthLayout.vue';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { onMounted, provide, ref } from 'vue';
 
 import Authenticator from './Authenticator.vue';
+import { loginFormKey, type LoginStep } from './login-form';
 import Recovery from './Recovery.vue';
 import Standard from './Standard.vue';
 
@@ -33,17 +37,27 @@ useMeta(() => ({
   title: 'Login - DeepNotes',
 }));
 
-const authType = ref('standard');
-provide('authType', authType);
+const HEADINGS: Record<LoginStep, { title: string; subtitle: string }> = {
+  standard: {
+    title: 'Welcome back',
+    subtitle: 'Log in to your note universe.',
+  },
+  authenticator: {
+    title: 'Two-factor authentication',
+    subtitle: 'Enter the code from your authenticator app.',
+  },
+  recovery: {
+    title: 'Use a recovery code',
+    subtitle: 'The code stops working after you log in with it.',
+  },
+};
 
+const step = ref<LoginStep>('standard');
 const email = ref('');
-provide('email', email);
-
 const password = ref('');
-provide('password', password);
-
 const rememberSession = ref(false);
-provide('rememberSession', rememberSession);
+
+provide(loginFormKey, { step, email, password, rememberSession });
 
 onMounted(() => {
   email.value = appStorages.local.getItem('email') ?? '';

@@ -40,7 +40,7 @@ run('basic', async ({ openPage, check }) => {
     const inputs = page.locator('form input:not([type=checkbox])');
     const values = [account.email, account.password, account.password];
     for (let i = 0; i < values.length; i++) await inputs.nth(i).fill(values[i]);
-    await page.locator('form .q-checkbox').first().click();
+    await page.getByRole('checkbox', { name: /agree/i }).check();
     await page.getByRole('button', { name: /create account/i }).click();
     await page.waitForURL(/finish-registration|login/, { timeout: 60000 });
   });
@@ -340,7 +340,7 @@ run('basic', async ({ openPage, check }) => {
     await other
       .locator('input[autocomplete=current-password]')
       .fill(account.password + 'x');
-    await other.getByRole('button', { name: /^login$/i }).click();
+    await other.getByRole('button', { name: /^log in$/i }).click();
     await other
       .getByText(/incorrect email or password/i)
       .first()
