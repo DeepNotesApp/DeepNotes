@@ -18,4 +18,4 @@ What DeepNotes does not do. State these plainly; do not hide them and do not ove
 | Basic: 50 pages. Subscription lapse makes Pro-era pages read-only. | [plans.md](plans.md) | Decided |
 
 ## Source
-`apps/client/src/features/marketing/Help/Help.vue`, `Download.vue`, `public/sw.js`, `NoteExport.vue`, `apps/collab-worker/src/connection.ts`
+`apps/client/src/features/marketing/TermsOfService/TermsOfService.vue`, `Download.vue`, `public/sw.js`, `NoteExport.vue`, `apps/collab-worker/src/connection.ts`

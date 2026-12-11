@@ -1,0 +1,5 @@
+# The help page was removed. Its addresses are still linked from search engines,
+# emails and notes, so they redirect instead of answering 404.
+/help/refund-policy /terms-of-service 301
+/help / 301
+/help/* / 301

@@ -1,5 +1,5 @@
 # Keeps the public pages fast and accessible: builds the static client and
-# audits the home and help pages with Lighthouse (desktop), failing under the
+# audits the home and whitepaper pages with Lighthouse (desktop), failing under the
 # scores and size budgets in apps/client/lighthouserc.json. Runs on pull
 # requests that touch the client.
 name: Lighthouse

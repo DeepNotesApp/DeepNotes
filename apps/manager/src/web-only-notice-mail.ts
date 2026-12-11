@@ -42,8 +42,7 @@ export const webOnlyNotice: Omit<MailOptions, 'to'> = {
       },
       {
         type: 'note',
-        text: 'Need help? Visit the',
-        link: { label: 'help page', href: `${SITE}/help` },
+        text: 'Need help? Write to contact@deepnotes.app.',
       },
     ],
     reason: "You're receiving this because you have a DeepNotes account.",

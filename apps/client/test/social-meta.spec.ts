@@ -17,7 +17,7 @@ describe('canonicalUrl', () => {
   it('is the page address without a trailing slash', () => {
     expect(canonicalUrl('/')).toBe('https://deepnotes.app/');
     expect(canonicalUrl('/pricing/')).toBe('https://deepnotes.app/pricing');
-    expect(canonicalUrl('/help//')).toBe('https://deepnotes.app/help');
+    expect(canonicalUrl('/whitepaper//')).toBe('https://deepnotes.app/whitepaper');
   });
 });
 

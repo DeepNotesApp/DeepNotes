@@ -77,29 +77,6 @@ const routes: RouteRecordRaw[] = [
   },
 
   {
-    path: '/help',
-    component: () => import('src/features/marketing/layout/HomeLayout.vue'),
-    children: [
-      {
-        path: '',
-        name: 'help',
-        component: () => import('src/features/marketing/Help/Help.vue'),
-      },
-      // The help pages were merged into this one: each old address lands on
-      // its section
-      {
-        path: ':slug(what-is-deepnotes|forgot-password|offline-usage|multi-page-text-search|creating-group|inviting-users|joining-group|refund-policy|subscription-expiration)',
-        redirect: (to) => ({
-          path: '/help',
-          hash: `#${String(to.params.slug)}`,
-        }),
-      },
-      // The roadmap page was retired: old links land on the help index
-      { path: 'roadmap', redirect: { name: 'help' } },
-    ],
-  },
-
-  {
     path: '/articles',
     component: () => import('src/features/marketing/layout/HomeLayout.vue'),
     children: [

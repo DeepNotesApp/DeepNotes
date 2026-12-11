@@ -177,7 +177,6 @@ async function waitForServer() {
 }
 
 async function render(path) {
-  // (the server redirects /help to /help/ because public/help/ is a folder)
   const response = await fetch(`http://localhost:${port}${path}`);
 
   if (response.status !== 200) {

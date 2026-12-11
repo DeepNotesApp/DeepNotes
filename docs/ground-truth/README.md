@@ -1,6 +1,6 @@
 # Ground truth
 
-What DeepNotes is, as the code makes it. Marketing, advertising, help pages, the README and our own decisions are derived from these files, never the other way round. If a public page disagrees with a file here, the page is wrong or the file is: settle it against the code, then fix one of them.
+What DeepNotes is, as the code makes it. Marketing, advertising, the README and our own decisions are derived from these files, never the other way round. If a public page disagrees with a file here, the page is wrong or the file is: settle it against the code, then fix one of them.
 
 | File | The idea |
 |---|---|

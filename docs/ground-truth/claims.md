@@ -1,6 +1,6 @@
 # Claims
 
-What marketing, ads, help and the README may say. Every "may say" traces to a ground-truth file. Wording below is the reference; do not stretch it.
+What marketing, ads and the README may say. Every "may say" traces to a ground-truth file. Wording below is the reference; do not stretch it.
 
 ## One-line identity
 "An open-source, end-to-end encrypted infinite canvas for notes, with deep nesting and realtime collaboration." ([purpose.md](purpose.md))

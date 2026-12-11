@@ -20,7 +20,6 @@ import { mainLogger } from 'src/shared/utils/logger';
 // A logged-in user needs them on every page: the header shows their name,
 // decrypted through the realtime client (see needsAppModules).
 const PUBLIC_PREFIXES = [
-  '/help',
   '/articles',
   '/download',
   '/whitepaper',

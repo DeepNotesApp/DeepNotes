@@ -130,7 +130,6 @@ import RightMenu from './RightButtons/RightMenu.vue';
 const NAV = [
   { name: 'pricing', label: 'Pricing' },
   { name: 'whitepaper', label: 'Whitepaper' },
-  { name: 'help', label: 'Help' },
 ];
 
 const headerRef = ref<ComponentPublicInstance>();
