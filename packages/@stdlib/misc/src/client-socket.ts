@@ -82,7 +82,7 @@ export const ClientSocket = once(
         try {
           ready = await beforeConnect();
         } catch (error) {
-          classLogger.info('Not ready to connect %o', error);
+          classLogger.warn('Not ready to connect %o', error);
         }
 
         // Disconnected meanwhile
@@ -117,12 +117,12 @@ export const ClientSocket = once(
           }
         });
 
-        socket.addEventListener('open', (event) => {
+        socket.addEventListener('open', () => {
           if (this.socket !== socket) {
             return;
           }
 
-          classLogger.info('Websocket opened %o', event);
+          classLogger.info('Websocket opened');
 
           clearTimeout(this.#openTimer);
 
@@ -148,7 +148,7 @@ export const ClientSocket = once(
             return;
           }
 
-          classLogger.info('Websocket closed %o', event);
+          classLogger.info(`Websocket closed (${event.code})`);
 
           this.#drop();
           this.#retryLater();

@@ -1,5 +1,4 @@
 import { getYjsValue, Y } from '@syncedstore/core';
-import { mainLogger } from 'src/shared/utils/logger';
 import { computed, reactive } from 'vue';
 import { ySyncPluginKey } from 'y-prosemirror';
 
@@ -10,8 +9,6 @@ type PageDeps = Pick<Page, 'arrows' | 'collab' | 'notes' | 'selection'>;
 
 /** The origin of the transactions that restore the selection: not tracked. */
 const SELECTION_RESTORE = Symbol('selection-restore');
-
-const _moduleLogger = mainLogger.sub('UndoRedo');
 
 /** The Yjs type behind a synced store value (syncedstore types it loosely). */
 function yTypeOf(value: object): Y.AbstractType<unknown> {
@@ -73,14 +70,10 @@ export class PageUndoRedo {
 
     this.undoManager = undoManager;
 
-    undoManager.on('stack-cleared', (event: unknown) => {
-      _moduleLogger.debug('stack-cleared: %o', event);
-
+    undoManager.on('stack-cleared', () => {
       this.updateReactiveData();
     });
     undoManager.on('stack-item-added', (event: StackEvent) => {
-      _moduleLogger.debug('stack-item-added: %o', event);
-
       this.updateReactiveData();
 
       event.stackItem.meta.set(
@@ -93,8 +86,6 @@ export class PageUndoRedo {
       );
     });
     undoManager.on('stack-item-updated', (event: StackEvent) => {
-      // _moduleLogger.debug('stack-item-updated: %o', event);
-
       this.updateReactiveData();
 
       event.stackItem.meta.set(
@@ -107,8 +98,6 @@ export class PageUndoRedo {
       );
     });
     undoManager.on('stack-item-popped', (event: StackEvent) => {
-      _moduleLogger.debug('stack-item-popped: %o', event);
-
       this.updateReactiveData();
 
       // Selecting writes to the document (it brings the elems to the front):
