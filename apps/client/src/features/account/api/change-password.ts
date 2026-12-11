@@ -1,7 +1,13 @@
 import { cipherContext } from '@deeplib/misc';
 import type {
-  changePasswordProcedureStep1,
-  changePasswordProcedureStep2,
+  StepInput,
+  StepOutput,
+} from '@deepnotes/app-server/src/utils/websocket-endpoints';
+import type {
+  changePasswordStep1,
+  changePasswordStep1Input,
+  changePasswordStep2,
+  changePasswordStep2Input,
 } from '@deepnotes/app-server/src/websocket/users/account/change-password';
 import { createPrivateKeyring, createSymmetricKeyring } from '@stdlib/crypto';
 import { clientServices } from 'src/core/services';
@@ -39,15 +45,15 @@ export async function changePassword(input: {
     steps: [step1, step2, step3],
   });
 
-  function step1(): (typeof changePasswordProcedureStep1)['_def']['_input_in'] {
+  function step1(): StepInput<typeof changePasswordStep1Input> {
     return {
       oldLoginHash: oldDerivedUserValues.loginHash,
     };
   }
 
   async function step2(
-    input_: (typeof changePasswordProcedureStep1)['_def']['_output_out'],
-  ): Promise<(typeof changePasswordProcedureStep2)['_def']['_input_in']> {
+    input_: StepOutput<typeof changePasswordStep1>,
+  ): Promise<StepInput<typeof changePasswordStep2Input>> {
     const newDerivedUserValues = await deriveDeviceUserValues({
       email,
       password: input.newPassword,
@@ -90,9 +96,7 @@ export async function changePassword(input: {
     };
   }
 
-  async function step3(
-    _input: (typeof changePasswordProcedureStep2)['_def']['_output_out'],
-  ) {
+  async function step3(_input: StepOutput<typeof changePasswordStep2>) {
     //
   }
 

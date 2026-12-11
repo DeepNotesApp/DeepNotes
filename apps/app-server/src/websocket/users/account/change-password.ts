@@ -7,50 +7,48 @@ import {
   getPasswordHashValues,
 } from '@stdlib/crypto';
 import { TRPCError } from '@trpc/server';
-import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
-import { authProcedure } from 'src/trpc/helpers';
 import {
   decryptUserRehashedLoginHash,
   derivePasswordValues,
   encryptUserRehashedLoginHash,
 } from 'src/utils/crypto';
 import { invalidateAllSessions } from 'src/utils/sessions';
-import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
-import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import type { StepOpts, WebsocketRoutes } from 'src/utils/websocket-endpoints';
+import {
+  createWebsocketEndpoint,
+  defineStep,
+} from 'src/utils/websocket-endpoints';
 import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
-const baseProcedureStep1 = authProcedure.input(
-  z.object({
-    oldLoginHash: valueBytes(),
-  }),
-);
-export const changePasswordProcedureStep1 =
-  baseProcedureStep1.mutation(changePasswordStep1);
+export const changePasswordStep1Input = z.object({
+  oldLoginHash: valueBytes(),
+});
 
-const baseProcedureStep2 = authProcedure.input(
-  z.object({
-    newLoginHash: valueBytes(),
+export const changePasswordStep2Input = z.object({
+  newLoginHash: valueBytes(),
 
-    newEncryptedPrivateKeyring: valueBytes(),
-    newEncryptedSymmetricKeyring: valueBytes(),
-  }),
-);
-export const changePasswordProcedureStep2 =
-  baseProcedureStep2.mutation(changePasswordStep2);
+  newEncryptedPrivateKeyring: valueBytes(),
+  newEncryptedSymmetricKeyring: valueBytes(),
+});
+
+// The steps share nothing
+type State = Record<string, never>;
 
 export function registerUsersChangePassword(routes: WebsocketRoutes) {
-  createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
+  createWebsocketEndpoint<z.infer<typeof changePasswordStep1Input>, State>({
     routes,
     url: '/trpc/users.account.changePassword',
 
-    async lockCommunication({ ctx, performCommunication }) {
-      await ctx.usingLocks([`user-lock:${ctx.userId}`], performCommunication);
+    async lockCommunication({ ctx, communicate }) {
+      await ctx.usingLocks([`user-lock:${ctx.userId}`], (signals) =>
+        communicate({}, signals),
+      );
     },
 
-    procedures: [
-      [changePasswordProcedureStep1, changePasswordStep1],
-      [changePasswordProcedureStep2, changePasswordStep2],
+    steps: [
+      defineStep(changePasswordStep1Input, changePasswordStep1),
+      defineStep(changePasswordStep2Input, changePasswordStep2),
     ],
   });
 }
@@ -58,7 +56,7 @@ export function registerUsersChangePassword(routes: WebsocketRoutes) {
 export async function changePasswordStep1({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep1>) {
+}: StepOpts<typeof changePasswordStep1Input, State>) {
   // Assert correct old password
 
   await ctx.assertCorrectUserPassword({
@@ -120,7 +118,7 @@ export async function changePasswordStep1({
 export async function changePasswordStep2({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep2>) {
+}: StepOpts<typeof changePasswordStep2Input, State>) {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     const passwordValues = derivePasswordValues({
       password: input.newLoginHash,

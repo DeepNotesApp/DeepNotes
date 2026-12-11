@@ -1,6 +1,12 @@
 import type {
-  removeUserProcedureStep1,
-  removeUserProcedureStep2,
+  StepInput,
+  StepOutput,
+} from '@deepnotes/app-server/src/utils/websocket-endpoints';
+import type {
+  removeUserStep1,
+  removeUserStep1Input,
+  removeUserStep2,
+  removeUserStep2Input,
 } from '@deepnotes/app-server/src/websocket/groups/remove-user';
 import { groupMemberNames } from 'src/core/computed/graph';
 import { groupNames } from 'src/core/computed/graph';
@@ -30,9 +36,7 @@ export async function removeGroupUser(input: {
     steps: [step1, step2, step3],
   });
 
-  async function step1(): Promise<
-    (typeof removeUserProcedureStep1)['_def']['_input_in']
-  > {
+  async function step1(): Promise<StepInput<typeof removeUserStep1Input>> {
     return {
       groupId: input.groupId,
       patientId: input.patientId,
@@ -40,8 +44,8 @@ export async function removeGroupUser(input: {
   }
 
   async function step2(
-    input_: (typeof removeUserProcedureStep1)['_def']['_output_out'],
-  ): Promise<(typeof removeUserProcedureStep2)['_def']['_input_in']> {
+    input_: StepOutput<typeof removeUserStep1>,
+  ): Promise<StepInput<typeof removeUserStep2Input>> {
     return {
       notifications: await createNotifications({
         recipients: input_.notificationRecipients,
@@ -94,9 +98,7 @@ export async function removeGroupUser(input: {
     };
   }
 
-  async function step3(
-    _input: (typeof removeUserProcedureStep2)['_def']['_output_out'],
-  ) {
+  async function step3(_input: StepOutput<typeof removeUserStep2>) {
     //
   }
 

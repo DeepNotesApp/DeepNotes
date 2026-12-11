@@ -12,54 +12,52 @@ import {
   getPasswordHashValues,
 } from '@stdlib/crypto';
 import { TRPCError } from '@trpc/server';
-import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
-import { authProcedure } from 'src/trpc/helpers';
 import {
   decryptUserRehashedLoginHash,
   derivePasswordValues,
   encryptUserRehashedLoginHash,
 } from 'src/utils/crypto';
 import { invalidateAllSessions } from 'src/utils/sessions';
-import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
-import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import type { StepOpts, WebsocketRoutes } from 'src/utils/websocket-endpoints';
+import {
+  createWebsocketEndpoint,
+  defineStep,
+} from 'src/utils/websocket-endpoints';
 import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 const MAX_CODE_FAILURES = 10;
 
-const baseProcedureStep1 = authProcedure.input(
-  z.object({
-    oldLoginHash: valueBytes(),
+export const changeEmailStep1Input = z.object({
+  oldLoginHash: valueBytes(),
 
-    emailVerificationCode: z.string().regex(/^\d{6}$/),
-  }),
-);
-export const finishProcedureStep1 =
-  baseProcedureStep1.mutation(changeEmailStep1);
+  emailVerificationCode: z.string().regex(/^\d{6}$/),
+});
 
-const baseProcedureStep2 = authProcedure.input(
-  z.object({
-    newLoginHash: valueBytes(),
+export const changeEmailStep2Input = z.object({
+  newLoginHash: valueBytes(),
 
-    newEncryptedPrivateKeyring: valueBytes(),
-    newEncryptedSymmetricKeyring: valueBytes(),
-  }),
-);
-export const finishProcedureStep2 =
-  baseProcedureStep2.mutation(changeEmailStep2);
+  newEncryptedPrivateKeyring: valueBytes(),
+  newEncryptedSymmetricKeyring: valueBytes(),
+});
+
+// The steps share nothing
+type State = Record<string, never>;
 
 export function registerUsersChangeEmailFinish(routes: WebsocketRoutes) {
-  createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
+  createWebsocketEndpoint<z.infer<typeof changeEmailStep1Input>, State>({
     routes,
     url: '/trpc/users.account.emailChange.finish',
 
-    async lockCommunication({ ctx, performCommunication }) {
-      await ctx.usingLocks([`user-lock:${ctx.userId}`], performCommunication);
+    async lockCommunication({ ctx, communicate }) {
+      await ctx.usingLocks([`user-lock:${ctx.userId}`], (signals) =>
+        communicate({}, signals),
+      );
     },
 
-    procedures: [
-      [finishProcedureStep1, changeEmailStep1],
-      [finishProcedureStep2, changeEmailStep2],
+    steps: [
+      defineStep(changeEmailStep1Input, changeEmailStep1),
+      defineStep(changeEmailStep2Input, changeEmailStep2),
     ],
   });
 }
@@ -67,7 +65,7 @@ export function registerUsersChangeEmailFinish(routes: WebsocketRoutes) {
 export async function changeEmailStep1({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep1>) {
+}: StepOpts<typeof changeEmailStep1Input, State>) {
   // Assert correct old password
 
   await ctx.assertCorrectUserPassword({
@@ -151,7 +149,7 @@ export async function changeEmailStep1({
 export async function changeEmailStep2({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep2>) {
+}: StepOpts<typeof changeEmailStep2Input, State>) {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     const user = await UserModel.query(dtrx.trx)
       .findById(ctx.userId)

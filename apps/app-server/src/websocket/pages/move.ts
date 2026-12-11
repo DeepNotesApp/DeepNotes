@@ -8,36 +8,29 @@ import {
 } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import { has } from 'lodash';
-import type {
-  InferProcedureContext,
-  InferProcedureInput,
-  InferProcedureOpts,
-} from 'src/trpc/helpers';
-import { authProcedure } from 'src/trpc/helpers';
 import { bumpRecentItem } from 'src/utils';
 import { releaseFreePageSlot } from 'src/utils/free-pages';
 import { createGroup, groupCreationSchema } from 'src/utils/groups';
 import { pageKeyRotationSchema } from 'src/utils/pages';
-import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
-import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import type { StepOpts, WebsocketRoutes } from 'src/utils/websocket-endpoints';
+import {
+  createWebsocketEndpoint,
+  defineStep,
+} from 'src/utils/websocket-endpoints';
 import { z } from 'zod';
 
-const baseProcedureStep1 = authProcedure.input(
-  z.object({
-    pageId: z.string().refine(isNanoID),
+export const moveStep1Input = z.object({
+  pageId: z.string().refine(isNanoID),
 
-    destGroupId: z.string().refine(isNanoID),
-    setAsMainPage: z.boolean(),
+  destGroupId: z.string().refine(isNanoID),
+  setAsMainPage: z.boolean(),
 
-    groupCreation: groupCreationSchema().optional(),
-  }),
-);
-export const moveProcedureStep1 = baseProcedureStep1.mutation(moveStep1);
+  groupCreation: groupCreationSchema().optional(),
+});
 
-const baseProcedureStep2 = authProcedure.input(pageKeyRotationSchema());
-export const moveProcedureStep2 = baseProcedureStep2.mutation(moveStep2);
+export const moveStep2Input = pageKeyRotationSchema();
 
-interface Context extends InferProcedureContext<typeof baseProcedureStep1> {
+interface State {
   pageId: string;
 
   sourceGroupId: string;
@@ -46,15 +39,11 @@ interface Context extends InferProcedureContext<typeof baseProcedureStep1> {
 }
 
 export function registerPagesMove(routes: WebsocketRoutes) {
-  createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
+  createWebsocketEndpoint<z.infer<typeof moveStep1Input>, State>({
     routes,
     url: '/trpc/pages.move',
 
-    async lockCommunication({ ctx, input, performCommunication }) {
-      (ctx as Context).pageId = input.pageId;
-      (ctx as Context).destGroupId = input.destGroupId;
-      (ctx as Context).setAsMainPage = input.setAsMainPage;
-
+    async lockCommunication({ ctx, input, communicate }) {
       return await ctx.usingLocks(
         [`user-lock:${ctx.userId}`, `page-lock:${input.pageId}`],
         async (signals) => {
@@ -73,12 +62,17 @@ export function registerPagesMove(routes: WebsocketRoutes) {
             });
           }
 
-          (ctx as Context).sourceGroupId = sourceGroupId;
+          const state: State = {
+            pageId: input.pageId,
+            sourceGroupId,
+            destGroupId: input.destGroupId,
+            setAsMainPage: input.setAsMainPage,
+          };
 
           return await ctx.usingLocks(
             [`group-lock:${sourceGroupId}`, `group-lock:${input.destGroupId}`],
 
-            performCommunication,
+            (groupSignals) => communicate(state, groupSignals),
 
             signals,
           );
@@ -86,9 +80,9 @@ export function registerPagesMove(routes: WebsocketRoutes) {
       );
     },
 
-    procedures: [
-      [moveProcedureStep1, moveStep1],
-      [moveProcedureStep2, moveStep2],
+    steps: [
+      defineStep(moveStep1Input, moveStep1),
+      defineStep(moveStep2Input, moveStep2),
     ],
   });
 }
@@ -96,7 +90,8 @@ export function registerPagesMove(routes: WebsocketRoutes) {
 export async function moveStep1({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep1>) {
+  state,
+}: StepOpts<typeof moveStep1Input, State>) {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     // Assert user is subscribed
 
@@ -106,7 +101,7 @@ export async function moveStep1({
 
     await ctx.assertSufficientGroupPermissions({
       userId: ctx.userId,
-      groupId: (ctx as Context).sourceGroupId,
+      groupId: state.sourceGroupId,
       permission: 'editGroupSettings',
     });
 
@@ -124,7 +119,7 @@ export async function moveStep1({
       input.pageId ===
       (await ctx.dataAbstraction.hget(
         'group',
-        (ctx as Context).sourceGroupId,
+        state.sourceGroupId,
         'main-page-id',
       ))
     ) {
@@ -192,15 +187,16 @@ export async function moveStep1({
 export async function moveStep2({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep2>) {
+  state,
+}: StepOpts<typeof moveStep2Input, State>) {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     // Set page as main page of destination group
 
-    if ((ctx as Context).setAsMainPage) {
+    if (state.setAsMainPage) {
       const [destGroupOldMainPageId, destGroupMemberId] =
         await ctx.dataAbstraction.mhget([
-          hget('group', (ctx as Context).destGroupId, 'main-page-id'),
-          hget('group', (ctx as Context).destGroupId, 'user-id'),
+          hget('group', state.destGroupId, 'main-page-id'),
+          hget('group', state.destGroupId, 'user-id'),
         ]);
 
       const oldLastParentId = await ctx.dataAbstraction.hget(
@@ -214,11 +210,11 @@ export async function moveStep2({
 
       if (
         ctx.userId === destGroupMemberId &&
-        (ctx as Context).pageId !== destGroupOldMainPageId
+        state.pageId !== destGroupOldMainPageId
       ) {
         await ctx.dataAbstraction.patch(
           'user-page',
-          `${ctx.userId}:${(ctx as Context).pageId}`,
+          `${ctx.userId}:${state.pageId}`,
           { last_parent_id: oldLastParentId },
           { dtrx },
         );
@@ -226,7 +222,7 @@ export async function moveStep2({
         await ctx.dataAbstraction.patch(
           'user-page',
           `${ctx.userId}:${destGroupOldMainPageId}`,
-          { last_parent_id: (ctx as Context).pageId },
+          { last_parent_id: state.pageId },
           { dtrx },
         );
       }
@@ -235,28 +231,28 @@ export async function moveStep2({
 
       await ctx.dataAbstraction.patch(
         'group',
-        (ctx as Context).destGroupId,
-        { main_page_id: (ctx as Context).pageId },
+        state.destGroupId,
+        { main_page_id: state.pageId },
         { dtrx },
       );
     }
 
     // Moving page to a different group, reencrypt all page data
 
-    if ((ctx as Context).sourceGroupId !== (ctx as Context).destGroupId) {
+    if (state.sourceGroupId !== state.destGroupId) {
       // Only pages in their owner's personal group take one of the free slots
       await releaseFreePageSlot({
         ctx,
-        pageId: (ctx as Context).pageId,
-        groupId: (ctx as Context).sourceGroupId,
+        pageId: state.pageId,
+        groupId: state.sourceGroupId,
         dtrx,
       });
 
       await ctx.dataAbstraction.patch(
         'page',
-        (ctx as Context).pageId,
+        state.pageId,
         {
-          group_id: (ctx as Context).destGroupId,
+          group_id: state.destGroupId,
           encrypted_symmetric_keyring: input.pageEncryptedSymmetricKeyring,
           encrypted_relative_title: input.pageEncryptedRelativeTitle,
           encrypted_absolute_title: input.pageEncryptedAbsoluteTitle,
@@ -267,7 +263,7 @@ export async function moveStep2({
       // The page gets a new key and the old one is not carried over: a
       // snapshot left out could never be read again
       const snapshots = await PageSnapshotModel.query(dtrx.trx)
-        .where('page_id', (ctx as Context).pageId)
+        .where('page_id', state.pageId)
         .select('id');
 
       if (snapshots.some(({ id }) => !has(input.pageEncryptedSnapshots, id))) {
@@ -278,16 +274,16 @@ export async function moveStep2({
       }
 
       await updatePageSnapshots({
-        pageId: (ctx as Context).pageId,
+        pageId: state.pageId,
         snapshots: objEntries(input.pageEncryptedSnapshots),
         dtrx,
       });
 
       await PageUpdateModel.query(dtrx.trx)
-        .where('page_id', (ctx as Context).pageId)
+        .where('page_id', state.pageId)
         .delete();
       await PageUpdateModel.query(dtrx.trx).insert({
-        page_id: (ctx as Context).pageId,
+        page_id: state.pageId,
         index: 0,
         encrypted_data: input.pageEncryptedUpdate,
       });
@@ -296,7 +292,7 @@ export async function moveStep2({
         userId: ctx.userId,
 
         itemType: 'group',
-        itemId: (ctx as Context).destGroupId,
+        itemId: state.destGroupId,
 
         dataAbstraction: ctx.dataAbstraction,
         dtrx,

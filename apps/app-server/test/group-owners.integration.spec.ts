@@ -112,6 +112,7 @@ describe.skipIf(!enabled)('the last owner of a group', () => {
     await expect(
       removeUser({
         ctx: context(userIds[0]),
+        state: {},
         input: { groupId, patientId: userIds[0] },
       } as any),
     ).rejects.toThrow(/group owners/);
@@ -125,6 +126,7 @@ describe.skipIf(!enabled)('the last owner of a group', () => {
     await expect(
       changeRole({
         ctx: context(userIds[0]),
+        state: {},
         input: { groupId, patientId: userIds[0], requestedRole: 'admin' },
       } as any),
     ).rejects.toThrow(/group owners/);
@@ -137,6 +139,7 @@ describe.skipIf(!enabled)('the last owner of a group', () => {
 
     await removeUser({
       ctx: context(userIds[0]),
+      state: {},
       input: { groupId, patientId: userIds[0] },
     } as any);
 

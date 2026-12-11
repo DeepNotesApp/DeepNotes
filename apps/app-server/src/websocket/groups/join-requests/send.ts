@@ -1,47 +1,49 @@
 import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
-import { authProcedure } from 'src/trpc/helpers';
 import { getGroupManagers } from 'src/utils/groups';
-import type { NotificationsResponse } from 'src/utils/notifications';
+import type {
+  NotificationFlowState,
+  NotificationsResponse,
+} from 'src/utils/notifications';
 import {
   answerWithRecipients,
   notifyFlowRecipients,
 } from 'src/utils/notifications';
 import { notificationsRequestSchema } from 'src/utils/notifications';
-import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
-import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import type { StepOpts, WebsocketRoutes } from 'src/utils/websocket-endpoints';
+import {
+  createWebsocketEndpoint,
+  defineStep,
+} from 'src/utils/websocket-endpoints';
 import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
-const baseProcedureStep1 = authProcedure.input(
-  z.object({
-    groupId: z.string().refine(isNanoID),
+export const sendStep1Input = z.object({
+  groupId: z.string().refine(isNanoID),
 
-    encryptedUserName: valueBytes(),
-    encryptedUserNameForUser: valueBytes(),
-  }),
-);
-export const sendProcedureStep1 = baseProcedureStep1.mutation(sendStep1);
+  encryptedUserName: valueBytes(),
+  encryptedUserNameForUser: valueBytes(),
+});
 
-const baseProcedureStep2 = authProcedure.input(notificationsRequestSchema);
-export const sendProcedureStep2 = baseProcedureStep2.mutation(sendStep2);
+export const sendStep2Input = notificationsRequestSchema;
+
+type State = NotificationFlowState;
 
 export function registerGroupsJoinRequestsSend(routes: WebsocketRoutes) {
-  createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
+  createWebsocketEndpoint<z.infer<typeof sendStep1Input>, State>({
     routes,
     url: '/trpc/groups.joinRequests.send',
 
-    async lockCommunication({ ctx, input, performCommunication }) {
+    async lockCommunication({ ctx, input, communicate }) {
       await ctx.usingLocks(
         [`user-lock:${ctx.userId}`, `group-lock:${input.groupId}`],
-        performCommunication,
+        (signals) => communicate({}, signals),
       );
     },
 
-    procedures: [
-      [sendProcedureStep1, sendStep1],
-      [sendProcedureStep2, sendStep2],
+    steps: [
+      defineStep(sendStep1Input, sendStep1),
+      defineStep(sendStep2Input, sendStep2),
     ],
   });
 }
@@ -49,9 +51,8 @@ export function registerGroupsJoinRequestsSend(routes: WebsocketRoutes) {
 export async function sendStep1({
   ctx,
   input,
-}: InferProcedureOpts<
-  typeof baseProcedureStep1
->): Promise<NotificationsResponse> {
+  state,
+}: StepOpts<typeof sendStep1Input, State>): Promise<NotificationsResponse> {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     // Assert that user is subscribed
 
@@ -123,13 +124,23 @@ export async function sendStep1({
       { dtrx },
     );
 
-    return answerWithRecipients(ctx, await getGroupManagers(input.groupId));
+    return answerWithRecipients(
+      ctx,
+      state,
+      await getGroupManagers(input.groupId),
+    );
   });
 }
 
 export async function sendStep2({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep2>) {
-  await notifyFlowRecipients(ctx, 'group-request-sent', input.notifications);
+  state,
+}: StepOpts<typeof sendStep2Input, State>) {
+  await notifyFlowRecipients(
+    ctx,
+    state,
+    'group-request-sent',
+    input.notifications,
+  );
 }

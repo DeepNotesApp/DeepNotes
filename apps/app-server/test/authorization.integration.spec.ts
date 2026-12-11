@@ -535,16 +535,18 @@ describe.skipIf(!enabled)('an outsider with someone else’s ids', () => {
       const ctx = { ...context(), userId: world.outsider.id };
       const input = refusal.input(world) as Record<string, any>;
 
-      // The page move reads these from what its locking step found
+      // What the endpoint makes when it takes its locks
+      const state: Record<string, unknown> = { ...input };
+
       if (file === 'pages/move') {
-        ctx.sourceGroupId = await ctx.dataAbstraction.hget(
+        state.sourceGroupId = await ctx.dataAbstraction.hget(
           'page',
           input.pageId,
           'group-id',
         );
       }
 
-      await expectRefused(refusal, () => module[step]({ ctx, input }));
+      await expectRefused(refusal, () => module[step]({ ctx, input, state }));
     },
   );
 });

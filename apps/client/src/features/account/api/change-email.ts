@@ -1,7 +1,13 @@
 import { cipherContext } from '@deeplib/misc';
 import type {
-  finishProcedureStep1,
-  finishProcedureStep2,
+  StepInput,
+  StepOutput,
+} from '@deepnotes/app-server/src/utils/websocket-endpoints';
+import type {
+  changeEmailStep1,
+  changeEmailStep1Input,
+  changeEmailStep2,
+  changeEmailStep2Input,
 } from '@deepnotes/app-server/src/websocket/users/account/email-change/finish';
 import { createPrivateKeyring, createSymmetricKeyring } from '@stdlib/crypto';
 import { authStore } from 'src/core/stores';
@@ -23,7 +29,7 @@ export async function changeEmail(input: {
     steps: [step1, step2, step3],
   });
 
-  function step1(): (typeof finishProcedureStep1)['_def']['_input_in'] {
+  function step1(): StepInput<typeof changeEmailStep1Input> {
     return {
       oldLoginHash: input.oldDerivedUserValues.loginHash,
 
@@ -32,8 +38,8 @@ export async function changeEmail(input: {
   }
 
   async function step2(
-    input_: (typeof finishProcedureStep1)['_def']['_output_out'],
-  ): Promise<(typeof finishProcedureStep2)['_def']['_input_in']> {
+    input_: StepOutput<typeof changeEmailStep1>,
+  ): Promise<StepInput<typeof changeEmailStep2Input>> {
     const newDerivedUserValues = await deriveDeviceUserValues({
       email: input.newEmail,
       password: input.password,
@@ -74,9 +80,7 @@ export async function changeEmail(input: {
     };
   }
 
-  async function step3(
-    _input: (typeof finishProcedureStep2)['_def']['_output_out'],
-  ) {
+  async function step3(_input: StepOutput<typeof changeEmailStep2>) {
     //
   }
 

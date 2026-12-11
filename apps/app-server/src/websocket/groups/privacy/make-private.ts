@@ -1,51 +1,42 @@
 import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import type {
-  InferProcedureContext,
-  InferProcedureInput,
-  InferProcedureOpts,
-} from 'src/trpc/helpers';
-import { authProcedure } from 'src/trpc/helpers';
 import {
   getGroupKeyRotationValues,
   groupKeyRotationSchema,
   rotateGroupKeys,
 } from 'src/utils/group-key-rotation';
-import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
-import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import type { StepOpts, WebsocketRoutes } from 'src/utils/websocket-endpoints';
+import {
+  createWebsocketEndpoint,
+  defineStep,
+} from 'src/utils/websocket-endpoints';
 import { z } from 'zod';
 
-const baseProcedureStep1 = authProcedure.input(
-  z.object({
-    groupId: z.string().refine(isNanoID),
-  }),
-);
-export const makePrivateProcedureStep1 =
-  baseProcedureStep1.mutation(makePrivateStep1);
+export const makePrivateStep1Input = z.object({
+  groupId: z.string().refine(isNanoID),
+});
 
-const baseProcedureStep2 = authProcedure.input(groupKeyRotationSchema);
-export const makePrivateProcedureStep2 =
-  baseProcedureStep2.mutation(makePrivateStep2);
+export const makePrivateStep2Input = groupKeyRotationSchema;
 
-interface Context extends InferProcedureContext<typeof baseProcedureStep1> {
+interface State {
   groupId: string;
 }
 
 export function registerGroupsMakePrivate(routes: WebsocketRoutes) {
-  createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
+  createWebsocketEndpoint<z.infer<typeof makePrivateStep1Input>, State>({
     routes,
     url: '/trpc/groups.privacy.makePrivate',
 
-    async lockCommunication({ ctx, input, performCommunication }) {
+    async lockCommunication({ ctx, input, communicate }) {
       await ctx.usingLocks(
         [`user-lock:${ctx.userId}`, `group-lock:${input.groupId}`],
-        performCommunication,
+        (signals) => communicate({ groupId: input.groupId }, signals),
       );
     },
 
-    procedures: [
-      [makePrivateProcedureStep1, makePrivateStep1],
-      [makePrivateProcedureStep2, makePrivateStep2],
+    steps: [
+      defineStep(makePrivateStep1Input, makePrivateStep1),
+      defineStep(makePrivateStep2Input, makePrivateStep2),
     ],
   });
 }
@@ -53,9 +44,7 @@ export function registerGroupsMakePrivate(routes: WebsocketRoutes) {
 export async function makePrivateStep1({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep1>) {
-  (ctx as Context).groupId = input.groupId;
-
+}: StepOpts<typeof makePrivateStep1Input, State>) {
   // Assert that user is subscribed
 
   await ctx.assertUserSubscribed({ userId: ctx.userId });
@@ -89,13 +78,14 @@ export async function makePrivateStep1({
 export async function makePrivateStep2({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep2>) {
+  state,
+}: StepOpts<typeof makePrivateStep2Input, State>) {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     return await rotateGroupKeys({
       dataAbstraction: ctx.dataAbstraction,
       ...input,
 
-      groupId: (ctx as Context).groupId,
+      groupId: state.groupId,
 
       dtrx,
     });

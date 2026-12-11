@@ -1,7 +1,13 @@
 import { cipherContext } from '@deeplib/misc';
 import type {
-  rotateKeysProcedureStep1,
-  rotateKeysProcedureStep2,
+  StepInput,
+  StepOutput,
+} from '@deepnotes/app-server/src/utils/websocket-endpoints';
+import type {
+  rotateKeysStep1,
+  rotateKeysStep1Input,
+  rotateKeysStep2,
+  rotateKeysStep2Input,
 } from '@deepnotes/app-server/src/websocket/groups/rotate-keys';
 import {
   createKeyring,
@@ -29,17 +35,15 @@ export async function rotateGroupKeys(input: { groupId: string }) {
     steps: [step1, step2, step3],
   });
 
-  async function step1(): Promise<
-    (typeof rotateKeysProcedureStep1)['_def']['_input_in']
-  > {
+  async function step1(): Promise<StepInput<typeof rotateKeysStep1Input>> {
     return {
       groupId: input.groupId,
     };
   }
 
   async function step2(
-    input_: (typeof rotateKeysProcedureStep1)['_def']['_output_out'],
-  ): Promise<(typeof rotateKeysProcedureStep2)['_def']['_input_in']> {
+    input_: StepOutput<typeof rotateKeysStep1>,
+  ): Promise<StepInput<typeof rotateKeysStep2Input>> {
     return await processGroupKeyRotationValues({
       ...input_,
 
@@ -47,9 +51,7 @@ export async function rotateGroupKeys(input: { groupId: string }) {
     });
   }
 
-  async function step3(
-    _input: (typeof rotateKeysProcedureStep2)['_def']['_output_out'],
-  ) {
+  async function step3(_input: StepOutput<typeof rotateKeysStep2>) {
     //
   }
 
@@ -57,12 +59,12 @@ export async function rotateGroupKeys(input: { groupId: string }) {
 }
 
 export async function processGroupKeyRotationValues(
-  input: (typeof rotateKeysProcedureStep1)['_def']['_output_out'] & {
+  input: StepOutput<typeof rotateKeysStep1> & {
     groupId: string;
 
     groupIsPublic?: boolean;
   },
-): Promise<(typeof rotateKeysProcedureStep2)['_def']['_input_in']> {
+): Promise<StepInput<typeof rotateKeysStep2Input>> {
   input.groupIsPublic ??= input.groupAccessKeyring != null;
 
   const oldGroupAccessKeyring =

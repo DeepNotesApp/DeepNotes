@@ -2,44 +2,44 @@ import { hget } from '@deeplib/data';
 import { canChangeRole } from '@deeplib/misc';
 import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
-import { authProcedure } from 'src/trpc/helpers';
 import {
   countGroupOwners,
   getGroupMembers,
   GroupRoleEnum,
 } from 'src/utils/groups';
-import type { NotificationsResponse } from 'src/utils/notifications';
+import type {
+  NotificationFlowState,
+  NotificationsResponse,
+} from 'src/utils/notifications';
 import {
   answerWithRecipients,
   notifyFlowRecipients,
 } from 'src/utils/notifications';
 import { notificationsRequestSchema } from 'src/utils/notifications';
-import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
-import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
+import type { StepOpts, WebsocketRoutes } from 'src/utils/websocket-endpoints';
+import {
+  createWebsocketEndpoint,
+  defineStep,
+} from 'src/utils/websocket-endpoints';
 import { z } from 'zod';
 
-const baseProcedureStep1 = authProcedure.input(
-  z.object({
-    groupId: z.string().refine(isNanoID),
+export const changeUserRoleStep1Input = z.object({
+  groupId: z.string().refine(isNanoID),
 
-    patientId: z.string().refine(isNanoID),
-    requestedRole: GroupRoleEnum,
-  }),
-);
-export const changeUserRoleProcedureStep1 =
-  baseProcedureStep1.mutation(changeUserRoleStep1);
+  patientId: z.string().refine(isNanoID),
+  requestedRole: GroupRoleEnum,
+});
 
-const baseProcedureStep2 = authProcedure.input(notificationsRequestSchema);
-export const changeUserRoleProcedureStep2 =
-  baseProcedureStep2.mutation(changeUserRoleStep2);
+export const changeUserRoleStep2Input = notificationsRequestSchema;
+
+type State = NotificationFlowState;
 
 export function registerGroupsChangeUserRole(routes: WebsocketRoutes) {
-  createWebsocketEndpoint<InferProcedureInput<typeof baseProcedureStep1>>({
+  createWebsocketEndpoint<z.infer<typeof changeUserRoleStep1Input>, State>({
     routes,
     url: '/trpc/groups.changeUserRole',
 
-    async lockCommunication({ ctx, input, performCommunication }) {
+    async lockCommunication({ ctx, input, communicate }) {
       await ctx.usingLocks(
         [
           `user-lock:${ctx.userId}`,
@@ -48,13 +48,13 @@ export function registerGroupsChangeUserRole(routes: WebsocketRoutes) {
             : []),
           `group-lock:${input.groupId}`,
         ],
-        performCommunication,
+        (signals) => communicate({}, signals),
       );
     },
 
-    procedures: [
-      [changeUserRoleProcedureStep1, changeUserRoleStep1],
-      [changeUserRoleProcedureStep2, changeUserRoleStep2],
+    steps: [
+      defineStep(changeUserRoleStep1Input, changeUserRoleStep1),
+      defineStep(changeUserRoleStep2Input, changeUserRoleStep2),
     ],
   });
 }
@@ -62,8 +62,10 @@ export function registerGroupsChangeUserRole(routes: WebsocketRoutes) {
 export async function changeUserRoleStep1({
   ctx,
   input,
-}: InferProcedureOpts<
-  typeof baseProcedureStep1
+  state,
+}: StepOpts<
+  typeof changeUserRoleStep1Input,
+  State
 >): Promise<NotificationsResponse> {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     // Assert agent is subscribed
@@ -104,16 +106,22 @@ export async function changeUserRoleStep1({
       { dtrx },
     );
 
-    return answerWithRecipients(ctx, await getGroupMembers(input.groupId));
+    return answerWithRecipients(
+      ctx,
+      state,
+      await getGroupMembers(input.groupId),
+    );
   });
 }
 
 export async function changeUserRoleStep2({
   ctx,
   input,
-}: InferProcedureOpts<typeof baseProcedureStep2>) {
+  state,
+}: StepOpts<typeof changeUserRoleStep2Input, State>) {
   await notifyFlowRecipients(
     ctx,
+    state,
     'group-member-role-changed',
     input.notifications,
   );

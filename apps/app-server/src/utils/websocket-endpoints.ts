@@ -2,11 +2,11 @@
 import type { LockSignal } from '@stdlib/locks';
 import { checkLockSignals, runHoldingLocks } from '@stdlib/locks';
 import { mainLogger, Resolvable } from '@stdlib/misc';
-import type { AnyProcedure } from '@trpc/server';
 import { pack, unpack } from 'msgpackr';
 import type { Context, RequestLike, Services } from 'src/trpc/build-context';
 import { authHelper } from 'src/trpc/helpers';
 import { isPublicError, publicErrorMessage } from 'src/utils/errors';
+import type { z, ZodTypeAny } from 'zod';
 
 const moduleLogger = mainLogger.sub('Websocket endpoints');
 
@@ -72,31 +72,15 @@ function rejectConnection(connection: SocketStream, error: string) {
   );
 }
 
-/** The schema a procedure checks its input with (zod, for every step). */
-function inputParserOf(procedure: AnyProcedure): {
-  parse(value: unknown): unknown;
-} {
-  const parser: unknown = procedure._def.inputs[0];
-
-  if (
-    typeof parser !== 'object' ||
-    parser == null ||
-    !('parse' in parser) ||
-    typeof parser.parse !== 'function'
-  ) {
-    throw new Error('A websocket step needs a procedure with an input schema.');
-  }
-
-  return parser as { parse(value: unknown): unknown };
-}
-
 function createWebsocketMessageHandler(input: {
   connection: SocketStream;
-  ctx: unknown;
-  acquireLocks: (input: unknown) => any;
-  procedures: [AnyProcedure, (...args: any[]) => any][];
+  ctx: AuthContext;
+  /** Takes the exchange's locks, and gives back what its steps share */
+  acquireLocks: (input: unknown) => Promise<unknown>;
+  steps: AnyStep[];
 }) {
   let step = 1;
+  let state: unknown;
 
   // finishPromise is resolved after the last response is sent
   // it can be rejected at any time to abort the request
@@ -133,12 +117,11 @@ function createWebsocketMessageHandler(input: {
     try {
       moduleLogger.info('Received message %d', step);
 
-      const input_ = inputParserOf(input.procedures[step - 1][0]).parse(
-        unpack(message),
-      );
+      const current = input.steps[step - 1];
+      const input_ = current.schema.parse(unpack(message));
 
       if (step === 1) {
-        await input.acquireLocks(input_);
+        state = await input.acquireLocks(input_);
       }
 
       checkLockSignals(lockSignals);
@@ -147,11 +130,7 @@ function createWebsocketMessageHandler(input: {
       // under, so that its transactions only commit while they are held
       const output = await runHoldingLocks(
         lockSignals,
-        async () =>
-          await input.procedures[step - 1][1]({
-            ctx: input.ctx,
-            input: input_,
-          }),
+        async () => await current.run({ ctx: input.ctx, input: input_, state }),
       );
 
       moduleLogger.info('Sending message %d', step);
@@ -164,7 +143,7 @@ function createWebsocketMessageHandler(input: {
         }),
       );
 
-      if (step === input.procedures.length) {
+      if (step === input.steps.length) {
         finished = true;
         input.connection.end();
         finishPromise.resolve();
@@ -197,35 +176,56 @@ function createWebsocketMessageHandler(input: {
   };
 }
 
-/**
- * Where a multi-step endpoint registers itself: `get(url, options, handler)`,
- * the shape of a Fastify WebSocket route, from when a Node server ran them.
- * The app Worker collects the handlers and answers the upgrade requests with
- * them.
- */
-export interface WebsocketRoutes {
-  get(
-    url: string,
-    options: { websocket: true },
-    handler: (
-      socket: SocketLike,
-      req: WebsocketRequest,
-    ) => void | Promise<void>,
-  ): unknown;
+type AuthContext = Exclude<Awaited<ReturnType<typeof authHelper>>, false>;
+
+/** What a step is called with */
+export interface StepOpts<Schema extends ZodTypeAny, State> {
+  ctx: AuthContext;
+  input: z.output<Schema>;
+  /** What the exchange's steps share, made when its locks were taken */
+  state: State;
 }
 
-export function createWebsocketEndpoint<Input>(input: {
+/** What a browser sends for a step, and what it gets back */
+export type StepInput<Schema extends ZodTypeAny> = z.input<Schema>;
+export type StepOutput<Run extends (...args: any[]) => unknown> = Awaited<
+  ReturnType<Run>
+>;
+
+interface AnyStep {
+  schema: ZodTypeAny;
+  run(opts: StepOpts<any, any>): Promise<unknown>;
+}
+
+/** One message of an exchange: what it must look like, and what it does */
+export function defineStep<Schema extends ZodTypeAny, State>(
+  schema: Schema,
+  run: (opts: StepOpts<Schema, State>) => Promise<unknown>,
+): AnyStep {
+  return { schema, run };
+}
+
+export type WebsocketHandler = (
+  socket: SocketLike,
+  req: WebsocketRequest,
+) => void | Promise<void>;
+
+/** The multi-step endpoints by path: the Worker answers their upgrades */
+export type WebsocketRoutes = Map<string, WebsocketHandler>;
+
+export function createWebsocketEndpoint<Input, State>(input: {
   routes: WebsocketRoutes;
   url: string;
   lockCommunication: (input: {
-    ctx: Exclude<Awaited<ReturnType<typeof authHelper>>, false>;
+    ctx: AuthContext;
     input: Input;
 
-    performCommunication(signals: LockSignal[]): Promise<void>;
+    /** Runs the exchange while the locks are held */
+    communicate(state: State, signals: LockSignal[]): Promise<void>;
   }) => Promise<void>;
-  procedures: [AnyProcedure, (...args: any[]) => any][];
+  steps: AnyStep[];
 }) {
-  input.routes.get(input.url, { websocket: true }, async (socket, req) => {
+  input.routes.set(input.url, async (socket, req) => {
     const connection: SocketStream = { socket, end: () => socket.close() };
 
     const ctxReadyPromise = new Resolvable();
@@ -260,19 +260,19 @@ export function createWebsocketEndpoint<Input>(input: {
         connection,
         ctx,
         acquireLocks: (input_) => {
-          const lockAcquisitionPromise = new Resolvable();
+          const lockAcquisitionPromise = new Resolvable<unknown>();
 
           void input
             .lockCommunication({
               ctx,
               input: input_ as Input,
 
-              async performCommunication(signals: LockSignal[]) {
+              async communicate(state: State, signals: LockSignal[]) {
                 messageHandler.lockSignals.push(...signals);
 
                 // Locks acquired and signals added to the list
                 // Now we can start communication
-                lockAcquisitionPromise.resolve();
+                lockAcquisitionPromise.resolve(state);
 
                 await messageHandler.finishPromise;
               },
@@ -287,7 +287,7 @@ export function createWebsocketEndpoint<Input>(input: {
 
           return lockAcquisitionPromise;
         },
-        procedures: input.procedures,
+        steps: input.steps,
       });
 
       ctxReadyPromise.resolve();

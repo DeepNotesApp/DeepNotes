@@ -1,6 +1,12 @@
 import type {
-  acceptProcedureStep1,
-  acceptProcedureStep2,
+  StepInput,
+  StepOutput,
+} from '@deepnotes/app-server/src/utils/websocket-endpoints';
+import type {
+  acceptStep1,
+  acceptStep1Input,
+  acceptStep2,
+  acceptStep2Input,
 } from '@deepnotes/app-server/src/websocket/groups/join-invitations/accept';
 import { createKeyring } from '@stdlib/crypto';
 import { textToBytes } from '@stdlib/misc';
@@ -29,9 +35,7 @@ export async function acceptJoinInvitation(input: {
     steps: [step1, step2, step3],
   });
 
-  async function step1(): Promise<
-    (typeof acceptProcedureStep1)['_def']['_input_in']
-  > {
+  async function step1(): Promise<StepInput<typeof acceptStep1Input>> {
     const groupPublicKeyring = createKeyring(
       await services.realtime.hget('group', input.groupId, 'public-keyring'),
     );
@@ -50,8 +54,8 @@ export async function acceptJoinInvitation(input: {
   }
 
   async function step2(
-    input_: (typeof acceptProcedureStep1)['_def']['_output_out'],
-  ): Promise<(typeof acceptProcedureStep2)['_def']['_input_in']> {
+    input_: StepOutput<typeof acceptStep1>,
+  ): Promise<StepInput<typeof acceptStep2Input>> {
     return {
       notifications: await createNotifications({
         recipients: input_.notificationRecipients,
@@ -75,9 +79,7 @@ export async function acceptJoinInvitation(input: {
     };
   }
 
-  async function step3(
-    _input: (typeof acceptProcedureStep2)['_def']['_output_out'],
-  ) {
+  async function step3(_input: StepOutput<typeof acceptStep2>) {
     //
   }
 

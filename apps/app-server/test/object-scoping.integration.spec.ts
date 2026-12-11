@@ -78,10 +78,15 @@ describe.skipIf(!enabled)('writes named by the browser', () => {
 
     async function rotate(userId: string, groupId: string, input: unknown) {
       const ctx = context(userId);
+      const state = { groupId };
 
-      await rotateKeys.rotateKeysStep1({ ctx, input: { groupId } } as any);
+      await rotateKeys.rotateKeysStep1({
+        ctx,
+        state,
+        input: { groupId },
+      } as any);
 
-      return await rotateKeys.rotateKeysStep2({ ctx, input } as any);
+      return await rotateKeys.rotateKeysStep2({ ctx, state, input } as any);
     }
 
     it('rewrites the keys of the whole group', async () => {
@@ -164,15 +169,17 @@ describe.skipIf(!enabled)('writes named by the browser', () => {
       const pageId = await createPage(knex, user.groupId);
       const snapshotId = await createSnapshot(knex, pageId);
 
-      const ctx = Object.assign(context(user.id), {
+      const ctx = context(user.id);
+      const state = {
         pageId,
         sourceGroupId: user.groupId,
         destGroupId: destination,
         setAsMainPage: false,
-      });
+      };
       const step2 = (snapshotIds: string[]) =>
         move.moveStep2({
           ctx,
+          state,
           input: {
             pageEncryptedSymmetricKeyring: bytes('moved'),
             pageEncryptedRelativeTitle: bytes('moved'),
@@ -240,15 +247,18 @@ describe.skipIf(!enabled)('writes named by the browser', () => {
         [member.id, 'member'],
       ]);
       const ctx = context(owner.id);
+      const state = {};
 
       const { notificationRecipients } = await removeUser.removeUserStep1({
         ctx,
+        state,
         input: { groupId, patientId: member.id },
       } as any);
 
       const notify = (...recipients: string[]) =>
         removeUser.removeUserStep2({
           ctx,
+          state,
           input: {
             notifications: [
               {
