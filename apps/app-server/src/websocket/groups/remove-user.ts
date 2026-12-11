@@ -1,12 +1,15 @@
 import { hget } from '@deeplib/data';
 import { canManageRole } from '@deeplib/misc';
-import { isNanoID, objFromEntries } from '@stdlib/misc';
+import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
 import { countGroupOwners, getGroupMembers } from 'src/utils/groups';
 import type { NotificationsResponse } from 'src/utils/notifications';
-import { notifyUsers } from 'src/utils/notifications';
+import {
+  answerWithRecipients,
+  notifyFlowRecipients,
+} from 'src/utils/notifications';
 import { notificationsRequestSchema } from 'src/utils/notifications';
 import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
 import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
@@ -69,10 +72,13 @@ export async function removeUserStep1({
       hget('group-member', `${input.groupId}:${input.patientId}`, 'role'),
     ]);
 
-    if (
-      ctx.userId !== input.patientId &&
-      !canManageRole(agentRole, targetRole)
-    ) {
+    // Leaving takes a membership: the answer lists the group's members
+    const allowed =
+      ctx.userId === input.patientId
+        ? targetRole != null
+        : canManageRole(agentRole, targetRole);
+
+    if (!allowed) {
       throw new TRPCError({
         code: 'FORBIDDEN',
         message: 'Insufficient permissions.',
@@ -101,16 +107,10 @@ export async function removeUserStep1({
 
     // Return notification recipients
 
-    return {
-      notificationRecipients: objFromEntries(
-        (await getGroupMembers(input.groupId)).map(
-          ({ userId, publicKeyring }) => [
-            userId,
-            { publicKeyring: publicKeyring },
-          ],
-        ),
-      ),
-    };
+    return answerWithRecipients(
+      ctx,
+      await getGroupMembers(input.groupId, [input.patientId]),
+    );
   });
 }
 
@@ -118,13 +118,5 @@ export async function removeUserStep2({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedureStep2>) {
-  await notifyUsers(
-    ctx.dataAbstraction,
-    input.notifications.map(({ recipients, encryptedContent }) => ({
-      type: 'group-member-removed',
-
-      recipients,
-      encryptedContent,
-    })),
-  );
+  await notifyFlowRecipients(ctx, 'group-member-removed', input.notifications);
 }

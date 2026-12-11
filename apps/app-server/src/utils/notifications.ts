@@ -4,7 +4,8 @@ import type {
   DeepNotesNotification,
   DeepNotesNotificationType,
 } from '@deeplib/misc';
-import { objEntries } from '@stdlib/misc';
+import { objEntries, objFromEntries } from '@stdlib/misc';
+import { TRPCError } from '@trpc/server';
 import { pack } from 'msgpackr';
 import { bigintToNumber } from 'src/utils/bigint';
 import { arrayOf, recordOf } from 'src/utils/zod-collections';
@@ -29,6 +30,68 @@ export const notificationsResponseSchema = z.object({
   ),
 });
 export type NotificationsResponse = z.infer<typeof notificationsResponseSchema>;
+
+/**
+ * Who each multi-step exchange may notify. The server decides it in the first
+ * step; the browser only encrypts for them. Kept per connection, by its
+ * context.
+ */
+const flowRecipients = new WeakMap<object, Set<string>>();
+
+/** The first step's answer: the people the second step's messages are for */
+export function answerWithRecipients(
+  ctx: { userId: string },
+  users: { userId: string; publicKeyring: Uint8Array }[],
+): NotificationsResponse {
+  flowRecipients.set(
+    ctx,
+    // Whoever acts is told too, member or not (when leaving, say)
+    new Set([ctx.userId, ...users.map(({ userId }) => userId)]),
+  );
+
+  return {
+    notificationRecipients: objFromEntries(
+      users.map(({ userId, publicKeyring }) => [userId, { publicKeyring }]),
+    ),
+  };
+}
+
+/** One message each for who acted, who it was about, and everyone else */
+const MAX_NOTIFICATIONS_PER_ACTION = 3;
+
+/** The second step: stores what the browser encrypted for those people */
+export async function notifyFlowRecipients(
+  ctx: { dataAbstraction: AppDataAbstraction },
+  type: DeepNotesNotificationType,
+  notifications: z.infer<typeof notificationRequestSchema>[],
+) {
+  const allowed = flowRecipients.get(ctx);
+
+  if (
+    allowed == null ||
+    notifications.length > MAX_NOTIFICATIONS_PER_ACTION ||
+    notifications.some(({ recipients }) =>
+      Object.keys(recipients).some((userId) => !allowed.has(userId)),
+    )
+  ) {
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: 'Invalid notification recipients.',
+    });
+  }
+
+  await notifyUsers(
+    ctx.dataAbstraction,
+    notifications
+      // Nobody else to tell: there is nothing to store
+      .filter(({ recipients }) => Object.keys(recipients).length > 0)
+      .map(({ recipients, encryptedContent }) => ({
+        type,
+        recipients,
+        encryptedContent,
+      })),
+  );
+}
 
 export async function notifyUsers(
   dataAbstraction: AppDataAbstraction,

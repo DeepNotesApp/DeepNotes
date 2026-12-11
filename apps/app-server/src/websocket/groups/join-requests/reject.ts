@@ -1,10 +1,13 @@
-import { isNanoID, objFromEntries } from '@stdlib/misc';
+import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
 import { getGroupManagers } from 'src/utils/groups';
 import type { NotificationsResponse } from 'src/utils/notifications';
-import { notifyUsers } from 'src/utils/notifications';
+import {
+  answerWithRecipients,
+  notifyFlowRecipients,
+} from 'src/utils/notifications';
 import { notificationsRequestSchema } from 'src/utils/notifications';
 import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
 import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
@@ -90,16 +93,10 @@ export async function rejectStep1({
 
     // Return notification recipients
 
-    return {
-      notificationRecipients: objFromEntries(
-        (await getGroupManagers(input.groupId, [input.patientId])).map(
-          ({ userId, publicKeyring }) => [
-            userId,
-            { publicKeyring: publicKeyring },
-          ],
-        ),
-      ),
-    };
+    return answerWithRecipients(
+      ctx,
+      await getGroupManagers(input.groupId, [input.patientId]),
+    );
   });
 }
 
@@ -107,13 +104,9 @@ export async function rejectStep2({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedureStep2>) {
-  await notifyUsers(
-    ctx.dataAbstraction,
-    input.notifications.map(({ recipients, encryptedContent }) => ({
-      type: 'group-request-rejected',
-
-      recipients,
-      encryptedContent,
-    })),
+  await notifyFlowRecipients(
+    ctx,
+    'group-request-rejected',
+    input.notifications,
   );
 }

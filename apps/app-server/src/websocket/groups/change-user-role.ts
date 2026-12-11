@@ -1,6 +1,6 @@
 import { hget } from '@deeplib/data';
 import { canChangeRole } from '@deeplib/misc';
-import { isNanoID, objFromEntries } from '@stdlib/misc';
+import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import type { InferProcedureInput, InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
@@ -10,7 +10,10 @@ import {
   GroupRoleEnum,
 } from 'src/utils/groups';
 import type { NotificationsResponse } from 'src/utils/notifications';
-import { notifyUsers } from 'src/utils/notifications';
+import {
+  answerWithRecipients,
+  notifyFlowRecipients,
+} from 'src/utils/notifications';
 import { notificationsRequestSchema } from 'src/utils/notifications';
 import type { WebsocketRoutes } from 'src/utils/websocket-endpoints';
 import { createWebsocketEndpoint } from 'src/utils/websocket-endpoints';
@@ -101,13 +104,7 @@ export async function changeUserRoleStep1({
       { dtrx },
     );
 
-    return {
-      notificationRecipients: objFromEntries(
-        (await getGroupMembers(input.groupId)).map(
-          ({ userId, publicKeyring }) => [userId, { publicKeyring }],
-        ),
-      ),
-    };
+    return answerWithRecipients(ctx, await getGroupMembers(input.groupId));
   });
 }
 
@@ -115,13 +112,9 @@ export async function changeUserRoleStep2({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedureStep2>) {
-  await notifyUsers(
-    ctx.dataAbstraction,
-    input.notifications.map(({ recipients, encryptedContent }) => ({
-      type: 'group-member-role-changed',
-
-      recipients,
-      encryptedContent,
-    })),
+  await notifyFlowRecipients(
+    ctx,
+    'group-member-role-changed',
+    input.notifications,
   );
 }
