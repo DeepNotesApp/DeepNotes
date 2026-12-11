@@ -252,7 +252,7 @@ export async function rotateKeysStep2({
               userId: ctx.userId,
             }),
           }).wrappedValue,
-          encrypted_private_keyring: createSymmetricKeyring(
+          encrypted_private_keyring: createPrivateKeyring(
             input.userEncryptedPrivateKeyring,
           ).wrapSymmetric(passwordValues.key, {
             associatedData: cipherContext('UserEncryptedPrivateKeyring', {

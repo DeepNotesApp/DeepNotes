@@ -3,6 +3,7 @@ import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
+import { assertNotPersonalGroup } from 'src/utils/groups';
 import { z } from 'zod';
 
 const baseProcedure = authProcedure.input(
@@ -30,6 +31,8 @@ export async function deletePermanently({
           groupId: input.groupId,
           permission: 'editGroupSettings',
         });
+
+        await assertNotPersonalGroup(ctx, input.groupId);
 
         // Check if group is permanently deleted
 

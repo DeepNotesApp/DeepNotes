@@ -201,3 +201,16 @@ export async function assertSufficientGroupPermissions(input: {
     });
   }
 }
+
+/** A user's own group lasts as long as the account */
+export async function assertNotPersonalGroup(
+  ctx: { dataAbstraction: AppDataAbstraction },
+  groupId: string,
+) {
+  if ((await ctx.dataAbstraction.hget('group', groupId, 'user-id')) != null) {
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: 'A personal group cannot be deleted.',
+    });
+  }
+}

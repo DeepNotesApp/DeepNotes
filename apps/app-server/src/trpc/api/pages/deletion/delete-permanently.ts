@@ -3,6 +3,7 @@ import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
+import { releaseFreePageSlot } from 'src/utils/free-pages';
 import { z } from 'zod';
 
 import { assertNotMainPage, usingPageLocks } from '../page-locks';
@@ -51,53 +52,21 @@ export async function deletePermanently({
 
       await assertNotMainPage(ctx, groupId, input.pageId);
 
-      // Check if page is free
-
-      let numFreePages;
-
-      const pageIsFree = await ctx.dataAbstraction.hget(
-        'page',
-        input.pageId,
-        'free',
-      );
-
-      if (pageIsFree) {
-        numFreePages = await ctx.dataAbstraction.hget(
-          'user',
-          ctx.userId,
-          'num-free-pages',
-        );
-      }
+      await releaseFreePageSlot({
+        ctx,
+        pageId: input.pageId,
+        groupId,
+        dtrx,
+      });
 
       // Delete page permanently
 
-      await Promise.all([
-        ctx.dataAbstraction.patch(
-          'page',
-          input.pageId,
-          { permanent_deletion_date: addDays(new Date(), -1) },
-          { dtrx },
-        ),
-
-        // The slot is given back once: the page stops being free, so the
-        // daily purge does not give it back again
-        ...(pageIsFree
-          ? [
-              ctx.dataAbstraction.patch(
-                'page',
-                input.pageId,
-                { free: false },
-                { dtrx },
-              ),
-              ctx.dataAbstraction.patch(
-                'user',
-                ctx.userId,
-                { num_free_pages: Math.max(0, numFreePages - 1) },
-                { dtrx },
-              ),
-            ]
-          : []),
-      ]);
+      await ctx.dataAbstraction.patch(
+        'page',
+        input.pageId,
+        { permanent_deletion_date: addDays(new Date(), -1) },
+        { dtrx },
+      );
     });
   });
 }
