@@ -1,10 +1,8 @@
 import 'highlight.js/styles/atom-one-dark.css';
 
 import { columnResizing } from '@_ueberdosis/prosemirror-tables';
-import CodeBlockLowlightExtension from '@tiptap/extension-code-block-lowlight';
 import HighlightExtension from '@tiptap/extension-highlight';
 import HorizontalRuleExtension from '@tiptap/extension-horizontal-rule';
-import LinkExtension from '@tiptap/extension-link';
 import SubscriptExtension from '@tiptap/extension-subscript';
 import SuperscriptExtension from '@tiptap/extension-superscript';
 import TableExtension from '@tiptap/extension-table';
@@ -12,7 +10,6 @@ import TableCellExtension from '@tiptap/extension-table-cell';
 import TableHeaderExtension from '@tiptap/extension-table-header';
 import TableRowExtension from '@tiptap/extension-table-row';
 import TaskListExtension from '@tiptap/extension-task-list';
-import TextAlignExtension from '@tiptap/extension-text-align';
 import UnderlineExtension from '@tiptap/extension-underline';
 import StarterKit from '@tiptap/starter-kit';
 import { Extension } from '@tiptap/vue-3';
@@ -22,6 +19,11 @@ import { ImageResizeExtension } from 'src/features/text-editor/image-resize/exte
 import { InlineMathExtension } from 'src/features/text-editor/inline-math/extension';
 import { MathBlockExtension } from 'src/features/text-editor/math-block/extension';
 import { ProsemirrorPasteHandlerPlugin } from 'src/features/text-editor/paste-handler';
+import {
+  SafeCodeBlockExtension,
+  SafeLinkExtension,
+  SafeTextAlignExtension,
+} from 'src/features/text-editor/safe-attributes';
 import { TaskItemExtension } from 'src/features/text-editor/task-item';
 import { YoutubeVideoExtension } from 'src/features/text-editor/youtube-video/extension';
 
@@ -47,14 +49,14 @@ export const extensions = once(() => [
 
   UnderlineExtension,
 
-  TextAlignExtension.configure({
+  SafeTextAlignExtension.configure({
     types: ['heading', 'paragraph'],
   }),
 
   SubscriptExtension,
   SuperscriptExtension,
 
-  LinkExtension.configure({
+  SafeLinkExtension.configure({
     openOnClick: false,
     HTMLAttributes: {
       draggable: 'false',
@@ -79,7 +81,7 @@ export const extensions = once(() => [
   TableHeaderExtension,
   TableCellExtension,
 
-  CodeBlockLowlightExtension.configure({
+  SafeCodeBlockExtension.configure({
     lowlight,
   }),
 

@@ -1,9 +1,9 @@
 import type { Y } from '@syncedstore/core';
 import Collaboration from '@tiptap/extension-collaboration';
-import CollaborationCursor from '@tiptap/extension-collaboration-cursor';
 import * as tiptapModule from '@tiptap/vue-3';
 import { once } from 'lodash';
 import { appRuntime, provideRuntimePart } from 'src/core/app-runtime-state';
+import { SafeCollaborationCursor } from 'src/features/text-editor/safe-attributes';
 import {
   prosemirrorJSONToYXmlFragment,
   yXmlFragmentToProsemirrorJSON,
@@ -26,7 +26,7 @@ export const tiptap = once(() => ({
   schema: tiptapModule.getSchema(extensions()),
 
   Collaboration,
-  CollaborationCursor,
+  CollaborationCursor: SafeCollaborationCursor,
 
   swapXmlFragments,
 }));

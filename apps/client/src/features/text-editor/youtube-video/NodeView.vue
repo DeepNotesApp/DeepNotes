@@ -5,12 +5,22 @@
     data-youtube-video
   >
     <iframe
+      v-if="embedUrl != null"
       ref="youtubeElem"
-      v-bind="{ ...extension.options, ...node.attrs, src: embedUrl }"
+      :src="embedUrl"
+      :width="frameSize(node.attrs.width)"
+      :height="frameSize(node.attrs.height)"
+      title="YouTube video"
+      allowfullscreen
       :style="{
         'pointer-events': pointerDown ? 'none' : undefined,
       }"
     ></iframe>
+    <span
+      v-else
+      class="invalid-video"
+      >Not a YouTube video address</span
+    >
 
     <div
       v-if="!viewport.readOnly"
@@ -30,21 +40,17 @@ import { NodeViewWrapper } from '@tiptap/vue-3';
 import { useEventListener } from '@vueuse/core';
 import { useEditorViewport } from 'src/features/text-editor/editor-viewport';
 import { youtubeResizing } from 'src/features/text-editor/resizing';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
-import { getEmbedUrlFromYoutubeUrl } from './utils';
+import { frameSize, getYoutubeEmbedUrl } from './utils';
 
 const viewport = useEditorViewport();
 
 const props = defineProps(nodeViewProps);
 
-const embedUrl = getEmbedUrlFromYoutubeUrl({
-  ...props.extension.options,
-
-  ...props.node.attrs,
-
-  url: props.node.attrs.src,
-});
+const embedUrl = computed(() =>
+  getYoutubeEmbedUrl(props.node.attrs.src, props.node.attrs.start),
+);
 
 const youtubeElem = ref<Element>();
 
@@ -100,6 +106,13 @@ useEventListener(
   flex-grow: 0;
 
   position: relative;
+
+  > .invalid-video {
+    padding: 4px 8px;
+
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+  }
 
   > .resize-handle {
     position: absolute;
