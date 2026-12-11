@@ -91,7 +91,7 @@ async function _login(
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
     // Get user data
 
-    const user = await UserModel.query()
+    const user = await UserModel.query(dtrx.trx)
       .where('email_hash', Buffer.from(hashUserEmail(input.email)))
       .where((builder) =>
         builder

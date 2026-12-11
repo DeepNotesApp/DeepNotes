@@ -42,7 +42,7 @@ export async function request({
       // Check email in use
 
       if (
-        (await UserModel.query()
+        (await UserModel.query(dtrx.trx)
           .where('email_hash', Buffer.from(hashUserEmail(input.newEmail)))
           .select(1)
           .first()) != null

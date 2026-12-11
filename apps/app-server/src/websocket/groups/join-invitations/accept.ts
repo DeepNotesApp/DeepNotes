@@ -74,9 +74,9 @@ export async function acceptStep1({
 
     // Accept join invitation
 
-    const groupJoinInvitation = await GroupJoinInvitationModel.query().findById(
-      [input.groupId, ctx.userId],
-    );
+    const groupJoinInvitation = await GroupJoinInvitationModel.query(
+      dtrx.trx,
+    ).findById([input.groupId, ctx.userId]);
 
     if (groupJoinInvitation == null) {
       throw new TRPCError({

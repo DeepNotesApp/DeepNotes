@@ -365,9 +365,17 @@ export class DataAbstraction<
         patchQuery = patchQuery.returning(Array.from(extraColumns));
       }
 
+      // The number of rows, or the row itself when columns are returned
+      const updated = (await patchQuery) as object | number | undefined;
+
+      // No row to change: there is nothing to tell anyone about
+      if (!updated) {
+        return;
+      }
+
       model = {
         ...(model as object),
-        ...((await patchQuery) as object),
+        ...(updated as object),
       };
     } else if (extraColumns.size > 0) {
       const stored = await (

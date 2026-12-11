@@ -36,7 +36,7 @@ export async function register({
     async (dtrx) => {
       // Get user
 
-      let user = await UserModel.query()
+      let user = await UserModel.query(dtrx.trx)
         .where('email_hash', Buffer.from(hashUserEmail(input.email)))
         .where((builder) =>
           builder

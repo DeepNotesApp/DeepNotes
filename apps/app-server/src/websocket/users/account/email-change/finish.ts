@@ -152,7 +152,7 @@ export async function changeEmailStep2({
   input,
 }: InferProcedureOpts<typeof baseProcedureStep2>) {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
-    const user = await UserModel.query()
+    const user = await UserModel.query(dtrx.trx)
       .findById(ctx.userId)
       .select('encrypted_new_email', 'customer_id');
 

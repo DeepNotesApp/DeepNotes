@@ -74,16 +74,26 @@ export async function deleteUser(
       )
       .select(
         'group_members.group_id',
+        'group_members.role',
         raw('COALESCE(member_counts.member_count, 0)::int as member_count'),
         raw('COALESCE(owner_counts.owner_count, 0)::int as owner_count'),
       )
       .castTo<
-        { group_id: string; member_count: number; owner_count: number }[]
+        {
+          group_id: string;
+          role: string;
+          member_count: number;
+          owner_count: number;
+        }[]
       >();
 
     if (
+      // Only the only owner of a group with others in it leaves it ownerless
       memberships.some(
-        (count) => count.member_count > 1 && count.owner_count <= 1,
+        (membership) =>
+          membership.role === 'owner' &&
+          membership.owner_count <= 1 &&
+          membership.member_count > 1,
       )
     ) {
       throw new DeleteUserError(
