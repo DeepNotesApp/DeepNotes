@@ -6,6 +6,7 @@ import type { AnyProcedure } from '@trpc/server';
 import { pack, unpack } from 'msgpackr';
 import type { Context, RequestLike, Services } from 'src/trpc/build-context';
 import { authHelper } from 'src/trpc/helpers';
+import { isPublicError, publicErrorMessage } from 'src/utils/errors';
 
 const moduleLogger = mainLogger.sub('Websocket endpoints');
 
@@ -173,7 +174,11 @@ function createWebsocketMessageHandler(input: {
 
       step++;
     } catch (error) {
-      abort(error instanceof Error ? error.message : String(error));
+      if (!isPublicError(error)) {
+        moduleLogger.error('Websocket step failed: %o', error);
+      }
+
+      abort(publicErrorMessage(error));
     }
   }
 
@@ -277,7 +282,7 @@ export function createWebsocketEndpoint<Input>(input: {
 
               lockAcquisitionPromise.reject(reason);
 
-              sendErrorAndDisconnect(connection, reason);
+              sendErrorAndDisconnect(connection, publicErrorMessage(reason));
             });
 
           return lockAcquisitionPromise;
@@ -299,7 +304,7 @@ export function createWebsocketEndpoint<Input>(input: {
         moduleLogger.error(error);
       }
 
-      rejectConnection(connection, String(error));
+      rejectConnection(connection, publicErrorMessage(error));
 
       ctxReadyPromise.reject(error);
     }
