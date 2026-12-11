@@ -140,8 +140,9 @@ describe.skipIf(!enabled)('migrations on Postgres', () => {
       expect(names).toContain(table);
     }
 
-    // The tables the code creates by itself are not migrations
-    expect(names).not.toContain('locks');
+    for (const table of ['locks', 'rate_limits', 'pubsub_messages']) {
+      expect(names).toContain(table);
+    }
 
     // The functions the schema depends on work
     const { rows } = await knex.raw('select length(public.nanoid()) as n');

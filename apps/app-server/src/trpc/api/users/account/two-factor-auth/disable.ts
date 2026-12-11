@@ -1,4 +1,3 @@
-import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
@@ -17,47 +16,42 @@ export async function disable({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await ctx.usingLocks(
-    [[`user-lock:${ctx.userId}`]],
-    async (signals) => {
-      return await ctx.dataAbstraction.transaction(async (dtrx) => {
-        // Assert correct password
+  return await ctx.usingLocks([`user-lock:${ctx.userId}`], async () => {
+    return await ctx.dataAbstraction.transaction(async (dtrx) => {
+      // Assert correct password
 
-        await ctx.assertCorrectUserPassword({
-          userId: ctx.userId,
-          loginHash: input.loginHash,
-        });
+      await ctx.assertCorrectUserPassword({
+        userId: ctx.userId,
+        loginHash: input.loginHash,
+      });
 
-        // Check if two-factor authentication is enabled
+      // Check if two-factor authentication is enabled
 
-        if (
-          !(await ctx.dataAbstraction.hget(
-            'user',
-            ctx.userId,
-            'two-factor-auth-enabled',
-          ))
-        ) {
-          throw new TRPCError({
-            code: 'BAD_REQUEST',
-            message: 'Two factor authentication is not enabled.',
-          });
-        }
-
-        // Disable two-factor authentication
-
-        await ctx.dataAbstraction.patch(
+      if (
+        !(await ctx.dataAbstraction.hget(
           'user',
           ctx.userId,
-          {
-            two_factor_auth_enabled: false,
-            encrypted_authenticator_secret: null,
-            encrypted_recovery_codes: null,
-          },
-          { dtrx },
-        );
+          'two-factor-auth-enabled',
+        ))
+      ) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Two factor authentication is not enabled.',
+        });
+      }
 
-        checkRedlockSignalAborted(signals);
-      });
-    },
-  );
+      // Disable two-factor authentication
+
+      await ctx.dataAbstraction.patch(
+        'user',
+        ctx.userId,
+        {
+          two_factor_auth_enabled: false,
+          encrypted_authenticator_secret: null,
+          encrypted_recovery_codes: null,
+        },
+        { dtrx },
+      );
+    });
+  });
 }

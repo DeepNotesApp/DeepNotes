@@ -1,16 +1,24 @@
+import { mainLogger } from '@stdlib/misc';
 import type { TransactionOrKnex } from 'objection';
 
+const moduleLogger = mainLogger.sub('data-transaction.ts');
+
+/** A database transaction, and what to tell others once it has committed. */
 export class DataTransaction {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name
-  readonly operations: (() => PromiseLike<any>)[] = [];
+  readonly operations: (() => unknown)[] = [];
 
   trx?: TransactionOrKnex;
 
-  constructor(trx?: TransactionOrKnex) {
-    this.trx = trx;
-  }
-
   async commit() {
-    await Promise.all(this.operations.map((operation) => operation()));
+    // What was written is written: failing to announce it is only reported
+    const results = await Promise.allSettled(
+      this.operations.map(async (operation) => await operation()),
+    );
+
+    for (const result of results) {
+      if (result.status === 'rejected') {
+        moduleLogger.error('After commit: %o', result.reason);
+      }
+    }
   }
 }

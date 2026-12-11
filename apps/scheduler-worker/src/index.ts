@@ -2,9 +2,8 @@ import {
   cleanDeletedObjects,
   cleanDemoUsers,
   createPubSub,
-  createRedisInstance,
   dataHashes,
-  modelSqlRunner,
+  purgeExpiredRows,
   sendFeedbackDigest,
   type WithUserLock,
 } from '@deeplib/data';
@@ -12,11 +11,13 @@ import { feedbackDigestMail, MAIL_FROM, sendMail } from '@deeplib/mail';
 import { createWorkerKnex, withKnex } from '@deeplib/workers/knex';
 import { startSodium } from '@deeplib/workers/sodium';
 import { DataAbstraction } from '@stdlib/data';
-import { knexRunner, PostgresLocker, usingLocks } from '@stdlib/redlock';
+import { knexRunner } from '@stdlib/db';
+import { PostgresLocker, usingLocks } from '@stdlib/locks';
 import type { Knex } from 'knex';
 import sodium from 'libsodium-wrappers-sumo';
 
-// Demo accounts hourly; deleted objects and the feedback digest daily
+// Demo accounts and expired rows hourly; deleted objects and the feedback
+// digest daily
 const DAILY_CRON = '0 3 * * *';
 
 /** Returns false if the job failed. Like the app, mails nothing when SEND_EMAILS is false */
@@ -54,21 +55,13 @@ async function run(jobs: 'all' | 'deleted' | 'demo' = 'all') {
   const knex = createWorkerKnex();
 
   try {
-    const redis = createRedisInstance();
-    const dataAbstraction = new DataAbstraction(
-      dataHashes,
-      redis,
-      createPubSub({
-        publisher: () => redis,
-        subscriber: () => redis,
-        sql: modelSqlRunner,
-      }),
-    );
+    const sql = knexRunner(knex);
+    const dataAbstraction = new DataAbstraction(dataHashes, createPubSub(sql));
 
     // The locks of the app Worker, whose requests the jobs must not overlap
-    const locker = new PostgresLocker(knexRunner(knex));
+    const locker = new PostgresLocker(sql);
     const withUserLock: WithUserLock = (userId, action) =>
-      usingLocks(locker, [[`user-lock:${userId}`]], action);
+      usingLocks(locker, [`user-lock:${userId}`], action);
 
     // One after the other: they share one small connection pool
     const results = await withKnex(knex, async () => {
@@ -79,6 +72,7 @@ async function run(jobs: 'all' | 'deleted' | 'demo' = 'all') {
       }
       if (jobs !== 'deleted') {
         results.push(await cleanDemoUsers(dataAbstraction));
+        results.push(await purgeExpiredRows(sql));
       }
       if (jobs !== 'demo') {
         results.push(await mailFeedbackDigest(knex));

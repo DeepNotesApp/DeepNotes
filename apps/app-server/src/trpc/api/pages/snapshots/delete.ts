@@ -1,7 +1,6 @@
 import { PageSnapshotModel } from '@deeplib/db';
 import type { PageSnapshotInfo } from '@deeplib/misc';
 import { isNanoID } from '@stdlib/misc';
-import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { once, remove } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
@@ -23,7 +22,7 @@ export async function delete_({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await usingPageLocks(ctx, input.pageId, async (groupId, signals) => {
+  return await usingPageLocks(ctx, input.pageId, async (groupId) => {
     return await ctx.dataAbstraction.transaction(async (dtrx) => {
       // Check if user has sufficient permissions
 
@@ -57,8 +56,6 @@ export async function delete_({
         { infos: pageSnapshotInfos },
         { dtrx },
       );
-
-      checkRedlockSignalAborted(signals);
     });
   });
 }

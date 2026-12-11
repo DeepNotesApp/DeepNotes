@@ -23,14 +23,15 @@ browser (Vue 3 + Quasar, static files)
 
 ## Ideas that explain the code
 - **Data abstraction**: reads and writes go through named "hashes" (`user`, `group`, `page`, `group-member`…) with per-field read permissions (`userGettable`). Clients subscribe to fields through the realtime hub; the server decides which fields a user may read.
-- **Backends are switchable** (`*_BACKEND` settings): production sets every one to `postgres` (locks, page updates, pub/sub via LISTEN/NOTIFY, awareness, rate limits) or `none` (cache). The Redis paths stay in code on purpose, as an optional backend (Valkey or Upstash later, to take read load off Postgres), and `scripts/test-integration.sh` keeps them tested; they have not been run on Workers. Workers KV is eventually consistent, so it fits only the data cache, never locks, rate limits, messaging or page updates.
+- **Postgres is the only datastore**, and the instance is shared with other products, so load counts. Locks (`@stdlib/locks`, fenced at commit), rate limits and messaging (LISTEN/NOTIFY) each sit behind a small interface (`Locker`, `RateLimitStore`, `PubSub`). There is no data cache: reads of one row made at the same time share a query, and a per-request flood limit is Cloudflare's (`FLOOD_LIMIT`), not a query. A cache is added only for a measured problem, since a stale permission is a security bug.
+- **Messaging is best effort**: a realtime hub whose LISTEN connection broke closes its sockets, so browsers reconnect and ask again.
 - **Locks** serialize multi-step operations per user, group and page.
 - **Multi-step WebSockets** (password/email change, key rotation, invitations, moving pages) let the browser decrypt, re-encrypt and send back while the server holds locks.
 - **Page storage**: each edit is one encrypted row in `page_updates`; snapshots compact history ([pages.md](pages.md)).
 - Stripe is the single source of plan state ([plans.md](plans.md)).
 
 ## Data
-Schema: SQL files in `packages/@deeplib/data/migrations/` (`pnpm db:migrate`). Tables created by code at runtime: `locks`, `rate_limits`, `pubsub_messages`. Almost every sensitive column is `bytea` ciphertext ([encryption.md](encryption.md)).
+Schema: SQL files in `packages/@deeplib/data/migrations/` (`pnpm db:migrate`). Code never creates tables at run time. Almost every sensitive column is `bytea` ciphertext ([encryption.md](encryption.md)).
 
 ## Secrets that matter
 Session secrets (`ACCESS_SECRET`, `REFRESH_SECRET`), email pepper (`USER_EMAIL_ENCRYPTION_KEY`, `USER_EMAIL_SECRET`), and the other `*_ENCRYPTION_KEY`s. Losing the encryption keys makes the data they protect unreadable; rotating the email key has a documented fallback procedure. Never commit values; `template.env` lists names.

@@ -1,3 +1,4 @@
+import type { AppDataAbstraction } from '@deeplib/data';
 import { encryptUserEmail, hashUserEmail } from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
 import { cipherContext } from '@deeplib/misc';
@@ -14,7 +15,6 @@ import { TRPCError } from '@trpc/server';
 import sodium from 'libsodium-wrappers-sumo';
 import { once } from 'lodash';
 import { nanoid } from 'nanoid';
-import { dataAbstraction } from 'src/data/data-abstraction';
 import type { PasswordValues } from 'src/utils/crypto';
 import { decryptUserRehashedLoginHash } from 'src/utils/crypto';
 import {
@@ -51,6 +51,8 @@ export type UserRegistrationSchema = z.output<
 
 export async function registerUser(
   input: {
+    dataAbstraction: AppDataAbstraction;
+
     ip: string;
     userAgent: string;
 
@@ -116,11 +118,13 @@ export async function registerUser(
     encrypted_default_arrow: input.userEncryptedDefaultArrow,
   } as UserModel;
 
-  await dataAbstraction().insert('user', input.userId, userModel, {
+  await input.dataAbstraction.insert('user', input.userId, userModel, {
     dtrx: input.dtrx,
   });
 
   await createGroup({
+    dataAbstraction: input.dataAbstraction,
+
     userId: input.userId,
 
     groupId: input.groupId,
@@ -132,7 +136,7 @@ export async function registerUser(
     dtrx: input.dtrx,
   });
 
-  await dataAbstraction().insert(
+  await input.dataAbstraction.insert(
     'page',
     input.pageId,
     {
@@ -151,7 +155,7 @@ export async function registerUser(
     { dtrx: input.dtrx },
   );
 
-  await dataAbstraction().insert(
+  await input.dataAbstraction.insert(
     'user-page',
     `${input.userId}:${input.pageId}`,
     {
@@ -201,8 +205,13 @@ export async function assertCorrectUserPassword(input: {
   }
 }
 
-export async function assertUserSubscribed(input: { userId: string }) {
-  if ((await dataAbstraction().hget('user', input.userId, 'plan')) !== 'pro') {
+export async function assertUserSubscribed(input: {
+  dataAbstraction: AppDataAbstraction;
+  userId: string;
+}) {
+  if (
+    (await input.dataAbstraction.hget('user', input.userId, 'plan')) !== 'pro'
+  ) {
     throw new TRPCError({
       code: 'FORBIDDEN',
       message: 'This action requires a Pro plan subscription.',
@@ -210,8 +219,11 @@ export async function assertUserSubscribed(input: { userId: string }) {
   }
 }
 
-export async function assertNonDemoAccount(input: { userId: string }) {
-  if (await dataAbstraction().hget('user', input.userId, 'demo')) {
+export async function assertNonDemoAccount(input: {
+  dataAbstraction: AppDataAbstraction;
+  userId: string;
+}) {
+  if (await input.dataAbstraction.hget('user', input.userId, 'demo')) {
     throw new TRPCError({
       code: 'FORBIDDEN',
       message: 'This action is unavailable for demo accounts.',

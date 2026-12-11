@@ -1,6 +1,6 @@
 import { decryptUserEmail } from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
-import { checkRedlockSignalAborted } from '@stdlib/redlock';
+import { checkLockSignals } from '@stdlib/locks';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import { authenticator } from 'otplib';
@@ -21,62 +21,59 @@ export async function load({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await ctx.usingLocks(
-    [[`user-lock:${ctx.userId}`]],
-    async (signals) => {
-      // Assert correct password
+  return await ctx.usingLocks([`user-lock:${ctx.userId}`], async (signals) => {
+    // Assert correct password
 
-      await ctx.assertCorrectUserPassword({
-        userId: ctx.userId,
-        loginHash: input.loginHash,
+    await ctx.assertCorrectUserPassword({
+      userId: ctx.userId,
+      loginHash: input.loginHash,
+    });
+
+    // Get user data
+
+    const user = await UserModel.query().findById(ctx.userId).select(
+      'two_factor_auth_enabled',
+      'encrypted_authenticator_secret',
+
+      'encrypted_email',
+    );
+
+    checkLockSignals(signals);
+
+    if (user == null) {
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: 'User not found.',
       });
+    }
 
-      // Get user data
+    // Check if two-factor authentication is enabled
 
-      const user = await UserModel.query().findById(ctx.userId).select(
-        'two_factor_auth_enabled',
-        'encrypted_authenticator_secret',
+    if (
+      !user.two_factor_auth_enabled ||
+      user.encrypted_authenticator_secret == null
+    ) {
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: 'Two-factor authentication is not enabled.',
+      });
+    }
 
-        'encrypted_email',
-      );
+    // Decrypt authenticator secret
 
-      checkRedlockSignalAborted(signals);
+    const authenticatorSecret = decryptUserAuthenticatorSecret(
+      user.encrypted_authenticator_secret,
+    );
 
-      if (user == null) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'User not found.',
-        });
-      }
+    // Return 2FA infos
 
-      // Check if two-factor authentication is enabled
-
-      if (
-        !user.two_factor_auth_enabled ||
-        user.encrypted_authenticator_secret == null
-      ) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'Two-factor authentication is not enabled.',
-        });
-      }
-
-      // Decrypt authenticator secret
-
-      const authenticatorSecret = decryptUserAuthenticatorSecret(
-        user.encrypted_authenticator_secret,
-      );
-
-      // Return 2FA infos
-
-      return {
-        secret: authenticatorSecret,
-        keyUri: authenticator.keyuri(
-          decryptUserEmail(user.encrypted_email),
-          'DeepNotes',
-          authenticatorSecret,
-        ),
-      };
-    },
-  );
+    return {
+      secret: authenticatorSecret,
+      keyUri: authenticator.keyuri(
+        decryptUserEmail(user.encrypted_email),
+        'DeepNotes',
+        authenticatorSecret,
+      ),
+    };
+  });
 }

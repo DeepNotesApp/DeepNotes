@@ -1,9 +1,9 @@
+import type { AppDataAbstraction } from '@deeplib/data';
 import type { UserModel } from '@deeplib/db';
 import { GroupJoinInvitationModel, GroupJoinRequestModel } from '@deeplib/db';
 import { GroupMemberModel, PageModel } from '@deeplib/db';
 import type { DataTransaction } from '@stdlib/data';
 import { objFromEntries } from '@stdlib/misc';
-import { dataAbstraction } from 'src/data/data-abstraction';
 import { recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
@@ -47,6 +47,7 @@ export const groupKeyRotationSchema = z.object({
 export type GroupKeyRotationValues = z.infer<typeof groupKeyRotationSchema>;
 
 export async function getGroupKeyRotationValues(
+  dataAbstraction: AppDataAbstraction,
   groupId: string,
   userId: string,
 ) {
@@ -68,7 +69,7 @@ export async function getGroupKeyRotationValues(
 
     groupPages,
   ] = await Promise.all([
-    dataAbstraction().hmget('group', groupId, [
+    dataAbstraction.hmget('group', groupId, [
       'access-keyring',
       'encrypted-name',
       'encrypted-content-keyring',
@@ -77,7 +78,7 @@ export async function getGroupKeyRotationValues(
       'encrypted-private-keyring',
     ]),
 
-    dataAbstraction().hmget('group-member', `${groupId}:${userId}`, [
+    dataAbstraction.hmget('group-member', `${groupId}:${userId}`, [
       'encrypted-access-keyring',
       'encrypted-internal-keyring',
     ]),
@@ -166,12 +167,14 @@ export async function getGroupKeyRotationValues(
 
 export async function rotateGroupKeys(
   input: {
+    dataAbstraction: AppDataAbstraction;
+
     groupId: string;
 
     dtrx?: DataTransaction;
   } & GroupKeyRotationValues,
 ) {
-  await dataAbstraction().patch(
+  await input.dataAbstraction.patch(
     'group',
     input.groupId,
     {
@@ -188,7 +191,7 @@ export async function rotateGroupKeys(
   );
 
   for (const [userId, groupMember] of Object.entries(input.groupMembers)) {
-    await dataAbstraction().patch(
+    await input.dataAbstraction.patch(
       'group-member',
       `${input.groupId}:${userId}`,
       {
@@ -207,7 +210,7 @@ export async function rotateGroupKeys(
   for (const [userId, groupJoinInvitation] of Object.entries(
     input.groupJoinInvitations,
   )) {
-    await dataAbstraction().patch(
+    await input.dataAbstraction.patch(
       'group-join-invitation',
       `${input.groupId}:${userId}`,
       {
@@ -227,7 +230,7 @@ export async function rotateGroupKeys(
   for (const [userId, groupJoinRequest] of Object.entries(
     input.groupJoinRequests,
   )) {
-    await dataAbstraction().patch(
+    await input.dataAbstraction.patch(
       'group-join-request',
       `${input.groupId}:${userId}`,
       { encrypted_name: groupJoinRequest.encryptedName },
@@ -236,7 +239,7 @@ export async function rotateGroupKeys(
   }
 
   for (const [pageId, groupPage] of Object.entries(input.groupPages)) {
-    await dataAbstraction().patch(
+    await input.dataAbstraction.patch(
       'page',
       pageId,
       {

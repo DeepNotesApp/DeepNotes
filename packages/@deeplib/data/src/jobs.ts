@@ -8,6 +8,7 @@ import {
   UserModel,
 } from '@deeplib/db';
 import type { DataTransaction } from '@stdlib/data';
+import type { SqlRunner } from '@stdlib/db';
 
 import { deleteUser } from './delete-user';
 import type { AppDataAbstraction } from './utils';
@@ -39,16 +40,16 @@ async function deletePages(
 ) {
   await Promise.all(
     pageIds.flatMap((pageId) => [
-      // Their rows go with the page (ON DELETE CASCADE); only the cache is
-      // left. These hashes are keyed by page id, not by their own row id, so
+      // Their rows go with the page (ON DELETE CASCADE); only telling
+      // listeners is left. These hashes are keyed by page id, not by their own row id, so
       // a database delete by that key cannot work.
       dataAbstraction.delete('page-backlinks', pageId, {
         dtrx,
-        cacheOnly: true,
+        notifyOnly: true,
       }),
       dataAbstraction.delete('page-snapshots', pageId, {
         dtrx,
-        cacheOnly: true,
+        notifyOnly: true,
       }),
       dataAbstraction.delete('page', pageId, { dtrx }),
     ]),
@@ -184,21 +185,21 @@ export async function cleanDeletedObjects(
             dataAbstraction.delete(
               'group-join-invitation',
               `${invitation.group_id}:${invitation.user_id}`,
-              { dtrx, cacheOnly: true },
+              { dtrx, notifyOnly: true },
             ),
           ),
           ...requests.map((request) =>
             dataAbstraction.delete(
               'group-join-request',
               `${request.group_id}:${request.user_id}`,
-              { dtrx, cacheOnly: true },
+              { dtrx, notifyOnly: true },
             ),
           ),
           ...members.map((member) =>
             dataAbstraction.delete(
               'group-member',
               `${member.group_id}:${member.user_id}`,
-              { dtrx, cacheOnly: true },
+              { dtrx, notifyOnly: true },
             ),
           ),
 
@@ -299,6 +300,28 @@ export async function cleanDemoUsers(dataAbstraction: AppDataAbstraction) {
     return result.failed === 0;
   } catch (error) {
     console.error('Failed to purge demo accounts:', error);
+
+    return false;
+  }
+}
+
+/**
+ * Removes what has expired in the short-lived tables. Nothing reads it any
+ * more; this only keeps the tables small. Returns false if the job failed.
+ */
+export async function purgeExpiredRows(run: SqlRunner) {
+  try {
+    await run('DELETE FROM locks WHERE expires_at <= now()', []);
+    await run('DELETE FROM rate_limits WHERE expires_at <= now()', []);
+    // A long message is only needed while its notification is delivered
+    await run(
+      `DELETE FROM pubsub_messages WHERE created_at < now() - interval '1 minute'`,
+      [],
+    );
+
+    return true;
+  } catch (error) {
+    console.error('Failed to purge expired rows:', error);
 
     return false;
   }

@@ -1,33 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name */
-import simpleLRUCache from '@deepnotes/simple-lru-cache';
-import { objFromEntries } from '@stdlib/misc';
-import { allSettledResults } from '@stdlib/misc';
+import { assertLocksHeld } from '@stdlib/locks';
 import {
-  bytesToText,
   coalesce,
-  equalUint8Arrays,
+  mainLogger,
+  nanoidToBytes,
+  objFromEntries,
   splitStr,
 } from '@stdlib/misc';
-import { mainLogger } from '@stdlib/misc';
-import type { Cluster, Redis } from 'ioredis';
-import { some } from 'lodash';
+import { equalUint8Arrays } from '@stdlib/misc';
 import { pack, unpack } from 'msgpackr';
+import { nanoid } from 'nanoid';
 import type { TransactionOrKnex } from 'objection';
 import { Model } from 'objection';
 import type { Logger } from 'unilogr';
 
-import type { SimpleLRUCache } from './cache-config';
-import {
-  DEFAULT_REMOTE_TTL,
-  localCacheEnabled,
-  remoteCacheEnabled,
-} from './cache-config';
 import type { DataField } from './data-field';
 import type { DataHash, DataHashes } from './data-hash';
-import { getSelfPublisherIdBytes } from './data-publishing';
 import { DataTransaction } from './data-transaction';
 import type { PubSub } from './pubsub';
-import { defineRedisCommands } from './redis-commands';
 
 /** What this file uses of a Knex patch. */
 interface PatchQuery extends PromiseLike<unknown> {
@@ -36,57 +26,26 @@ interface PatchQuery extends PromiseLike<unknown> {
 
 export const classLogger: Logger = mainLogger.sub('DataAbstraction');
 
-/** A field about to be written: its value is already packed */
-type PackedFieldInfo = FieldInfo & { valueBuffer: Uint8Array };
-
 interface FieldInfo {
   name: string;
   fullKey: string;
   infos: DataField | undefined;
-  value?: unknown;
-  valueBuffer?: Uint8Array;
 }
 
 export interface HMGetParams {
   trx?: TransactionOrKnex;
   dtrx?: DataTransaction;
 }
-interface HMGetInternalParams extends HMGetParams {
-  prefix: string;
-  suffix: string;
-  key: string;
 
-  dataHash: DataHash | undefined;
+export interface WriteParams {
+  /** The database is written elsewhere (a cascade, say): only tell listeners */
+  notifyOnly?: boolean;
 
-  fields: FieldInfo[];
-  remainingFields: FieldInfo[];
-
-  dtrx: DataTransaction;
-
-  // Set when the database could not be read: the result must not be cached
-  databaseFailed?: boolean;
-}
-
-export interface HMSetParams {
-  cacheOnly?: boolean;
-
-  trx?: TransactionOrKnex;
   dtrx?: DataTransaction;
-
-  origin?: unknown;
 }
-interface HMSetInternalParams extends HMSetParams {
-  prefix: string;
-  suffix: string;
-  key: string;
 
-  dataHash: DataHash | undefined;
-
-  fields: FieldInfo[];
-
-  dtrx: DataTransaction;
-
-  model: unknown;
+export interface HMSetParams extends WriteParams {
+  origin?: unknown;
 }
 
 export interface DataUpdateParams {
@@ -100,6 +59,13 @@ export interface DataUpdateParams {
   origin?: unknown;
 }
 export type DataUpdateListener = (params: DataUpdateParams) => void;
+
+export interface UpdateSubscription {
+  /** Resolves once changes made by others are being received */
+  ready: Promise<void>;
+
+  remove(): void;
+}
 
 /**
  * The fields of the hash behind a prefix. Given a union of prefixes, any field
@@ -132,82 +98,20 @@ export class DataAbstraction<
   >,
 > {
   private readonly _inflightReads = new Map<string, Promise<any[]>>();
-  private readonly _fullKeysToListenersMap: Record<
+
+  private readonly _updates = new Map<
     string,
-    Set<DataUpdateListener>
-  > = {};
-  private readonly _listenersToFullKeysMap = new Map<
-    DataUpdateListener,
-    string
+    { listeners: Set<DataUpdateListener>; subscription: Promise<() => void> }
   >();
 
-  private readonly localCache: SimpleLRUCache = new simpleLRUCache({
-    maxSize: 100000,
-  });
+  // Tells this instance's own messages apart. Not one per process: several
+  // instances can share one, and each must hear the others
+  private readonly _publisherId = nanoidToBytes(nanoid());
 
   constructor(
     readonly dataHashes: DataHashes_,
-    readonly redis: Redis | Cluster,
-    readonly sub: PubSub,
-  ) {
-    defineRedisCommands(this.redis);
-
-    this.sub.on(
-      'messageBuffer',
-      async (channelBuffer: Buffer, messageBuffer: Buffer) => {
-        if (
-          equalUint8Arrays(
-            messageBuffer.subarray(0, getSelfPublisherIdBytes().length),
-            getSelfPublisherIdBytes(),
-          )
-        ) {
-          classLogger.info(`Ignored self message`);
-          return;
-        }
-
-        const channelStr = bytesToText(channelBuffer);
-
-        const prefix = splitStr(channelStr, '|', 2)[0];
-
-        messageBuffer = messageBuffer.subarray(
-          getSelfPublisherIdBytes().length,
-        );
-
-        if (prefix === 'local-cache-update') {
-          const values: Record<string, any> = unpack(messageBuffer);
-
-          for (const [fullKey, value] of Object.entries(values)) {
-            classLogger.sub('Local cache update').info(`${fullKey}: %o`, value);
-
-            this.localCache.set(fullKey, value);
-          }
-        } else if (prefix === 'local-cache-clear') {
-          classLogger.sub('Local cache clear').info('Clearing local cache');
-
-          this.localCache.reset();
-        } else if (prefix === 'data-update') {
-          const fullKey = channelStr.substring('data-update|'.length);
-          const [key, field] = splitStr(fullKey, '>', 2);
-          const [prefix, suffix] = splitStr(key, ':', 2);
-
-          const value = unpack(messageBuffer);
-
-          classLogger.sub('Data update').info(`${fullKey}: %o`, value);
-
-          this._handleDataUpdate({
-            prefix,
-            suffix,
-            key,
-            field,
-
-            value,
-          });
-        }
-      },
-    );
-
-    void this.sub.subscribe('local-cache-update', 'local-cache-clear');
-  }
+    readonly pubsub: PubSub,
+  ) {}
 
   // Get
 
@@ -219,15 +123,51 @@ export class DataAbstraction<
 
     return coalesce(...results);
   }
-  mhget(
+  /** One read per row, however many of its fields are asked for */
+  async mhget(
     items: [DataPrefix, string, FieldNameOf<DataHashes_, DataPrefix>][],
     params?: HMGetParams,
   ) {
-    return allSettledResults(
-      items.map(([prefix, suffix, field]) =>
-        this.hget(prefix, suffix, field, params),
-      ),
+    const rows = new Map<
+      string,
+      {
+        prefix: DataPrefix;
+        suffix: string;
+        fields: FieldNameOf<DataHashes_, DataPrefix>[];
+        indexes: number[];
+      }
+    >();
+
+    items.forEach(([prefix, suffix, field], index) => {
+      const key = `${prefix}:${suffix}`;
+
+      let row = rows.get(key);
+
+      if (row == null) {
+        row = { prefix, suffix, fields: [], indexes: [] };
+        rows.set(key, row);
+      }
+
+      row.fields.push(field);
+      row.indexes.push(index);
+    });
+
+    const results: any[] = Array(items.length);
+
+    await Promise.all(
+      Array.from(rows.values(), async (row) => {
+        const values = await this.hmget(
+          row.prefix,
+          row.suffix,
+          row.fields,
+          params,
+        );
+
+        row.indexes.forEach((index, i) => (results[index] = values[i]));
+      }),
     );
+
+    return results;
   }
   async hget<
     DataPrefix_ extends DataPrefix,
@@ -243,6 +183,7 @@ export class DataAbstraction<
   ) {
     return (await this.hmget(prefix, suffix, [field], params))[0] as any;
   }
+  /** Throws if the database cannot be read: that is not the same as not found */
   async hmget<
     DataPrefix_ extends DataPrefix,
     DataField_ extends FieldNameOf<DataHashes_, DataPrefix_> = FieldNameOf<
@@ -255,263 +196,65 @@ export class DataAbstraction<
     fields: DataField_[],
     params?: HMGetParams,
   ): Promise<any[]> {
-    // With no cache at all (a Worker), every read is a query: reads of the
-    // same fields that are already on their way share that query. Nothing is
-    // kept once it finishes, and any write from this instance drops them.
-    if (params == null && !localCacheEnabled() && !remoteCacheEnabled()) {
-      const inflightKey = `${prefix}:${suffix}>${fields.join(',')}`;
-
-      let promise = this._inflightReads.get(inflightKey);
-
-      if (promise == null) {
-        promise = this._hmgetNow(prefix, suffix, fields, params);
-
-        this._inflightReads.set(inflightKey, promise);
-
-        const done = () => {
-          if (this._inflightReads.get(inflightKey) === promise) {
-            this._inflightReads.delete(inflightKey);
-          }
-        };
-        promise.then(done, done);
-      }
-
-      return promise;
+    if (params != null) {
+      return await this._read(prefix, suffix, fields, params);
     }
 
-    return this._hmgetNow(prefix, suffix, fields, params);
+    // Reads of the same fields that are already on their way share that query.
+    // Nothing is kept once it finishes, and any change drops them
+    const inflightKey = `${prefix}:${suffix}>${fields.join(',')}`;
+
+    let promise = this._inflightReads.get(inflightKey);
+
+    if (promise == null) {
+      promise = this._read(prefix, suffix, fields);
+
+      this._inflightReads.set(inflightKey, promise);
+
+      const done = () => {
+        if (this._inflightReads.get(inflightKey) === promise) {
+          this._inflightReads.delete(inflightKey);
+        }
+      };
+      promise.then(done, done);
+    }
+
+    return await promise;
   }
-  private async _hmgetNow<
-    DataPrefix_ extends DataPrefix,
-    DataField_ extends FieldNameOf<DataHashes_, DataPrefix_> = FieldNameOf<
-      DataHashes_,
-      DataPrefix_
-    >,
-  >(
-    prefix: DataPrefix_,
+  private async _read(
+    prefix: string,
     suffix: string,
-    fields: DataField_[],
+    fields: string[],
     params?: HMGetParams,
   ): Promise<any[]> {
-    const dataHash = this.dataHashes[prefix];
-
-    const key = `${prefix}:${suffix}`;
+    const dataHash: DataHash | undefined = this.dataHashes[prefix];
 
     const fieldInfos: FieldInfo[] = fields.map((field) => ({
       name: field,
-      fullKey: `${key}>${field}`,
+      fullKey: `${prefix}:${suffix}>${field}`,
       infos: dataHash?.fields[field],
     }));
 
-    const dtrx = params?.dtrx ?? new DataTransaction(params?.trx);
-
-    await this._hmgetLocal({
-      prefix,
-      suffix,
-      key,
-
-      fields: fieldInfos,
-      remainingFields: fieldInfos,
-
-      dataHash,
-
-      ...params,
-
-      dtrx,
-      trx: dtrx.trx,
-    });
-
-    // Reset remote cache TTLs
-
-    this.addToTransaction(dtrx, () => {
-      if (!remoteCacheEnabled()) {
-        return;
-      }
-
-      for (const field of fieldInfos) {
-        void this.redis.expiremember(key, field.name, DEFAULT_REMOTE_TTL);
-      }
-    });
-
-    if (params?.dtrx == null) {
-      await dtrx.commit();
-    }
-
-    return fieldInfos.map((fieldInfo) => fieldInfo.value);
-  }
-  private async _hmgetLocal(params: HMGetInternalParams) {
-    const { remainingFields, suffix, dtrx } = params;
-
-    // Check local cache
-
-    const missedFields: FieldInfo[] = [];
-
-    await Promise.allSettled(
-      remainingFields.map(async (field) => {
-        if (field.fullKey.includes('undefined')) {
-          field.value = await field.infos?.get?.({
-            model: undefined,
-            suffix,
-            dataAbstraction: this,
-          });
-
-          classLogger.sub('hmget').info(`${field.fullKey}: Invalid key`);
-        } else if (
-          !field.infos?.dontCache &&
-          localCacheEnabled() &&
-          field.infos?.cacheLocally &&
-          this.localCache.cache[field.fullKey] != null
-        ) {
-          field.value = this.localCache.get(field.fullKey);
-
-          classLogger
-            .sub('hmget')
-            .info(`${field.fullKey}: Found on local cache (%o)`, field.value);
-        } else {
-          missedFields.push(field);
-        }
-      }),
-    );
-
-    if (missedFields.length > 0) {
-      // Load missed values from remote cache
-
-      params.remainingFields = missedFields;
-
-      await this._hmgetRemote(params);
-
-      // Save missed values on local cache
-
-      this.addToTransaction(dtrx, () => {
-        for (const field of missedFields) {
-          if (
-            !field.infos?.dontCache &&
-            localCacheEnabled() &&
-            field.infos?.cacheLocally
-          ) {
-            classLogger
-              .sub('hmget')
-              .info(
-                `${field.fullKey}: Saving on local cache (%o)`,
-                field.value,
-              );
-
-            this.localCache.set(field.fullKey, field.value);
-          }
-        }
-      });
-    }
-  }
-  private async _hmgetRemote(params: HMGetInternalParams) {
-    const { key, remainingFields, dtrx } = params;
-
-    // Check remote cache
-
-    const someFieldsCacheable =
-      remoteCacheEnabled() &&
-      some(remainingFields, (field) => !field.infos?.dontCache);
-
-    let missedFields: FieldInfo[];
-
-    if (someFieldsCacheable) {
-      missedFields = [];
-
-      const valueBuffers = await this.redis.hmgetBuffer(
-        key,
-        ...remainingFields.map((field) => field.name),
-      );
-
-      for (let i = 0; i < remainingFields.length; i++) {
-        const field = remainingFields[i];
-
-        const valueBuffer = valueBuffers[i];
-
-        if (!field.infos?.dontCache && valueBuffer != null) {
-          field.value = unpack(valueBuffer);
-
-          classLogger
-            .sub('hmget')
-            .info(`${field.fullKey}: Found on remote cache (%o)`, field.value);
-        } else {
-          missedFields.push(field);
-        }
-      }
-    } else {
-      missedFields = remainingFields;
-    }
-
-    if (missedFields.length > 0) {
-      // Load missed values from database
-
-      params.remainingFields = missedFields;
-
-      await this._hmgetDatabase(params);
-
-      // Save missed values on remote cache
-
-      if (someFieldsCacheable && !params.databaseFailed) {
-        this.addToTransaction(dtrx, async () => {
-          const missedValues = objFromEntries(
-            missedFields
-              .filter((field) => !field.infos?.dontCache)
-              .map((field) => [field.name, Buffer.from(pack(field.value))]),
-          );
-
-          classLogger
-            .sub('hmget')
-            .info(`${key}: Saving on remote cache (%o)`, missedValues);
-
-          await this.redis.hset(key, missedValues);
-        });
-      }
-    }
-  }
-  private async _hmgetDatabase(params: HMGetInternalParams) {
-    const { suffix, dataHash, remainingFields, trx } = params;
-
-    // Gather columns from missed fields
-
-    const columns = new Set<string>();
-
-    for (const field of remainingFields) {
-      for (const column of field.infos?.columns ?? []) {
-        columns.add(column);
-      }
-    }
-
-    // Load model from database
-
     let model: unknown;
 
-    try {
+    // An id that was never set is not looked up
+    if (!suffix.includes('undefined')) {
+      const columns = new Set(
+        fieldInfos.flatMap((field) => field.infos?.columns ?? []),
+      );
+
       model = await dataHash?.get({
         suffix,
 
         columns: Array.from(columns),
 
-        trx,
+        trx: params?.dtrx?.trx ?? params?.trx,
       });
-    } catch (error) {
-      classLogger.sub('hmget').error(error);
-
-      params.databaseFailed = true;
     }
 
-    // Get values from model
-
-    await Promise.allSettled(
-      remainingFields.map(async (field) => {
-        if (model != null) {
-          classLogger
-            .sub('hmget')
-            .info(`${field.fullKey}: Loaded from database`);
-        } else {
-          classLogger
-            .sub('hmget')
-            .info(`${field.fullKey}: Not found on database`);
-        }
-
-        field.value =
+    return await Promise.all(
+      fieldInfos.map(
+        async (field) =>
           (await field.infos?.get?.({
             model,
             suffix,
@@ -519,47 +262,25 @@ export class DataAbstraction<
           })) ??
           (model as Record<string, unknown> | undefined)?.[
             field.infos?.columns?.[0] as string
-          ];
-      }),
+          ],
+      ),
     );
   }
 
   // Set
 
-  async insert<
-    DataPrefix_ extends DataPrefix,
-    Model extends DataHashes_[DataPrefix_]['model'],
-  >(
-    prefix: DataPrefix_,
-    suffix: string,
-    model: Partial<InstanceType<Awaited<ReturnType<Model>>>>,
-    params?: {
-      cacheOnly?: boolean;
-
-      trx?: TransactionOrKnex;
-      dtrx?: DataTransaction;
-    },
-  ) {
-    this._inflightReads.clear();
-
-    let result;
-
-    if (!params?.cacheOnly) {
-      result = await (await this.dataHashes[prefix].model())
-        .query(params?.dtrx?.trx ?? params?.trx)
-        .insert(model);
-    }
-
-    const values = objFromEntries(
+  /** The values of all fields, as far as `model` tells them */
+  private async _fieldValues(prefix: string, suffix: string, model: unknown) {
+    return objFromEntries(
       await Promise.all(
-        Object.entries(this.dataHashes[prefix]?.fields ?? {}).map(
-          async ([name, field]) => {
+        Object.entries<DataField>(this.dataHashes[prefix]?.fields ?? {}).map(
+          async ([name, field]): Promise<[string, unknown]> => {
             let value: unknown;
 
             try {
               value =
                 (await field?.get?.({
-                  model,
+                  model: model as any,
                   suffix,
                   dataAbstraction: this,
                 })) ??
@@ -576,12 +297,33 @@ export class DataAbstraction<
         ),
       ),
     );
+  }
 
-    await this.hmset(prefix, suffix, values, {
-      ...params,
+  async insert<
+    DataPrefix_ extends DataPrefix,
+    Model extends DataHashes_[DataPrefix_]['model'],
+  >(
+    prefix: DataPrefix_,
+    suffix: string,
+    model: Partial<InstanceType<Awaited<ReturnType<Model>>>>,
+    params?: WriteParams,
+  ) {
+    this._inflightReads.clear();
 
-      cacheOnly: true,
-    });
+    let result;
+
+    if (!params?.notifyOnly) {
+      result = await (await this.dataHashes[prefix].model())
+        .query(params?.dtrx?.trx)
+        .insert(model);
+    }
+
+    await this.hmset(
+      prefix,
+      suffix,
+      (await this._fieldValues(prefix, suffix, model)) as any,
+      { ...params, notifyOnly: true },
+    );
 
     return result;
   }
@@ -593,45 +335,29 @@ export class DataAbstraction<
     prefix: DataPrefix_,
     suffix: string,
     model: Partial<InstanceType<Awaited<ReturnType<Model>>>>,
-    params?: {
-      cacheOnly?: boolean;
-
-      trx?: TransactionOrKnex;
-      dtrx?: DataTransaction;
-    },
+    params?: WriteParams,
   ) {
     this._inflightReads.clear();
+
+    const fields = Object.entries<DataField>(this.dataHashes[prefix].fields);
 
     // Collect the extra columns of all fields affected
 
     const extraColumns = new Set<string>();
 
-    await Promise.allSettled(
-      Object.entries(this.dataHashes[prefix].fields).map(
-        async ([_fieldName, fieldInfos]) => {
-          let modelHasSomeFieldColumns = false;
-
-          for (const column of fieldInfos.columns ?? []) {
-            if (column in model) {
-              modelHasSomeFieldColumns = true;
-              break;
-            }
+    for (const [, { columns = [] }] of fields) {
+      if (columns.some((column) => column in model)) {
+        for (const column of columns) {
+          if (!(column in model)) {
+            extraColumns.add(column);
           }
+        }
+      }
+    }
 
-          if (modelHasSomeFieldColumns) {
-            for (const column of fieldInfos.columns ?? []) {
-              if (!(column in model)) {
-                extraColumns.add(column);
-              }
-            }
-          }
-        },
-      ),
-    );
-
-    if (!params?.cacheOnly) {
+    if (!params?.notifyOnly) {
       let patchQuery: PatchQuery = (await this.dataHashes[prefix].model())
-        .query(params?.dtrx?.trx ?? params?.trx)
+        .query(params?.dtrx?.trx)
         .findById(splitStr(suffix, ':'))
         .patch(model);
 
@@ -644,109 +370,62 @@ export class DataAbstraction<
         ...((await patchQuery) as object),
       };
     } else if (extraColumns.size > 0) {
-      model = {
-        ...model,
-        ...(await this.dataHashes[prefix].model())
-          .query(params?.dtrx?.trx ?? params?.trx)
-          .findById(splitStr(suffix, ':'))
-          .select(Array.from(extraColumns)),
-      };
+      const stored = await (
+        await this.dataHashes[prefix].model()
+      )
+        .query(params?.dtrx?.trx)
+        .findById(splitStr(suffix, ':'))
+        .select(Array.from(extraColumns));
+
+      model = { ...(stored as object), ...(model as object) } as typeof model;
     }
 
     // Collect the new values of all fields affected
 
     const newValues: Record<string, any> = {};
 
-    await Promise.allSettled(
-      Object.entries(this.dataHashes[prefix].fields).map(
-        async ([fieldName, fieldInfos]) => {
-          let modelHasAllFieldColumns = true;
+    await Promise.all(
+      fields.map(async ([fieldName, fieldInfos]) => {
+        const columns = fieldInfos.columns ?? [];
 
-          for (const column of fieldInfos.columns ?? []) {
-            if (!(column in model)) {
-              modelHasAllFieldColumns = false;
-              break;
-            }
-          }
-
-          if (modelHasAllFieldColumns) {
-            newValues[fieldName] =
-              (await fieldInfos.get?.({
-                model,
-                suffix,
-                dataAbstraction: this,
-              })) ??
-              (model as Record<string, unknown>)[
-                fieldInfos.columns?.[0] as string
-              ];
-          }
-        },
-      ),
+        if (columns.every((column) => column in model)) {
+          newValues[fieldName] =
+            (await fieldInfos.get?.({
+              model: model as any,
+              suffix,
+              dataAbstraction: this,
+            })) ?? (model as Record<string, unknown>)[columns[0] as string];
+        }
+      }),
     );
 
-    await this.hmset(prefix, suffix, newValues, {
+    await this.hmset(prefix, suffix, newValues as any, {
       ...params,
 
-      cacheOnly: true,
+      notifyOnly: true,
     });
   }
 
-  async delete(
-    prefix: DataPrefix,
-    suffix: string,
-    params?: {
-      cacheOnly?: boolean;
-
-      trx?: TransactionOrKnex;
-      dtrx?: DataTransaction;
-    },
-  ) {
+  async delete(prefix: DataPrefix, suffix: string, params?: WriteParams) {
     this._inflightReads.clear();
 
-    try {
-      // Delete on database
-
-      const model = await this.dataHashes[prefix].model();
-
-      if (!params?.cacheOnly && model != null) {
-        await model
-          .query(params?.dtrx?.trx ?? params?.trx)
-          .findById(splitStr(suffix, ':'))
-          .delete();
-      }
-
-      const values = objFromEntries(
-        await Promise.all(
-          Object.entries(this.dataHashes[prefix]?.fields ?? {}).map(
-            async ([name, field]) => {
-              let value: unknown;
-
-              try {
-                value = await field?.get?.({
-                  model: undefined,
-                  suffix,
-                  dataAbstraction: this,
-                });
-              } catch (error) {
-                classLogger.warn(`Failed to read field ${name}: %o`, error);
-              }
-
-              return [name, value];
-            },
-          ),
-        ),
-      );
-
-      // Delete on cache
-
-      await this.hmset(prefix, suffix, values, {
-        ...params,
-
-        cacheOnly: true,
-      });
-    } catch (error) {
-      classLogger.sub('del').error(error);
+    if (!params?.notifyOnly) {
+      // A failure must reach the caller: swallowed inside a transaction, it
+      // would leave one that rolls back while looking committed
+      await (
+        await this.dataHashes[prefix].model()
+      )
+        .query(params?.dtrx?.trx)
+        .findById(splitStr(suffix, ':'))
+        .delete();
     }
+
+    await this.hmset(
+      prefix,
+      suffix,
+      (await this._fieldValues(prefix, suffix, undefined)) as any,
+      { ...params, notifyOnly: true },
+    );
   }
 
   async hmset<
@@ -765,176 +444,80 @@ export class DataAbstraction<
 
     classLogger.sub('hmset').info(`${prefix}:${suffix}`);
 
-    const dataHash = this.dataHashes[prefix];
+    const dataHash: DataHash | undefined = this.dataHashes[prefix];
 
     const key = `${prefix}:${suffix}`;
 
-    const fields: PackedFieldInfo[] = Object.entries<any>(values).map(
-      ([field, value]) => ({
-        name: field,
-        fullKey: `${key}>${field}`,
+    const fields = Object.entries<unknown>(values).map(([name, value]) => ({
+      name,
+      value,
+      fullKey: `${key}>${name}`,
+      infos: dataHash?.fields[name],
+    }));
 
-        infos: dataHash?.fields[field],
+    const dtrx = params?.dtrx ?? new DataTransaction();
 
-        value: value,
-        valueBuffer: Buffer.from(pack(value as any)),
-      }),
-    );
+    if (!params?.notifyOnly) {
+      const model: Record<string, unknown> = {};
 
-    const dtrx = params?.dtrx ?? new DataTransaction(params?.trx);
-
-    const internalParams = {
-      prefix,
-      suffix,
-      key,
-
-      fields,
-
-      dataHash,
-
-      model: {},
-
-      ...params,
-
-      dtrx,
-      trx: dtrx.trx,
-    };
-
-    await this._hmsetLocal(internalParams);
-
-    // Publish data updates
-
-    this.addToTransaction(dtrx, () =>
-      Promise.allSettled(
-        fields.map((field) => {
-          if (!field.infos?.notifyUpdates) {
-            return;
-          }
-
-          this._handleDataUpdate({
-            prefix,
-            suffix,
-            key,
-            field: field.name,
-
+      for (const field of fields) {
+        if (field.infos?.set != null) {
+          await field.infos.set({
+            model: model as any,
             value: field.value,
-
-            origin: params?.origin,
+            suffix,
           });
+        } else if (field.infos?.columns?.length === 1) {
+          model[field.infos.columns[0] as string] = field.value;
+        }
+      }
 
-          return this.sub.publish(
-            `data-update|${field.fullKey}`,
-            Buffer.concat([getSelfPublisherIdBytes(), field.valueBuffer]),
-          );
-        }),
-      ),
-    );
+      await dataHash?.set?.({ suffix, model: model as any, trx: dtrx.trx });
+    }
+
+    for (const { name, value, fullKey, infos } of fields) {
+      if (!infos?.notifyUpdates) {
+        continue;
+      }
+
+      const message = Buffer.concat([
+        this._publisherId,
+        Buffer.from(pack(value)),
+      ]);
+
+      this.addToTransaction(dtrx, () => {
+        this._handleDataUpdate({
+          prefix,
+          suffix,
+          key,
+          field: name,
+          value,
+          origin: params?.origin,
+        });
+
+        return this.pubsub.publish(`data-update|${fullKey}`, message);
+      });
+    }
 
     if (params?.dtrx == null) {
       await dtrx.commit();
     }
-
-    return internalParams.model;
-  }
-  private async _hmsetLocal(params: HMSetInternalParams) {
-    const { fields, dtrx } = params;
-
-    // Save values on remote cache
-
-    await this._hmsetRemote(params);
-
-    // Save values on local cache
-
-    this.addToTransaction(dtrx, () => {
-      for (const field of fields) {
-        if (
-          localCacheEnabled() &&
-          field.infos?.cacheLocally &&
-          this.localCache.cache[field.fullKey] != null
-        ) {
-          this.localCache.set(field.fullKey, field.value);
-        }
-      }
-    });
-
-    // Publish local cache updates
-
-    const localValues: Record<string, any> = {};
-
-    for (const field of fields) {
-      if (localCacheEnabled() && field.infos?.cacheLocally) {
-        localValues[field.fullKey] = field.value;
-      }
-    }
-
-    if (Object.keys(localValues).length > 0) {
-      this.addToTransaction(dtrx, () =>
-        this.sub.publish(
-          'local-cache-update',
-          Buffer.concat([getSelfPublisherIdBytes(), pack(localValues)]),
-        ),
-      );
-    }
-  }
-  private async _hmsetRemote(params: HMSetInternalParams) {
-    const { key, fields, dtrx } = params;
-
-    // Save values on database
-
-    await this._hmsetDatabase(params);
-
-    // Save values on remote cache
-
-    if (!remoteCacheEnabled()) {
-      return;
-    }
-
-    this.addToTransaction(dtrx, () =>
-      this.redis.hsetxx(
-        key,
-        ...fields.map((field) => [field.name, field.valueBuffer]).flat(),
-      ),
-    );
-  }
-  private async _hmsetDatabase(params: HMSetInternalParams) {
-    const { suffix, fields, dataHash, cacheOnly, trx } = params;
-
-    // Create model from values
-
-    await Promise.allSettled(
-      fields.map(async (field) => {
-        if (dataHash?.fields[field.name]?.set != null) {
-          await dataHash?.fields[field.name]?.set?.({
-            model: params.model,
-            value: field.value,
-
-            suffix,
-          });
-        } else if (field.infos?.columns?.length === 1) {
-          (params.model as Record<string, unknown>)[field.infos.columns[0]] =
-            field.value;
-        }
-      }),
-    );
-
-    if (cacheOnly) {
-      return;
-    }
-
-    // Save model on database
-
-    await dataHash?.set?.({ suffix, model: params.model, trx });
   }
 
   // Transactions
 
-  addToTransaction(dtrx: DataTransaction, operation: () => any) {
-    dtrx?.operations.push(operation);
+  addToTransaction(dtrx: DataTransaction, operation: () => unknown) {
+    dtrx.operations.push(operation);
   }
 
+  /**
+   * Runs `code` in a database transaction, and what it left to do after a
+   * commit once it has one. Under locks, nothing is committed unless they are
+   * still held (see @stdlib/locks).
+   */
   async transaction<T>(
     code: (dtrx: DataTransaction) => Promise<T>,
-    params?: { dtrx?: DataTransaction; db?: boolean },
+    params?: { dtrx?: DataTransaction },
   ): Promise<T> {
     if (params?.dtrx != null) {
       return await code(params.dtrx);
@@ -942,37 +525,25 @@ export class DataAbstraction<
 
     const dtrx = new DataTransaction();
 
-    let result: T | undefined;
-    let success = false;
+    const result = await Model.transaction(async (trx) => {
+      dtrx.trx = trx;
 
-    if (params?.db === false) {
-      try {
-        result = await code(dtrx);
+      const result = await code(dtrx);
 
-        success = true;
-      } catch (error) {
-        classLogger.sub('transaction').error(error);
-      }
-    } else {
-      await Model.transaction(async (trx) => {
-        dtrx.trx = trx;
+      await assertLocksHeld(trx);
 
-        result = await code(dtrx);
+      return result;
+    });
 
-        success = true;
-      });
-    }
+    await dtrx.commit();
 
-    if (success) {
-      await dtrx.commit();
-    }
-
-    return result as T;
+    return result;
   }
 
   // Data updates
 
-  async addUpdateListener<
+  /** Calls `listener` with each new value of the field, until removed */
+  addUpdateListener<
     DataPrefix_ extends DataPrefix,
     DataField_ extends FieldNameOf<DataHashes_, DataPrefix_> = FieldNameOf<
       DataHashes_,
@@ -983,72 +554,91 @@ export class DataAbstraction<
     suffix: string,
     field: DataField_,
     listener: DataUpdateListener,
-  ) {
+  ): UpdateSubscription {
     const fullKey = `${prefix}:${suffix}>${field}`;
 
-    let listeners = this._fullKeysToListenersMap[fullKey];
+    // A read already on its way may be older than what this listener hears
+    this._inflightReads.clear();
 
-    if (listeners == null) {
-      listeners = new Set();
+    let entry = this._updates.get(fullKey);
 
-      this._fullKeysToListenersMap[fullKey] = listeners;
+    if (entry == null) {
+      entry = {
+        listeners: new Set(),
+        subscription: this.pubsub.subscribe(
+          `data-update|${fullKey}`,
+          (message) => this._receive(fullKey, message),
+        ),
+      };
+
+      this._updates.set(fullKey, entry);
     }
 
-    this._listenersToFullKeysMap.set(listener, fullKey);
+    entry.listeners.add(listener);
 
-    listeners.add(listener);
+    const current = entry;
 
-    if (listeners.size === 1) {
-      await this.sub.subscribe(`data-update|${fullKey}`);
-    }
+    const remove = () => {
+      current.listeners.delete(listener);
+
+      if (
+        current.listeners.size === 0 &&
+        this._updates.get(fullKey) === current
+      ) {
+        this._updates.delete(fullKey);
+
+        // A subscription that failed has nothing to end
+        void current.subscription.then(
+          (unsubscribe) => unsubscribe(),
+          () => undefined,
+        );
+      }
+    };
+
+    return {
+      ready: current.subscription.then(
+        () => undefined,
+        (error) => {
+          remove();
+          throw error;
+        },
+      ),
+      remove,
+    };
   }
-  async removeUpdateListener(listener: DataUpdateListener) {
-    const fullKey = this._listenersToFullKeysMap.get(listener);
 
-    if (fullKey == null) {
+  private _receive(fullKey: string, message: Buffer) {
+    if (
+      equalUint8Arrays(
+        message.subarray(0, this._publisherId.length),
+        this._publisherId,
+      )
+    ) {
       return;
     }
 
-    this._listenersToFullKeysMap.delete(listener);
+    const [key, field] = splitStr(fullKey, '>', 2);
+    const [prefix, suffix] = splitStr(key, ':', 2);
 
-    const listeners = this._fullKeysToListenersMap[fullKey];
+    this._inflightReads.clear();
 
-    if (listeners == null) {
-      return;
-    }
+    this._handleDataUpdate({
+      prefix,
+      suffix,
+      key,
+      field,
 
-    listeners.delete(listener);
-
-    if (listeners.size === 0) {
-      delete this._fullKeysToListenersMap[fullKey];
-
-      await this.sub.unsubscribe(`data-update|${fullKey}`);
-    }
+      value: unpack(message.subarray(this._publisherId.length)),
+    });
   }
 
-  private _handleDataUpdate({
-    prefix,
-    suffix,
-    key,
-    field,
-    value,
-    origin,
-  }: DataUpdateParams) {
-    const fullKey = `${key}>${field}`;
+  private _handleDataUpdate(params: DataUpdateParams) {
+    const fullKey = `${params.key}>${params.field}`;
 
     classLogger.sub('handleDataUpdate').info(fullKey);
 
-    for (const listener of this._fullKeysToListenersMap[fullKey] ?? []) {
-      listener({
-        prefix,
-        suffix,
-        key,
-        field,
-
-        value,
-
-        origin,
-      });
+    for (const listener of this._updates.get(fullKey)?.listeners ?? []) {
+      listener(params);
     }
   }
 }

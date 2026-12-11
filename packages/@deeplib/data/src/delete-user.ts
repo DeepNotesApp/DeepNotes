@@ -7,6 +7,7 @@ import {
   UserModel,
   UserPageModel,
 } from '@deeplib/db';
+import { assertLocksHeld } from '@stdlib/locks';
 import { raw } from 'objection';
 
 import { decryptUserEmail } from './emails';
@@ -34,9 +35,6 @@ export async function deleteUser(
   userId: string,
   options?: {
     deleteCustomer?: (customerId: string) => Promise<unknown>;
-
-    /** Runs inside the transaction before it commits: throw to cancel it. */
-    beforeCommit?: () => void;
   },
 ) {
   await dataAbstraction.transaction(async (dtrx) => {
@@ -141,7 +139,7 @@ export async function deleteUser(
       ...groupPageIds.map((page) =>
         dataAbstraction.delete('page', page.id, {
           dtrx,
-          cacheOnly: true,
+          notifyOnly: true,
         }),
       ),
 
@@ -149,20 +147,20 @@ export async function deleteUser(
         dataAbstraction.delete(
           'group-join-invitation',
           `${invitation.group_id}:${userId}`,
-          { dtrx, cacheOnly: true },
+          { dtrx, notifyOnly: true },
         ),
       ),
       ...requests.map((request) =>
         dataAbstraction.delete(
           'group-join-request',
           `${request.group_id}:${userId}`,
-          { dtrx, cacheOnly: true },
+          { dtrx, notifyOnly: true },
         ),
       ),
       ...memberships.map((member) =>
         dataAbstraction.delete('group-member', `${member.group_id}:${userId}`, {
           dtrx,
-          cacheOnly: true,
+          notifyOnly: true,
         }),
       ),
 
@@ -175,7 +173,7 @@ export async function deleteUser(
       ...visitedPageIds.map((page) =>
         dataAbstraction.delete('user-page', `${userId}:${page.page_id}`, {
           dtrx,
-          cacheOnly: true,
+          notifyOnly: true,
         }),
       ),
 
@@ -184,7 +182,7 @@ export async function deleteUser(
           'session',
           session.id,
           { invalidated: true },
-          { dtrx, cacheOnly: true },
+          { dtrx, notifyOnly: true },
         ),
       ),
 
@@ -192,20 +190,21 @@ export async function deleteUser(
         ? [
             dataAbstraction.delete('customer', user.customer_id, {
               dtrx,
-              cacheOnly: true,
+              notifyOnly: true,
             }),
           ]
         : []),
 
       dataAbstraction.delete('email', decryptUserEmail(user.encrypted_email), {
         dtrx,
-        cacheOnly: true,
+        notifyOnly: true,
       }),
 
       dataAbstraction.delete('user', userId, { dtrx }),
     ]);
 
-    options?.beforeCommit?.();
+    // What follows can't be rolled back: be sure the locks are still ours
+    await assertLocksHeld(dtrx.trx);
 
     // Delete the payment customer
 

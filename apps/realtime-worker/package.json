@@ -8,10 +8,11 @@
     "@deeplib/misc": "workspace:*",
     "@deeplib/workers": "workspace:*",
     "@stdlib/data": "workspace:*",
+    "@stdlib/db": "workspace:*",
     "@stdlib/misc": "workspace:*",
     "knex": "2.5.1",
-    "libsodium-wrappers-sumo": "^0.7.13",
     "lib0": "^0.2.87",
+    "libsodium-wrappers-sumo": "^0.7.13",
     "lodash": "^4.18.1",
     "msgpackr": "^1.12.1",
     "objection": "3.0.1"

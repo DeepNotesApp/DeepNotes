@@ -114,7 +114,10 @@ describe('layers', () => {
       ...readdirSync(path.join(SRC, 'features')).map(
         (name) => `features/${name}`,
       ),
-    ].filter((name) => !/\.(d\.ts|scss|css)$/.test(name) && !['assets', 'css'].includes(name));
+    ].filter(
+      (name) =>
+        !/\.(d\.ts|scss|css)$/.test(name) && !['assets', 'css'].includes(name),
+    );
 
     const unplaced = areas.filter(
       (area) => !RANK.has(area) && !WIRING.includes(area),

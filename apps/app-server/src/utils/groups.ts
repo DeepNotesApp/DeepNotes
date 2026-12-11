@@ -1,3 +1,4 @@
+import type { AppDataAbstraction } from '@deeplib/data';
 import { userHasPermission } from '@deeplib/data';
 import type { UserModel } from '@deeplib/db';
 import { GroupMemberModel, GroupModel } from '@deeplib/db';
@@ -8,7 +9,6 @@ import sodium from 'libsodium-wrappers-sumo';
 import { once } from 'lodash';
 import { z } from 'zod';
 
-import { dataAbstraction } from '../data/data-abstraction';
 import {
   computePasswordHash,
   decryptGroupRehashedPasswordHash,
@@ -45,6 +45,8 @@ export type GroupCreationSchema = z.infer<
 
 export async function createGroup(
   input: {
+    dataAbstraction: AppDataAbstraction;
+
     userId: string;
 
     groupId: string;
@@ -54,7 +56,7 @@ export async function createGroup(
     dtrx?: DataTransaction;
   } & GroupCreationSchema,
 ) {
-  await dataAbstraction().insert(
+  await input.dataAbstraction.insert(
     'group',
     input.groupId,
     {
@@ -84,7 +86,7 @@ export async function createGroup(
     { dtrx: input.dtrx },
   );
 
-  await dataAbstraction().insert(
+  await input.dataAbstraction.insert(
     'group-member',
     `${input.groupId}:${input.userId}`,
     {
@@ -180,13 +182,14 @@ export async function getGroupMembers(
 }
 
 export async function assertSufficientGroupPermissions(input: {
+  dataAbstraction: AppDataAbstraction;
   userId: string | null | undefined;
   groupId: string | null | undefined;
   permission: GroupRolePermission;
 }) {
   if (
     !(await userHasPermission(
-      dataAbstraction(),
+      input.dataAbstraction,
       input.userId,
       input.groupId,
       input.permission,

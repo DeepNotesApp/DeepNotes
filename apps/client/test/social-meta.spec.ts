@@ -1,5 +1,8 @@
 import { PLANS } from 'src/features/marketing/Pricing/plans';
-import { article, softwareApplication } from 'src/features/marketing/structured-data';
+import {
+  article,
+  softwareApplication,
+} from 'src/features/marketing/structured-data';
 import {
   canonicalUrl,
   jsonLdScript,
@@ -17,7 +20,9 @@ describe('canonicalUrl', () => {
   it('is the page address without a trailing slash', () => {
     expect(canonicalUrl('/')).toBe('https://deepnotes.app/');
     expect(canonicalUrl('/pricing/')).toBe('https://deepnotes.app/pricing');
-    expect(canonicalUrl('/whitepaper//')).toBe('https://deepnotes.app/whitepaper');
+    expect(canonicalUrl('/whitepaper//')).toBe(
+      'https://deepnotes.app/whitepaper',
+    );
   });
 });
 
@@ -102,7 +107,12 @@ describe('structured data', () => {
   it('claims no rating, award or company', () => {
     const text = JSON.stringify([
       softwareApplication({ description: 'd', plans: PLANS }),
-      article({ path: '/a', headline: 'h', description: 'd', datePublished: '2023-12-17' }),
+      article({
+        path: '/a',
+        headline: 'h',
+        description: 'd',
+        datePublished: '2023-12-17',
+      }),
     ]);
 
     expect(text).not.toMatch(/aggregateRating|review|award|Organization/i);

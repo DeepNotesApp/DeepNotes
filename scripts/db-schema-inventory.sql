@@ -6,8 +6,8 @@
 --   diff a.txt b.txt
 --
 -- To adopt a database that predates the migrations (README, "Database"), compare
--- it with one built by `pnpm db:migrate`. The tables knex_migrations(_lock), locks,
--- rate_limits and pubsub_messages are not part of the schema and may be on either side.
+-- it with one built by `pnpm db:migrate`. The tables knex_migrations(_lock) are not
+-- part of the schema and may be on either side.
 -- Read-only. Works on PostgreSQL 15 to 18.
 select kind, name, def from (
  select 'ext' kind, extname name, '' def from pg_extension where extname<>'plpgsql'

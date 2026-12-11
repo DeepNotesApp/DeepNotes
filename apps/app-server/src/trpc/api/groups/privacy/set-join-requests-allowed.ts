@@ -1,5 +1,4 @@
 import { isNanoID } from '@stdlib/misc';
-import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
@@ -22,8 +21,8 @@ export async function setJoinRequestsAllowed({
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
   return await ctx.usingLocks(
-    [[`user-lock:${ctx.userId}`], [`group-lock:${input.groupId}`]],
-    async (signals) => {
+    [`user-lock:${ctx.userId}`, `group-lock:${input.groupId}`],
+    async () => {
       return await ctx.dataAbstraction.transaction(async (dtrx) => {
         // Assert agent is subscribed
 
@@ -43,8 +42,6 @@ export async function setJoinRequestsAllowed({
           { 'are-join-requests-allowed': input.areJoinRequestsAllowed },
           { dtrx },
         );
-
-        checkRedlockSignalAborted(signals);
       });
     },
   );

@@ -32,9 +32,9 @@ export function registerGroupsJoinInvitationsCancel(routes: WebsocketRoutes) {
     async lockCommunication({ ctx, input, performCommunication }) {
       await ctx.usingLocks(
         [
-          [`user-lock:${ctx.userId}`],
-          [`user-lock:${input.patientId}`],
-          [`group-lock:${input.groupId}`],
+          `user-lock:${ctx.userId}`,
+          `user-lock:${input.patientId}`,
+          `group-lock:${input.groupId}`,
         ],
         performCommunication,
       );
@@ -115,9 +115,11 @@ export async function cancelStep1({
 }
 
 export async function cancelStep2({
+  ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedureStep2>) {
   await notifyUsers(
+    ctx.dataAbstraction,
     input.notifications.map(({ recipients, encryptedContent }) => ({
       type: 'group-invitation-canceled',
 

@@ -8,8 +8,6 @@ export interface DataAuthParams {
 }
 
 export interface DataField<T = any> {
-  dontCache?: boolean;
-  cacheLocally?: boolean;
   notifyUpdates?: boolean;
 
   userGettable?: (params: DataAuthParams) => boolean | Promise<boolean>;

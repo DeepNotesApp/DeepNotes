@@ -1,3 +1,4 @@
+import type { AppDataAbstraction } from '@deeplib/data';
 import { NotificationModel, UserNotificationModel } from '@deeplib/db';
 import type {
   DeepNotesNotification,
@@ -5,8 +6,6 @@ import type {
 } from '@deeplib/misc';
 import { objEntries } from '@stdlib/misc';
 import { pack } from 'msgpackr';
-import { dataAbstraction } from 'src/data/data-abstraction';
-import { getPubSub } from 'src/data/pubsub';
 import { bigintToNumber } from 'src/utils/bigint';
 import { arrayOf, recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
@@ -32,6 +31,7 @@ export const notificationsResponseSchema = z.object({
 export type NotificationsResponse = z.infer<typeof notificationsResponseSchema>;
 
 export async function notifyUsers(
+  dataAbstraction: AppDataAbstraction,
   notifications: {
     type: DeepNotesNotificationType;
 
@@ -40,7 +40,8 @@ export async function notifyUsers(
     encryptedContent: Uint8Array;
   }[],
 ) {
-  await dataAbstraction().transaction(async ({ trx }) => {
+  await dataAbstraction.transaction(async (dtrx) => {
+    const { trx } = dtrx;
     const dateTime = new Date();
 
     await Promise.all(
@@ -69,18 +70,23 @@ export async function notifyUsers(
                 encrypted_symmetric_key: encryptedSymmetricKey,
               });
 
-              await getPubSub().publish(
-                `user-notification:${userId}`,
-                pack({
-                  id: notificationId,
+              const message = pack({
+                id: notificationId,
 
-                  type,
+                type,
 
-                  encryptedSymmetricKey: encryptedSymmetricKey,
-                  encryptedContent: encryptedContent,
+                encryptedSymmetricKey: encryptedSymmetricKey,
+                encryptedContent: encryptedContent,
 
-                  dateTime,
-                } as DeepNotesNotification),
+                dateTime,
+              } as DeepNotesNotification);
+
+              // Told once there is something to be told about
+              dataAbstraction.addToTransaction(dtrx, () =>
+                dataAbstraction.pubsub.publish(
+                  `user-notification:${userId}`,
+                  message,
+                ),
               );
             },
           ),

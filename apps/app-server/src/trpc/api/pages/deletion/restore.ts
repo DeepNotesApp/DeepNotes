@@ -1,5 +1,4 @@
 import { isNanoID } from '@stdlib/misc';
-import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
@@ -20,7 +19,7 @@ export async function restore({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await usingPageLocks(ctx, input.pageId, async (groupId, signals) => {
+  return await usingPageLocks(ctx, input.pageId, async (groupId) => {
     return await ctx.dataAbstraction.transaction(async (dtrx) => {
       // Check permissions
 
@@ -63,8 +62,6 @@ export async function restore({
         { permanent_deletion_date: null },
         { dtrx },
       );
-
-      checkRedlockSignalAborted(signals);
     });
   });
 }

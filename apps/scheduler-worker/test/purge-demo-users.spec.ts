@@ -1,4 +1,4 @@
-// Needs a throwaway KeyDB and Postgres: run it with scripts/test-integration.sh
+// Needs a throwaway Postgres: run it with scripts/test-integration.sh
 import { randomBytes } from 'crypto';
 import {
   afterAll,
@@ -15,7 +15,6 @@ const DAY = 24 * 60 * 60 * 1000;
 
 describe.skipIf(!enabled)('demo account purge', () => {
   let knex: any;
-  let redis: any;
   let emails: typeof import('@deeplib/data');
   let purge: {
     purgeDemoUsers(options?: { now?: Date; limit?: number }): Promise<any>;
@@ -112,7 +111,6 @@ describe.skipIf(!enabled)('demo account purge', () => {
     const support = await import('./support/data');
     support.getKnex();
     knex = (await import('@deeplib/db')).UserModel.knex();
-    redis = support.getRedis();
     emails = await import('@deeplib/data');
     purge = {
       purgeDemoUsers: (options) =>
@@ -132,7 +130,6 @@ describe.skipIf(!enabled)('demo account purge', () => {
 
   afterAll(async () => {
     vi.unstubAllEnvs();
-    await redis?.quit();
     await knex?.destroy();
   });
 

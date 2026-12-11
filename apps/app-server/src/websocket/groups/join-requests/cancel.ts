@@ -27,7 +27,7 @@ export function registerGroupsJoinRequestsCancel(routes: WebsocketRoutes) {
 
     async lockCommunication({ ctx, input, performCommunication }) {
       await ctx.usingLocks(
-        [[`user-lock:${ctx.userId}`], [`group-lock:${input.groupId}`]],
+        [`user-lock:${ctx.userId}`, `group-lock:${input.groupId}`],
         performCommunication,
       );
     },
@@ -87,9 +87,11 @@ export async function cancelStep1({
 }
 
 export async function cancelStep2({
+  ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedureStep2>) {
   await notifyUsers(
+    ctx.dataAbstraction,
     input.notifications.map(({ recipients, encryptedContent }) => ({
       type: 'group-request-canceled',
 

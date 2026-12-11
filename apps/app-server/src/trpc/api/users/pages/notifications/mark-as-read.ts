@@ -1,5 +1,5 @@
 import { UserNotificationModel } from '@deeplib/db';
-import { checkRedlockSignalAborted } from '@stdlib/redlock';
+import { checkLockSignals } from '@stdlib/locks';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
@@ -14,28 +14,25 @@ export const markAsReadProcedure = once(() =>
 export async function markAsRead({
   ctx,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await ctx.usingLocks(
-    [[`user-lock:${ctx.userId}`]],
-    async (signals) => {
-      // Get last notification ID
+  return await ctx.usingLocks([`user-lock:${ctx.userId}`], async (signals) => {
+    // Get last notification ID
 
-      const lastNotificationId = bigintToNumber(
-        (
-          await UserNotificationModel.query()
-            .where('user_id', ctx.userId)
-            .select('notification_id')
-            .orderBy('notification_id', 'DESC')
-            .first()
-        )?.notification_id,
-      );
+    const lastNotificationId = bigintToNumber(
+      (
+        await UserNotificationModel.query()
+          .where('user_id', ctx.userId)
+          .select('notification_id')
+          .orderBy('notification_id', 'DESC')
+          .first()
+      )?.notification_id,
+    );
 
-      checkRedlockSignalAborted(signals);
+    checkLockSignals(signals);
 
-      // Update last notification read
+    // Update last notification read
 
-      await ctx.dataAbstraction.patch('user', ctx.userId, {
-        last_notification_read: lastNotificationId,
-      });
-    },
-  );
+    await ctx.dataAbstraction.patch('user', ctx.userId, {
+      last_notification_read: lastNotificationId,
+    });
+  });
 }

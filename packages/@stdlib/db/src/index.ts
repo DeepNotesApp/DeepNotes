@@ -41,3 +41,4 @@ export async function patchMultiple(
 
   return await query;
 }
+export * from './sql-runner';

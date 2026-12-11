@@ -1,5 +1,6 @@
-// Needs a throwaway KeyDB and Postgres: run it with scripts/test-integration.sh
+// Needs a throwaway Postgres: run it with scripts/test-integration.sh
 import { randomBytes } from 'crypto';
+import { knexRunner } from '@stdlib/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import type { RateLimitStore } from '../src/rate-limit';
@@ -9,7 +10,6 @@ const enabled = process.env.INTEGRATION_TESTS === 'true';
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe.skipIf(!enabled)('rate limit', () => {
-  let redis: any;
   let knex: any;
   let mod: typeof import('../src/rate-limit');
 
@@ -17,23 +17,19 @@ describe.skipIf(!enabled)('rate limit', () => {
 
   beforeAll(async () => {
     mod = await import('../src/rate-limit');
-    redis = (await import('../src/redis')).createRedisInstance();
 
     const { getKnexConfig } = await import('../src/postgres');
     knex = (await import('knex')).default(getKnexConfig());
   });
 
   afterAll(async () => {
-    await redis?.quit();
     await knex?.destroy();
   });
 
-  const backends: [string, () => RateLimitStore][] = [
-    ['redis', () => new mod.RedisRateLimitStore(() => redis)],
-    ['postgres', () => new mod.PostgresRateLimitStore(mod.knexSqlRunner(knex))],
-  ];
+  describe('counters', () => {
+    const create = (): RateLimitStore =>
+      new mod.PostgresRateLimitStore(knexRunner(knex));
 
-  describe.each(backends)('%s', (_name, create) => {
     it('allows up to the limit and then refuses', async () => {
       const store = create();
       const key = newKey();
@@ -149,16 +145,5 @@ describe.skipIf(!enabled)('rate limit', () => {
       await store.clear(key);
       expect(await store.peek(key)).toEqual({ count: 0, ttlSeconds: 0 });
     });
-  });
-
-  it('repairs a redis counter that lost its expiration', async () => {
-    const store = new mod.RedisRateLimitStore(() => redis);
-    const key = newKey();
-
-    await store.hit(key, 60);
-    await redis.persist(key);
-    await store.hit(key, 60);
-
-    expect(await redis.ttl(key)).toBeGreaterThan(0);
   });
 });

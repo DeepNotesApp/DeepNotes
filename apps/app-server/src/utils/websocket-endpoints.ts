@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- generic over every type: `unknown` would reject callers */
+import type { LockSignal } from '@stdlib/locks';
+import { checkLockSignals, runHoldingLocks } from '@stdlib/locks';
 import { mainLogger, Resolvable } from '@stdlib/misc';
-import { checkRedlockSignalAborted } from '@stdlib/redlock';
 import type { AnyProcedure } from '@trpc/server';
 import { pack, unpack } from 'msgpackr';
-import type { RedlockAbortSignal } from 'redlock';
 import type { Context, RequestLike, Services } from 'src/trpc/build-context';
 import { authHelper } from 'src/trpc/helpers';
 
@@ -122,7 +122,7 @@ function createWebsocketMessageHandler(input: {
     clearTimeout(timeout);
   });
 
-  const redlockSignals: RedlockAbortSignal[] = [];
+  const lockSignals: LockSignal[] = [];
 
   async function handleStep(message: Buffer) {
     if (finished) {
@@ -140,12 +140,18 @@ function createWebsocketMessageHandler(input: {
         await input.acquireLocks(input_);
       }
 
-      const output = await input.procedures[step - 1][1]({
-        ctx: input.ctx,
-        input: input_,
-      });
+      checkLockSignals(lockSignals);
 
-      checkRedlockSignalAborted(redlockSignals);
+      // The socket calls this, not the lock holder: say which locks it works
+      // under, so that its transactions only commit while they are held
+      const output = await runHoldingLocks(
+        lockSignals,
+        async () =>
+          await input.procedures[step - 1][1]({
+            ctx: input.ctx,
+            input: input_,
+          }),
+      );
 
       moduleLogger.info('Sending message %d', step);
 
@@ -175,7 +181,7 @@ function createWebsocketMessageHandler(input: {
 
   return {
     finishPromise,
-    redlockSignals,
+    lockSignals,
 
     // One message at a time: each one is only valid after the previous step
     handle(message: Buffer) {
@@ -210,7 +216,7 @@ export function createWebsocketEndpoint<Input>(input: {
     ctx: Exclude<Awaited<ReturnType<typeof authHelper>>, false>;
     input: Input;
 
-    performCommunication(signals: RedlockAbortSignal[]): Promise<void>;
+    performCommunication(signals: LockSignal[]): Promise<void>;
   }) => Promise<void>;
   procedures: [AnyProcedure, (...args: any[]) => any][];
 }) {
@@ -256,8 +262,8 @@ export function createWebsocketEndpoint<Input>(input: {
               ctx,
               input: input_ as Input,
 
-              async performCommunication(signals: RedlockAbortSignal[]) {
-                messageHandler.redlockSignals.push(...signals);
+              async performCommunication(signals: LockSignal[]) {
+                messageHandler.lockSignals.push(...signals);
 
                 // Locks acquired and signals added to the list
                 // Now we can start communication

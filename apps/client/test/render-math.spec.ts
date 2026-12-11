@@ -1,4 +1,7 @@
-import { MAX_FORMULA_SIZE_EM, renderMath } from 'src/features/text-editor/render-math';
+import {
+  MAX_FORMULA_SIZE_EM,
+  renderMath,
+} from 'src/features/text-editor/render-math';
 import { describe, expect, it } from 'vitest';
 
 const sizesIn = (html: string) =>

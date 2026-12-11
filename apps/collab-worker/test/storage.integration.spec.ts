@@ -1,8 +1,7 @@
 // Needs a throwaway Postgres: run it with scripts/test-integration.sh
 //
-// The collab Worker as it runs in production: no Redis copy of the data, no
-// in-process cache, every read goes to Postgres. The connection is the real
-// one; only the socket and the room around it are stand-ins.
+// The collab Worker's storage against a real database. The connection is the
+// real one; only the socket and the room around it are stand-ins.
 import { randomBytes } from 'crypto';
 import { bytesToBase64 } from '@stdlib/base64';
 import { encoding } from 'lib0';
@@ -10,19 +9,13 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const enabled = process.env.INTEGRATION_TESTS === 'true';
 
-// As wrangler.jsonc sets them for the Worker; put back when the suite is done
-const WORKER_ENV = {
-  DATA_CACHE_BACKEND: 'none',
-  LOCAL_CACHE_BACKEND: 'none',
-};
-const savedEnv = { ...process.env };
-
 describe.skipIf(!enabled)('collab storage', () => {
   let knex: any;
   let CollabConnection: typeof import('../src/connection').CollabConnection;
   let insertPageUpdate: typeof import('../src/data').insertPageUpdate;
   let withKnex: <T>(fn: () => T) => T;
   let locker: any;
+  let createRoomDataAbstraction: typeof import('../src/data').createRoomDataAbstraction;
 
   const newId = () => randomBytes(16).toString('base64url').slice(0, 21);
   const bytes = (...values: number[]) => new Uint8Array(values);
@@ -63,6 +56,7 @@ describe.skipIf(!enabled)('collab storage', () => {
     const room = {
       run: (fn: () => unknown) => withKnex(fn),
       locker: () => locker,
+      dataAbstraction: createRoomDataAbstraction(),
       removeConnection: vi.fn(),
       broadcastExcept: vi.fn(),
       awareness: { add: vi.fn(), list: () => [] },
@@ -140,11 +134,10 @@ describe.skipIf(!enabled)('collab storage', () => {
   }
 
   beforeAll(async () => {
-    Object.assign(process.env, WORKER_ENV);
-
-    const [workersKnex, redlock, mod] = await Promise.all([
+    const [workersKnex, db, locks, mod] = await Promise.all([
       import('@deeplib/workers/knex'),
-      import('@stdlib/redlock'),
+      import('@stdlib/db'),
+      import('@stdlib/locks'),
       import('../src/connection'),
     ]);
 
@@ -152,10 +145,11 @@ describe.skipIf(!enabled)('collab storage', () => {
     knex = workersKnex.createWorkerKnex();
     withKnex = (fn) => workersKnex.withKnex(knex, fn);
 
-    locker = new redlock.PostgresLocker(redlock.knexRunner(knex));
+    locker = new locks.PostgresLocker(db.knexRunner(knex));
 
     CollabConnection = mod.CollabConnection;
     const data = await import('../src/data');
+    createRoomDataAbstraction = data.createRoomDataAbstraction;
 
     insertPageUpdate = (pageId, encryptedData) =>
       withKnex(() => data.insertPageUpdate(pageId, encryptedData));
@@ -210,14 +204,6 @@ describe.skipIf(!enabled)('collab storage', () => {
   });
 
   afterAll(async () => {
-    for (const name of Object.keys(WORKER_ENV)) {
-      if (savedEnv[name] == null) {
-        delete process.env[name];
-      } else {
-        process.env[name] = savedEnv[name];
-      }
-    }
-
     await knex?.destroy();
   });
 
@@ -481,5 +467,66 @@ describe.skipIf(!enabled)('collab storage', () => {
 
       expect(last.slice(0, 2)).toEqual([0, 0]);
     });
+  });
+
+  it('reads everything that decides access in one go', async () => {
+    const { getPageAccess } = await import('../src/data');
+
+    // A group of its own, which the user is not yet a member of
+    const pageId = newId();
+    const otherGroupId = newId();
+
+    await knex('groups').insert({
+      id: otherGroupId,
+      main_page_id: pageId,
+      encrypted_name: Buffer.alloc(1),
+      public_keyring: Buffer.alloc(1),
+      encrypted_private_keyring: Buffer.alloc(1),
+      encrypted_content_keyring: Buffer.alloc(1),
+    });
+
+    const { plan } = await knex('users').where('id', userId).first('plan');
+
+    await knex('pages').insert({
+      id: pageId,
+      group_id: otherGroupId,
+      encrypted_symmetric_keyring: Buffer.alloc(1),
+      encrypted_relative_title: Buffer.alloc(1),
+      encrypted_absolute_title: Buffer.alloc(1),
+    });
+
+    // Not a member yet
+    expect(await withKnex(() => getPageAccess(pageId, sessionId))).toEqual({
+      userId,
+      sessionInvalidated: false,
+      userPlan: plan,
+      pageGroupId: otherGroupId,
+      pageIsFree: false,
+      groupIsPublic: false,
+      role: undefined,
+    });
+
+    await knex('group_members').insert({
+      user_id: userId,
+      group_id: otherGroupId,
+      role: 'member',
+      encrypted_internal_keyring: Buffer.alloc(1),
+    });
+
+    expect((await withKnex(() => getPageAccess(pageId, sessionId))).role).toBe(
+      'member',
+    );
+
+    // A session that does not exist is not valid, and gives no user
+    expect(await withKnex(() => getPageAccess(pageId, newId()))).toMatchObject({
+      userId: undefined,
+      sessionInvalidated: true,
+      role: undefined,
+    });
+
+    // Nor is there a session for a visitor, or a page that does not exist
+    expect(
+      await withKnex(() => getPageAccess(newId(), undefined)),
+    ).toMatchObject({ userId: undefined, pageGroupId: undefined });
   });
 });

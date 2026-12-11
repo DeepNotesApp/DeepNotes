@@ -74,7 +74,9 @@ class FakeWebSocket extends EventTarget {
 
 const KEY = 'page:id>group-id';
 
-const client = new (RealtimeClient())(async () => {});
+const onReconnect = vi.fn();
+
+const client = new (RealtimeClient())(async () => {}, undefined, onReconnect);
 provideRuntimePart('realtime', () => client);
 
 const last = () => sockets[sockets.length - 1];
@@ -102,6 +104,14 @@ describe('RealtimeClient across connections', () => {
     client.wake({ stale: true });
     last().open();
   };
+
+  it('says when it connects again, for what has to be loaded anew', () => {
+    onReconnect.mockClear();
+
+    reconnect();
+
+    expect(onReconnect).toHaveBeenCalledTimes(1);
+  });
 
   it('asks again what was not answered', async () => {
     const value = client.hget('page', 'id', 'group-id');

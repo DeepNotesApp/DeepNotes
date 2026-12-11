@@ -33,9 +33,6 @@ declare namespace NodeJS {
 
     GROUP_REHASHED_PASSWORD_HASH_ENCRYPTION_KEY: string;
 
-    KEYDB_HOSTS: string;
-    KEYDB_PASSWORD: string;
-
     POSTGRES_HOST: string;
     POSTGRES_PORT: string;
     POSTGRES_USER: string;

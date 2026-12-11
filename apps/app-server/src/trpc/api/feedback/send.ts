@@ -5,7 +5,7 @@ import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { optionalAuthProcedure } from 'src/trpc/helpers';
-import { getClientIp } from 'src/utils/client-ip';
+import { getClientIp, ipLimitKey } from 'src/utils/client-ip';
 import { turnstileSecret, verifyTurnstile } from 'src/utils/turnstile';
 import { z } from 'zod';
 
@@ -42,7 +42,7 @@ export async function sendFeedback({
   if (
     !(await consumeRateLimit(
       ctx.rateLimits,
-      `feedback:${sender ?? `ip:${getClientIp(ctx.req)}`}`,
+      `feedback:${sender ?? `ip:${ipLimitKey(getClientIp(ctx.req))}`}`,
       FEEDBACKS_PER_HOUR,
       FEEDBACK_WINDOW_SECONDS,
     ))

@@ -1,9 +1,9 @@
+import type { AppDataAbstraction } from '@deeplib/data';
 import { SessionModel } from '@deeplib/db';
 import type { DataTransaction } from '@stdlib/data';
 import { addDays } from '@stdlib/misc';
 import sodium from 'libsodium-wrappers-sumo';
 import { nanoid } from 'nanoid';
-import { dataAbstraction } from 'src/data/data-abstraction';
 import type { ResponseLike } from 'src/trpc/build-context';
 
 import { setCookies } from '../utils/cookies';
@@ -75,6 +75,7 @@ export async function generateSessionValues(input: {
 }
 
 export async function invalidateAllSessions(
+  dataAbstraction: AppDataAbstraction,
   userId: string,
   params?: { dtrx?: DataTransaction },
 ) {
@@ -85,7 +86,7 @@ export async function invalidateAllSessions(
 
   await Promise.all(
     sessions.map((session) =>
-      dataAbstraction().patch(
+      dataAbstraction.patch(
         'session',
         session.id,
         { invalidated: true },

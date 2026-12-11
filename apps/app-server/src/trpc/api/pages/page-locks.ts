@@ -1,5 +1,5 @@
+import type { LockSignal } from '@stdlib/locks';
 import { TRPCError } from '@trpc/server';
-import type { RedlockAbortSignal } from 'redlock';
 import type { InferProcedureContext } from 'src/trpc/helpers';
 import type { authProcedure } from 'src/trpc/helpers';
 
@@ -13,10 +13,10 @@ type Context = InferProcedureContext<typeof authProcedure>;
 export async function usingPageLocks<T>(
   ctx: Pick<Context, 'userId' | 'usingLocks' | 'dataAbstraction'>,
   pageId: string,
-  action: (groupId: string, signals: RedlockAbortSignal[]) => Promise<T>,
+  action: (groupId: string, signals: LockSignal[]) => Promise<T>,
 ): Promise<T> {
   return await ctx.usingLocks(
-    [[`user-lock:${ctx.userId}`], [`page-lock:${pageId}`]],
+    [`user-lock:${ctx.userId}`, `page-lock:${pageId}`],
     async (outerSignals) => {
       const groupId = await ctx.dataAbstraction.hget(
         'page',
@@ -25,7 +25,7 @@ export async function usingPageLocks<T>(
       );
 
       return await ctx.usingLocks(
-        [[`group-lock:${groupId}`]],
+        [`group-lock:${groupId}`],
         async (signals) => await action(groupId, signals),
         outerSignals,
       );

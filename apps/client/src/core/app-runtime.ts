@@ -48,6 +48,18 @@ export async function initAppRuntime() {
             show: (info) => $quasar().notify(info),
           }),
         sessionReady,
+        async () => {
+          try {
+            // Imported when needed: the client reads its address as it loads
+            const { trpcClient } = await import('src/core/trpc');
+
+            pagesStore().notifications =
+              await trpcClient.users.pages.notifications.load.query();
+          } catch (error) {
+            // The list stays as it was until it is next loaded
+            console.error(error);
+          }
+        },
       ),
   );
 

@@ -17,14 +17,6 @@
   },
   "triggers": { "crons": ["0 * * * *", "0 3 * * *"] },
   "vars": {
-    "LOCK_BACKEND": "postgres",
-    "PAGE_UPDATES_BACKEND": "postgres",
-    "DATA_CACHE_BACKEND": "none",
-    // Nothing tells a Worker when cached data changes, so it never trusts a copy
-    "LOCAL_CACHE_BACKEND": "none",
-    "PUBSUB_BACKEND": "postgres",
-    "AWARENESS_BACKEND": "postgres",
-    "RATE_LIMIT_BACKEND": "postgres",
     "POSTGRES_POOL_MAX": "3"
   }
 }

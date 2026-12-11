@@ -76,6 +76,7 @@ export async function register({
       // Create user
 
       user = await registerUser({
+        dataAbstraction: ctx.dataAbstraction,
         ...input,
 
         ip: getClientIp(ctx.req),
