@@ -79,6 +79,8 @@ describe('policy', () => {
     const connect = directive('connect-src');
 
     expect(connect).toContain('https://app-server.deepnotes.app');
+    // What takes several steps (changing the password...) is a WebSocket
+    expect(connect).toContain('wss://app-server.deepnotes.app');
     expect(connect).toContain('wss://realtime-server.deepnotes.app');
     expect(connect).toContain('wss://collab-server.deepnotes.app');
     // An origin has no path
