@@ -84,7 +84,7 @@ export class PageZooming {
 
     const { pos, zoom } = fitCamera({
       viewSize: this.page.rects.fromDisplay().size,
-      coveredTop: this.page.rects.coveredTop(),
+      covered: this.page.rects.coveredBands(),
       content: this.page.regions.getWorldRect(regionElems),
     });
 

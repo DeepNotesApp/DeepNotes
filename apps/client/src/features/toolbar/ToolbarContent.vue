@@ -6,7 +6,7 @@
   >
     <div
       class="pill"
-      data-covers-canvas-top
+      data-covers-canvas="top"
     >
       <template
         v-for="(numSubgroups, groupIndex) in toolbarStructure"

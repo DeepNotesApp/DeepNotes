@@ -3,7 +3,7 @@ import { Vec2 } from '@stdlib/misc';
 import type { PageEnv } from 'src/features/canvas/page-env';
 
 import type { Page } from '../page';
-import { getCoveredTop, getDisplayRect } from './display';
+import { getCoveredBands, getDisplayRect } from './display';
 
 /** What this needs from the page: its coupling, in one line. */
 type PageDeps = Pick<Page, 'pos'>;
@@ -27,8 +27,8 @@ export class PageRects {
   fromDisplay() {
     return getDisplayRect(this.env.dom);
   }
-  coveredTop() {
-    return getCoveredTop(this.env.dom);
+  coveredBands() {
+    return getCoveredBands(this.env.dom);
   }
   fromDOM(domRect: DOMRect) {
     return new Rect(

@@ -1,5 +1,8 @@
 <template>
-  <div class="canvas-controls">
+  <div
+    class="canvas-controls"
+    data-covers-canvas="bottom"
+  >
     <ToolbarBtn
       tooltip="Undo"
       icon="mdi-undo"

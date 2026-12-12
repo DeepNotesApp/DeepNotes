@@ -23,7 +23,7 @@ Connect two notes, or hang loose from one. Curve or line; solid or dashed; open 
 
 ## Editing aids
 
-Fit to screen frames the selection, or else the whole page, in the part of the canvas below the floating toolbar; a screenshot frames the same elements with an equal margin on every side, wherever the camera is (html2canvas, which draws it, reads only `rgb`/`hsl` colors, so the other forms are converted in the copy of the page it draws). Box and click selection, multi-select, copy/cut/paste, duplicate, align, undo/redo, find and replace **within the current page**, keyboard shortcuts for every formatting action, screenshot of the canvas, export of a note (optionally with its descendants) as Markdown (copy or download).
+Fit to screen frames the selection, or else the whole page, in the part of the canvas that the floating controls leave free: below the toolbar and, on a narrow screen (where they reach across the middle), above the controls at the bottom; a screenshot frames the same elements with an equal margin on every side, wherever the camera is (html2canvas, which draws it, reads only `rgb`/`hsl` colors, so the other forms are converted in the copy of the page it draws). Box and click selection, multi-select, copy/cut/paste, duplicate, align, undo/redo, find and replace **within the current page**, keyboard shortcuts for every formatting action, screenshot of the canvas, export of a note (optionally with its descendants) as Markdown (copy or download).
 
 ## Images
 
