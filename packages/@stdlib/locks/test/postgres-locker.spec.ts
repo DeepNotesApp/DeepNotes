@@ -1,5 +1,5 @@
 import Knex from 'knex';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { knexRunner } from '@stdlib/db';
 
@@ -93,44 +93,58 @@ describe.skipIf(!process.env.INTEGRATION_TESTS)('PostgresLocker', () => {
   });
 
   it('extends the lease while the routine runs, and aborts if it is lost', async () => {
-    // An extension runs at max(lease - 2 * threshold, lease / 2) after the
-    // last one. With a 6000 ms lease and a 3000 ms threshold that is 3000 ms,
-    // so a stall of the event loop has to outlast 3000 ms to lose the lease
-    // (smaller margins failed on busy machines).
-    const long = new PostgresLocker(run, {
-      retryCount: 0,
-      extensionThreshold: 3000,
+    // Only the locker's own timers are faked, so an extension happens when this
+    // says, not when a busy database gets to it. The lease is too long to run
+    // out in the database meanwhile, which keeps its real clock.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    onTestFinished(() => void vi.useRealTimers());
+
+    const lease = 600_000;
+    const extensions: Promise<unknown>[] = [];
+    const watched: typeof run = (sql, params) => {
+      const result = run(sql, params);
+      if (sql.startsWith('UPDATE locks')) extensions.push(result);
+      return result;
+    };
+
+    /** Moves to just before the lease would end, and lets it be extended. */
+    async function extension() {
+      const before = extensions.length;
+      await vi.advanceTimersByTimeAsync(lease - 1000);
+      expect(extensions).toHaveLength(before + 1);
+      await extensions[before];
+      // The locker takes the answer in
+      await vi.advanceTimersByTimeAsync(0);
+    }
+
+    const expiresAt = async () => {
+      const [row] = await run(
+        `SELECT expires_at FROM locks WHERE resource = 'long'`,
+        [],
+      );
+      return row.expires_at.getTime();
+    };
+
+    await new PostgresLocker(watched).using(['long'], lease, async (signal) => {
+      let previous = await expiresAt();
+
+      // Held for almost three leases: only extensions keep it ours
+      for (let i = 0; i < 3; i++) {
+        await extension();
+
+        const next = await expiresAt();
+        expect(next).toBeGreaterThan(previous);
+        previous = next;
+        expect(signal.aborted).toBe(false);
+      }
+
+      await run(`DELETE FROM locks WHERE resource = 'long'`, []);
+      // The next extension notices
+      await extension();
+
+      expect(signal.error?.message).toBe('Lost locks (long)');
     });
-
-    // Held longer than the lease: only extensions keep it ours
-    await long.using(['long'], 6000, async (signal) => {
-      await sleep(6600);
-      expect(signal.aborted).toBe(false);
-      await expect(
-        new PostgresLocker(run, { retryCount: 0 }).using(
-          ['long'],
-          6000,
-          async () => 1,
-        ),
-      ).rejects.toThrow(/Could not acquire/);
-    });
-
-    const locker = new PostgresLocker(run, {
-      retryCount: 0,
-      extensionThreshold: 150,
-    });
-
-    await locker.using(['lost'], 400, async (signal) => {
-      await run(`DELETE FROM locks WHERE resource = 'lost'`, []);
-
-      // The next extension notices; wait for it instead of guessing when
-      const deadline = Date.now() + 5000;
-      while (!signal.aborted && Date.now() < deadline) await sleep(25);
-
-      expect(signal.aborted).toBe(true);
-      expect(signal.error?.message).toMatch(/Lost locks/);
-    });
-  }, 20_000);
+  });
 
   it('aborts when the lease runs out because it could not be extended', async () => {
     const failing: typeof run = async (sql, params) => {
