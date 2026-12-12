@@ -2,6 +2,7 @@
 // frames it with the same margin on every side, wherever the camera is. Both
 // are measured on what is drawn: the screen, and the downloaded picture.
 const fs = require('fs');
+const { devices } = require('playwright');
 const { createNote, logIn, register, run } = require('./lib');
 
 const account = {
@@ -9,9 +10,10 @@ const account = {
   password: 'Vq7#mZt!pL2&xRw9-correct-horse',
 };
 
-// The gaps around the notes: below the toolbar, and from the canvas's other sides
-function gaps(page) {
-  return page.evaluate(() => {
+// The gaps around the notes: below the toolbar, from the canvas's sides, and
+// from its bottom or, on a phone, where they reach across it, the controls
+function gaps(page, { aboveControls = false } = {}) {
+  return page.evaluate((aboveControls) => {
     const world = [...document.querySelectorAll('.display-world')].find(
       (elem) => getComputedStyle(elem).visibility === 'visible',
     );
@@ -19,17 +21,20 @@ function gaps(page) {
     const toolbar = document
       .querySelector('.format-toolbar .pill')
       .getBoundingClientRect();
+    const floor = aboveControls
+      ? document.querySelector('.canvas-controls').getBoundingClientRect().top
+      : canvas.bottom;
     const notes = [...world.querySelectorAll('.note-frame')].map((note) =>
       note.getBoundingClientRect(),
     );
 
     return {
       top: Math.min(...notes.map((r) => r.top)) - toolbar.bottom,
-      bottom: canvas.bottom - Math.max(...notes.map((r) => r.bottom)),
+      bottom: floor - Math.max(...notes.map((r) => r.bottom)),
       left: Math.min(...notes.map((r) => r.left)) - canvas.left,
       right: canvas.right - Math.max(...notes.map((r) => r.right)),
     };
-  });
+  }, aboveControls);
 }
 
 function near(actual, expected, tolerance, what) {
@@ -173,5 +178,51 @@ run('fit', async ({ openPage, check }) => {
     await page.waitForTimeout(500);
 
     checkMargins(await screenshotMargins(page, 'fit-panned'));
+  });
+
+  const phone = await openPage(undefined, {
+    ...devices['iPhone 15'],
+    acceptDownloads: true,
+  });
+
+  // What the phone shows, to look at when something fails
+  const picture = (name) =>
+    phone.screenshot({
+      path: `${process.env.E2E_OUTPUT_DIR ?? '/output'}/${name}.png`,
+    });
+
+  async function fitPhone() {
+    await phone.getByLabel('Fit to screen').tap();
+    await phone.waitForTimeout(500);
+  }
+
+  await check('a phone centers the page between the bars', async () => {
+    await logIn(phone, account);
+    await phone
+      .locator('.display-world')
+      .first()
+      .waitFor({ state: 'attached', timeout: 60000 });
+    await phone.getByText('Lower note').first().waitFor({ timeout: 60000 });
+    await phone.waitForTimeout(3000);
+    await picture('phone-opened');
+    await fitPhone();
+    await picture('phone-fit-wide');
+    checkCentered(await gaps(phone, { aboveControls: true }));
+  });
+
+  await check('a phone fits tall content between the bars', async () => {
+    await phone.setViewportSize({ width: 393, height: 340 });
+    await phone.waitForTimeout(500);
+    await fitPhone();
+    await picture('phone-fit-short');
+
+    const result = await gaps(phone, { aboveControls: true });
+    checkCentered(result);
+  });
+
+  await check('the screenshot taken on a phone is centered', async () => {
+    await picture('phone-before-screenshot');
+    await phone.addStyleTag({ content: '.display-grid { display: none }' });
+    checkMargins(await screenshotMargins(phone, 'phone-download'));
   });
 });
