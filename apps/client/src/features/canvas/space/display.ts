@@ -18,17 +18,37 @@ export function getDisplayRect(dom: CanvasDom): Rect {
   );
 }
 
-/**
- * How far down from the top of the display the controls floating over it reach.
- * They say so themselves, with the `data-covers-canvas-top` attribute.
- */
-export function getCoveredTop(dom: CanvasDom): number {
-  const top = getDisplayRect(dom).topLeft.y;
+/** How much of the top and of the bottom of the display is not free to use. */
+export interface ICoveredBands {
+  top: number;
+  bottom: number;
+}
 
-  return Math.max(
-    0,
-    ...dom
-      .queryAll('[data-covers-canvas-top]')
-      .map((elem) => elem.getBoundingClientRect().bottom - top),
-  );
+/**
+ * What the controls floating over the display take from its top and bottom.
+ * They say which edge they sit at, with the `data-covers-canvas` attribute
+ * (`top` or `bottom`). One takes a band of the display only where it reaches
+ * across its middle: off to a side, like the controls in the bottom corner of a
+ * wide screen, it leaves what is centered alone.
+ */
+export function getCoveredBands(dom: CanvasDom): ICoveredBands {
+  const display = getDisplayRect(dom);
+  const middle = display.center.x;
+
+  function depth(edge: keyof ICoveredBands) {
+    return Math.max(
+      0,
+      ...dom
+        .queryAll(`[data-covers-canvas="${edge}"]`)
+        .map((elem) => elem.getBoundingClientRect())
+        .filter((rect) => rect.left < middle && rect.right > middle)
+        .map((rect) =>
+          edge === 'top'
+            ? rect.bottom - display.topLeft.y
+            : display.bottomRight.y - rect.top,
+        ),
+    );
+  }
+
+  return { top: depth('top'), bottom: depth('bottom') };
 }
