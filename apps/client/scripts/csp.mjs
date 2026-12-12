@@ -72,9 +72,11 @@ function wsOrigin(url) {
  * @param {{ appServerUrl?: string; realtimeServerUrl?: string; collabServerUrl?: string }} servers
  */
 export function buildPolicy(scriptHashes, servers = {}) {
-  // The API over HTTPS, the realtime and collab servers over WebSockets
+  // The API over HTTPS, and over WebSockets for what takes several steps; the
+  // realtime and collab servers over WebSockets. `https:` allows neither.
   const apiOrigins = [
     origin(servers.appServerUrl),
+    wsOrigin(servers.appServerUrl),
     wsOrigin(servers.realtimeServerUrl),
     wsOrigin(servers.collabServerUrl),
   ].filter(Boolean);
