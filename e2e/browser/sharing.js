@@ -52,7 +52,11 @@ function main() {
 
   async function choose(page, option) {
     await dialog(page).locator('.q-select').first().click();
-    await page.locator('.q-menu .q-item').filter({ hasText: option }).click();
+    // By its name alone: the roles' descriptions mention each other
+    await page
+      .locator('.q-menu .q-item')
+      .filter({ has: page.getByText(option, { exact: true }) })
+      .click();
   }
 
   async function ready(page) {
