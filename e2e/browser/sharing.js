@@ -74,7 +74,7 @@ function main() {
 
     await world(page).getByText(text).first().click();
     await page.waitForTimeout(500);
-    await button(page, 'Insert link').click();
+    await page.keyboard.press('Control+KeyK');
     await button(page, 'New page').click();
     await fill();
     await dialog(page).getByRole('button', { name: 'Ok' }).click();
