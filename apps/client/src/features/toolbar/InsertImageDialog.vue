@@ -85,6 +85,11 @@
 <script setup lang="ts">
 import { maxUrlLength } from '@stdlib/misc';
 import { usePages } from 'src/features/pages/use-pages';
+import {
+  IMAGE_TOO_LARGE,
+  MAX_IMAGE_BYTES,
+  readAsDataUrl,
+} from 'src/features/text-editor/images';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
@@ -127,30 +132,26 @@ async function insertImage() {
 
       imageBlob = localFile.value;
     } else {
-      const response = await fetch(imageURL.value);
-
-      imageBlob = await response.blob();
+      try {
+        imageBlob = await (await fetch(imageURL.value)).blob();
+      } catch (error) {
+        $quasar().notify({
+          message:
+            'This image cannot be read from here. Insert it without embedding it, or download it first.',
+          color: 'negative',
+        });
+        return;
+      }
     }
 
-    if (imageBlob.size > 5 * 1024 * 1024) {
-      $quasar().notify({
-        message: 'Cannot upload images larger than 5MB.',
-        color: 'negative',
-      });
+    if (imageBlob.size > MAX_IMAGE_BYTES) {
+      $quasar().notify({ message: IMAGE_TOO_LARGE, color: 'negative' });
       return;
     }
 
-    const reader = new FileReader();
+    const src = await readAsDataUrl(imageBlob);
 
-    reader.addEventListener('loadend', () => {
-      page.editing.format((chain) =>
-        chain.setImage({
-          src: reader.result as string,
-        }),
-      );
-    });
-
-    reader.readAsDataURL(imageBlob);
+    page.editing.format((chain) => chain.setImage({ src }));
   }
 
   dialogRef.value.onDialogOK();

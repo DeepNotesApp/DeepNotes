@@ -1,5 +1,11 @@
 import { useEventListener } from '@vueuse/core';
 import type { Pages } from 'src/features/pages/pages';
+import {
+  IMAGE_TOO_LARGE,
+  MAX_IMAGE_BYTES,
+  pastedImageFiles,
+  readAsDataUrl,
+} from 'src/features/text-editor/images';
 import { $quasar } from 'src/shared/utils/helpers';
 import { mainLogger } from 'src/shared/utils/logger';
 
@@ -9,42 +15,32 @@ export function useImagePasting(pages: Pages) {
     async (event: ClipboardEvent) => {
       const target = event.target as HTMLElement;
 
-      if (
-        target.closest('.ProseMirror') == null ||
-        (event.clipboardData?.files?.length ?? 0) === 0
-      ) {
+      if (target.closest('.ProseMirror') == null) {
         return;
       }
 
-      mainLogger.sub('useImagePasting').info('Perform');
+      const files = pastedImageFiles(event.clipboardData);
 
-      for (const file of Array.from(event.clipboardData?.files ?? [])) {
-        if (!file.type.startsWith('image/')) {
-          continue;
-        }
-
-        if (file.size > 5 * 1024 * 1024) {
-          $quasar().notify({
-            message: 'Cannot upload images larger than 5MB.',
-            color: 'negative',
-          });
-          continue;
-        }
-
-        const reader = new FileReader();
-
-        reader.addEventListener('loadend', () => {
-          pages.page?.editing.format((chain) =>
-            chain.setImage({
-              src: reader.result as string,
-            }),
-          );
-        });
-
-        reader.readAsDataURL(file);
+      if (files.length === 0) {
+        return;
       }
 
+      // Before the first wait: the editor must not paste as well
       event.preventDefault();
+
+      mainLogger.sub('useImagePasting').info('Perform');
+
+      // One after the other, to keep their order
+      for (const file of files) {
+        if (file.size > MAX_IMAGE_BYTES) {
+          $quasar().notify({ message: IMAGE_TOO_LARGE, color: 'negative' });
+          continue;
+        }
+
+        const src = await readAsDataUrl(file);
+
+        pages.page?.editing.format((chain) => chain.setImage({ src }));
+      }
     },
     { capture: true },
   );

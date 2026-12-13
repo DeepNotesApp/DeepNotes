@@ -1,81 +1,96 @@
 import type { Fragment, Slice } from 'prosemirror-model';
 import { Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
+import { $quasar } from 'src/shared/utils/helpers';
 import { mainLogger } from 'src/shared/utils/logger';
 
-import { fileForPastedImage } from './pasted-files';
+import {
+  IMAGE_TOO_LARGE,
+  isOversizeDataUrl,
+  MAX_IMAGE_BYTES,
+  readAsDataUrl,
+} from './images';
 
-function countImages(content: Fragment) {
-  let count = 0;
+/** The addresses of the images in pasted content. */
+export function imageSources(content: Fragment) {
+  const sources = new Set<string>();
 
   content.descendants((node) => {
-    if (node.type.name === 'image') {
-      count++;
+    if (node.type.name === 'image' && typeof node.attrs.src === 'string') {
+      sources.add(node.attrs.src);
     }
   });
 
-  return count;
+  return [...sources];
+}
+
+/** Puts `replacement` in every image that points at `source`. */
+export function replaceImageSource(
+  view: EditorView,
+  source: string,
+  replacement: string,
+) {
+  const { tr } = view.state;
+
+  view.state.doc.descendants((node, position) => {
+    if (node.type.name === 'image' && node.attrs.src === source) {
+      tr.setNodeMarkup(position, undefined, {
+        ...node.attrs,
+        src: replacement,
+      });
+    }
+  });
+
+  if (tr.docChanged) {
+    // Part of the paste, as far as undo is concerned
+    view.dispatch(tr.setMeta('addToHistory', false));
+  }
+}
+
+/**
+ * Copies a pasted image into the document, so that it stays when its host
+ * takes it away and nobody reading the page is seen by that host. One that
+ * cannot be read, or is too large, stays a link.
+ */
+async function embedImage(view: EditorView, source: string) {
+  try {
+    const blob = await (await fetch(source)).blob();
+
+    if (!blob.type.startsWith('image/') || blob.size > MAX_IMAGE_BYTES) {
+      return;
+    }
+
+    const dataUrl = await readAsDataUrl(blob);
+
+    if (!view.isDestroyed) {
+      replaceImageSource(view, source, dataUrl);
+    }
+  } catch {
+    // Most hosts do not let another site read their images
+    mainLogger.info('A pasted image stays a link: it could not be read');
+  }
 }
 
 export const ProsemirrorPasteHandlerPlugin = new Plugin({
   props: {
-    handlePaste(view: EditorView, event: ClipboardEvent, slice: Slice) {
-      async function embedImages(content: Fragment) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the library or the caller decides the type
-        const promises: Promise<any>[] = [];
+    handlePaste(view: EditorView, _event: ClipboardEvent, slice: Slice) {
+      const sources = imageSources(slice.content);
 
-        content.forEach((node) => {
-          promises.push(
-            (async () => {
-              try {
-                if (node.type.name === 'image') {
-                  if (node.attrs.src.startsWith('data:image')) {
-                    return;
-                  }
+      if (sources.some(isOversizeDataUrl)) {
+        $quasar().notify({ message: IMAGE_TOO_LARGE, color: 'negative' });
 
-                  const imageBlob: Blob =
-                    pastedFile ?? (await (await fetch(node.attrs.src)).blob());
-
-                  const reader = new FileReader();
-
-                  await new Promise<void>((resolve) => {
-                    reader.addEventListener('loadend', () => {
-                      // ProseMirror's attrs are typed read-only, and this one is a new node's own
-                      const attrs: Record<string, unknown> = node.attrs;
-
-                      attrs.src = reader.result;
-
-                      resolve();
-                    });
-
-                    reader.readAsDataURL(imageBlob);
-                  });
-                } else {
-                  await embedImages(node.content);
-                }
-              } catch (error) {
-                mainLogger.error(error);
-              }
-            })(),
-          );
-        });
-
-        await Promise.all(promises);
+        return true;
       }
 
-      const pastedFile = fileForPastedImage(
-        Array.from(event.clipboardData?.files ?? []),
-        countImages(slice.content),
-      );
+      for (const source of sources) {
+        if (/^https?:/i.test(source)) {
+          void embedImage(view, source);
+        }
+      }
 
-      void embedImages(slice.content).then(() => {
-        const { state } = view;
-        const { tr } = state;
-
-        view.dispatch(tr.replaceSelection(slice).scrollIntoView());
-      });
-
-      return true;
+      // The paste itself is the editor's to do: what follows it (paste rules,
+      // links) depends on that
+      return false;
     },
   },
 });
