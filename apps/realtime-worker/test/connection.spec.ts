@@ -169,3 +169,37 @@ describe('a write', () => {
     expect(written).toBe(false);
   });
 });
+
+describe('a subscription', () => {
+  it('to a key that names nothing is answered all the same', async () => {
+    const { connection, socket } = create({});
+    await connection.setup();
+
+    const message = encoding.createEncoder();
+    encoding.writeVarUint(message, RealtimeClientMessageType.REQUEST);
+    encoding.writeVarUint(message, 0);
+    encoding.writeVarUint(message, 1);
+    encoding.writeVarUint(message, RealtimeCommandType.SUBSCRIBE);
+    encoding.writeVarUint8Array(
+      message,
+      pack(['group', undefined, 'permanent-deletion-date']),
+    );
+
+    const onMessage = socket.addEventListener.mock.calls.find(
+      ([type]) => type === 'message',
+    )![1];
+    onMessage({ data: encoding.toUint8Array(message).slice().buffer });
+
+    await vi.waitFor(() => expect(socket.send).toHaveBeenCalled());
+
+    const answer = decoding.createDecoder(socket.send.mock.calls[0][0]);
+    expect(decoding.readVarUint(answer)).toBe(
+      RealtimeServerMessageType.DATA_NOTIFICATION,
+    );
+    expect(decoding.readVarUint(answer)).toBe(1);
+    expect(decoding.readVarString(answer)).toBe('group');
+    expect(decoding.readVarString(answer)).toBe('undefined');
+    expect(decoding.readVarString(answer)).toBe('permanent-deletion-date');
+    expect(unpack(decoding.readVarUint8Array(answer))).toBeUndefined();
+  });
+});

@@ -2,7 +2,7 @@ import type { DeepNotesNotification } from '@deeplib/misc';
 import { cipherContext } from '@deeplib/misc';
 import { wrapSymmetricKey } from '@stdlib/crypto';
 import { unpack } from 'msgpackr';
-import { z } from 'zod';
+import { z } from 'src/shared/utils/zod';
 
 /** A name that is missing or not a text reads as unknown. */
 const name = z.string().catch('?');

@@ -271,7 +271,7 @@ check "the scheduler Worker runs its jobs" test "$(run_jobs)" = ok
 errors() {
   compose logs --no-color $APP $REALTIME $COLLAB $SCHEDULER "$CLIENT" 2>&1 |
     sed 's/\x1b\[[0-9;]*m//g' |
-    grep -E '\[ERROR\]|"level":(50|60)|TypeError|RangeError|ReferenceError|[Uu]nhandled|Failed to clean' || true
+    grep -E '\[ERROR\]|Client error|CSP report|"level":(50|60)|TypeError|RangeError|ReferenceError|[Uu]nhandled|Failed to clean' || true
 }
 found="$(errors)"
 if [ -n "$found" ]; then

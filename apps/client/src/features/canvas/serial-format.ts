@@ -5,7 +5,7 @@
  */
 
 import { once } from 'lodash';
-import { z } from 'zod';
+import { z } from 'src/shared/utils/zod';
 
 import { IArrowCollab } from './arrows/arrow-collab';
 import { INoteCollab } from './notes/note-collab';
