@@ -51,18 +51,13 @@
 </template>
 
 <script setup lang="ts">
-import { cipherContext } from '@deeplib/misc';
-import { DataLayer } from '@stdlib/crypto';
-import { groupContentKeyrings } from 'src/core/computed/graph';
 import { groupNames } from 'src/core/computed/graph';
-import { computeGroupPasswordValues } from 'src/core/crypto';
-import { pagesStore } from 'src/core/stores';
+import { unlockGroupContentKeyring } from 'src/core/crypto';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import PasswordField from 'src/shared/components/PasswordField.vue';
 import { $quasar } from 'src/shared/utils/helpers';
 import { mainLogger } from 'src/shared/utils/logger';
-import { GROUP_CONTENT_KEYRING } from 'src/stores/pages';
 import { ref } from 'vue';
 
 const props = defineProps<{ groupId: string }>();
@@ -71,33 +66,7 @@ const password = ref('');
 
 async function onEnterPassword() {
   try {
-    let groupContentKeyring = await groupContentKeyrings()(
-      props.groupId,
-    ).getAsync();
-
-    if (groupContentKeyring == null) {
-      throw new Error('Group keyring not found.');
-    }
-
-    if (groupContentKeyring.topLayer === DataLayer.Symmetric) {
-      const groupPasswordValues = await computeGroupPasswordValues(
-        props.groupId,
-        password.value,
-      );
-
-      groupContentKeyring = groupContentKeyring.unwrapSymmetric(
-        groupPasswordValues.passwordKey,
-        {
-          associatedData: cipherContext(
-            'GroupContentKeyringPasswordProtection',
-            { groupId: props.groupId },
-          ),
-        },
-      );
-    }
-
-    pagesStore().dict[`${GROUP_CONTENT_KEYRING}:${props.groupId}`] =
-      groupContentKeyring;
+    await unlockGroupContentKeyring(props.groupId, password.value);
   } catch (error) {
     $quasar().notify({
       message: 'Incorrect password.',

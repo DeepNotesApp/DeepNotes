@@ -157,7 +157,7 @@ describe.skipIf(!enabled)('operations that re-encrypt keys', () => {
       personalGroupId: result.personalGroupId,
       keyPair,
       symmetricKeyring,
-      takeGroupContentKeyring: () => undefined,
+      groupPasswordKey: () => undefined,
     };
 
     return session.services as ClientServices;
