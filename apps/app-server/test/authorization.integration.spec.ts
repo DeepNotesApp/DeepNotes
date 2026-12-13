@@ -98,6 +98,7 @@ const HTTP: Record<string, Refusal[] | NoForeignId> = {
   'users.account.delete': OWN,
   'users.account.stripe.createCheckoutSession': OWN,
   'users.account.stripe.createPortalSession': OWN,
+  'users.account.stripe.visitorCurrency': 'public: only reads the request’s country',
   'users.account.twoFactorAuth.enable.request': OWN,
   'users.account.twoFactorAuth.enable.finish': OWN,
   'users.account.twoFactorAuth.disable': OWN,

@@ -18,7 +18,7 @@ export function softwareApplication(input: {
   plans: Plan[];
 }) {
   const offers = input.plans.flatMap((plan) => {
-    if (plan.monthlyPrice === 0) {
+    if (plan.monthlyPrice.usd === 0) {
       return [
         {
           '@type': 'Offer',
@@ -34,14 +34,14 @@ export function softwareApplication(input: {
       {
         '@type': 'Offer',
         name: `${plan.title}, billed monthly`,
-        price: money(plan.monthlyPrice),
+        price: money(plan.monthlyPrice.usd),
         priceCurrency: 'USD',
         url: canonicalUrl('/pricing'),
       },
       {
         '@type': 'Offer',
         name: `${plan.title}, billed yearly`,
-        price: money(plan.yearlyPrice),
+        price: money(plan.yearlyPrice.usd),
         priceCurrency: 'USD',
         url: canonicalUrl('/pricing'),
       },

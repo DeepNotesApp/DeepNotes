@@ -12,7 +12,16 @@ The only file that holds prices, limits and durations for plans. Public pricing 
 
 Unlimited pages; creating groups and moving pages into them; private and public groups; group passwords; roles; page history ([pages.md](pages.md)); joining other people's groups.
 
-Displayed price: **$5 per month**, or **$48 per year** ("$4 / month, billed yearly", 20 % off), charged as one payment; the Stripe prices must be the $5.00/month and $48.00/year ones (`STRIPE_MONTHLY_PRICE_ID`, `STRIPE_YEARLY_PRICE_ID`). Subscribers who joined earlier keep their old price ($4.99/month or $47.88/year) until they change plan. Checkout offers no boleto. Refund: 100 % within 7 days, no questions asked (terms of service; contact@deepnotes.app).
+Displayed price: **$5 per month**, or **$48 per year** ("$4 / month, billed yearly", 20 % off), charged as one payment; the Stripe prices must be the $5.00/month and $48.00/year ones (`STRIPE_MONTHLY_PRICE_ID`, `STRIPE_YEARLY_PRICE_ID`), with these other amounts in their `currency_options`:
+
+| Currency | Month | Year | Shown first in |
+|---|---|---|---|
+| USD | $5 | $48 | everywhere else |
+| BRL | R$25 | R$240 | Brazil |
+| EUR | €5 | €48 | the euro area |
+| GBP | £4 | £38 | the UK, Guernsey, Jersey, Isle of Man |
+
+The pricing page shows one currency: the visitor's pick (kept in `localStorage`), else the one of their country (`cf-ipcountry`, asked of the app server). Anyone can pick any of the four. Checkout is asked for that currency; if Stripe refuses it (a price without that amount, or a customer whose open subscription is in another), Stripe chooses. Subscribers who joined earlier keep their old price ($4.99/month or $47.88/year) until they change plan. Checkout offers no boleto. Refund: 100 % within 7 days, no questions asked (terms of service; contact@deepnotes.app).
 
 ## What Pro means technically
 

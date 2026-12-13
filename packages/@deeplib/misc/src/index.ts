@@ -2,6 +2,7 @@ export * from './cipher-contexts';
 export * from './collab';
 export * from './collab-protocol';
 export * from './constants';
+export * from './currency';
 export * from './notifications';
 export * from './plans';
 export * from './realtime';

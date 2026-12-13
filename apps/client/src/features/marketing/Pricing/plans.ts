@@ -1,6 +1,8 @@
 // What each plan includes: one list for the homepage and the pricing page.
-// Prices are what is charged, per month or per year, in USD. A year costs 20%
-// less than twelve months.
+// Prices are what is charged, per month or per year, in each currency. A year
+// costs about 20% less than twelve months.
+
+import type { Currency } from '@deeplib/misc';
 
 export type PlanFeature = {
   icon: string;
@@ -11,8 +13,8 @@ export type PlanFeature = {
 export type Plan = {
   id: 'basic' | 'pro';
   title: string;
-  monthlyPrice: number;
-  yearlyPrice: number;
+  monthlyPrice: Record<Currency, number>;
+  yearlyPrice: Record<Currency, number>;
   previous?: string;
   features: PlanFeature[];
 };
@@ -21,8 +23,8 @@ export const PLANS: Plan[] = [
   {
     id: 'basic',
     title: 'Basic',
-    monthlyPrice: 0,
-    yearlyPrice: 0,
+    monthlyPrice: { usd: 0, brl: 0, eur: 0, gbp: 0 },
+    yearlyPrice: { usd: 0, brl: 0, eur: 0, gbp: 0 },
     features: [
       { icon: 'mdi-note', text: 'Create up to 50 pages' },
       { icon: 'mdi-server-security', text: 'End-to-end encryption' },
@@ -35,8 +37,8 @@ export const PLANS: Plan[] = [
   {
     id: 'pro',
     title: 'Pro',
-    monthlyPrice: 5,
-    yearlyPrice: 48,
+    monthlyPrice: { usd: 5, brl: 25, eur: 5, gbp: 4 },
+    yearlyPrice: { usd: 48, brl: 240, eur: 48, gbp: 38 },
     previous: 'Basic',
     features: [
       { icon: 'mdi-note', text: 'Unlimited pages' },
