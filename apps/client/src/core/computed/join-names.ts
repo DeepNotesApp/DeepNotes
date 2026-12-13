@@ -89,7 +89,7 @@ export function createJoinNames(
         logger.info(`${key}: ${text}`);
 
         return { text, status: 'success' };
-      } catch (error) {
+      } catch {
         logger.info(`${key}: Failed to decrypt the display name`);
 
         return ENCRYPTED;

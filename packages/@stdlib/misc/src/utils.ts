@@ -19,7 +19,10 @@ export function sleep(ms = 0): Promise<void> {
  * that throws counts as not having run: the next one tries again, instead of
  * answering `initialResult` as if it had worked.
  */
-export function once<T extends Function>(func: T, initialResult?: unknown): T {
+export function once<T extends (this: any, ...args: any[]) => unknown>(
+  func: T,
+  initialResult?: unknown,
+): T {
   let called = false;
   let result = initialResult;
 

@@ -80,7 +80,7 @@ export const createGroupNames = (
         _getLogger.info(`${groupId}: ${groupName}`);
 
         return { status: 'success', text: groupName };
-      } catch (error) {
+      } catch {
         _getLogger.info(`${groupId}: Failed to decrypt group name`);
 
         return { status: 'success', text: `[Group ${groupId}]` };

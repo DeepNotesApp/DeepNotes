@@ -232,7 +232,7 @@ export async function rotateKeysStep2({
     });
 
     await Promise.all([
-      await ctx.dataAbstraction.patch(
+      ctx.dataAbstraction.patch(
         'user',
         ctx.userId,
         {

@@ -132,7 +132,7 @@ export async function processGroupKeyRotationValues(
           ),
         },
       );
-    } catch (error) {
+    } catch {
       throw new Error('Incorrect group password.');
     }
   }

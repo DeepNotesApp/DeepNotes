@@ -357,7 +357,7 @@ export const PageWebsocket = once(
 
           try {
             update = decryptDocUpdate(pageKeyring, this.page.id, copy.data);
-          } catch (error) {
+          } catch {
             // The page's key was replaced altogether (it was moved)
             unreadable++;
             void this._kept.edits.remove(copy.id);

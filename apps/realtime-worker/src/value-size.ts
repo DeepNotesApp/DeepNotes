@@ -12,7 +12,7 @@ export function isSettableValueSizeAllowed(value: unknown): boolean {
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name
     return pack(value as any).byteLength <= MAX_SETTABLE_VALUE_BYTES;
-  } catch (error) {
+  } catch {
     // Cannot be stored anyway
     return false;
   }

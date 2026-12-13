@@ -1,4 +1,5 @@
 import { getYjsValue, Y } from '@syncedstore/core';
+import { trackReads } from 'src/shared/utils/track-reads';
 import { computed, reactive } from 'vue';
 import { ySyncPluginKey } from 'y-prosemirror';
 
@@ -36,11 +37,11 @@ export class PageUndoRedo {
     key: 0,
 
     canUndo: computed(() => {
-      this.react.key;
+      trackReads(this.react.key);
       return this.undoManager?.canUndo() ?? false;
     }),
     canRedo: computed(() => {
-      this.react.key;
+      trackReads(this.react.key);
       return this.undoManager?.canRedo() ?? false;
     }),
   });

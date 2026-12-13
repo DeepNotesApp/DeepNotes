@@ -27,6 +27,7 @@ import { Vec2 } from '@stdlib/misc';
 import type { PageArrow } from 'src/features/canvas/arrows/arrow';
 import { arrowCurveControls } from 'src/features/canvas/arrows/arrow-geometry';
 import { injectStrict } from 'src/shared/utils/inject-strict';
+import { trackReads } from 'src/shared/utils/track-reads';
 import { nextTick, ref, watchEffect } from 'vue';
 
 const arrow = injectStrict<PageArrow>('arrow');
@@ -38,8 +39,7 @@ watchEffect(async () => {
     return;
   }
 
-  arrow.react.sourceHeadPos;
-  arrow.react.targetHeadPos;
+  trackReads(arrow.react.sourceHeadPos, arrow.react.targetHeadPos);
 
   await nextTick();
 

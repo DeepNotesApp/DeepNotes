@@ -245,7 +245,7 @@ export async function unlockGroupContentKeyring(
           ),
         },
       );
-    } catch (error) {
+    } catch {
       throw new Error('Password is incorrect.');
     }
   }

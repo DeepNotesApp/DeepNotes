@@ -76,7 +76,11 @@ module.exports = {
       'error',
       { 'ts-ignore': true, 'ts-expect-error': 'allow-with-description' },
     ],
-    '@typescript-eslint/ban-types': 'off',
+    // Vue's `defineProps` takes an interface that only names another type
+    '@typescript-eslint/no-empty-object-type': [
+      'error',
+      { allowInterfaces: 'with-single-extends' },
+    ],
 
     'simple-import-sort/imports': 'error',
     'simple-import-sort/exports': 'error',

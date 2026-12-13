@@ -16,7 +16,7 @@ export type TupleToIntersection<A extends readonly any[]> = UnionToIntersection<
 >;
 
 type OptionalPropertyNames<T> = {
-  [K in keyof T]-?: {} extends { [P in K]: T[K] } ? K : never;
+  [K in keyof T]-?: Record<never, never> extends { [P in K]: T[K] } ? K : never;
 }[keyof T];
 
 type MergeProperties<L, R, K extends keyof L & keyof R> = {

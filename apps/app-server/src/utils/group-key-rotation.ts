@@ -94,7 +94,8 @@ export async function getGroupKeyRotationValues(
 
         'group_members.user_id',
         'group_members.encrypted_name',
-      ) as unknown as (GroupMemberModel & UserModel)[],
+      )
+      .castTo<(GroupMemberModel & UserModel)[]>(),
     GroupJoinInvitationModel.query()
       .where('group_id', groupId)
       .join('users', 'users.id', 'group_join_invitations.user_id')
@@ -103,13 +104,15 @@ export async function getGroupKeyRotationValues(
 
         'group_join_invitations.user_id',
         'group_join_invitations.encrypted_name',
-      ) as unknown as (GroupJoinInvitationModel & UserModel)[],
+      )
+      .castTo<(GroupJoinInvitationModel & UserModel)[]>(),
     GroupJoinRequestModel.query()
       .where('group_id', groupId)
       .select(
         'group_join_requests.user_id',
         'group_join_requests.encrypted_name',
-      ) as unknown as (GroupJoinRequestModel & UserModel)[],
+      )
+      .castTo<(GroupJoinRequestModel & UserModel)[]>(),
 
     PageModel.query()
       .where('group_id', groupId)
