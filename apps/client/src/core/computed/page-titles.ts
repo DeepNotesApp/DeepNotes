@@ -57,11 +57,14 @@ export const createPageTitles = (
 
       const groupId = deps.pageGroupIds(pageId).get();
 
-      const groupPermanentDeletionDate = services.realtime.globalCtx.hget(
-        'group',
-        groupId,
-        'permanent-deletion-date',
-      );
+      const groupPermanentDeletionDate =
+        groupId == null
+          ? undefined
+          : services.realtime.globalCtx.hget(
+              'group',
+              groupId,
+              'permanent-deletion-date',
+            );
 
       if (encryptedTitle == null) {
         _getLogger.info(`${pageId}: No encrypted page title found`);

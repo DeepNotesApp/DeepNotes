@@ -334,8 +334,18 @@ export class RealtimeConnection {
 
     const key = parseDataKey(args[0], args[1], args[2]);
 
-    // A key naming nothing real is answered like a value nobody may read
+    // A key naming nothing real is answered like a value nobody may read: a
+    // client waits for every subscription it makes
     if (key == null) {
+      if (type === RealtimeCommandType.SUBSCRIBE) {
+        this._dataNotificationBuffer.push([
+          String(args[0]),
+          String(args[1]),
+          String(args[2]),
+          undefined,
+        ] as unknown as (typeof this._dataNotificationBuffer)[number]);
+      }
+
       return;
     }
 
@@ -561,6 +571,8 @@ export class RealtimeConnection {
 
     // Set once a change was heard: what is read below may be older than it
     let changed = false;
+    // The client waits until it is told something, if only that it may not know
+    let answered = false;
 
     if (
       !this._closed &&
@@ -577,7 +589,10 @@ export class RealtimeConnection {
       // One change at a time, so that none overtakes the one before it
       let delivered = Promise.resolve();
 
-      const updateListener: DataUpdateListener = ({ value, origin }) => {
+      const updateListener: DataUpdateListener = ({
+        value: newValue,
+        origin,
+      }) => {
         if (this.socket === origin) {
           return;
         }
@@ -586,6 +601,8 @@ export class RealtimeConnection {
 
         delivered = delivered
           .then(async () => {
+            let value = newValue;
+
             if (await this._checkSessionInvalidated()) {
               return;
             }
@@ -597,9 +614,14 @@ export class RealtimeConnection {
                 suffix,
               }))
             ) {
-              return;
+              if (answered) {
+                return;
+              }
+
+              value = undefined;
             }
 
+            answered = true;
             this._dataNotificationBuffer.push([prefix, suffix, field, value]);
 
             this._flushDataNotificationBuffer();
@@ -631,6 +653,7 @@ export class RealtimeConnection {
       const value = await this._dataAbstraction.hget(prefix, suffix, field);
 
       if (!changed) {
+        answered = true;
         this._dataNotificationBuffer.push([prefix, suffix, field, value]);
       }
     } else {
