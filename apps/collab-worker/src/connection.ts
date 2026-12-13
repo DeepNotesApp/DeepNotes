@@ -1,5 +1,4 @@
 import {
-  getPageUpdates,
   insertPageSnapshot,
   updatePageSnapshots,
 } from '@deeplib/data';
@@ -15,6 +14,7 @@ import {
   encodeKeyRotationValues,
   encodeSingleUpdateAckMessage,
   encodeSingleUpdateMessage,
+  encodeUpdatesPartMessage,
   rolesMap,
 } from '@deeplib/misc';
 import { TokenBucket } from '@deeplib/workers/token-bucket';
@@ -29,7 +29,12 @@ import {
 import { randomBytes } from 'crypto';
 
 import type { PageAccess } from './data';
-import { getPageAccess, insertPageUpdate } from './data';
+import {
+  getPageAccess,
+  getPageUpdatesPart,
+  getPageUpdatesSize,
+  insertPageUpdate,
+} from './data';
 import type { CollabRoom } from './room';
 
 const moduleLogger = mainLogger.sub('connection.ts');
@@ -48,12 +53,32 @@ const PERMISSIONS_TTL_MS = 5000;
 const MERGE_AFTER_UPDATES = 100;
 const MERGE_AFTER_BYTES = 1024 * 1024;
 
-function isMergeDue(pageUpdates: [number, Uint8Array][]) {
-  return (
-    pageUpdates.length >= MERGE_AFTER_UPDATES ||
-    pageUpdates.slice(1).reduce((total, [, data]) => total + data.length, 0) >=
-      MERGE_AFTER_BYTES
-  );
+/** `bytes` leaves out the oldest update */
+function isMergeDue(log: { count: number; bytes: number }) {
+  return log.count >= MERGE_AFTER_UPDATES || log.bytes >= MERGE_AFTER_BYTES;
+}
+
+// A room has 128 MB of memory, and the log of a page can be larger. A browser
+// that takes parts is sent about this much at a time
+export const PART_BYTES = 4 * 1024 * 1024;
+const PART_UPDATES = 5000;
+
+// What a browser that only takes the log in one message can be sent: the room
+// holds it three times over on the way
+export const WHOLE_LOG_BYTES = 32 * 1024 * 1024;
+const WHOLE_LOG_UPDATES = 200_000;
+
+/** A log that is being sent in parts */
+interface Sending {
+  /** Index of the last update sent */
+  after: number;
+  /** Of what was sent; `bytes` leaves out the oldest update */
+  count: number;
+  bytes: number;
+  /** As it was before the first part was read */
+  pageKeyring: Uint8Array;
+  /** The next part is being read: it was asked for */
+  reading: boolean;
 }
 
 /** Whether what someone with this access sends is stored */
@@ -111,11 +136,15 @@ export class CollabConnection {
 
   private _setupPromise?: Promise<void>; // Necessary to delay message handling
 
+  private _sending?: Sending;
+
   constructor(
     private readonly _room: CollabRoom,
     readonly socket: WebSocket,
     readonly pageId: string,
     sessionId: string | undefined,
+    /** Whether the browser takes the stored updates in parts */
+    private readonly _takesParts = false,
   ) {
     this.sessionId = sessionId;
 
@@ -198,47 +227,158 @@ export class CollabConnection {
 
     this._room.addConnection(this);
 
-    await this._sendDocAllUpdatesUnmergedMessage(access);
+    await this._sendStoredUpdates(access);
     this._sendAwarenessSyncMessage();
   }
 
   /**
-   * Sends the stored updates, and asks for them back merged (and for a new key
-   * or a snapshot) when one of these is due. Only someone whose answer would be
-   * stored is asked. `onlyIfAsking` is for a connection that has them already.
+   * Sends the stored updates, the last of them in a message that also asks for
+   * them back merged (and for a new key or a snapshot) when one of these is
+   * due. Only someone whose answer would be stored is asked. `onlyIfAsking` is
+   * for a connection that has them already.
    */
-  private async _sendDocAllUpdatesUnmergedMessage(
+  private async _sendStoredUpdates(
     access: PageAccess,
     { onlyIfAsking = false } = {},
+  ) {
+    if (onlyIfAsking) {
+      // The log is on its way, and ends by asking
+      if (this._sending != null) {
+        return;
+      }
+
+      if (!(await this._isSomethingDue(access))) {
+        return;
+      }
+    }
+
+    // Read first: if the key changes while the updates are read, the answer to
+    // them must not be stored
+    const pageKeyring = await this._room.dataAbstraction.hget(
+      'page',
+      this.pageId,
+      'encrypted-symmetric-keyring',
+    );
+
+    await this._sendUpdatesAfter(access, {
+      after: 0,
+      count: 0,
+      bytes: 0,
+      pageKeyring,
+      reading: true,
+    });
+  }
+
+  private async _sendUpdatesAfter(access: PageAccess, sending: Sending) {
+    this._sending = sending;
+
+    const { updates, more } = await getPageUpdatesPart(
+      this.pageId,
+      sending.after,
+      this._takesParts
+        ? { bytes: PART_BYTES, updates: PART_UPDATES }
+        : { bytes: WHOLE_LOG_BYTES, updates: WHOLE_LOG_UPDATES },
+    );
+
+    // Started over meanwhile
+    if (this._sending !== sending) {
+      return;
+    }
+
+    if (more && !this._takesParts) {
+      throw new Error('The page is too large for this version of the app.');
+    }
+
+    const sizes = updates.map(([, data]) => data.length);
+    const part: Sending = {
+      after: updates.at(-1)?.[0] ?? sending.after,
+      count: sending.count + updates.length,
+      bytes:
+        sending.bytes +
+        sizes
+          .slice(sending.count === 0 ? 1 : 0)
+          .reduce((total, size) => total + size, 0),
+      pageKeyring: sending.pageKeyring,
+      reading: false,
+    };
+
+    if (more) {
+      this._sending = part;
+
+      this.send(
+        encodeUpdatesPartMessage({
+          updateIndex: part.after,
+          updates: updates.map(([, data]) => data),
+        }),
+      );
+
+      return;
+    }
+
+    this._sending = undefined;
+
+    await this._sendLastUpdates(access, part, updates);
+  }
+
+  private async _sendNextUpdates(afterIndex: number) {
+    const sending = this._sending;
+
+    // Each part is sent once, when it is asked for
+    if (sending == null || sending.reading || sending.after !== afterIndex) {
+      return;
+    }
+
+    const access = await this._getPermissions();
+
+    if (readRefusal(access, this.sessionId != null) != null) {
+      this.destroy();
+
+      return;
+    }
+
+    await this._sendUpdatesAfter(access, { ...sending, reading: true });
+  }
+
+  private async _isSomethingDue(access: PageAccess) {
+    if (this.userId == null || !canWrite(access)) {
+      return false;
+    }
+
+    const [size, [nextSnapshotDate, nextKeyRotationDate]] = await Promise.all([
+      getPageUpdatesSize(this.pageId),
+
+      this._room.dataAbstraction.hmget('page', this.pageId, [
+        'next-snapshot-date',
+        'next-key-rotation-date',
+      ]),
+    ]);
+
+    return (
+      isMergeDue(size) ||
+      new Date() >= nextKeyRotationDate ||
+      (access.userPlan === 'pro' && new Date() >= nextSnapshotDate)
+    );
+  }
+
+  private async _sendLastUpdates(
+    access: PageAccess,
+    sent: Sending,
+    updates: [number, Uint8Array][],
   ) {
     const pageId = this.pageId;
     const isWriter = this.userId != null && canWrite(access);
 
-    const [
-      pageUpdates,
-
-      [
-        nextSnapshotDate,
-        nextSnapshotUpdateIndex,
-        nextKeyRotationDate,
-        pageKeyring,
-      ],
-    ] = await Promise.all([
-      getPageUpdates(pageId),
-
-      this._room.dataAbstraction.hmget('page', pageId, [
+    const [nextSnapshotDate, nextSnapshotUpdateIndex, nextKeyRotationDate] =
+      await this._room.dataAbstraction.hmget('page', pageId, [
         'next-snapshot-date',
         'next-snapshot-update-index',
 
         'next-key-rotation-date',
-
-        'encrypted-symmetric-keyring',
-      ]),
-    ]);
+      ]);
 
     // Write page updates
 
-    const pageUpdateIndex = pageUpdates.at(-1)?.[0] ?? 0;
+    const pageUpdateIndex = sent.after;
 
     const createSnapshot =
       isWriter &&
@@ -277,20 +417,16 @@ export class CollabConnection {
     if (
       rotatePageKey ||
       createSnapshot ||
-      (isWriter && isMergeDue(pageUpdates))
+      (isWriter && isMergeDue(sent))
     ) {
       requestIdBytes = randomBytes(16);
 
       this._room.addPendingRequest(bytesToBase64(requestIdBytes), {
         updateIndex: pageUpdateIndex,
-        pageKeyring,
+        pageKeyring: sent.pageKeyring,
         rotation: rotatePageKey,
         snapshot: createSnapshot,
       });
-    }
-
-    if (onlyIfAsking && requestIdBytes == null) {
-      return;
     }
 
     // Send message
@@ -298,7 +434,7 @@ export class CollabConnection {
     this.send(
       encodeAllUpdatesUnmergedMessage({
         updateIndex: pageUpdateIndex,
-        updates: pageUpdates.map((pageUpdate) => pageUpdate[1]),
+        updates: updates.map((pageUpdate) => pageUpdate[1]),
         rotationValues,
         createSnapshot,
         requestId: requestIdBytes,
@@ -436,18 +572,41 @@ export class CollabConnection {
   }
 
   private async _handleMessage(messageBuffer: ArrayBuffer) {
-    // Visitors who are not signed in only read
-    const userId = this.userId;
-
-    if (this.sessionId == null || userId == null) {
-      return;
-    }
-
     if (!this._messages.take() || !this._bytes.take(messageBuffer.byteLength)) {
       moduleLogger.warn(`[page:${this.pageId}] Too much from one connection`);
 
       this.destroy();
 
+      return;
+    }
+
+    const bytes = new Uint8Array(messageBuffer);
+
+    let message: ReturnType<typeof decodeClientMessage>;
+
+    try {
+      message = decodeClientMessage(bytes);
+    } catch (error) {
+      // Sending it again would not make it readable: the connection stays
+      moduleLogger.error('Unreadable message: %o', error);
+
+      return;
+    }
+
+    // All that someone who only reads may say
+    if (
+      message.type === CollabMessageType.DOC &&
+      message.doc.type === CollabClientDocMessageType.NEXT_UPDATES
+    ) {
+      await this._sendNextUpdates(message.doc.afterIndex);
+
+      return;
+    }
+
+    // Visitors who are not signed in only read
+    const userId = this.userId;
+
+    if (this.sessionId == null || userId == null) {
       return;
     }
 
@@ -465,19 +624,6 @@ export class CollabConnection {
 
     if (!canWrite(permissions)) {
       moduleLogger.info('Ignored message from unauthorized user');
-      return;
-    }
-
-    const bytes = new Uint8Array(messageBuffer);
-
-    let message: ReturnType<typeof decodeClientMessage>;
-
-    try {
-      message = decodeClientMessage(bytes);
-    } catch (error) {
-      // Sending it again would not make it readable: the connection stays
-      moduleLogger.error('Unreadable message: %o', error);
-
       return;
     }
 
@@ -689,10 +835,9 @@ export class CollabConnection {
     // A long editing session piles up updates without anyone joining
 
     if (updateIndex % MERGE_AFTER_UPDATES === 0) {
-      await this._sendDocAllUpdatesUnmergedMessage(
-        await this._getPermissions(),
-        { onlyIfAsking: true },
-      );
+      await this._sendStoredUpdates(await this._getPermissions(), {
+        onlyIfAsking: true,
+      });
     }
   }
 }

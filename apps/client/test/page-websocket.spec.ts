@@ -7,6 +7,7 @@ import {
   encodeAllUpdatesUnmergedMessage,
   encodeSingleUpdateAckMessage,
   encodeSingleUpdateMessage,
+  encodeUpdatesPartMessage,
 } from '@deeplib/misc';
 import { createSymmetricKeyring } from '@stdlib/crypto';
 import { Y } from '@syncedstore/core';
@@ -122,6 +123,99 @@ describe('the stored updates of a page', () => {
     // What could be read is still shown
     expect(doc.getText('a').toString()).toBe('a');
     expect(doc.getText('b').toString()).toBe('b');
+  });
+});
+
+describe('a log that arrives in parts', () => {
+  const part = (updateIndex: number, updates: Uint8Array[]) =>
+    encodeUpdatesPartMessage({ updateIndex, updates }).slice().buffer;
+
+  function connected() {
+    const page = receive([]);
+
+    vi.spyOn(page.websocket, 'connected', 'get').mockReturnValue(true);
+    page.send.mockClear();
+
+    const last = (updates: Uint8Array[]) =>
+      page.websocket.onMessage(
+        encodeAllUpdatesUnmergedMessage({
+          updateIndex: 9,
+          updates,
+          createSnapshot: false,
+          requestId: new Uint8Array(16),
+        }).slice().buffer,
+      );
+    const sent = () =>
+      page.send.mock.calls.map(([bytes]) =>
+        decodeClientMessage(bytes as Uint8Array),
+      );
+
+    return { ...page, last, sent };
+  }
+
+  it('asks for what comes after each part, then merges all of it', async () => {
+    const { websocket, doc, last, sent } = connected();
+
+    websocket.onMessage(part(3, [edit('a')]));
+
+    expect(sent()).toEqual([
+      {
+        type: CollabMessageType.DOC,
+        doc: {
+          type: CollabClientDocMessageType.NEXT_UPDATES,
+          afterIndex: 3,
+        },
+      },
+    ]);
+
+    last([edit('b')]);
+    await vi.waitFor(() => expect(sent()).toHaveLength(2));
+
+    expect(sent()[1]).toMatchObject({
+      doc: {
+        type: CollabClientDocMessageType.ALL_UPDATES_UNMERGED_RESPONSE,
+      },
+    });
+    expect(doc.getText('a').toString()).toBe('a');
+    expect(doc.getText('b').toString()).toBe('b');
+  });
+
+  it('is not merged when an update of an earlier part cannot be read', async () => {
+    const { websocket, last, sent } = connected();
+
+    websocket.onMessage(part(3, [new Uint8Array([1, 2, 3])]));
+    last([edit('b')]);
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(websocket.incomplete).toBe(true);
+    // Only the request for the rest
+    expect(sent()).toHaveLength(1);
+  });
+
+  it('does not send back to the server what a later reading brings', async () => {
+    vi.useFakeTimers();
+
+    const { websocket, last, send } = connected();
+
+    last([]);
+    await vi.advanceTimersByTimeAsync(300);
+    send.mockClear();
+
+    websocket.onMessage(part(3, [edit('later')]));
+    last([edit('last')]);
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(
+      send.mock.calls
+        .map(([bytes]) => decodeClientMessage(bytes as Uint8Array))
+        .filter(
+          (message) =>
+            message.type === CollabMessageType.DOC &&
+            message.doc.type === CollabClientDocMessageType.SINGLE_UPDATE,
+        ),
+    ).toEqual([]);
+
+    vi.useRealTimers();
   });
 });
 

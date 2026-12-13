@@ -5,6 +5,7 @@ import {
   decodeServerMessage,
   encodeAllUpdatesUnmergedResponseMessage,
   encodeAwarenessMessage,
+  encodeNextUpdatesMessage,
   encodeSingleUpdateFromClientMessage,
 } from '@deeplib/misc';
 import type { SymmetricKeyring } from '@stdlib/crypto';
@@ -88,6 +89,9 @@ export const PageWebsocket = once(
       private _resyncTimer?: ReturnType<typeof setTimeout>;
       private _lastResync = -Infinity;
 
+      /** Stored updates that could not be read, of parts received so far. */
+      private _skippedInParts = 0;
+
       /** The server holds changes of this page that could not be read here. */
       incomplete = false;
 
@@ -98,8 +102,9 @@ export const PageWebsocket = once(
         beforeConnect?: () => Promise<boolean>;
         notifyError: (message: string) => void;
       }) {
+        // `parts`: a log too large for one message may come in several
         super(
-          `${process.env.COLLAB_SERVER_URL}/page:${input.collab.page.id}`,
+          `${process.env.COLLAB_SERVER_URL}/page:${input.collab.page.id}?parts=1`,
           input.beforeConnect,
         );
 
@@ -115,6 +120,7 @@ export const PageWebsocket = once(
 
       override onOpen() {
         this.saveState.connected = true;
+        this._skippedInParts = 0;
 
         // Each as it was: merged into one, a long time offline could make a
         // message too large to ever be taken
@@ -476,6 +482,24 @@ export const PageWebsocket = once(
           case CollabServerDocMessageType.ALL_UPDATES_UNMERGED:
             this._handleAllUpdatesUnmerged(message);
             break;
+          case CollabServerDocMessageType.UPDATES_PART: {
+            const pageKeyring = this._pageKeyring();
+
+            if (pageKeyring == null) {
+              return;
+            }
+
+            this._skippedInParts += this._applyStored(
+              pageKeyring,
+              message.updates,
+            );
+
+            // Not queued: a new connection starts over
+            if (this.connected) {
+              this.send(encodeNextUpdatesMessage(message.updateIndex));
+            }
+            break;
+          }
           case CollabServerDocMessageType.SINGLE_UPDATE: {
             const pageKeyring = this._pageKeyring();
 
@@ -515,6 +539,33 @@ export const PageWebsocket = once(
         }
       }
 
+      /** Returns how many could not be read. */
+      private _applyStored(
+        pageKeyring: SymmetricKeyring,
+        encryptedUpdates: Uint8Array[],
+      ) {
+        let skipped = 0;
+
+        this.doc.transact(() => {
+          for (const encryptedUpdate of encryptedUpdates) {
+            const applied = this._applyOrSkip(() =>
+              Y.applyUpdateV2(
+                this.doc,
+                decryptDocUpdate(pageKeyring, this.page.id, encryptedUpdate),
+                this,
+              ),
+            );
+
+            if (!applied) {
+              skipped++;
+            }
+          }
+          // Its own changes are not sent back to the server
+        }, this);
+
+        return skipped;
+      }
+
       private _handleAllUpdatesUnmerged(
         message: Extract<
           ServerDocMessage,
@@ -530,23 +581,10 @@ export const PageWebsocket = once(
           return;
         }
 
-        let skipped = 0;
-
-        this.doc.transact(() => {
-          for (const encryptedUpdate of message.updates) {
-            const applied = this._applyOrSkip(() =>
-              Y.applyUpdateV2(
-                this.doc,
-                decryptDocUpdate(pageKeyring, this.page.id, encryptedUpdate),
-                this,
-              ),
-            );
-
-            if (!applied) {
-              skipped++;
-            }
-          }
-        });
+        const skipped =
+          this._skippedInParts +
+          this._applyStored(pageKeyring, message.updates);
+        this._skippedInParts = 0;
 
         if (skipped > 0) {
           this._logger.error(`Could not read ${skipped} stored updates`);
@@ -638,6 +676,8 @@ export const PageWebsocket = once(
           this._logger.warn(
             `The page is too large to merge (${answer.length} bytes)`,
           );
+          // Its log only grows: worth knowing that such a page exists
+          reportError('sync', new Error('A page is too large to merge'));
 
           return;
         }

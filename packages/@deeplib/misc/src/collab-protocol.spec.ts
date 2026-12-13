@@ -13,9 +13,11 @@ import {
   encodeAllUpdatesUnmergedResponseMessage,
   encodeAwarenessMessage,
   encodeKeyRotationValues,
+  encodeNextUpdatesMessage,
   encodeSingleUpdateAckMessage,
   encodeSingleUpdateFromClientMessage,
   encodeSingleUpdateMessage,
+  encodeUpdatesPartMessage,
 } from './collab-protocol';
 
 const hex = (bytes: Uint8Array) =>
@@ -457,5 +459,37 @@ describe('messages the client reads', () => {
       'Unknown sync message type',
     );
     expect(() => decodeServerMessage(bytes(0, 0, 1, 5, 1))).toThrow();
+  });
+});
+
+describe('a log sent in parts', () => {
+  it('has one part as DOC, 3, its last index and its updates', () => {
+    const message = encodeUpdatesPartMessage({
+      updateIndex: 200,
+      updates: [bytes(1, 2), bytes(3)],
+    });
+
+    expect(hex(message)).toBe('00 03 c8 01 02 02 01 02 01 03');
+    expect(decodeServerMessage(message)).toEqual({
+      type: CollabMessageType.DOC,
+      doc: {
+        type: CollabServerDocMessageType.UPDATES_PART,
+        updateIndex: 200,
+        updates: [bytes(1, 2), bytes(3)],
+      },
+    });
+  });
+
+  it('is asked for further by DOC, 2 and that index', () => {
+    const message = encodeNextUpdatesMessage(200);
+
+    expect(hex(message)).toBe('00 02 c8 01');
+    expect(decodeClientMessage(message)).toEqual({
+      type: CollabMessageType.DOC,
+      doc: {
+        type: CollabClientDocMessageType.NEXT_UPDATES,
+        afterIndex: 200,
+      },
+    });
   });
 });
