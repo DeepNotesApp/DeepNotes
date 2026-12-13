@@ -4,7 +4,7 @@ import { pack } from 'msgpackr';
 import { beforeAll, describe } from 'vitest';
 
 import { DataLayer, wrapSymmetricKey } from '..';
-import { createKeyring } from './keyring';
+import { createKeyring, RETIRED_KEYS_KEPT } from './keyring';
 
 describe('Keyring', () => {
   // The library loads asynchronously
@@ -78,90 +78,49 @@ describe('Keyring', () => {
     expect(keyring.keyMetadata[2].rotationDate).toBeTruthy();
   });
 
-  it('should keep at least one key after trimming', () => {
-    const currentDate = new Date();
+  /** A raw keyring whose keys were set this many hours ago, current first. */
+  const keyringAged = (hoursAgo: number[]) => {
+    const now = new Date();
 
-    const keyring = createKeyring(
+    return createKeyring(
       new Uint8Array([
         3,
         ...pack({
           layers: [DataLayer.Raw],
           metadata: {
-            keys: [
-              { rotationDate: addHours(currentDate, -26) },
-              { rotationDate: addHours(currentDate, -27) },
-              { rotationDate: addHours(currentDate, -28) },
-            ],
+            keys: hoursAgo.map((hours) => ({
+              rotationDate: addHours(now, -hours),
+            })),
           },
-          content: new Uint8Array(32 * 3),
+          content: new Uint8Array(32 * hoursAgo.length),
         }),
       ]),
     );
+  };
 
-    expect(keyring.keys.length).toEqual(1);
-    expect(keyring.keyMetadata.length).toEqual(1);
-
-    expect(keyring.keyMetadata[0].rotationDate).toEqual(
-      addHours(currentDate, -26),
+  it('keeps the last replaced keys however old they are', () => {
+    const keyring = keyringAged(
+      Array.from({ length: RETIRED_KEYS_KEPT + 3 }, (_, i) => 1000 + i),
     );
+
+    expect(keyring.keys.length).toEqual(RETIRED_KEYS_KEPT + 1);
+    expect(keyring.keyMetadata.length).toEqual(RETIRED_KEYS_KEPT + 1);
   });
 
-  it('should correctly trim expired keys', () => {
-    const currentDate = new Date();
-
-    const keyring = createKeyring(
-      new Uint8Array([
-        3,
-        ...pack({
-          layers: [DataLayer.Raw],
-          metadata: {
-            keys: [
-              { rotationDate: addHours(currentDate, -12) },
-              { rotationDate: addHours(currentDate, -22) },
-              { rotationDate: addHours(currentDate, -26) },
-              { rotationDate: addHours(currentDate, -27) },
-            ],
-          },
-          content: new Uint8Array(32 * 4),
-        }),
-      ]),
+  it('keeps any key replaced within the last day', () => {
+    const keyring = keyringAged(
+      Array.from({ length: RETIRED_KEYS_KEPT + 3 }, (_, i) => i + 1),
     );
 
-    expect(keyring.keys.length).toEqual(2);
-    expect(keyring.keyMetadata.length).toEqual(2);
-
-    expect(keyring.keyMetadata[0].rotationDate).toEqual(
-      addHours(currentDate, -12),
-    );
-    expect(keyring.keyMetadata[1].rotationDate).toEqual(
-      addHours(currentDate, -22),
-    );
+    expect(keyring.keys.length).toEqual(RETIRED_KEYS_KEPT + 3);
   });
 
   it("should reset old key's rotation date after rotation", () => {
     const currentDate = new Date();
 
-    const oldKeyring = createKeyring(
-      new Uint8Array([
-        3,
-        ...pack({
-          layers: [DataLayer.Raw],
-          metadata: {
-            keys: [
-              { rotationDate: addHours(currentDate, -12) },
-              { rotationDate: addHours(currentDate, -22) },
-              { rotationDate: addHours(currentDate, -26) },
-              { rotationDate: addHours(currentDate, -27) },
-            ],
-          },
-          content: new Uint8Array(32 * 4),
-        }),
-      ]),
-    );
+    const newKeyring = keyringAged([12, 22, 26, 27]).addKey(new Uint8Array(32));
 
-    const newKeyring = oldKeyring.addKey(new Uint8Array(32));
-
-    expect(newKeyring.keys.length).toEqual(3);
+    expect(newKeyring.keys.length).toEqual(5);
 
     expect(newKeyring.keyMetadata[1].rotationDate).toSatisfy(
       (date: Date) => Math.abs(date.getTime() - currentDate.getTime()) < 1000,
