@@ -252,7 +252,7 @@ async function removeSelectedUsers() {
         });
 
         numSuccess++;
-      } catch (error) {
+      } catch {
         numFailed++;
       }
     }

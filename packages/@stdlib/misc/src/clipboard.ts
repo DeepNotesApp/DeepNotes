@@ -30,7 +30,7 @@ export async function getClipboardText(): Promise<string> {
 
       return text;
     }
-  } catch (error) {
+  } catch {
     // The browser refuses clipboard access: report it as empty
   }
 
@@ -73,7 +73,7 @@ export async function setClipboardText(text: string): Promise<boolean> {
 
       return (await getClipboardText()) === text;
     }
-  } catch (error) {
+  } catch {
     // The browser refuses clipboard access: report it as not copied
   }
 

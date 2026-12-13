@@ -36,7 +36,7 @@ export function verifyAccessJWT<TokenType>(
 ): TokenType | null {
   try {
     return _verifyAccessJWT(token);
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -48,7 +48,7 @@ export function verifyRefreshJWT<TokenType>(
 ): TokenType | null {
   try {
     return _verifyRefreshJWT(token);
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -59,7 +59,7 @@ export function decodeAccessJWT<TokenType>(
 ): TokenType | null {
   try {
     return _decodeAccessJWT(token);
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -73,7 +73,7 @@ export function verifyExpiredRefreshJWT<TokenType>(
 ): TokenType | null {
   try {
     return _verifyExpiredRefreshJWT(token);
-  } catch (error) {
+  } catch {
     return null;
   }
 }

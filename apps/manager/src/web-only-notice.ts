@@ -50,7 +50,7 @@ export async function getNoticeRecipients(knex: Knex, sentLogPath: string) {
         userId: row.id,
         email: decryptUserEmail(row.encrypted_email),
       });
-    } catch (error) {
+    } catch {
       unreadableUserIds.push(row.id);
     }
   }
@@ -87,7 +87,7 @@ export async function sendWebOnlyNotice({
   for (const { userId, email } of recipients.slice(0, limit)) {
     try {
       await send({ ...webOnlyNotice, to: [email] });
-    } catch (error) {
+    } catch {
       failed++;
 
       if (++consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {

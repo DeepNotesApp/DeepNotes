@@ -54,7 +54,7 @@ export const createGroupPrivateKeyrings = (
             associatedData: cipherContext('GroupPrivateKeyring', { groupId }),
           },
         );
-      } catch (error) {
+      } catch {
         // Not unwrappable with our keys: it stays wrapped, and callers treat
         // a wrapped keyring as locked
       }

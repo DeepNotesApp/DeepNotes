@@ -23,6 +23,6 @@
     "repo:build:watch": "tsc-alias -p tsconfig.json --watch"
   },
   "devDependencies": {
-    "@types/node": "^20.8.10"
+    "@types/node": "^22.20.0"
   }
 }

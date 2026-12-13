@@ -13,6 +13,7 @@ import * as encoding from 'lib0/encoding';
 import { isEqual, once, throttle } from 'lodash';
 import { pack, unpack } from 'msgpackr';
 import { mainLogger } from 'src/shared/utils/logger';
+import { trackReads } from 'src/shared/utils/track-reads';
 import { createUnloadGuard } from 'src/shared/utils/unload-guard';
 import { reactive, toRaw } from 'vue';
 
@@ -514,7 +515,7 @@ export const RealtimeClient = once(
 
       markAsDependencies(fullKeys: string[]) {
         for (const fullKey of fullKeys) {
-          this.values[fullKey];
+          trackReads(this.values[fullKey]);
         }
       }
     },

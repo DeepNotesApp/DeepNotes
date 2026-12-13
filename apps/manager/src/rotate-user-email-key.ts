@@ -54,7 +54,7 @@ export async function rotateUserEmailKey({
             if (value != null) {
               changes[column] = Buffer.from(value);
             }
-          } catch (error) {
+          } catch {
             report.unreadable.push({ userId: row.id, column });
           }
         }

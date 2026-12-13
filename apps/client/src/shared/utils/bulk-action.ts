@@ -69,7 +69,7 @@ export async function runBulkAction<T>(
       await action(item);
 
       numSuccess++;
-    } catch (error) {
+    } catch {
       numFailed++;
     }
   }

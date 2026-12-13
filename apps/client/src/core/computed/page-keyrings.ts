@@ -48,7 +48,7 @@ export const createPageKeyrings = (
             groupContentKeyring,
             pageId,
           );
-        } catch (error) {
+        } catch {
           // Not unwrappable with our keys: it stays wrapped, and callers treat
           // a wrapped keyring as locked
         }

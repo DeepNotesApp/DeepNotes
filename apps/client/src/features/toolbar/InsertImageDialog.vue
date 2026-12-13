@@ -134,7 +134,7 @@ async function insertImage() {
     } else {
       try {
         imageBlob = await (await fetch(imageURL.value)).blob();
-      } catch (error) {
+      } catch {
         $quasar().notify({
           message:
             'This image cannot be read from here. Insert it without embedding it, or download it first.',

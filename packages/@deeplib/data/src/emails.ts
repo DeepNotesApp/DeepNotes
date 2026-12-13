@@ -71,7 +71,7 @@ export function reencryptUserEmail(encryptedEmail: Uint8Array) {
     _userEmailEncryptionKey().decrypt(encryptedEmail, _encryptionParams);
 
     return null;
-  } catch (error) {
+  } catch {
     return _userEmailEncryptionKey().encrypt(
       _decryptUserEmailBytes(encryptedEmail),
       _encryptionParams,

@@ -109,7 +109,7 @@ export const createPageTitles = (
         _getLogger.info(`${pageId}: ${title}`);
 
         return { text: title, status: 'success' };
-      } catch (error) {
+      } catch {
         _getLogger.info(`${pageId}: Failed to decrypt page title`);
 
         return { text: '[Failed to decrypt]', status: 'success' };

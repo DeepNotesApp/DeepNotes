@@ -3,16 +3,16 @@
   "version": "0.0.0",
   "devDependencies": {
     "@deeplib/tsconfig": "workspace:*",
-    "@typescript-eslint/eslint-plugin": "^6.10.0",
-    "@typescript-eslint/parser": "^6.10.0",
+    "@typescript-eslint/eslint-plugin": "^8.64.0",
+    "@typescript-eslint/parser": "^8.64.0",
     "concurrently": "^8.2.2",
     "cross-env": "^7.0.3",
-    "eslint": "^8.53.0",
+    "eslint": "^8.57.1",
     "eslint-config-base": "workspace:*",
     "eslint-config-prettier": "^9.0.0",
     "eslint-plugin-prettier": "^5.0.1",
     "eslint-plugin-simple-import-sort": "^10.0.0",
-    "eslint-plugin-unused-imports": "^3.0.0",
+    "eslint-plugin-unused-imports": "^4.1.4",
     "eslint-plugin-vue": "^9.18.1",
     "prettier": "^3.0.3",
     "rimraf": "^5.0.5",
@@ -22,7 +22,7 @@
     "tsconfig-paths": "^4.2.0",
     "tsx": "^4.19.2",
     "turbo": "^2.11.14",
-    "typescript": "5.2.2",
+    "typescript": "~5.9.3",
     "vitest": "^4.1.12"
   },
   "engines": {
@@ -32,6 +32,7 @@
   "packageManager": "pnpm@9.15.9",
   "pnpm": {
     "overrides": {
+      "@types/node": "^22.20.0",
       "ws@>=8.0.0 <8.23.1": "8.23.1",
       "jws@<3.2.3": "3.2.3",
       "jws@4.0.0": "4.0.1",
