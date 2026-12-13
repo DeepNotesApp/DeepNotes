@@ -175,7 +175,13 @@ describe.skipIf(!enabled)('writes named by the browser', () => {
         sourceGroupId: user.groupId,
         destGroupId: destination,
         setAsMainPage: false,
+        lastUpdateIndex: 1,
       };
+      await knex('page_updates').insert({
+        page_id: pageId,
+        index: 1,
+        encrypted_data: bytes('old'),
+      });
       const step2 = (snapshotIds: string[]) =>
         move.moveStep2({
           ctx,
@@ -222,6 +228,27 @@ describe.skipIf(!enabled)('writes named by the browser', () => {
       expect((await snapshotRow(other.snapshotId)).encrypted_data).toEqual(
         Buffer.from([1]),
       );
+    });
+
+    it('moves nothing when the page was edited since its content was read', async () => {
+      const { pageId, snapshotId, step2 } = await setup();
+
+      await knex('page_updates').insert({
+        page_id: pageId,
+        index: 2,
+        encrypted_data: bytes('typed meanwhile'),
+      });
+
+      await expect(step2([snapshotId])).rejects.toMatchObject({
+        code: 'CONFLICT',
+      });
+
+      expect(
+        await knex('page_updates').where('page_id', pageId).orderBy('index'),
+      ).toMatchObject([
+        { encrypted_data: bytes('old') },
+        { encrypted_data: bytes('typed meanwhile') },
+      ]);
     });
 
     it('moves nothing when a snapshot would be left under the old key', async () => {
