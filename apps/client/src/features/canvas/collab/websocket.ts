@@ -26,6 +26,7 @@ import {
   rotatePageKey,
 } from 'src/core/page-crypto';
 import { mainLogger } from 'src/shared/utils/logger';
+import { reportError } from 'src/shared/utils/report-error';
 import * as awarenessProtocol from 'y-protocols/awareness';
 
 import type { CollabPage, PageCollab } from './collab';
@@ -318,6 +319,7 @@ export const PageWebsocket = once(
           })
           .catch((error) => {
             this._logger.error('Message failed: %o', error);
+            reportError('sync', error);
           })
           .finally(() => {
             if (this._waiting === waiting) {
@@ -507,9 +509,10 @@ export const PageWebsocket = once(
             message.requestId,
             groupId,
             pageKeyring,
-          ).catch((error) =>
-            this._logger.error('Request answer failed: %o', error),
-          );
+          ).catch((error) => {
+            this._logger.error('Request answer failed: %o', error);
+            reportError('sync', error);
+          });
         }
       }
 

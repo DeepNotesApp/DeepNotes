@@ -10,6 +10,7 @@ import { buildContext } from 'src/trpc/build-context';
 import { appRouter } from 'src/trpc/router';
 import { ipLimitKey } from 'src/utils/client-ip';
 
+import { handleClientError } from './client-error';
 import { isCorsOriginAllowed } from './cors';
 import { handleCspReport } from './csp-report';
 import { handleHealth } from './health';
@@ -241,6 +242,14 @@ export default {
 
     if (url.pathname === '/csp-report' && request.method === 'POST') {
       return handleCspReport(request);
+    }
+
+    if (url.pathname === '/client-error' && request.method === 'POST') {
+      if (await isOverLimit(request, env)) {
+        return new Response('Too many requests.', { status: 429 });
+      }
+
+      return handleClientError(request);
     }
 
     if (url.pathname === '/stripe/webhook' && request.method === 'POST') {

@@ -5,6 +5,7 @@ import { scrollIntoView } from 'src/features/canvas/camera/scroll-into-view';
 import type { PageEnv } from 'src/features/canvas/page-env';
 import { nextRender } from 'src/shared/utils/after-render';
 import { mainLogger } from 'src/shared/utils/logger';
+import { reportError } from 'src/shared/utils/report-error';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, nextTick, reactive, toRaw } from 'vue';
 
@@ -386,6 +387,7 @@ export class Page {
       await nextRender();
     } catch (error) {
       mainLogger.error(error);
+      reportError('page-load', error);
 
       // Once the content is in place, what fails after it (the camera) is no
       // reason to hide the page
