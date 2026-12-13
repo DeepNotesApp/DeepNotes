@@ -131,6 +131,9 @@ function main() {
       guestsMainPage = second.url();
       await second.goto(groupPage, { waitUntil: 'networkidle' });
       await button(second, 'Accept invitation').click();
+      await dialog(second)
+        .getByLabel('Your display name in this group')
+        .fill('Gus');
       await dialog(second).getByRole('button', { name: 'Ok' }).click();
       await expectNotes(second, [shared]);
       await ready(second);
