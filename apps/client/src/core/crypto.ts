@@ -11,7 +11,7 @@ import sodium from 'libsodium-wrappers-sumo';
 import { nanoid } from 'nanoid';
 import { pagesStore } from 'src/core/stores';
 import { mainLogger } from 'src/shared/utils/logger';
-import { GROUP_CONTENT_KEYRING } from 'src/stores/pages';
+import { markRaw } from 'vue';
 
 import { groupContentKeyrings } from './computed/graph';
 
@@ -248,10 +248,12 @@ export async function unlockGroupContentKeyring(
     } catch {
       throw new Error('Password is incorrect.');
     }
-  }
 
-  pagesStore().dict[`${GROUP_CONTENT_KEYRING}:${groupId}`] =
-    groupContentKeyring;
+    // Only once it proved right. Raw: a key is no state to watch inside
+    pagesStore().groupPasswordKeys[groupId] = markRaw(
+      groupPasswordValues.passwordKey,
+    );
+  }
 
   return groupContentKeyring;
 }
