@@ -25,4 +25,4 @@ What DeepNotes is, as the code makes it. Marketing, advertising, the README and 
 - Doubts and unanswered questions never go in these files or in git: keep them in the local, git-ignored `open-questions.md` (listed in `.git/info/exclude`, like `docs/artifacts`). Be blunt there. Move an answer here only once the code or the maintainer has settled it.
 - Unverifiable from code (legal text, Stripe dashboard values, hosting regions) is marked **Unverified**.
 
-Last checked against `dev` at `2a118c7c`, 2026-12-05.
+Last checked against `dev` at `f7744dec`, 2026-12-13 (paths, behavior changed since the previous check, and the statements above each **Source**; legal text and dashboard values stay **Unverified**).

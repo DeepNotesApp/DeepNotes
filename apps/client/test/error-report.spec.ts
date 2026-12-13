@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  clientErrorUrl,
   createErrorReporter,
   errorReport,
   MAX_REPORTS,
@@ -60,4 +61,15 @@ it('reports each fault once, and not without end', () => {
   }
 
   expect(send).toHaveBeenCalledTimes(MAX_REPORTS);
+});
+
+describe('clientErrorUrl', () => {
+  it.each(['https://api.example/trpc', 'https://api.example/trpc/'])(
+    'is at the root of the server, not under %s',
+    (appServerUrl) => {
+      expect(clientErrorUrl(appServerUrl)).toBe(
+        'https://api.example/client-error',
+      );
+    },
+  );
 });

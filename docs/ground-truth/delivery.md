@@ -13,6 +13,9 @@ How a change reaches users. The binding rules for agents are in `AGENTS.md`; thi
 - **Env files**: `template.env` and git-ignored `.env.prod` keep the same names in the same order (`node scripts/check-env-sync.mjs`); the deploy secrets list is `scripts/workers-secret-names.mjs`.
 - Local: `pnpm run dev` (creates `.env`, starts Postgres, builds, runs Workers and client at `http://localhost:60379`); `pnpm test`; `bash scripts/test-integration.sh`.
 
+## Alerts
+Heartbeat monitors watch the scheduler's runs. Broken registration shows as nothing at all, so the daily job mails the maintainer when a site that had at least 20 sign-ups in the month before has had none for 4 days, then weekly (`packages/@deeplib/data/src/signup-silence.ts`).
+
 ## Limits
 The app Worker is behind Cloudflare's rate limiter (`wrangler.jsonc`, per IP and location). Each realtime and collab connection has its own budget (commands, subscriptions, messages, bytes; `TokenBucket`) and is closed past it. Every byte input of the API has a size limit (`apps/app-server/src/utils/zod-bytes.ts`: 256 KiB for keys, names and titles, 32 MiB for page content), and a value written through realtime is limited to 256 KiB.
 

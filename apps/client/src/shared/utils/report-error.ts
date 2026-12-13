@@ -1,4 +1,4 @@
-import { createErrorReporter } from './error-report';
+import { clientErrorUrl, createErrorReporter } from './error-report';
 
 /**
  * Tells the API Worker's log of an error (see `error-report.ts` for what is
@@ -11,7 +11,7 @@ export const reportError = createErrorReporter((report) => {
 
   // A plain string: sent without a preflight, and outlives the page
   navigator.sendBeacon(
-    `${process.env.APP_SERVER_URL}/client-error`,
+    clientErrorUrl(process.env.APP_SERVER_URL),
     JSON.stringify(report),
   );
 });
