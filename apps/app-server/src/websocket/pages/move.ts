@@ -225,10 +225,11 @@ export async function moveStep2({
           { dtrx },
         );
 
-        await ctx.dataAbstraction.patch(
+        // Not `patch`: a main page that was moved in may have no row yet
+        await ctx.dataAbstraction.hmset(
           'user-page',
           `${ctx.userId}:${destGroupOldMainPageId}`,
-          { last_parent_id: state.pageId },
+          { 'last-parent-id': state.pageId },
           { dtrx },
         );
       }
