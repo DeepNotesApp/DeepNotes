@@ -1,6 +1,7 @@
 import type { dataHashes } from '@deeplib/data';
+import { userHasPermission } from '@deeplib/data';
 import type { DataAbstraction } from '@stdlib/data';
-import { isNanoID, required } from '@stdlib/misc';
+import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
@@ -48,20 +49,22 @@ export async function getCurrentPath({
     'main-page-id',
   );
 
-  // Try to get that path page IDs
+  const getPath = (pageId: string) =>
+    _getPathPageIds({
+      userId: ctx.userId,
+      initialPageId: pageId,
+      mainPageId,
+      dataAbstraction: ctx.dataAbstraction,
+    });
 
-  const pathPageIds = await _getPathPageIds({
-    userId: ctx.userId,
-    initialPageId: input.initialPageId,
-    mainPageId,
-    dataAbstraction: ctx.dataAbstraction,
-  });
+  const path = await getPath(input.initialPageId);
 
-  if (pathPageIds != null) {
-    return pathPageIds;
+  if (path != null) {
+    return path;
   }
 
-  // Failed to get path page IDs, fix parent ID and try again
+  // Nothing is remembered above this page (or the parents go in a circle): it
+  // is put under the page the user was on last
 
   const startingPageId = await ctx.dataAbstraction.hget(
     'user',
@@ -69,31 +72,41 @@ export async function getCurrentPath({
     'starting-page-id',
   );
 
-  if (input.initialPageId === startingPageId) {
-    await ctx.dataAbstraction.patch(
+  const startingPath =
+    startingPageId === input.initialPageId
+      ? undefined
+      : await getPath(startingPageId);
+
+  // Under the main page if that one leads nowhere, or passes through this page
+  const parentPath =
+    startingPath != null && !startingPath.includes(input.initialPageId)
+      ? startingPath
+      : [mainPageId];
+
+  // Nothing is remembered about a page the user cannot open
+  const groupId = await ctx.dataAbstraction.hget(
+    'page',
+    input.initialPageId,
+    'group-id',
+  );
+
+  if (
+    await userHasPermission(
+      ctx.dataAbstraction,
+      ctx.userId,
+      groupId,
+      'viewGroupPages',
+    )
+  ) {
+    // Not `patch`: someone else's page has no row for this user yet
+    await ctx.dataAbstraction.hmset(
       'user-page',
       `${ctx.userId}:${input.initialPageId}`,
-      { last_parent_id: mainPageId },
-    );
-  } else {
-    await ctx.dataAbstraction.patch(
-      'user-page',
-      `${ctx.userId}:${input.initialPageId}`,
-      { last_parent_id: startingPageId },
+      { 'last-parent-id': parentPath[parentPath.length - 1] },
     );
   }
 
-  // Try to get path page IDs again
-
-  return required(
-    await _getPathPageIds({
-      userId: ctx.userId,
-      initialPageId: input.initialPageId,
-      mainPageId,
-      dataAbstraction: ctx.dataAbstraction,
-    }),
-    'the path of the page, which was just completed',
-  );
+  return [...parentPath, input.initialPageId];
 }
 
 async function _getPathPageIds(input: {
