@@ -90,8 +90,61 @@ function main() {
     await ready(page);
   }
 
+  // TEMPORARY: which realtime subscription is never answered
+  const { unpack } = require('msgpackr');
+  const asked = new Map();
+  const answered = new Set();
+  const trace = (socket) => {
+    if (!socket.url().startsWith('ws://localhost:3001')) return;
+    const reader = (bytes) => {
+      let at = 0;
+      const uint = () => {
+        let value = 0;
+        let factor = 1;
+        for (;;) {
+          const byte = bytes[at++];
+          value += (byte & 127) * factor;
+          factor *= 128;
+          if (byte < 128) return value;
+        }
+      };
+      const array = () => {
+        const length = uint();
+        return bytes.subarray(at, (at += length));
+      };
+      return { uint, array, text: () => Buffer.from(array()).toString() };
+    };
+    socket.on('framesent', ({ payload }) => {
+      const read = reader(Buffer.from(payload));
+      read.uint();
+      read.uint();
+      for (let left = read.uint(); left > 0; left--) {
+        const type = read.uint();
+        const [prefix, suffix, field] = unpack(read.array());
+        if (type === 2) asked.set(`${prefix}:${suffix}>${field}`, Date.now());
+        if (type === 3) asked.delete(`${prefix}:${suffix}>${field}`);
+      }
+    });
+    socket.on('framereceived', ({ payload }) => {
+      const read = reader(Buffer.from(payload));
+      if (read.uint() !== 1) return;
+      for (let left = read.uint(); left > 0; left--) {
+        answered.add(`${read.text()}:${read.text()}>${read.text()}`);
+        read.array();
+      }
+    });
+  };
+
   run('sharing', async ({ openPage, check }) => {
-    const first = await openPage();
+    const first = await openPage((context) =>
+      context.on('page', (page) => page.on('websocket', trace)),
+    );
+    process.on('beforeExit', () => {});
+    const report = () =>
+      console.log(
+        'UNANSWERED',
+        JSON.stringify([...asked.keys()].filter((key) => !answered.has(key))),
+      );
     const second = await openPage();
     let groupPage;
     let guestsMainPage;
@@ -116,6 +169,8 @@ function main() {
 
     await check('the owner invites the guest', async () => {
       await properties(first, 'Group settings');
+      await first.waitForTimeout(8000);
+      report();
       await dialog(first).getByText('Join invitations').click();
       await button(first, 'Invite new member').click();
       await dialog(first).getByLabel('User ID or Email').fill(guest.email);
