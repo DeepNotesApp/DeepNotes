@@ -49,7 +49,7 @@ export const createGroupMemberNames = (
         ]),
       ]);
 
-      if (encryptedName == null) {
+      if (!encryptedName?.length) {
         _getLogger.info(`${key}: No encrypted display name`);
 
         return { text: '[Unknown user]', status: 'unknown' };
