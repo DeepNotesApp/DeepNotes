@@ -90,8 +90,78 @@ describe.skipIf(!enabled)('sessions', () => {
   const isInvalidated = async (sessionId: string) =>
     (await knex('sessions').where('id', sessionId).first()).invalidated;
 
-  const refreshWith = (refreshToken: string) =>
-    refresh({ ctx: context({ loggedIn: 'true', refreshToken }) });
+  const refreshWith = (refreshToken: string, attempt?: string) =>
+    refresh({
+      ctx: context({ loggedIn: 'true', refreshToken }),
+      input: attempt == null ? undefined : { attempt },
+    });
+
+  /** A refresh that also gives back the refresh token it set */
+  async function refreshedWith(refreshToken: string, attempt: string) {
+    const ctx = context({ loggedIn: 'true', refreshToken });
+    const answer = await refresh({ ctx, input: { attempt } });
+    const [, newToken] = ctx.res.setCookie.mock.calls.find(
+      ([name]: [string]) => name === 'refreshToken',
+    )!;
+
+    return { answer, refreshToken: newToken as string };
+  }
+
+  it('gives the same answer again to whoever lost it', async () => {
+    const session = await createSession();
+
+    const first = await refreshedWith(session.refreshToken, 'a'.repeat(21));
+
+    // The answer never arrived: the browser still has the old token
+    const again = await refreshedWith(session.refreshToken, 'a'.repeat(21));
+
+    // As bytes: the database answers with Buffers
+    const bytes = (answer: typeof first.answer) =>
+      [answer.oldSessionKey, answer.newSessionKey].map((key) =>
+        Buffer.from(key),
+      );
+
+    expect(bytes(again.answer)).toEqual(bytes(first.answer));
+    expect(await isInvalidated(session.sessionId)).toBe(false);
+
+    // The cookies arrived, but the browser stopped before storing the keys
+    const third = await refreshedWith(again.refreshToken, 'a'.repeat(21));
+
+    expect(bytes(third.answer)).toEqual(bytes(first.answer));
+
+    // And the next refresh carries on from there
+    const next = await refreshedWith(third.refreshToken, 'b'.repeat(21));
+
+    expect(Buffer.from(next.answer.oldSessionKey)).toEqual(
+      Buffer.from(first.answer.newSessionKey),
+    );
+  });
+
+  it.each([
+    ['without the attempt', undefined],
+    ['with another attempt', 'z'.repeat(21)],
+  ])('gives a kept token nothing %s', async (_title, attempt) => {
+    const session = await createSession();
+
+    await refreshWith(session.refreshToken, 'a'.repeat(21));
+    await knex('rate_limits').where('key', 'like', 'refresh-code-%').delete();
+
+    await expect(
+      refreshWith(session.refreshToken, attempt),
+    ).rejects.toThrow();
+    expect(await isInvalidated(session.sessionId)).toBe(true);
+  });
+
+  it('gives nothing again once the session is over', async () => {
+    const session = await createSession();
+
+    await refreshWith(session.refreshToken, 'a'.repeat(21));
+    await invalidateAllSessions(dataAbstraction, session.user.id);
+
+    await expect(
+      refreshWith(session.refreshToken, 'a'.repeat(21)),
+    ).rejects.toThrow();
+  });
 
   it('ends when a refresh token replaced a while ago comes back', async () => {
     const session = await createSession();

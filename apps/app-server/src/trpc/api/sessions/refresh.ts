@@ -1,13 +1,20 @@
 import { SessionModel } from '@deeplib/db';
 import type { RefreshTokenPayload } from '@deeplib/misc';
+import { equalUint8Arrays } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
+import { createHash } from 'crypto';
 import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { publicProcedure } from 'src/trpc/helpers';
 import { verifyExpiredRefreshJWT, verifyRefreshJWT } from 'src/utils/jwt';
-import { generateSessionValues } from 'src/utils/sessions';
+import { generateSessionValues, issueSessionCookies } from 'src/utils/sessions';
+import { z } from 'zod';
 
-const baseProcedure = publicProcedure;
+// `attempt` is a random text the browser keeps until it has stored the answer:
+// asking again with it gives the same answer. Older copies of the app send none
+const baseProcedure = publicProcedure.input(
+  z.object({ attempt: z.string().min(16).max(64) }).optional(),
+);
 
 const ROTATION_GRACE_SECONDS = 30;
 
@@ -15,6 +22,7 @@ export const refreshProcedure = once(() => baseProcedure.mutation(refresh));
 
 export async function refresh({
   ctx,
+  input,
 }: InferProcedureOpts<typeof baseProcedure>) {
   // Check if loggedIn cookie exists
 
@@ -58,6 +66,32 @@ export async function refresh({
     });
   }
 
+  const attemptHash =
+    input == null
+      ? undefined
+      : createHash('sha256').update(input.attempt).digest();
+
+  // The answer to this very attempt was lost, or never stored: give it again.
+  // A copy of the cookie alone is of no use here
+  if (attemptHash != null) {
+    const retried = await _findRetried(jwtPayload, attemptHash);
+
+    if (retried != null) {
+      issueSessionCookies({
+        userId: retried.user_id,
+        sessionId: retried.id,
+        refreshCode: retried.refresh_code,
+        rememberSession: jwtPayload.rms,
+        reply: ctx.res,
+      });
+
+      return {
+        oldSessionKey: retried.previous_encryption_key,
+        newSessionKey: retried.encryption_key,
+      };
+    }
+  }
+
   // Get session data
 
   const session = await SessionModel.query()
@@ -95,10 +129,42 @@ export async function refresh({
     userId: session.user_id,
     rememberSession: jwtPayload.rms,
     reply: ctx.res,
+    replaced:
+      attemptHash == null
+        ? undefined
+        : {
+            refreshCode: session.refresh_code,
+            encryptionKey: session.encryption_key,
+            attemptHash,
+          },
   });
 
   return {
     oldSessionKey: session.encryption_key,
     newSessionKey,
   };
+}
+
+/** The session whose last refresh was asked for by this attempt, if still good. */
+async function _findRetried(
+  token: RefreshTokenPayload,
+  attemptHash: Uint8Array,
+) {
+  const session = await SessionModel.query().findById(token.sid);
+  const previousKey = session?.previous_encryption_key;
+
+  if (
+    session == null ||
+    previousKey == null ||
+    session.invalidated ||
+    new Date() > session.expiration_date ||
+    session.refresh_attempt_hash == null ||
+    !equalUint8Arrays(session.refresh_attempt_hash, attemptHash) ||
+    // With the code from before the answer, or the one it brought
+    ![session.refresh_code, session.previous_refresh_code].includes(token.rfc)
+  ) {
+    return undefined;
+  }
+
+  return { ...session, previous_encryption_key: previousKey };
 }

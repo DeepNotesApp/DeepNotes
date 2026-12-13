@@ -17,6 +17,13 @@ export async function generateSessionValues(input: {
   rememberSession: boolean;
   reply: ResponseLike;
   dtrx?: DataTransaction;
+
+  /** What a refresh replaces, kept in case its answer is lost */
+  replaced?: {
+    refreshCode: string;
+    encryptionKey: Uint8Array;
+    attemptHash: Uint8Array;
+  };
 }) {
   // Generate session values
 
@@ -44,27 +51,21 @@ export async function generateSessionValues(input: {
         encryption_key: sessionKey,
         refresh_code: refreshCode,
 
+        previous_refresh_code: input.replaced?.refreshCode ?? null,
+        previous_encryption_key: input.replaced?.encryptionKey ?? null,
+        refresh_attempt_hash: input.replaced?.attemptHash ?? null,
+
         last_refresh_date: new Date(),
         expiration_date: addDays(new Date(), 7),
       });
   }
 
-  // Generate tokens
-
-  const tokens = generateTokens({
+  issueSessionCookies({
     userId: input.userId,
     sessionId: input.sessionId,
     refreshCode,
     rememberSession: input.rememberSession,
-  });
-
-  // Set cookies for client
-
-  setCookies({
     reply: input.reply,
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken,
-    rememberSession: input.rememberSession,
   });
 
   return {
@@ -73,6 +74,29 @@ export async function generateSessionValues(input: {
     sessionKey,
     refreshCode,
   };
+}
+
+/** Sets the cookies of a session, with the refresh code it now has. */
+export function issueSessionCookies(input: {
+  userId: string;
+  sessionId: string;
+  refreshCode: string;
+  rememberSession: boolean;
+  reply: ResponseLike;
+}) {
+  const tokens = generateTokens({
+    userId: input.userId,
+    sessionId: input.sessionId,
+    refreshCode: input.refreshCode,
+    rememberSession: input.rememberSession,
+  });
+
+  setCookies({
+    reply: input.reply,
+    accessToken: tokens.accessToken,
+    refreshToken: tokens.refreshToken,
+    rememberSession: input.rememberSession,
+  });
 }
 
 export async function invalidateAllSessions(

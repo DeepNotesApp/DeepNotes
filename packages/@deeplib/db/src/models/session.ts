@@ -12,6 +12,11 @@ export class SessionModel extends Model {
 
   declare refresh_code: string;
 
+  /** What the last refresh replaced, and which attempt asked for it */
+  declare previous_refresh_code: string | null;
+  declare previous_encryption_key: Uint8Array | null;
+  declare refresh_attempt_hash: Uint8Array | null;
+
   declare invalidated: boolean;
 
   declare creation_date: Date;
