@@ -19,11 +19,28 @@ export const MAX_FRAMES = 8;
 // Only files of the build: an extension's frames, or a data: address, are not ours
 const FRAME = /(\/assets\/[\w.-]+\.js):(\d+):(\d+)/;
 
+/** What `fetch` throws when no answer came. */
+function isNoAnswer(cause: unknown) {
+  const { name } = (cause ?? {}) as { name?: unknown };
+
+  return name === 'TypeError' || name === 'AbortError';
+}
+
 export function errorReport(
   source: ErrorSource,
   error: unknown,
 ): ErrorReport | undefined {
-  const { name, stack } = (error ?? {}) as { name?: unknown; stack?: unknown };
+  const { name, stack, cause } = (error ?? {}) as {
+    name?: unknown;
+    stack?: unknown;
+    cause?: unknown;
+  };
+
+  // A request that got no answer (offline, or the page was left meanwhile) is
+  // no fault of the code
+  if (name === 'TRPCClientError' && isNoAnswer(cause)) {
+    return undefined;
+  }
 
   const frames = (typeof stack === 'string' ? stack.split('\n') : [])
     .flatMap((line) => {

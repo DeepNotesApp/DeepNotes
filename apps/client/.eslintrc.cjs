@@ -4,6 +4,13 @@
 //   pnpm run lint:types  adds the rules that need types (floating promises...)
 const typeAware = process.env.ESLINT_TYPES === '1';
 
+// Zod is taken from where it is set up for the site's Content-Security-Policy
+const zodPath = {
+  name: 'zod',
+  allowTypeImports: true,
+  message: 'Import `z` from src/shared/utils/zod.',
+};
+
 const serverPattern = {
   group: ['@deepnotes/app-server', '@deepnotes/app-server/*'],
   allowTypeImports: true,
@@ -122,6 +129,7 @@ module.exports = {
         '@typescript-eslint/no-restricted-imports': [
           'error',
           {
+            paths: [zodPath],
             patterns: [
               serverPattern,
               {
@@ -153,6 +161,7 @@ module.exports = {
         '@typescript-eslint/no-restricted-imports': [
           'error',
           {
+            paths: [zodPath],
             patterns: [
               serverPattern,
               {
@@ -175,6 +184,13 @@ module.exports = {
         ],
       },
     },
+    {
+      // Where zod is set up
+      files: ['src/shared/utils/zod.ts'],
+      rules: {
+        '@typescript-eslint/no-restricted-imports': 'off',
+      },
+    },
   ],
 
   // add your custom rules here
@@ -190,6 +206,7 @@ module.exports = {
     '@typescript-eslint/no-restricted-imports': [
       'error',
       {
+        paths: [zodPath],
         patterns: [serverPattern],
       },
     ],

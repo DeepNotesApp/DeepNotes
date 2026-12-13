@@ -73,3 +73,20 @@ describe('clientErrorUrl', () => {
     },
   );
 });
+
+describe('a request that got no answer', () => {
+  const stack = `TRPCClientError: Failed to fetch
+    at from (https://deepnotes.app/assets/index-9f.js:7:8)`;
+  const failed = (cause: unknown) =>
+    errorReport('vue', { name: 'TRPCClientError', stack, cause });
+
+  it('is not reported: offline, or the page was left', () => {
+    expect(failed(new TypeError('Failed to fetch'))).toBeUndefined();
+    expect(failed({ name: 'AbortError' })).toBeUndefined();
+  });
+
+  it('is told apart from an answer that could not be read, or refused', () => {
+    expect(failed(new SyntaxError('Unexpected token <'))).toBeDefined();
+    expect(failed(undefined)).toBeDefined();
+  });
+});
