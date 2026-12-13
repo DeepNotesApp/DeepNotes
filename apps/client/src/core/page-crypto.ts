@@ -1,7 +1,11 @@
 import type { CipherContexts } from '@deeplib/misc';
 import { cipherContext } from '@deeplib/misc';
 import type { SymmetricKeyring } from '@stdlib/crypto';
-import { createSymmetricKeyring, wrapSymmetricKey } from '@stdlib/crypto';
+import {
+  createSymmetricKeyring,
+  DataLayer,
+  wrapSymmetricKey,
+} from '@stdlib/crypto';
 
 /**
  * What a page's collab channel encrypts and decrypts, and the context each
@@ -269,17 +273,24 @@ export const unwrapPageKeyring = (
     associatedData: cipherContext('PageKeyring', { pageId }),
   });
 
-/** The same page keyring, wrapped by another content keyring of the group. */
+/**
+ * The same page keyring, wrapped by another content keyring of the group. One
+ * that was stored unwrapped (accounts made by an older version have their first
+ * page's so) is wrapped by it.
+ */
 export const rewrapPageKeyring = (input: {
   encrypted: SymmetricKeyring;
   oldGroupContentKeyring: SymmetricKeyring;
   newGroupContentKeyring: SymmetricKeyring;
   pageId: string;
 }) =>
-  unwrapPageKeyring(
-    input.encrypted,
-    input.oldGroupContentKeyring,
-    input.pageId,
+  (input.encrypted.topLayer === DataLayer.Raw
+    ? input.encrypted
+    : unwrapPageKeyring(
+        input.encrypted,
+        input.oldGroupContentKeyring,
+        input.pageId,
+      )
   ).wrapSymmetric(input.newGroupContentKeyring, {
     associatedData: cipherContext('PageKeyring', { pageId: input.pageId }),
   });
