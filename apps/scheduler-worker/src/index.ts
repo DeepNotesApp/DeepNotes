@@ -6,9 +6,15 @@ import {
   dataHashes,
   purgeExpiredRows,
   sendFeedbackDigest,
+  signupSilenceToReport,
   type WithUserLock,
 } from '@deeplib/data';
-import { feedbackDigestMail, MAIL_FROM, sendMail } from '@deeplib/mail';
+import {
+  feedbackDigestMail,
+  MAIL_FROM,
+  sendMail,
+  signupSilenceMail,
+} from '@deeplib/mail';
 import { createWorkerKnex, withKnex } from '@deeplib/workers/knex';
 import { startSodium } from '@deeplib/workers/sodium';
 import { DataAbstraction } from '@stdlib/data';
@@ -19,9 +25,36 @@ import sodium from 'libsodium-wrappers-sumo';
 
 import { withHeartbeat } from './heartbeat';
 
-// Demo accounts and expired rows hourly; deleted objects and the feedback
-// digest daily
+// Demo accounts and expired rows hourly; deleted objects, the feedback digest
+// and the sign-up alert daily
 const DAILY_CRON = '0 3 * * *';
+
+const maintainerAddress = () =>
+  process.env.FEEDBACK_DIGEST_TO || MAIL_FROM.email;
+
+/** Returns false if the job failed */
+async function mailSignupSilence(knex: Knex) {
+  if (process.env.SEND_EMAILS === 'false') {
+    return true;
+  }
+
+  try {
+    const days = await signupSilenceToReport(knex);
+
+    if (days != null) {
+      await sendMail({
+        ...signupSilenceMail(days),
+        to: [maintainerAddress()],
+      });
+    }
+
+    return true;
+  } catch (error) {
+    console.error('Failed to check for sign-ups:', error);
+
+    return false;
+  }
+}
 
 /** Returns false if the job failed. Like the app, mails nothing when SEND_EMAILS is false */
 async function mailFeedbackDigest(knex: Knex) {
@@ -35,7 +68,7 @@ async function mailFeedbackDigest(knex: Knex) {
       send: (items, remaining) =>
         sendMail({
           ...feedbackDigestMail(items, remaining),
-          to: [process.env.FEEDBACK_DIGEST_TO || MAIL_FROM.email],
+          to: [maintainerAddress()],
         }),
     });
 
@@ -80,6 +113,7 @@ async function run(jobs: 'all' | 'deleted' | 'demo' = 'all') {
       }
       if (jobs !== 'demo') {
         results.push(await mailFeedbackDigest(knex));
+        results.push(await mailSignupSilence(knex));
       }
 
       return results;

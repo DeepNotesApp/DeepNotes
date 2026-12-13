@@ -137,6 +137,26 @@ export function feedbackDigestMail(
   };
 }
 
+export function signupSilenceMail(days: number): Content {
+  const title = `DeepNotes: no sign-ups for ${days} days`;
+
+  return {
+    from: MAIL_FROM,
+    subject: title,
+    ...renderMail({
+      title,
+      preheader: 'Check that registering still works.',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: `Nobody has completed a sign-up in ${days} days, on a site that usually gets several a week. Check that you can register, and that the verification mail arrives.`,
+        },
+      ],
+      reason: 'Sent by the daily job of the scheduler to the maintainer.',
+    }),
+  };
+}
+
 /** `excerpt` and `response` are untrusted text */
 export function feedbackReviewedMail(input: {
   excerpt: string;
