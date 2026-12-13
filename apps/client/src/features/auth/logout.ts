@@ -24,6 +24,7 @@ export async function logout() {
   appStorages.current.removeItem('publicKeyring');
   appStorages.current.removeItem('encryptedPrivateKeyring');
   appStorages.current.removeItem('encryptedSymmetricKeyring');
+  appStorages.current.removeItem('refreshAttempt');
 
   // Clear token expirations
 

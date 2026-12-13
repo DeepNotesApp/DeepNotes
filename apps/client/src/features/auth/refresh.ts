@@ -9,6 +9,7 @@ import {
   wrapSymmetricKey,
 } from '@stdlib/crypto';
 import { required } from '@stdlib/misc';
+import { nanoid } from 'nanoid';
 import { appStorages } from 'src/core/app-storages';
 import { redirectIfNecessary } from 'src/core/routing';
 import { authStore } from 'src/core/stores';
@@ -66,6 +67,24 @@ async function refreshOneTabAtATime(): Promise<void> {
   });
 }
 
+const REFRESH_ATTEMPT = 'refreshAttempt';
+
+/**
+ * Names the refresh being made, until its answer is stored. Asked again with
+ * the same name, the server gives the same answer: without it, an answer lost
+ * on the way (the app suspended, the network gone) logs the user out.
+ */
+function refreshAttempt() {
+  let attempt = appStorages.current.getItem(REFRESH_ATTEMPT);
+
+  if (attempt == null) {
+    attempt = nanoid();
+    appStorages.current.setItem(REFRESH_ATTEMPT, attempt);
+  }
+
+  return attempt;
+}
+
 async function tryRefreshTokensUnlocked(): Promise<void> {
   moduleLogger.info('Trying to refresh tokens');
 
@@ -118,7 +137,9 @@ async function tryRefreshTokensUnlocked(): Promise<void> {
       let response;
 
       try {
-        response = await trpcClient.sessions.refresh.mutate(undefined);
+        response = await trpcClient.sessions.refresh.mutate({
+          attempt: refreshAttempt(),
+        });
       } catch (error) {
         if (isSessionRejected(error)) {
           throw error;
@@ -146,21 +167,40 @@ async function tryRefreshTokensUnlocked(): Promise<void> {
 
     const publicKeyring = createKeyring(base64ToBytes(stored('publicKeyring')));
 
-    const privateKeyring = createPrivateKeyring(
-      base64ToBytes(stored('encryptedPrivateKeyring')),
-    ).unwrapSymmetric(oldSessionKey, {
-      associatedData: cipherContext('SessionUserPrivateKeyring', {
-        userId: authStore().userId,
-      }),
-    });
+    // Under the old key, or already under the new one if the last refresh
+    // was interrupted after storing them
+    const open = <T>(
+      keyring: {
+        unwrapSymmetric(key: SymmetricKey, params: object): T;
+      },
+      name: 'SessionUserPrivateKeyring' | 'SessionUserSymmetricKeyring',
+    ) => {
+      const params = {
+        associatedData: cipherContext(name, { userId: authStore().userId }),
+      };
 
-    const symmetricKeyring = createSymmetricKeyring(
-      base64ToBytes(stored('encryptedSymmetricKeyring')),
-    ).unwrapSymmetric(oldSessionKey, {
-      associatedData: cipherContext('SessionUserSymmetricKeyring', {
-        userId: authStore().userId,
-      }),
-    });
+      try {
+        return keyring.unwrapSymmetric(oldSessionKey, params);
+      } catch (error) {
+        try {
+          return keyring.unwrapSymmetric(newSessionKey, params);
+        } catch {
+          throw error;
+        }
+      }
+    };
+
+    const privateKeyring = open(
+      createPrivateKeyring(base64ToBytes(stored('encryptedPrivateKeyring'))),
+      'SessionUserPrivateKeyring',
+    );
+
+    const symmetricKeyring = open(
+      createSymmetricKeyring(
+        base64ToBytes(stored('encryptedSymmetricKeyring')),
+      ),
+      'SessionUserSymmetricKeyring',
+    );
 
     userSession.unlock({
       keyPair: wrapKeyPair(publicKeyring, privateKeyring),
@@ -191,6 +231,9 @@ async function tryRefreshTokensUnlocked(): Promise<void> {
         }).wrappedValue,
       ),
     );
+
+    // Stored: the next refresh is a new one
+    appStorages.current.removeItem(REFRESH_ATTEMPT);
 
     // Finish refreshing tokens
 
