@@ -276,6 +276,52 @@ describe('the page keyring when the group rotates its content key', () => {
   });
 });
 
+describe('a page keyring stored unwrapped', () => {
+  it('is wrapped when the group key changes', () => {
+    const newGroup = createSymmetricKeyring();
+    const page = createSymmetricKeyring();
+
+    const rewrapped = rewrapPageKeyring({
+      encrypted: createSymmetricKeyring(page.wrappedValue),
+      oldGroupContentKeyring: createSymmetricKeyring(),
+      newGroupContentKeyring: newGroup,
+      pageId: 'p1',
+    });
+
+    expect(rewrapped.topLayer).toBe(DataLayer.Symmetric);
+    expect(
+      unwrapPageKeyring(rewrapped, newGroup, 'p1').decrypt(
+        page.encrypt(bytes(4)),
+      ),
+    ).toEqual(bytes(4));
+  });
+
+  it('is wrapped by the rotation of its own key', () => {
+    const group = createSymmetricKeyring();
+    const page = createSymmetricKeyring();
+    const title = (kind: 'relative' | 'absolute') =>
+      encryptPageTitle(page, 'p1', kind, bytes(1));
+
+    const rotated = rotatePageKey({
+      pageId: 'p1',
+      pageKeyring: page,
+      groupContentKeyring: group,
+      request: {
+        encryptedRelativeTitle: title('relative'),
+        encryptedAbsoluteTitle: title('absolute'),
+        encryptedSnapshotSymmetricKeys: new Map(),
+      },
+    });
+
+    const stored = createSymmetricKeyring(rotated.encryptedKeyring);
+
+    expect(stored.topLayer).toBe(DataLayer.Symmetric);
+    expect(
+      unwrapPageKeyring(stored, group, 'p1').decrypt(page.encrypt(bytes(4))),
+    ).toEqual(bytes(4));
+  });
+});
+
 describe('moving a page to another group', () => {
   const merge = (updates: Uint8Array[]) =>
     Uint8Array.from(updates.flatMap((u) => [...u]));

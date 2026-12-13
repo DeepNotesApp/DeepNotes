@@ -309,6 +309,42 @@ describe.skipIf(!enabled)('operations that re-encrypt keys', () => {
     expect(await read(after, user.pageId)).toEqual(before);
   });
 
+  it('rotating the group keys wraps a page keyring that was stored unwrapped', async () => {
+    const user = await newUser();
+    const services = await signIn(user.email, user.password);
+    const before = await read(services, user.pageId);
+    const row = () =>
+      server
+        .knex('pages')
+        .where('id', user.pageId)
+        .first('encrypted_symmetric_keyring');
+    const layer = async () =>
+      createSymmetricKeyring(
+        new Uint8Array((await row()).encrypted_symmetric_keyring),
+      ).topLayer;
+
+    // As accounts made by an older version have it
+    const keyring = await createComputedGraph(services)
+      .pageKeyrings(`${user.groupId}:${user.pageId}`)
+      .getAsync();
+    await server
+      .knex('pages')
+      .where('id', user.pageId)
+      .update({
+        encrypted_symmetric_keyring: Buffer.from(keyring!.wrappedValue),
+      });
+    expect(await layer()).toBe(DataLayer.Raw);
+
+    const { rotateGroupKeys } = await import(
+      '../src/features/groups/api/key-rotation'
+    );
+
+    await rotateGroupKeys({ groupId: user.groupId });
+
+    expect(await layer()).toBe(DataLayer.Symmetric);
+    expect(await read(services, user.pageId)).toEqual(before);
+  });
+
   it('rotating the group keys keeps its pages readable', async () => {
     const user = await newUser();
     const services = await signIn(user.email, user.password);
