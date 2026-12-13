@@ -81,6 +81,15 @@ export class Page {
 
   private readonly react: UnwrapNestedRefs<IAppPageReact>;
 
+  /** The connection is off because the page is not to be shown. */
+  private closed = true;
+  private loadingContent?: Promise<void>;
+  /** The document is synced and the canvas set up. */
+  private contentReady = false;
+  /** Everything is in place, the camera too. */
+  private loaded = false;
+  private loadFailed = false;
+
   /** The region at the top: the page's own notes and arrows. */
   readonly root: PageRoot;
 
@@ -268,10 +277,53 @@ export class Page {
     this.react.loading = loading;
   }
 
-  async finishSetup() {
-    try {
-      this.react.loading = true;
+  /**
+   * Connects the page and, the first time, loads it. Safe to call whenever
+   * the page may be shown again: what is loaded is kept, undo history too.
+   */
+  async open() {
+    this.closed = false;
 
+    this.collab.websocket.connect();
+
+    if (this.react.active) {
+      this.collab.websocket.enableLocalAwareness();
+    }
+
+    if (this.loaded) {
+      this.setStatus('success');
+
+      return;
+    }
+
+    this.setStatus(this.contentReady ? 'success' : undefined, true);
+
+    await (this.loadingContent ??= this.load());
+
+    if (this.loadFailed && !this.closed) {
+      this.fail('This page could not be loaded.');
+    }
+  }
+
+  /** Disconnects the page and says why it is not shown. */
+  close(status: PageStatus) {
+    this.closed = true;
+
+    this.collab.websocket.disconnect();
+
+    this.setStatus(status);
+  }
+
+  /** Disconnects the page and shows an error in its place. */
+  fail(message: string) {
+    this.react.errorMessage = message;
+
+    this.close('error');
+  }
+
+  /** Runs once: what it sets up cannot be set up twice. */
+  private async load() {
+    try {
       // Setup collaboration
 
       await this.collab.setup();
@@ -282,7 +334,11 @@ export class Page {
 
       this.undoRedo.setup();
 
-      this.react.status = 'success';
+      this.contentReady = true;
+
+      if (!this.closed) {
+        this.react.status = 'success';
+      }
 
       // The views mount the notes, which start their own wait to be loaded
       await nextTick();
@@ -300,7 +356,7 @@ export class Page {
       // Every note has its final size
       await nextRender();
 
-      mainLogger.sub('page.finishSetup').info('All notes loaded');
+      mainLogger.sub('page.load').info('All notes loaded');
 
       const elemId = this.env.routeElemId();
 
@@ -330,8 +386,13 @@ export class Page {
       await nextRender();
     } catch (error) {
       mainLogger.error(error);
+
+      // Once the content is in place, what fails after it (the camera) is no
+      // reason to hide the page
+      this.loadFailed = !this.contentReady;
     }
 
+    this.loaded = this.contentReady;
     this.react.loading = false;
   }
 

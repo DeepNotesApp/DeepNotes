@@ -60,19 +60,10 @@ export class PageCollab {
 
     logger.info('Presence setup finished');
 
-    this.websocket.connect();
+    // The page connects (`Page.open`); this waits for what it gets
+    await this.websocket.synced;
 
-    await this.websocket.connectPromise;
-
-    logger.info('connectPromise finished');
-
-    this.websocket.enableLocalAwareness();
-
-    logger.info('Local awareness enabled');
-
-    await this.websocket.syncPromise;
-
-    logger.info('syncPromise finished');
+    logger.info('Synced');
 
     if (this.store.page.noteIds == null) {
       // Laying out an empty page writes to the document: over a page whose own

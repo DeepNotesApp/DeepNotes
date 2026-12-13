@@ -8,16 +8,46 @@
         indeterminate
         size="lg"
       />
+
+      <div
+        v-if="slow"
+        class="slow-hint"
+      >
+        <div>This is taking longer than usual. Check your connection.</div>
+
+        <q-btn
+          flat
+          no-caps
+          color="primary"
+          label="Reload"
+          @click="reload"
+        />
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import type { StyleValue } from 'vue';
+import { onBeforeUnmount, ref } from 'vue';
 
-defineProps<{
+const SLOW_AFTER_MS = 10_000;
+
+const props = defineProps<{
   frameStyle?: StyleValue;
+  /** Say so, and offer to reload, when the wait is long. */
+  hintWhenSlow?: boolean;
 }>();
+
+const slow = ref(false);
+
+const timer = props.hintWhenSlow
+  ? setTimeout(() => (slow.value = true), SLOW_AFTER_MS)
+  : undefined;
+
+onBeforeUnmount(() => clearTimeout(timer));
+
+const reload = () => window.location.reload();
 </script>
 
 <style scoped>
@@ -41,5 +71,16 @@ defineProps<{
 
   left: 50%;
   top: 50%;
+}
+
+.slow-hint {
+  position: absolute;
+  top: calc(50% + 48px);
+  left: 16px;
+  right: 16px;
+
+  text-align: center;
+
+  pointer-events: auto;
 }
 </style>

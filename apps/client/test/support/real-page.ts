@@ -22,7 +22,13 @@ const schema = getSchema([StarterKit]);
 const noop = () => undefined;
 
 export function createRealPage(
-  options: { role?: string; dom?: CanvasDom; defaultNote?: any } = {},
+  options: {
+    role?: string;
+    dom?: CanvasDom;
+    defaultNote?: any;
+    /** Left unloaded, for `page.open()` to do it. */
+    unloaded?: boolean;
+  } = {},
 ) {
   const role = options.role ?? 'owner';
 
@@ -33,6 +39,9 @@ export function createRealPage(
       dom: options.dom ?? emptyDom,
       tiptap: () => ({ schema }),
       createPageWebsocket: () => ({
+        connect: noop,
+        disconnect: noop,
+        synced: Promise.resolve(),
         destroy: noop,
         enableLocalAwareness: noop,
         disableLocalAwareness: noop,
@@ -64,9 +73,11 @@ export function createRealPage(
   app.react.page = page;
   Object.defineProperty(app, 'page', { get: () => app.react.page });
 
-  page.collab.reset();
-  page.elems.setup();
-  page.undoRedo.setup();
+  if (!options.unloaded) {
+    page.collab.reset();
+    page.elems.setup();
+    page.undoRedo.setup();
+  }
 
   /** Adds `count` notes to a region (the page by default); returns them. */
   function addNotes(count: number, region: any = page.root) {

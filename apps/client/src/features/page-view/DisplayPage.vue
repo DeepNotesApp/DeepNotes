@@ -13,23 +13,28 @@
       :data-page-id="page.id"
     />
 
-    <LoadingOverlay v-if="page.loading || page.status == null" />
+    <LoadingOverlay
+      v-if="page.loading || page.status == null"
+      hint-when-slow
+    />
   </div>
 </template>
 
 <script setup lang="ts">
+import type { SymmetricKeyring } from '@stdlib/crypto';
 import { DataLayer } from '@stdlib/crypto';
 import { groupContentKeyrings } from 'src/core/computed/graph';
-import { pageGroupIds } from 'src/core/computed/graph';
 import { pageKeyrings } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import type { Page } from 'src/features/canvas/page';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
 import { mainLogger } from 'src/shared/utils/logger';
-import { provide, watchEffect } from 'vue';
+import { provide, shallowRef, watch, watchEffect } from 'vue';
 
 import DOMDisplay from '../canvas/world/DOMDisplay.vue';
+import type { KeyringState, PageGate, PageGateFacts } from './page-gate';
+import { pageGate } from './page-gate';
 import DisplayScreens from './screens/DisplayScreens.vue';
 
 const props = defineProps<{
@@ -42,160 +47,112 @@ const componentLogger = mainLogger.sub('DisplayPage').sub(props.page.id);
 
 const realtimeCtx = useRealtimeContext();
 
+/** Reading a value subscribes to it: all are asked for on every run. */
+function readFacts(): PageGateFacts {
+  const pageId = props.page.id;
+  const userId = authStore().userId || null;
+
+  const groupId = realtimeCtx.hget('page', pageId, 'group-id');
+
+  const facts: PageGateFacts = {
+    loading: false,
+    groupId,
+    now: new Date(),
+    pageDeletionDate: realtimeCtx.hget(
+      'page',
+      pageId,
+      'permanent-deletion-date',
+    ),
+  };
+
+  realtimeCtx.hget('page', pageId, 'encrypted-symmetric-keyring');
+
+  if (groupId != null) {
+    facts.groupDeletionDate = realtimeCtx.hget(
+      'group',
+      groupId,
+      'permanent-deletion-date',
+    );
+    facts.groupIsPublic = realtimeCtx.hget('group', groupId, 'is-public');
+
+    if (userId != null) {
+      const member = `${groupId}:${userId}`;
+
+      facts.joinRequestRejected = realtimeCtx.hget(
+        'group-join-request',
+        member,
+        'rejected',
+      );
+      facts.invited = !!realtimeCtx.hget(
+        'group-join-invitation',
+        member,
+        'exists',
+      );
+      facts.memberRole = realtimeCtx.hget('group-member', member, 'role');
+    }
+
+    facts.groupContentKeyring = keyringState(
+      groupContentKeyrings()(groupId).get(),
+    );
+    facts.pageKeyring = keyringState(
+      pageKeyrings()(`${groupId}:${pageId}`).get(),
+    );
+  }
+
+  facts.loading = realtimeCtx.loading;
+
+  return facts;
+}
+
+function keyringState(keyring?: SymmetricKeyring): KeyringState | undefined {
+  return keyring == null
+    ? undefined
+    : keyring.topLayer === DataLayer.Raw
+    ? 'unlocked'
+    : 'locked';
+}
+
+const gate = shallowRef<PageGate>({ kind: 'wait' });
+
 watchEffect(() => {
-  // Subscribe to required values
-
-  componentLogger.info('Subscribing to required values');
-
-  const pageIsDeleted = !!realtimeCtx.hget(
-    'page',
-    props.page.id,
-    'permanent-deletion-date',
-  );
-
-  const pageIsPermanentlyDeleted = !pageIsDeleted
-    ? false
-    : new Date() >
-      realtimeCtx.hget('page', props.page.id, 'permanent-deletion-date');
-
-  const groupId = pageGroupIds()(props.page.id).get();
-
-  const groupIsDeleted =
-    groupId == null
-      ? false
-      : !!realtimeCtx.hget('group', groupId, 'permanent-deletion-date');
-
-  const groupIsPermanentlyDeleted =
-    groupId == null || !groupIsDeleted
-      ? false
-      : new Date() >
-        realtimeCtx.hget('group', groupId, 'permanent-deletion-date');
-
-  const groupIsPublic =
-    groupId == null ? false : realtimeCtx.hget('group', groupId, 'is-public');
-
-  const groupJoinRequestRejected =
-    groupId == null || authStore().userId == null
-      ? false
-      : realtimeCtx.hget(
-          'group-join-request',
-          `${groupId}:${authStore().userId}`,
-          'rejected',
-        );
-
-  const groupJoinInvitationExists =
-    groupId == null || authStore().userId == null
-      ? false
-      : !!realtimeCtx.hget(
-          'group-join-invitation',
-          `${groupId}:${authStore().userId}`,
-          'exists',
-        );
-
-  const groupMemberRole =
-    groupId == null || authStore().userId == null
-      ? null
-      : realtimeCtx.hget(
-          'group-member',
-          `${groupId}:${authStore().userId}`,
-          'role',
-        );
-
-  const groupContentKeyring =
-    groupId == null ? null : groupContentKeyrings()(groupId).get();
-
-  const pageKeyring =
-    groupId == null
-      ? null
-      : pageKeyrings()(`${groupId}:${props.page.id}`).get();
-
-  // Don't reload an open page just because its key was rotated. A page that
-  // isn't open yet has to continue: the key may be the last value to arrive.
-  // The status is read raw so that this effect doesn't depend on it.
-
-  realtimeCtx.hget('page', props.page.id, 'encrypted-symmetric-keyring');
-
-  if (
-    props.page.peekStatus() === 'success' &&
-    realtimeCtx.changed.size === 1 &&
-    realtimeCtx.changed.has(`page:${props.page.id}>encrypted-symmetric-keyring`)
-  ) {
-    return;
-  }
-
-  props.page.setStatus(undefined, true);
-
-  props.page.collab.websocket.disconnect();
-
-  componentLogger.info('Checking if all required values arrived');
-
-  if (realtimeCtx.loading) {
-    componentLogger.info('Missing required values');
-    return;
-  }
-
-  componentLogger.info("Checking if page doesn't exist");
-
-  if (
-    groupId == null ||
-    pageIsPermanentlyDeleted ||
-    groupIsPermanentlyDeleted
-  ) {
-    props.page.setStatus('page-nonexistent');
-    return;
-  }
-
-  componentLogger.info('Checking if group is deleted');
-
-  if (groupIsDeleted) {
-    props.page.setStatus('group-deleted');
-    return;
-  }
-
-  componentLogger.info('Checking if page is deleted');
-
-  if (pageIsDeleted) {
-    props.page.setStatus('page-deleted');
-    return;
-  }
-
-  componentLogger.info('Checking if user was rejected from group');
-
-  if (groupJoinRequestRejected) {
-    props.page.setStatus('rejected');
-    return;
-  }
-
-  componentLogger.info('Checking if user was invited to group');
-
-  if (groupJoinInvitationExists) {
-    props.page.setStatus('invited');
-    return;
-  }
-
-  componentLogger.info('Checking if user is not authorized');
-
-  if (!groupIsPublic && groupMemberRole == null) {
-    props.page.setStatus('unauthorized');
-    return;
-  }
-
-  componentLogger.info('Checking if group is password protected');
-
-  if (groupContentKeyring?.topLayer === DataLayer.Symmetric) {
-    props.page.setStatus('password');
-    return;
-  }
-
-  componentLogger.info('Checking if can finish setup');
-
-  if (pageKeyring?.topLayer === DataLayer.Raw) {
-    void props.page.finishSetup();
-    return;
-  }
-
-  componentLogger.info('Loading...');
+  gate.value = pageGate(readFacts());
 });
+
+// Acted on only when the answer changes, so that a rotated key or a new role
+// leaves an open page alone
+watch(
+  () => (gate.value.kind === 'blocked' ? gate.value.status : gate.value.kind),
+  () => {
+    const { page } = props;
+    const current = gate.value;
+
+    componentLogger.info(`Gate: ${current.kind}`);
+
+    if (current.kind === 'open') {
+      void page.open();
+
+      return;
+    }
+
+    if (current.kind === 'blocked') {
+      page.close(current.status);
+
+      return;
+    }
+
+    // An open page stays as it is while something is being read again
+    if (page.peekStatus() === 'success') {
+      return;
+    }
+
+    if (current.kind === 'unreadable') {
+      page.fail('This page could not be decrypted with your keys.');
+    } else {
+      page.setStatus(undefined, true);
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <style lang="scss" scoped>
