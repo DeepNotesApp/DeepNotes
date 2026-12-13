@@ -62,7 +62,11 @@ describe.skipIf(!enabled)('collab storage', () => {
     ...changes,
   });
 
-  function connect(pageId: string, pending: Map<string, MergeRequest>) {
+  function connect(
+    pageId: string,
+    pending: Map<string, MergeRequest>,
+    takesParts = false,
+  ) {
     const listeners = new Map<string, (event: any) => unknown>();
 
     const room = {
@@ -94,6 +98,7 @@ describe.skipIf(!enabled)('collab storage', () => {
       socket as any,
       pageId,
       sessionId,
+      takesParts,
     );
 
     connection.userId = userId;
@@ -670,6 +675,148 @@ describe.skipIf(!enabled)('collab storage', () => {
 
       expect((await updatesOf(pageId)).at(-1)[0]).toBe(200);
       expect(logsSent(socket.send)).toHaveLength(1);
+    });
+  });
+
+  describe('a log too large for one message', () => {
+    // Two of them don't fit in one part
+    const LARGE = 3 * 1024 * 1024;
+
+    async function createLargeLog(count: number, size = LARGE) {
+      const pageId = await createPage();
+
+      await knex('pages')
+        .where('id', pageId)
+        .update({
+          next_key_rotation_date: new Date(Date.now() + 86400_000),
+          next_snapshot_date: new Date(Date.now() + 86400_000),
+        });
+
+      for (let index = 1; index <= count; index++) {
+        await knex('page_updates').insert({
+          page_id: pageId,
+          index,
+          encrypted_data: Buffer.alloc(size, index),
+        });
+      }
+
+      return pageId;
+    }
+
+    async function join(pageId: string, takesParts: boolean) {
+      await knex('group_members')
+        .insert({
+          user_id: userId,
+          group_id: groupId,
+          role: 'member',
+          encrypted_internal_keyring: Buffer.alloc(1),
+        })
+        .onConflict(['user_id', 'group_id'])
+        .merge(['role']);
+      await knex('users').where('id', userId).update({ plan: 'pro' });
+
+      const pending = new Map<string, MergeRequest>();
+      const room = connect(pageId, pending, takesParts);
+
+      await room.connection.setup().catch(() => undefined);
+
+      /** The messages that carry stored updates, decoded */
+      const logs = () =>
+        room.socket.send.mock.calls
+          .map(([message]: [Uint8Array]) => message)
+          .filter((m: Uint8Array) => m[0] === 0 && (m[1] === 0 || m[1] === 3))
+          .map((m: Uint8Array) => (decodeServerMessage(m) as any).doc);
+
+      const next = (afterIndex: number) =>
+        room.receive(bytes(0, 2, afterIndex));
+
+      return { ...room, pending, logs, next };
+    }
+
+    /** The first byte of each update, which is its index */
+    const indexes = (message: { updates: Uint8Array[] }) =>
+      message.updates.map((update) => update[0]);
+
+    it('comes in parts, each when it is asked for, and ends by asking', async () => {
+      const pageId = await createLargeLog(3);
+      const { logs, next, pending } = await join(pageId, true);
+
+      expect(logs()).toHaveLength(1);
+      expect(indexes(logs()[0])).toEqual([1]);
+      expect(pending.size).toBe(0);
+
+      await next(1);
+      await next(2);
+
+      expect(logs().map(indexes)).toEqual([[1], [2], [3]]);
+      expect(logs().map((log: any) => log.type)).toEqual([3, 3, 0]);
+
+      // Over the size that is worth merging
+      expect([...pending.values()]).toMatchObject([
+        { updateIndex: 3, pageKeyring: Buffer.from([3]) },
+      ]);
+    });
+
+    it('sends nothing twice, and nothing that was not reached', async () => {
+      const { logs, next } = await join(await createLargeLog(3), true);
+
+      await next(2);
+      await Promise.all([next(1), next(1)]);
+      await next(1);
+
+      expect(logs().map(indexes)).toEqual([[1], [2]]);
+    });
+
+    it('picks up a merge made while it was being sent', async () => {
+      const pageId = await createLargeLog(3);
+      const { logs, next } = await join(pageId, true);
+
+      // Another browser merges everything into the index of the last
+      await knex('page_updates').where('page_id', pageId).delete();
+      await knex('page_updates').insert({
+        page_id: pageId,
+        index: 3,
+        encrypted_data: Buffer.from([9]),
+      });
+
+      await next(1);
+
+      expect(logs().map(indexes)).toEqual([[1], [9]]);
+    });
+
+    it('asks for a merge that is refused if the page key changed on the way', async () => {
+      const pageId = await createLargeLog(2);
+      const { logs, next, receive } = await join(pageId, true);
+
+      await knex('pages')
+        .where('id', pageId)
+        .update({ encrypted_symmetric_keyring: Buffer.from([4]) });
+      await next(1);
+
+      await receive(
+        response({
+          requestId: logs()[1].requestId,
+          updateIndex: 2,
+          update: [9],
+        }),
+      );
+
+      expect((await updatesOf(pageId)).map(([index]: any) => index)).toEqual([
+        1, 2,
+      ]);
+    });
+
+    it('is sent whole to a browser that takes no parts, while that is safe', async () => {
+      const { logs } = await join(await createLargeLog(3), false);
+
+      expect(logs().map(indexes)).toEqual([[1, 2, 3]]);
+    });
+
+    it('is refused to such a browser beyond that', async () => {
+      const { logs, socket } = await join(await createLargeLog(11), false);
+
+      expect(logs()).toEqual([]);
+      expect(socket.close).toHaveBeenCalled();
     });
   });
 

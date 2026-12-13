@@ -79,7 +79,9 @@ export class CollabRoom extends DurableObject {
     server.accept();
 
     // Failures are logged inside, and close the connection
-    void new CollabConnection(this, server, pageId, sessionId)
+    const takesParts = new URL(request.url).searchParams.get('parts') === '1';
+
+    void new CollabConnection(this, server, pageId, sessionId, takesParts)
       .setup()
       .catch(() => undefined);
 

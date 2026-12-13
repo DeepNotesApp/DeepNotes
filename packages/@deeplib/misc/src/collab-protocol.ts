@@ -87,6 +87,32 @@ export function encodeAllUpdatesUnmergedMessage(
   return encoding.toUint8Array(encoder);
 }
 
+/**
+ * A page's stored updates, when they are too much for one message: sent only to
+ * a client that asked for parts, which answers each with
+ * `encodeNextUpdatesMessage`. The last of them arrive as an
+ * `ALL_UPDATES_UNMERGED` message.
+ */
+export function encodeUpdatesPartMessage(message: {
+  /** Index of the last update of the part */
+  updateIndex: number;
+  updates: Uint8Array[];
+}) {
+  const encoder = encoding.createEncoder();
+
+  encoding.writeVarUint(encoder, CollabMessageType.DOC);
+  encoding.writeVarUint(encoder, CollabServerDocMessageType.UPDATES_PART);
+
+  encoding.writeVarUint(encoder, message.updateIndex);
+  encoding.writeVarUint(encoder, message.updates.length);
+
+  for (const update of message.updates) {
+    encoding.writeVarUint8Array(encoder, update);
+  }
+
+  return encoding.toUint8Array(encoder);
+}
+
 export function encodeSingleUpdateMessage(encryptedData: Uint8Array) {
   const encoder = encoding.createEncoder();
 
@@ -143,6 +169,11 @@ export type ClientDocMessage =
       type: CollabClientDocMessageType.SINGLE_UPDATE;
       updateId: number;
       encryptedData: Uint8Array;
+    }
+  | {
+      type: CollabClientDocMessageType.NEXT_UPDATES;
+      /** The `updateIndex` of the part received */
+      afterIndex: number;
     }
   | ({
       type: CollabClientDocMessageType.ALL_UPDATES_UNMERGED_RESPONSE;
@@ -210,6 +241,9 @@ function decodeClientDocMessage(decoder: decoding.Decoder): ClientDocMessage {
         type,
         ...decodeAllUpdatesUnmergedResponse(decoder),
       };
+
+    case CollabClientDocMessageType.NEXT_UPDATES:
+      return { type, afterIndex: decoding.readVarUint(decoder) };
 
     default:
       throw new Error('Unknown sync message type');
@@ -284,6 +318,18 @@ export function encodeSingleUpdateFromClientMessage(input: {
 
   encoding.writeVarUint(encoder, input.updateId);
   encoding.writeVarUint8Array(encoder, input.encryptedData);
+
+  return encoding.toUint8Array(encoder);
+}
+
+/** Asks for the stored updates after those of an `UPDATES_PART` message. */
+export function encodeNextUpdatesMessage(afterIndex: number) {
+  const encoder = encoding.createEncoder();
+
+  encoding.writeVarUint(encoder, CollabMessageType.DOC);
+  encoding.writeVarUint(encoder, CollabClientDocMessageType.NEXT_UPDATES);
+
+  encoding.writeVarUint(encoder, afterIndex);
 
   return encoding.toUint8Array(encoder);
 }
@@ -365,6 +411,11 @@ export type ServerDocMessage =
 
       /** Present when the client has something to answer */
       requestId?: Uint8Array;
+    }
+  | {
+      type: CollabServerDocMessageType.UPDATES_PART;
+      updateIndex: number;
+      updates: Uint8Array[];
     }
   | {
       type: CollabServerDocMessageType.SINGLE_UPDATE;
@@ -453,6 +504,18 @@ function decodeServerDocMessage(decoder: decoding.Decoder): ServerDocMessage {
         createSnapshot,
         requestId,
       };
+    }
+
+    case CollabServerDocMessageType.UPDATES_PART: {
+      const updateIndex = decoding.readVarUint(decoder);
+
+      const updates: Uint8Array[] = [];
+
+      for (let i = decoding.readVarUint(decoder); i > 0; i--) {
+        updates.push(decoding.readVarUint8Array(decoder));
+      }
+
+      return { type, updateIndex, updates };
     }
 
     case CollabServerDocMessageType.SINGLE_UPDATE:

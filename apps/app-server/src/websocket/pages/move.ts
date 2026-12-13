@@ -36,6 +36,9 @@ interface State {
   sourceGroupId: string;
   destGroupId: string;
   setAsMainPage: boolean;
+
+  /** Index of the last stored update given to the browser; -1 when none */
+  lastUpdateIndex?: number;
 }
 
 export function registerPagesMove(routes: WebsocketRoutes) {
@@ -161,10 +164,13 @@ export async function moveStep1({
           'encrypted-absolute-title',
         ))(),
 
-      pageEncryptedUpdates: (async () =>
-        (await getPageUpdates(input.pageId)).map(
-          (pageUpdate) => pageUpdate[1],
-        ))(),
+      pageEncryptedUpdates: (async () => {
+        const pageUpdates = await getPageUpdates(input.pageId);
+
+        state.lastUpdateIndex = pageUpdates.at(-1)?.[0] ?? -1;
+
+        return pageUpdates.map((pageUpdate) => pageUpdate[1]);
+      })(),
       pageEncryptedSnapshots: (async () =>
         objFromEntries(
           (
@@ -279,9 +285,24 @@ export async function moveStep2({
         dtrx,
       });
 
+      // Editors don't take the page's lock: what one of them wrote since the
+      // first step is not in the merged update, and must not be deleted
       await PageUpdateModel.query(dtrx.trx)
         .where('page_id', state.pageId)
+        .where('index', '<=', state.lastUpdateIndex ?? -1)
         .delete();
+
+      if (
+        (await PageUpdateModel.query(dtrx.trx)
+          .where('page_id', state.pageId)
+          .first()) != null
+      ) {
+        throw new TRPCError({
+          code: 'CONFLICT',
+          message: 'The page changed while it was being moved. Try again.',
+        });
+      }
+
       await PageUpdateModel.query(dtrx.trx).insert({
         page_id: state.pageId,
         index: 0,
