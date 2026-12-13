@@ -62,6 +62,7 @@ describe('starting a checkout', () => {
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
         success_url: 'https://app.test/subscribed#/subscribed',
+        excluded_payment_method_types: ['boleto'],
       }),
     );
   });

@@ -12,7 +12,7 @@ The only file that holds prices, limits and durations for plans. Public pricing 
 
 Unlimited pages; creating groups and moving pages into them; private and public groups; group passwords; roles; page history ([pages.md](pages.md)); joining other people's groups.
 
-Displayed price: **$5 per month**, or **$48 per year** ("$4 / month, billed yearly", 20 % off), charged as one payment; the Stripe prices must be the $5.00/month and $48.00/year ones (`STRIPE_MONTHLY_PRICE_ID`, `STRIPE_YEARLY_PRICE_ID`). Subscribers who joined earlier keep their old price ($4.99/month or $47.88/year) until they change plan. Refund: 100 % within 7 days, no questions asked (terms of service; contact@deepnotes.app).
+Displayed price: **$5 per month**, or **$48 per year** ("$4 / month, billed yearly", 20 % off), charged as one payment; the Stripe prices must be the $5.00/month and $48.00/year ones (`STRIPE_MONTHLY_PRICE_ID`, `STRIPE_YEARLY_PRICE_ID`). Subscribers who joined earlier keep their old price ($4.99/month or $47.88/year) until they change plan. Checkout offers no boleto. Refund: 100 % within 7 days, no questions asked (terms of service; contact@deepnotes.app).
 
 ## What Pro means technically
 
