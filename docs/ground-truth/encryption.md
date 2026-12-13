@@ -11,7 +11,7 @@ libsodium: XChaCha20-Poly1305 (symmetric), X25519 + XSalsa20-Poly1305 (asymmetri
 3. **Page**: each page and each snapshot has its own symmetric key.
 4. **Updates**: every realtime edit is encrypted with the page key and a fresh nonce before it is sent.
 
-Keys live in **keyrings** (current key first) so keys can rotate without breaking readers. Each key has its own rotation date, set when a newer key replaces it; a retired key is dropped the next time the keyring is read once 24 h have passed.
+Keys live in **keyrings** (current key first) so keys can rotate without breaking readers. Each key has its own rotation date, set when a newer key replaces it; the newest 8 retired keys are always kept, and an older one is dropped the next time the keyring is read once 24 h have passed (`RETIRED_KEYS_KEPT`, `keyring.ts`). Kept, because a rotation does not re-encrypt everything: what another browser saved while it ran waits for the next merge of the page, and notifications and pending invitation names are never rewritten.
 
 ## Key rotation
 - Page keys: rotated on the first open after 7 days (the server asks, the client does it).

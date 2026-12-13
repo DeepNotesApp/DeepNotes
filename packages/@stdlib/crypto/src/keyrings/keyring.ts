@@ -20,6 +20,15 @@ export interface IKeyring extends Wrappable {
   addKey(key: Uint8Array): Wrappable;
 }
 
+/**
+ * How many replaced keys are kept however old they are. Not everything is
+ * encrypted anew by the rotation itself: what another browser wrote while it
+ * ran is only rewritten by the next merge of the page (which may be months
+ * later), and some things sent to a user (notifications, their name in an
+ * invitation) never are. Without its key, such data is lost for good.
+ */
+export const RETIRED_KEYS_KEPT = 8;
+
 export class Keyring implements Wrappable, IKeyring {
   private readonly _wrappedData: WrappedData;
 
@@ -58,8 +67,10 @@ export class Keyring implements Wrappable, IKeyring {
     const unexpiredIndexes = this.keys
       .map((_, index) => index)
       .filter((index) => {
+        // Index 0 is the current key
         return (
-          index === 0 || addDays(metadata[index].rotationDate, 1) > currentDate
+          index <= RETIRED_KEYS_KEPT ||
+          addDays(metadata[index].rotationDate, 1) > currentDate
         );
       });
 

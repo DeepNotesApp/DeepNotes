@@ -6,7 +6,7 @@ import {
   wrapSymmetricKey,
 } from '@stdlib/crypto';
 import sodium from 'libsodium-wrappers-sumo';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
   createSnapshot,
@@ -414,5 +414,50 @@ describe('where the contexts of a page are written', () => {
     walk(src);
 
     expect(found).toEqual([]);
+  });
+});
+
+describe('what was written while the page key was rotating', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('still opens long after, until a merge re-encrypts it', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+
+    const groupContentKeyring = createSymmetricKeyring();
+    const oldKeyring = createSymmetricKeyring();
+    // Stored by another browser after the rotation was asked for
+    const straggler = encryptDocUpdate(oldKeyring, 'p1', bytes(7));
+
+    const rotated = rotatePageKey({
+      pageId: 'p1',
+      pageKeyring: oldKeyring,
+      groupContentKeyring,
+      request: {
+        encryptedRelativeTitle: encryptPageTitle(
+          oldKeyring,
+          'p1',
+          'relative',
+          bytes(1),
+        ),
+        encryptedAbsoluteTitle: encryptPageTitle(
+          oldKeyring,
+          'p1',
+          'absolute',
+          bytes(2),
+        ),
+        encryptedSnapshotSymmetricKeys: new Map(),
+      },
+    });
+
+    // The next merge is only asked for when someone opens the page again
+    vi.advanceTimersByTime(30 * 24 * 60 * 60 * 1000);
+
+    const stored = unwrapPageKeyring(
+      createSymmetricKeyring(rotated.encryptedKeyring),
+      groupContentKeyring,
+      'p1',
+    );
+
+    expect(decryptDocUpdate(stored, 'p1', straggler)).toEqual(bytes(7));
   });
 });
