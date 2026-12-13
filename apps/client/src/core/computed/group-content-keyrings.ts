@@ -1,5 +1,4 @@
 import { cipherContext } from '@deeplib/misc';
-import type { SymmetricKeyring } from '@stdlib/crypto';
 import { createSymmetricKeyring } from '@stdlib/crypto';
 import { DataLayer } from '@stdlib/crypto';
 import { createSmartComputedDict } from '@stdlib/vue';
@@ -23,14 +22,8 @@ export const createGroupContentKeyrings = (
         return;
       }
 
-      let groupContentKeyring: SymmetricKeyring | undefined =
-        services.takeGroupContentKeyring(groupId);
-
-      if (groupContentKeyring != null) {
-        _moduleLogger().info(`${groupId}: keyring already wrapped`);
-
-        return groupContentKeyring;
-      }
+      // Read before the first `await`, so that entering it runs this again
+      const passwordKey = services.groupPasswordKey(groupId);
 
       // Get keyring bytes
 
@@ -50,7 +43,9 @@ export const createGroupContentKeyrings = (
 
       // Get the keyring
 
-      groupContentKeyring = createSymmetricKeyring(groupContentKeyringBytes);
+      let groupContentKeyring = createSymmetricKeyring(
+        groupContentKeyringBytes,
+      );
 
       if (
         groupContentKeyring.topLayer === DataLayer.Symmetric &&
@@ -66,6 +61,28 @@ export const createGroupContentKeyrings = (
         } catch {
           // Not unwrappable with our keys: it stays wrapped, and callers treat
           // a wrapped keyring as locked
+        }
+      }
+
+      // Then the password, of a group that has one
+
+      if (
+        groupContentKeyring.topLayer === DataLayer.Symmetric &&
+        accessKeyring?.topLayer === DataLayer.Raw &&
+        passwordKey != null
+      ) {
+        try {
+          groupContentKeyring = groupContentKeyring.unwrapSymmetric(
+            passwordKey,
+            {
+              associatedData: cipherContext(
+                'GroupContentKeyringPasswordProtection',
+                { groupId },
+              ),
+            },
+          );
+        } catch {
+          // The password was changed: it is asked for again
         }
       }
 

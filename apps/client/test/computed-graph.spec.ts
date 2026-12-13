@@ -39,7 +39,7 @@ const services = (tables: Record<string, Record<string, Row>>) =>
     realtime: fakeRealtime(tables),
     userId: 'user-1',
     personalGroupId: 'personal',
-    takeGroupContentKeyring: () => undefined,
+    groupPasswordKey: () => undefined,
   }) as unknown as ClientServices;
 
 describe('the computed graph over a fake realtime client', () => {

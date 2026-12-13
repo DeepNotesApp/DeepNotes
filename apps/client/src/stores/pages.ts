@@ -1,15 +1,17 @@
 import type { DeepNotesNotification } from '@deeplib/misc';
+import type { SymmetricKey } from '@stdlib/crypto';
 import { defineStore } from 'pinia';
 import { reactive, toRefs } from 'vue';
-
-export const GROUP_CONTENT_KEYRING = 'group-content-keyring';
 
 export const usePagesStore = defineStore('pages', () => {
   const state = reactive({
     loading: true,
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- values of any shape, stored and read by name
-    dict: {} as Record<string, any>,
+    /**
+     * The key of each group password entered, for as long as the app is open:
+     * the group's keys are read again whenever they change.
+     */
+    groupPasswordKeys: {} as Record<string, SymmetricKey>,
 
     notifications: {
       items: [] as DeepNotesNotification[],
