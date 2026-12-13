@@ -1,3 +1,11 @@
+import {
+  RealtimeClientMessageType,
+  RealtimeCommandType,
+  RealtimeServerMessageType,
+} from '@deeplib/misc';
+import * as decoding from 'lib0/decoding';
+import * as encoding from 'lib0/encoding';
+import { pack, unpack } from 'msgpackr';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RealtimeConnection } from '../src/connection';
@@ -84,5 +92,80 @@ describe('RealtimeConnection', () => {
     await setup;
 
     expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('a write', () => {
+  /** Sends one HSET and returns what the server says of it. */
+  async function write(input: {
+    suffix: string;
+    value: unknown;
+    fail?: boolean;
+  }) {
+    const { connection, socket } = create({});
+    const stored = vi.fn(async () => {
+      if (input.fail) {
+        throw new Error('database is down');
+      }
+    });
+    Object.assign((connection as any)._hub.services().dataAbstraction, {
+      hmset: stored,
+    });
+    await connection.setup();
+
+    const message = encoding.createEncoder();
+    encoding.writeVarUint(message, RealtimeClientMessageType.REQUEST);
+    encoding.writeVarUint(message, 7);
+    encoding.writeVarUint(message, 1);
+    encoding.writeVarUint(message, RealtimeCommandType.HSET);
+    encoding.writeVarUint8Array(
+      message,
+      pack(['user', input.suffix, 'encrypted-name', input.value]),
+    );
+
+    const onMessage = socket.addEventListener.mock.calls.find(
+      ([type]) => type === 'message',
+    )![1];
+    onMessage({ data: encoding.toUint8Array(message).slice().buffer });
+
+    await vi.waitFor(() => expect(socket.send).toHaveBeenCalled());
+
+    const answer = decoding.createDecoder(socket.send.mock.calls[0][0]);
+    expect(decoding.readVarUint(answer)).toBe(
+      RealtimeServerMessageType.RESPONSE,
+    );
+    expect(decoding.readVarUint(answer)).toBe(1);
+    expect(decoding.readVarUint(answer)).toBe(7);
+
+    return { written: unpack(decoding.readVarUint8Array(answer)), stored };
+  }
+
+  const name = new Uint8Array([1]);
+
+  it('is confirmed once it is stored', async () => {
+    const { written, stored } = await write({ suffix: 'user-1', value: name });
+
+    expect(written).toBe(true);
+    expect(stored).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['of someone else', { suffix: 'user-2', value: name }],
+    ['of the wrong type', { suffix: 'user-1', value: 'text' }],
+  ])('%s is refused', async (_name, input) => {
+    const { written, stored } = await write(input);
+
+    expect(written).toBe(false);
+    expect(stored).not.toHaveBeenCalled();
+  });
+
+  it('that the database fails is answered as not made', async () => {
+    const { written } = await write({
+      suffix: 'user-1',
+      value: name,
+      fail: true,
+    });
+
+    expect(written).toBe(false);
   });
 });
