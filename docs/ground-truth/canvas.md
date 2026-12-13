@@ -1,6 +1,6 @@
 # Canvas
 
-A page is an infinite canvas holding **notes** and **arrows**. Pan and zoom freely. Everything on it is edited live by every connected editor ([groups.md](groups.md)).
+A page is an infinite canvas holding **notes** and **arrows**. Pan and zoom freely. Only the canvas (and the image lightbox) zooms: the browser never zooms the page itself, on any route, public pages included (the maintainer's choice; `test/viewport.spec.ts`). Everything on it is edited live by every connected editor ([groups.md](groups.md)).
 
 ## Notes
 
