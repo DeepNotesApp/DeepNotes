@@ -65,6 +65,10 @@ function main() {
   }
 
   async function properties(page, action) {
+    // With nothing selected, the sidebar shows the page's own properties
+    await page.mouse.click(1000, 750);
+    await page.waitForTimeout(500);
+
     if (!(await button(page, action).isVisible())) {
       await button(page, 'Properties').click();
     }
