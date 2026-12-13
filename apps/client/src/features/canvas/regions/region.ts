@@ -1,9 +1,9 @@
 import type { Rect, Vec2 } from '@stdlib/misc';
 import { isNanoID } from '@stdlib/misc';
 import { once } from 'lodash';
+import { z } from 'src/shared/utils/zod';
 import type { ComputedRef, UnwrapRef, WritableComputedRef } from 'vue';
 import type { ZodType } from 'zod';
-import { z } from 'zod';
 
 import type { PageArrow } from '../arrows/arrow';
 import type { PageElem } from '../elems/elem';

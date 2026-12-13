@@ -17,6 +17,7 @@ async function run(name, test) {
   const pageErrors = [];
   const problems = [];
   let current;
+  const pages = [];
   let step = 'start';
   const trace = [];
   const note = (text) => trace.push(`${new Date().toISOString()} ${text}`);
@@ -66,6 +67,7 @@ async function run(name, test) {
     );
 
     current = page;
+    pages.push(page);
     return page;
   }
 
@@ -84,10 +86,17 @@ async function run(name, test) {
     }
   } catch (error) {
     console.log('FAIL', step, '-', error.message.split('\n')[0]);
+    // What it was waiting for
+    console.log(error.message.split('\n').slice(1, 8).join('\n'));
     console.log('     url:', current?.url());
-    await current
-      ?.screenshot({ path: `${OUTPUT_DIR}/${name}-failure.png` })
-      .catch(() => {});
+    // Every page still open: the one that failed need not be the last opened
+    for (const [index, page] of pages.entries()) {
+      const suffix = index === 0 ? '' : `-${index + 1}`;
+
+      await page
+        .screenshot({ path: `${OUTPUT_DIR}/${name}-failure${suffix}.png` })
+        .catch(() => {});
+    }
     process.exitCode = 1;
     fs.writeFileSync(`${OUTPUT_DIR}/${name}-trace.log`, trace.join('\n'));
   }

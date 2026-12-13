@@ -93,9 +93,9 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
 import { handleError } from 'src/shared/utils/misc';
+import { z } from 'src/shared/utils/zod';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
-import { z } from 'zod';
 
 const props = defineProps<{
   groupId: string;

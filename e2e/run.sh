@@ -38,7 +38,7 @@ done
 docker builder prune -f --keep-storage "${E2E_CACHE_GB:-15}GB" >/dev/null 2>&1 || true
 
 mkdir -p "$E2E_OUTPUT"
-rm -f "$E2E_OUTPUT"/*.png "$E2E_OUTPUT"/*.log "$E2E_OUTPUT"/state.json
+rm -f "$E2E_OUTPUT"/*.png "$E2E_OUTPUT"/*.log "$E2E_OUTPUT"/{state,sharing}.json
 
 # What production runs: the static client and the app, realtime, collab and
 # scheduler Workers in workerd, with Postgres only.
@@ -171,7 +171,18 @@ basic_flow() {
   browser key-arrives-last.js
 }
 
+# Sharing is a paid feature: the two accounts are upgraded between the steps
+sharing() {
+  browser sharing.js register
+  for email in $(sed -n 's|.*"email": "\([^"]*\)".*|\1|p' "$E2E_OUTPUT/sharing.json"); do
+    sql "update users set plan = 'pro' where email_hash = $(hash_of "$email")" >/dev/null
+  done
+  browser sharing.js
+}
+
 parallel basic basic_flow
+parallel sharing sharing
+parallel offline browser offline.js
 parallel account browser account.js
 parallel presence browser presence.js
 parallel tabs browser tabs.js
@@ -260,7 +271,7 @@ check "the scheduler Worker runs its jobs" test "$(run_jobs)" = ok
 errors() {
   compose logs --no-color $APP $REALTIME $COLLAB $SCHEDULER "$CLIENT" 2>&1 |
     sed 's/\x1b\[[0-9;]*m//g' |
-    grep -E '\[ERROR\]|"level":(50|60)|TypeError|RangeError|ReferenceError|[Uu]nhandled|Failed to clean' || true
+    grep -E '\[ERROR\]|Client error|CSP report|"level":(50|60)|TypeError|RangeError|ReferenceError|[Uu]nhandled|Failed to clean' || true
 }
 found="$(errors)"
 if [ -n "$found" ]; then

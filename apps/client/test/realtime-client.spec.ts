@@ -223,4 +223,17 @@ describe('RealtimeClient across connections', () => {
     expect(client.values[KEY]).toBe(value);
     expect(client.changed.has(KEY)).toBe(false);
   });
+
+  it('asks nothing about an ID it does not know yet', async () => {
+    const id = undefined as unknown as string;
+
+    expect(client.globalCtx.hget('group', id, 'is-public')).toBeUndefined();
+    expect(
+      await client.globalCtx.hgetAsync('group', id, 'is-public'),
+    ).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(client.loading).toBe(false);
+    expect(last().sent).toEqual([]);
+  });
 });

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'src/shared/utils/zod';
 
 export const IVec2 = (x?: number, y?: number) =>
   z.object({

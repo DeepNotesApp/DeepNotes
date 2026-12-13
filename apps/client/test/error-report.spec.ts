@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  clientErrorUrl,
   createErrorReporter,
   errorReport,
   MAX_REPORTS,
@@ -60,4 +61,32 @@ it('reports each fault once, and not without end', () => {
   }
 
   expect(send).toHaveBeenCalledTimes(MAX_REPORTS);
+});
+
+describe('clientErrorUrl', () => {
+  it.each(['https://api.example/trpc', 'https://api.example/trpc/'])(
+    'is at the root of the server, not under %s',
+    (appServerUrl) => {
+      expect(clientErrorUrl(appServerUrl)).toBe(
+        'https://api.example/client-error',
+      );
+    },
+  );
+});
+
+describe('a request that got no answer', () => {
+  const stack = `TRPCClientError: Failed to fetch
+    at from (https://deepnotes.app/assets/index-9f.js:7:8)`;
+  const failed = (cause: unknown) =>
+    errorReport('vue', { name: 'TRPCClientError', stack, cause });
+
+  it('is not reported: offline, or the page was left', () => {
+    expect(failed(new TypeError('Failed to fetch'))).toBeUndefined();
+    expect(failed({ name: 'AbortError' })).toBeUndefined();
+  });
+
+  it('is told apart from an answer that could not be read, or refused', () => {
+    expect(failed(new SyntaxError('Unexpected token <'))).toBeDefined();
+    expect(failed(undefined)).toBeDefined();
+  });
 });
