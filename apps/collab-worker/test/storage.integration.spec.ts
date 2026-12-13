@@ -616,6 +616,51 @@ describe.skipIf(!enabled)('collab storage', () => {
       ).toEqual(new Date(0));
     });
 
+    it('only holds a rotation and a snapshot back until they are stored', async () => {
+      const pageId = await createLog(100);
+      const page = () => knex('pages').where('id', pageId).first();
+      const minutesAway = (date: Date) =>
+        (date.getTime() - Date.now()) / 60_000;
+
+      await knex('pages')
+        .where('id', pageId)
+        .update({
+          next_key_rotation_date: new Date(0),
+          next_snapshot_date: new Date(0),
+          next_snapshot_update_index: 1,
+        });
+
+      const { receive, pending, socket } = await join(pageId, 'member');
+      const [requestId] = pending.keys();
+
+      // Asked, and nothing stored yet: asked again soon if no answer comes
+      let row = await page();
+
+      expect(minutesAway(row.next_key_rotation_date)).toBeLessThanOrEqual(5);
+      expect(minutesAway(row.next_snapshot_date)).toBeLessThanOrEqual(5);
+      expect(row.next_snapshot_update_index).toBe('1');
+
+      await receive(
+        response({
+          requestId: logsSent(socket.send)[0].doc.requestId,
+          rotate: { snapshotKeys: [] },
+          updateIndex: 100,
+          update: [9],
+          snapshot: true,
+        }),
+      );
+
+      expect(pending.has(requestId)).toBe(false);
+
+      row = await page();
+
+      expect(minutesAway(row.next_key_rotation_date)).toBeGreaterThan(
+        6 * 24 * 60,
+      );
+      expect(minutesAway(row.next_snapshot_date)).toBeGreaterThan(10);
+      expect(row.next_snapshot_update_index).toBe('300');
+    });
+
     it('sends a long editing session the log again only to ask', async () => {
       const pageId = await createLog(10, 199);
       const { socket, receive } = await join(pageId, 'member');
