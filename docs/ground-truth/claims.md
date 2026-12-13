@@ -33,7 +33,7 @@ What marketing, ads and the README may say. Every "may say" traces to a ground-t
 | Same article | text search "only within the current page" | correct; but check the rest of the table before reuse |
 | `PrivacyPolicy.vue` | "usage data" is collected and processed | the client has no analytics code; Cloudflare Web Analytics is on for the zone (the maintainer keeps it), so it is collected at the edge. The client reports failures to `/client-error` (`error-report.ts`): error type and code positions only, never a message, an address or an id |
 | `PrivacyPolicy.vue` | data stored in the United States | app Worker is placed in us-east-1, database is Render Virginia (checked in the Hyperdrive config); Durable Objects get location hint `enam` (default in `scripts/workers-deploy.sh`); only the static client is global; confirmed by the maintainer |
-| `Pricing/plans.ts` | "Create up to 50 pages" | 50 created + main page; slots are never freed correctly ([plans.md](plans.md)) |
+| `Pricing/plans.ts` | "Create up to 50 pages" | 50 created + main page ([plans.md](plans.md)) |
 | `Whitepaper.vue` | "email as salt" | hash of the lowercase email |
 | `Whitepaper.vue` | group keys rotate on every member removal | done by the remover's browser; not enforced ([encryption.md](encryption.md)) |
 | Home "Everything is encrypted on your device … Nobody else can read it" | | holds for private groups; not public groups, email |

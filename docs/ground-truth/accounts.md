@@ -23,7 +23,7 @@ No account can be created without sign-up. Accounts flagged `users.demo` are del
 No recovery, by design. The only option is a new account; support can delete the old one.
 
 ## Email
-Amazon SES is the only provider. Mails: registration, email change, feedback digest, feedback read, test.
+Amazon SES is the only provider. Mails: registration, email change, feedback digest, feedback read, sign-up alert, test.
 
 ## Source
 `apps/app-server/src/trpc/api/{sessions,users}/**`, `websocket/users/**`, `packages/@deeplib/misc/src/tokens.ts`, `packages/@deeplib/mail/src/**`, `apps/client/src/features/{auth,account}/**`

@@ -4,7 +4,7 @@ What DeepNotes does not do. State these plainly; do not hide them and do not ove
 
 | Limit | Why | Status |
 |---|---|---|
-| **No offline editing.** The PWA is installable and shows an offline page, nothing more; no notes are cached. | Encrypted realtime sync after disconnection is hard | Might change; no plan |
+| **No offline editing.** The PWA is installable and shows an offline page, nothing more; no notes are cached; only changes the server has not acknowledged are kept, encrypted ([groups.md](groups.md)). | Encrypted realtime sync after disconnection is hard | Might change; no plan |
 | **No search across pages.** Find-and-replace works within one page. | The server cannot read notes, so it cannot index them | By design |
 | **No password recovery.** | Keys derive from the password | By design |
 | **Web only.** Desktop and mobile apps are discontinued (Dec 2026). Phones and tablets use the browser. | One maintainer | Decided |
