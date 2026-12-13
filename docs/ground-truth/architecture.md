@@ -7,7 +7,7 @@ browser (Vue 3 + Quasar, static files)
   ├─ HTTPS /trpc ─────────► app-worker       tRPC API, multi-step WebSockets, Stripe webhook
   ├─ WSS ─────────────────► realtime-worker  Durable Object hub(s): live values, notifications
   ├─ WSS /page:<id> ──────► collab-worker    one Durable Object per page: Yjs updates, presence
-  └─ cron ────────────────► scheduler-worker hourly purge of old demo accounts, unverified sign-ups and expired rows, daily deleted-object purge
+  └─ cron ────────────────► scheduler-worker hourly purge of old demo accounts, unverified sign-ups and expired rows, daily deleted-object purge, feedback digest and sign-up alert
                  all ─► Postgres 15+ (Hyperdrive for pooling; realtime needs a direct connection)
 ```
 
@@ -55,7 +55,7 @@ A phone suspends a hidden app: timers stop (including the token refresh) and soc
 - Tests: Vitest 4, run from the root (`vitest.config.ts` aliases the packages' sources and skips compiled `dist/` specs). A package whose specs use Node (`fs`, `Buffer`, `__dirname`) lists `@types/node` and `"node"` in its tsconfig `types`: no package gets Node's types from another.
 - Turbo 2 runs the package tasks in loose env mode, so every task sees the environment. `--parallel` still works but is deprecated.
 - Collections a client sends are parsed with `arrayOf`/`recordOf` (`apps/app-server/src/utils/zod-collections.ts`), which stop at the first bad entry: zod would keep an error for each one, and run out of memory on millions.
-- TypeScript is 5.2.2 and cannot move up yet: later versions fail on `Buffer`/`Uint8Array` typing ([open-questions.md](open-questions.md)). ESLint is 8 with `.eslintrc` files per package.
+- TypeScript 5.9, with one version of the Node typings for the whole repo (a `pnpm` override: two of them in one program make `Buffer` stop being a `Uint8Array`). ESLint is 8 with `.eslintrc` files per package.
 - Values in `.env` files are taken as written: nothing substitutes `${NAME}`, so a `$` in a secret is just a `$`.
 - Downloads use `file-saver`; Markdown import uses `marked` (`features/properties/note/markdown.ts`), export uses `turndown`, and the static pages use `marked`.
 
