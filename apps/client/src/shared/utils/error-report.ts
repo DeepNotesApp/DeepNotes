@@ -69,3 +69,11 @@ export function createErrorReporter(send: (report: ErrorReport) => void) {
     }
   };
 }
+
+/**
+ * Where the app Worker takes reports: at its root, not under the tRPC path that
+ * the app server's address ends with.
+ */
+export function clientErrorUrl(appServerUrl: string) {
+  return new URL('/client-error', appServerUrl).href;
+}
