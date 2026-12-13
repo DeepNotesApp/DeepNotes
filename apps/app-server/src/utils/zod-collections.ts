@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
-// zod 3 keeps an issue for every entry that fails, so one request with millions
-// of bad entries can run a Worker out of memory (GHSA-mrhx-c7xc-m3w5, fixed
-// only in zod 4). These stop at the first one. Use them for every collection a
-// client sends, instead of `.array()` and `z.record()`.
+// zod keeps an issue for every entry that fails, so one request with millions
+// of bad entries can run a Worker out of memory (4.6 does too: 500,000 bad
+// entries take 200 MB). These stop at the first one. Use them for every
+// collection a client sends, instead of `.array()` and `z.record()`.
 
 /** Parses one entry; on failure reports its first issue and nothing more. */
 function parseEntry<T extends z.ZodTypeAny>(
@@ -21,7 +21,7 @@ function parseEntry<T extends z.ZodTypeAny>(
   const [issue] = result.error.issues;
 
   context.addIssue({
-    code: z.ZodIssueCode.custom,
+    code: 'custom',
     message: issue?.message ?? 'Invalid entry',
     path: [key, ...(issue?.path ?? [])],
   });

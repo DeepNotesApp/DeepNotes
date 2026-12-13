@@ -15,7 +15,7 @@ const INoteCollabSize = once(() =>
 
 const INoteCollabSection = once(() =>
   z.object({
-    height: INoteCollabSize().default({}),
+    height: INoteCollabSize().prefault({}),
   }),
 );
 
@@ -44,10 +44,10 @@ export const INoteCollab = once(() =>
       anchor: IVec2(0.5, 0.5).default({ x: 0.5, y: 0.5 }),
       pos: IVec2(0, 0).default({ x: 0, y: 0 }),
 
-      width: INoteCollabSize().default({}),
+      width: INoteCollabSize().prefault({}),
 
-      head: INoteCollabTextSection(true).default({}),
-      body: INoteCollabTextSection(false).default({}),
+      head: INoteCollabTextSection(true).prefault({}),
+      body: INoteCollabTextSection(false).prefault({}),
 
       container: INoteCollabSection()
         .extend({
@@ -61,7 +61,7 @@ export const INoteCollab = once(() =>
 
           forceColorInheritance: z.boolean().default(false),
         })
-        .default({}),
+        .prefault({}),
 
       collapsing: z
         .object({
@@ -69,7 +69,7 @@ export const INoteCollab = once(() =>
           collapsed: z.boolean().default(false),
           localCollapsing: z.boolean().default(false),
         })
-        .default({}),
+        .prefault({}),
 
       movable: z.boolean().default(true),
       resizable: z.boolean().default(true),
@@ -80,7 +80,7 @@ export const INoteCollab = once(() =>
           inherit: z.boolean().default(false),
           value: z.string().default('grey'),
         })
-        .default({}),
+        .prefault({}),
 
       zIndex: z.number().default(-1),
 

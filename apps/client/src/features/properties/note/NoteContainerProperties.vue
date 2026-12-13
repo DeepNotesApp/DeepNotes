@@ -127,7 +127,6 @@
 </template>
 
 <script setup lang="ts">
-import showdown from 'showdown';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import Checkbox from 'src/shared/components/Checkbox.vue';
@@ -172,62 +171,12 @@ async function createChildFromFile(file: File) {
       childNote.react.collab.container.enabled = false;
 
       if (file.name.endsWith('.md')) {
-        const converter = new showdown.Converter({
-          emoji: true,
-          parseImgDimensions: true,
-          strikethrough: true,
-          tables: true,
-          underline: true,
-        });
+        // Loaded when a file is imported: few sessions need it
+        const { markdownToNoteHtml } = await import('./markdown');
 
-        converter.addExtension(() => [
-          {
-            type: 'output',
-            regex: /\$(.+?)\$/g,
-            replace: '<inline-math>$1</inline-math>',
-          },
-          {
-            type: 'output',
-            regex: /\$\$((?:.|\n)+?)\$\$/g,
-            replace: '<math-block>$1</math-block>',
-          },
-        ]);
-
-        const initialHTML = converter
-          .makeHtml(content)
-          .replaceAll('\n', '')
-          .replaceAll(/<br \/> +/g, '<br />');
-
-        const parser = new DOMParser();
-        const parsedDoc = parser.parseFromString(initialHTML, 'text/html');
-
-        // Fix math blocks
-
-        for (const mathBlock of Array.from(
-          parsedDoc.querySelectorAll('p > math-block'),
-        )) {
-          const parent = mathBlock.parentElement;
-
-          if (parent != null) {
-            parent.outerHTML = mathBlock.outerHTML;
-          }
-        }
-
-        // Fix blockquotes
-
-        for (const paragraph of Array.from(
-          parsedDoc.querySelectorAll('blockquote > p'),
-        )) {
-          const parent = paragraph.parentElement;
-
-          if (parent != null) {
-            parent.innerHTML = paragraph.outerHTML;
-          }
-        }
-
-        const finalHTML = parsedDoc.body.innerHTML;
-
-        childNote.react.editors[0]?.commands.insertContent(finalHTML);
+        childNote.react.editors[0]?.commands.insertContent(
+          markdownToNoteHtml(content),
+        );
       } else {
         childNote.react.editors[0]?.commands.insertContent(content);
       }
@@ -253,7 +202,10 @@ async function onFileChange() {
 
   await importChildrenFromFilesAux(Array.from(fileInput.value.files));
 
-  fileInput.value = undefined;
+  // So that picking the same file again is noticed
+  if (fileInput.value != null) {
+    fileInput.value.value = '';
+  }
 }
 
 async function importChildrenFromFiles() {

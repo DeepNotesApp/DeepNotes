@@ -1,0 +1,515 @@
+{
+  "note": [
+    {
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "arrowIds": [],
+      "body": {
+        "enabled": false,
+        "height": {
+          "collapsed": "Auto",
+          "expanded": "Auto"
+        },
+        "value": {
+          "xml": "<paragraph></paragraph>"
+        },
+        "wrap": true
+      },
+      "collapsing": {
+        "collapsed": false,
+        "enabled": false,
+        "localCollapsing": false
+      },
+      "color": {
+        "inherit": false,
+        "value": "grey"
+      },
+      "container": {
+        "enabled": false,
+        "forceColorInheritance": false,
+        "height": {
+          "collapsed": "Auto",
+          "expanded": "Auto"
+        },
+        "horizontal": false,
+        "spatial": false,
+        "stretchChildren": true,
+        "wrapChildren": false
+      },
+      "createdAt": null,
+      "editedAt": null,
+      "head": {
+        "enabled": true,
+        "height": {
+          "collapsed": "Auto",
+          "expanded": "Auto"
+        },
+        "value": {
+          "xml": "<paragraph></paragraph>"
+        },
+        "wrap": true
+      },
+      "link": "",
+      "movable": true,
+      "movedAt": null,
+      "nextZIndex": 0,
+      "noteIds": [],
+      "pos": {
+        "x": 0,
+        "y": 0
+      },
+      "readOnly": false,
+      "regionId": null,
+      "resizable": true,
+      "width": {
+        "collapsed": "Auto",
+        "expanded": "Auto"
+      },
+      "zIndex": -1
+    },
+    {
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
+      "arrowIds": [],
+      "body": {
+        "enabled": false,
+        "height": {
+          "collapsed": "Auto",
+          "expanded": "Auto"
+        },
+        "value": {
+          "xml": "<paragraph></paragraph>"
+        },
+        "wrap": true
+      },
+      "collapsing": {
+        "collapsed": false,
+        "enabled": false,
+        "localCollapsing": false
+      },
+      "color": {
+        "inherit": true,
+        "value": "grey"
+      },
+      "container": {
+        "enabled": true,
+        "forceColorInheritance": false,
+        "height": {
+          "collapsed": "Auto",
+          "expanded": "Auto"
+        },
+        "horizontal": false,
+        "spatial": false,
+        "stretchChildren": true,
+        "wrapChildren": false
+      },
+      "createdAt": null,
+      "editedAt": null,
+      "head": {
+        "enabled": true,
+        "height": {
+          "collapsed": "Auto",
+          "expanded": "10px"
+        },
+        "value": {
+          "xml": "<paragraph></paragraph>"
+        },
+        "wrap": false
+      },
+      "link": "",
+      "movable": true,
+      "movedAt": null,
+      "nextZIndex": 0,
+      "noteIds": [],
+      "pos": {
+        "x": 0,
+        "y": 0
+      },
+      "readOnly": false,
+      "regionId": null,
+      "resizable": true,
+      "width": {
+        "collapsed": "Auto",
+        "expanded": "Auto"
+      },
+      "zIndex": -1
+    }
+  ],
+  "arrow": [
+    {
+      "bodyStyle": "solid",
+      "bodyType": "curve",
+      "color": "grey",
+      "createdAt": null,
+      "editedAt": null,
+      "label": {
+        "xml": "<paragraph></paragraph>"
+      },
+      "readOnly": false,
+      "regionId": null,
+      "source": "",
+      "sourceAnchor": null,
+      "sourceHead": "none",
+      "target": "",
+      "targetAnchor": null,
+      "targetHead": "open"
+    },
+    {
+      "bodyStyle": "solid",
+      "bodyType": "curve",
+      "color": "grey",
+      "createdAt": null,
+      "editedAt": null,
+      "label": {
+        "xml": "<paragraph></paragraph>"
+      },
+      "readOnly": false,
+      "regionId": null,
+      "source": "",
+      "sourceAnchor": {
+        "x": 1,
+        "y": 2
+      },
+      "sourceHead": "none",
+      "target": "",
+      "targetAnchor": null,
+      "targetHead": "open"
+    }
+  ],
+  "page": {
+    "arrowIds": [],
+    "nextZIndex": 0,
+    "noteIds": []
+  },
+  "serialNote": [
+    {
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "arrowIdxs": [],
+      "body": {
+        "enabled": false,
+        "height": {
+          "collapsed": "Auto",
+          "expanded": "Auto"
+        },
+        "value": {
+          "content": [
+            {
+              "content": [],
+              "type": "paragraph"
+            }
+          ],
+          "type": "doc"
+        },
+        "wrap": true
+      },
+      "collapsing": {
+        "collapsed": false,
+        "enabled": false,
+        "localCollapsing": false
+      },
+      "color": {
+        "inherit": false,
+        "value": "grey"
+      },
+      "container": {
+        "enabled": false,
+        "forceColorInheritance": false,
+        "height": {
+          "collapsed": "Auto",
+          "expanded": "Auto"
+        },
+        "horizontal": false,
+        "spatial": false,
+        "stretchChildren": true,
+        "wrapChildren": false
+      },
+      "createdAt": null,
+      "editedAt": null,
+      "head": {
+        "enabled": true,
+        "height": {
+          "collapsed": "Auto",
+          "expanded": "Auto"
+        },
+        "value": {
+          "content": [
+            {
+              "content": [],
+              "type": "paragraph"
+            }
+          ],
+          "type": "doc"
+        },
+        "wrap": true
+      },
+      "link": "",
+      "movable": true,
+      "movedAt": null,
+      "noteIdxs": [],
+      "pos": {
+        "x": 0,
+        "y": 0
+      },
+      "readOnly": false,
+      "resizable": true,
+      "width": {
+        "collapsed": "Auto",
+        "expanded": "Auto"
+      }
+    },
+    {
+      "anchor": {
+        "x": 0.5,
+        "y": 0
+      },
+      "arrowIdxs": [],
+      "body": {
+        "enabled": false,
+        "height": {
+          "collapsed": "Auto",
+          "expanded": "Auto"
+        },
+        "value": {
+          "content": [
+            {
+              "content": [],
+              "type": "paragraph"
+            }
+          ],
+          "type": "doc"
+        },
+        "wrap": true
+      },
+      "collapsing": {
+        "collapsed": false,
+        "enabled": false,
+        "localCollapsing": false
+      },
+      "color": {
+        "inherit": true,
+        "value": "grey"
+      },
+      "container": {
+        "enabled": true,
+        "forceColorInheritance": false,
+        "height": {
+          "collapsed": "Auto",
+          "expanded": "Auto"
+        },
+        "horizontal": false,
+        "spatial": false,
+        "stretchChildren": true,
+        "wrapChildren": false
+      },
+      "createdAt": null,
+      "editedAt": null,
+      "head": {
+        "enabled": true,
+        "height": {
+          "collapsed": "Auto",
+          "expanded": "10px"
+        },
+        "value": {
+          "content": [
+            {
+              "content": [],
+              "type": "paragraph"
+            }
+          ],
+          "type": "doc"
+        },
+        "wrap": false
+      },
+      "link": "",
+      "movable": true,
+      "movedAt": null,
+      "noteIdxs": [],
+      "pos": {
+        "x": 0,
+        "y": 0
+      },
+      "readOnly": false,
+      "resizable": true,
+      "width": {
+        "collapsed": "Auto",
+        "expanded": "Auto"
+      }
+    }
+  ],
+  "serialArrow": [
+    {
+      "bodyStyle": "solid",
+      "bodyType": "curve",
+      "color": "grey",
+      "createdAt": null,
+      "editedAt": null,
+      "label": {
+        "content": [
+          {
+            "content": [],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "readOnly": false,
+      "sourceAnchor": null,
+      "sourceHead": "none",
+      "targetAnchor": null,
+      "targetHead": "open"
+    },
+    {
+      "bodyStyle": "solid",
+      "bodyType": "curve",
+      "color": "grey",
+      "createdAt": null,
+      "editedAt": null,
+      "label": {
+        "content": [
+          {
+            "content": [],
+            "type": "paragraph"
+          }
+        ],
+        "type": "doc"
+      },
+      "readOnly": false,
+      "source": 0,
+      "sourceAnchor": null,
+      "sourceHead": "none",
+      "target": {
+        "x": 1,
+        "y": 0
+      },
+      "targetAnchor": null,
+      "targetHead": "open"
+    }
+  ],
+  "serialObject": [
+    {
+      "arrows": [],
+      "notes": [],
+      "root": {
+        "arrowIdxs": [],
+        "noteIdxs": []
+      }
+    },
+    {
+      "arrows": [],
+      "notes": [
+        {
+          "anchor": {
+            "x": 0.5,
+            "y": 0
+          },
+          "arrowIdxs": [],
+          "body": {
+            "enabled": false,
+            "height": {
+              "collapsed": "Auto",
+              "expanded": "Auto"
+            },
+            "value": {
+              "content": [
+                {
+                  "content": [],
+                  "type": "paragraph"
+                }
+              ],
+              "type": "doc"
+            },
+            "wrap": true
+          },
+          "collapsing": {
+            "collapsed": false,
+            "enabled": false,
+            "localCollapsing": false
+          },
+          "color": {
+            "inherit": false,
+            "value": "grey"
+          },
+          "container": {
+            "enabled": false,
+            "forceColorInheritance": false,
+            "height": {
+              "collapsed": "Auto",
+              "expanded": "Auto"
+            },
+            "horizontal": false,
+            "spatial": false,
+            "stretchChildren": true,
+            "wrapChildren": false
+          },
+          "createdAt": null,
+          "editedAt": null,
+          "head": {
+            "enabled": true,
+            "height": {
+              "collapsed": "Auto",
+              "expanded": "Auto"
+            },
+            "value": {
+              "content": [
+                {
+                  "content": [],
+                  "type": "paragraph"
+                }
+              ],
+              "type": "doc"
+            },
+            "wrap": true
+          },
+          "link": "",
+          "movable": true,
+          "movedAt": null,
+          "noteIdxs": [],
+          "pos": {
+            "x": 0,
+            "y": 0
+          },
+          "readOnly": false,
+          "resizable": true,
+          "width": {
+            "collapsed": "Auto",
+            "expanded": "Auto"
+          }
+        }
+      ],
+      "root": {
+        "arrowIdxs": [],
+        "noteIdxs": [
+          0
+        ]
+      }
+    }
+  ],
+  "defaultArrow": {
+    "bodyStyle": "solid",
+    "bodyType": "curve",
+    "color": "blue",
+    "createdAt": null,
+    "editedAt": null,
+    "label": {
+      "content": [
+        {
+          "content": [],
+          "type": "paragraph"
+        }
+      ],
+      "type": "doc"
+    },
+    "readOnly": false,
+    "sourceAnchor": null,
+    "sourceHead": "none",
+    "targetAnchor": null,
+    "targetHead": "open"
+  }
+}
