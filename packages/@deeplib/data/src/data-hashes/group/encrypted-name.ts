@@ -8,6 +8,7 @@ export const encryptedName: DataField<GroupModel> = {
 
   userGettable: async ({ userId, suffix: groupId, dataAbstraction }) =>
     await userHasPermission(dataAbstraction, userId, groupId, 'viewGroupPages'),
+  valueType: 'bytes',
   userSettable: async ({ userId, suffix: groupId, dataAbstraction }) =>
     await userHasPermission(
       dataAbstraction,

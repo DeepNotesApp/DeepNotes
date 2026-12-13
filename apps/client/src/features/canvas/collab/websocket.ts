@@ -26,6 +26,7 @@ import {
   rotatePageKey,
 } from 'src/core/page-crypto';
 import { mainLogger } from 'src/shared/utils/logger';
+import { createUnloadGuard } from 'src/shared/utils/unload-guard';
 import { reactive } from 'vue';
 import * as awarenessProtocol from 'y-protocols/awareness';
 
@@ -53,13 +54,6 @@ export interface SaveState {
   tooLarge: boolean;
 }
 
-/** Asks before the tab is closed with changes that would be lost. */
-function keepTabOpen(event: BeforeUnloadEvent) {
-  event.preventDefault();
-  // What older browsers look at
-  event.returnValue = true;
-}
-
 export const PageWebsocket = once(
   () =>
     class extends ClientSocket() {
@@ -83,7 +77,7 @@ export const PageWebsocket = once(
         unsaved: false,
         tooLarge: false,
       });
-      private _guardsTab = false;
+      private readonly _unloadGuard = createUnloadGuard();
 
       /** Resolves once the page's stored content has been applied. */
       readonly synced = new Resolvable();
@@ -144,19 +138,7 @@ export const PageWebsocket = once(
           this._unackedUpdates.size > 0 ||
           this.saveState.tooLarge;
 
-        if (
-          typeof window === 'undefined' ||
-          this._guardsTab === this.saveState.unsaved
-        ) {
-          return;
-        }
-
-        this._guardsTab = this.saveState.unsaved;
-
-        window[this._guardsTab ? 'addEventListener' : 'removeEventListener'](
-          'beforeunload',
-          keepTabOpen,
-        );
+        this._unloadGuard.set(this.saveState.unsaved);
       }
 
       override onMessage(data: ArrayBuffer) {

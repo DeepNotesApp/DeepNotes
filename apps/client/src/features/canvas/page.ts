@@ -18,6 +18,7 @@ import { PagePanning } from './camera/panning';
 import { PagePinching } from './camera/pinching';
 import { PageZooming } from './camera/zooming';
 import { PageCollab } from './collab/collab';
+import type { SaveState } from './collab/websocket';
 import { PageClipboard } from './elems/clipboard';
 import { PageDeleting } from './elems/deleting';
 import { PageEditing } from './elems/editing';
@@ -258,6 +259,17 @@ export class Page {
   }
   get hasUnsavedChanges() {
     return this.collab.websocket.saveState.unsaved;
+  }
+  /** Of the document, and of the titles and names written beside it. */
+  get saveState(): SaveState {
+    const document = this.collab.websocket.saveState;
+    const values = this.env.services.realtime.saveState;
+
+    return {
+      connected: document.connected && values.connected,
+      unsaved: document.unsaved || values.unsaved,
+      tooLarge: document.tooLarge,
+    };
   }
   get status() {
     return this.react.status;

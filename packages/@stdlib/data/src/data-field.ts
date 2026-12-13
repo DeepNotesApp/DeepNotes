@@ -13,6 +13,9 @@ export interface DataField<T = any> {
   userGettable?: (params: DataAuthParams) => boolean | Promise<boolean>;
   userSettable?: (params: DataAuthParams) => boolean | Promise<boolean>;
 
+  /** What a user may set it to. Required with `userSettable`. */
+  valueType?: 'bytes' | 'boolean';
+
   columns?: Extract<keyof T, string>[];
 
   get?: (params: {
