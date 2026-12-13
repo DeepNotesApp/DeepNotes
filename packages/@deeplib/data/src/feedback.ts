@@ -40,7 +40,6 @@ export async function reviewFeedback(options: {
       'feedback.response',
       'users.encrypted_email',
       'users.email_verified',
-      'users.demo',
     );
 
   if (row == null) {
@@ -75,14 +74,13 @@ function findRecipient(row: {
   reply_email: string | null;
   encrypted_email: Buffer | null;
   email_verified: boolean | null;
-  demo: boolean | null;
 }) {
   if (row.reply_email != null) {
     return row.reply_email;
   }
 
   // Anonymous and signed-out feedback has no account behind it
-  if (row.encrypted_email == null || !row.email_verified || row.demo) {
+  if (row.encrypted_email == null || !row.email_verified) {
     return null;
   }
 

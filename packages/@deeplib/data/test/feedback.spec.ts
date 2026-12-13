@@ -62,14 +62,14 @@ describe.skipIf(!enabled)('reviewing feedback', () => {
   async function addUser(
     id: string,
     email: string,
-    { verified = true, demo = false } = {},
+    { verified = true } = {},
   ) {
     await knex.raw(
       `insert into public.users (id, starting_page_id, personal_group_id,
          public_keyring, encrypted_private_keyring, encrypted_symmetric_keyring,
          encrypted_default_arrow, encrypted_default_note, encrypted_email,
-         email_hash, encrypted_rehashed_login_hash, email_verified, demo)
-       values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         email_hash, encrypted_rehashed_login_hash, email_verified)
+       values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         id,
@@ -79,7 +79,6 @@ describe.skipIf(!enabled)('reviewing feedback', () => {
         Buffer.from(id),
         bytes,
         verified,
-        demo,
       ],
     );
   }
@@ -166,14 +165,13 @@ describe.skipIf(!enabled)('reviewing feedback', () => {
     expect((await row(id)).thanked_at).toBeNull();
   });
 
-  it('never mails an unverified, demo or unreadable account', async () => {
+  it('never mails an unverified or unreadable account', async () => {
     await addUser('c'.repeat(21), 'carl', { verified: false });
-    await addUser('d'.repeat(21), 'dana', { demo: true });
     await addUser('e'.repeat(21), 'broken');
 
     const send = vi.fn(async () => {});
 
-    for (const user of ['c', 'd', 'e']) {
+    for (const user of ['c', 'e']) {
       const id = await addFeedback('x', { userId: user.repeat(21) });
 
       expect(await reviewFeedback({ knex, id, send })).toEqual({

@@ -13,20 +13,19 @@ import {
 const enabled = process.env.INTEGRATION_TESTS === 'true';
 const DAY = 24 * 60 * 60 * 1000;
 
-describe.skipIf(!enabled)('demo account purge', () => {
+describe.skipIf(!enabled)('unverified sign-up purge', () => {
   let knex: any;
   let emails: typeof import('@deeplib/data');
-  let purge: {
-    purgeDemoUsers(options?: { now?: Date; limit?: number }): Promise<any>;
-  };
+  let purge: (options?: { limit?: number }) => Promise<any>;
 
   const newId = () => randomBytes(16).toString('base64url').slice(0, 21);
   const ago = (days: number) => new Date(Date.now() - days * DAY);
 
   async function createUser(options: {
-    demo: boolean;
     ageDays: number;
     sessionIdleDays?: number;
+    /** Set for a sign-up never verified, whose link expired this long ago */
+    expiredDaysAgo?: number;
   }) {
     const [id, groupId, pageId] = [newId(), newId(), newId()];
 
@@ -45,8 +44,9 @@ describe.skipIf(!enabled)('demo account purge', () => {
       encrypted_email: Buffer.from(
         emails.encryptUserEmail(`${id}@example.com`),
       ),
-      email_verified: true,
-      demo: options.demo,
+      email_verified: options.expiredDaysAgo == null,
+      email_verification_expiration_date:
+        options.expiredDaysAgo == null ? null : ago(options.expiredDaysAgo),
     });
     await knex('groups').insert({
       id: groupId,
@@ -112,10 +112,8 @@ describe.skipIf(!enabled)('demo account purge', () => {
     support.getKnex();
     knex = (await import('@deeplib/db')).UserModel.knex();
     emails = await import('@deeplib/data');
-    purge = {
-      purgeDemoUsers: (options) =>
-        support.purge(support.dataAbstraction(), options),
-    };
+    purge = (options) =>
+      emails.purgeUnverifiedUsers(support.dataAbstraction(), options);
   });
 
   beforeEach(async () => {
@@ -133,62 +131,44 @@ describe.skipIf(!enabled)('demo account purge', () => {
     await knex?.destroy();
   });
 
-  it('deletes an old demo account with its group and pages', async () => {
-    const demo = await createUser({ demo: true, ageDays: 30 });
-
-    expect(await purge.purgeDemoUsers()).toEqual({
-      found: 1,
-      deleted: 1,
-      failed: 0,
-    });
-    expect(await exists('users', demo.id)).toBe(false);
-    expect(await exists('groups', demo.groupId)).toBe(false);
-    expect(await exists('pages', demo.pageId)).toBe(false);
-  });
-
-  it('keeps recent demos, real users and demos still in use', async () => {
-    const recent = await createUser({ demo: true, ageDays: 1 });
-    const real = await createUser({ demo: false, ageDays: 400 });
-    const inUse = await createUser({
-      demo: true,
-      ageDays: 30,
-      sessionIdleDays: 1,
-    });
-    const abandoned = await createUser({
-      demo: true,
-      ageDays: 30,
+  it('deletes sign-ups never verified, a week after their link expired', async () => {
+    const abandoned = await createUser({ ageDays: 40, expiredDaysAgo: 8 });
+    const justExpired = await createUser({ ageDays: 40, expiredDaysAgo: 6 });
+    const verified = await createUser({ ageDays: 400 });
+    // Should not happen; if it did, somebody's notes would be in there
+    const used = await createUser({
+      ageDays: 40,
+      expiredDaysAgo: 30,
       sessionIdleDays: 20,
     });
 
-    const result = await purge.purgeDemoUsers();
-
-    expect(result.deleted).toBe(1);
-    expect(await exists('users', recent.id)).toBe(true);
-    expect(await exists('users', real.id)).toBe(true);
-    expect(await exists('users', inUse.id)).toBe(true);
+    expect(await purge()).toEqual({ found: 1, deleted: 1, failed: 0 });
     expect(await exists('users', abandoned.id)).toBe(false);
-    // Its sessions go with it, and the data of the others stays
-    expect(await knex('sessions').count('* as n').first()).toEqual({ n: '1' });
-    expect(await exists('pages', inUse.pageId)).toBe(true);
+    expect(await exists('groups', abandoned.groupId)).toBe(false);
+    expect(await exists('pages', abandoned.pageId)).toBe(false);
+
+    for (const kept of [justExpired, verified, used]) {
+      expect(await exists('users', kept.id)).toBe(true);
+    }
   });
 
   it('respects the limit and continues on the next run', async () => {
-    await createUser({ demo: true, ageDays: 30 });
-    await createUser({ demo: true, ageDays: 31 });
-    await createUser({ demo: true, ageDays: 32 });
+    for (const expiredDaysAgo of [30, 31, 32]) {
+      await createUser({ ageDays: 40, expiredDaysAgo });
+    }
 
-    expect((await purge.purgeDemoUsers({ limit: 2 })).deleted).toBe(2);
-    expect((await purge.purgeDemoUsers({ limit: 2 })).deleted).toBe(1);
-    expect((await purge.purgeDemoUsers({ limit: 2 })).found).toBe(0);
+    expect((await purge({ limit: 2 })).deleted).toBe(2);
+    expect((await purge({ limit: 2 })).deleted).toBe(1);
+    expect((await purge({ limit: 2 })).found).toBe(0);
   });
 
   it('skips an account that cannot be deleted and carries on', async () => {
-    const stuck = await createUser({ demo: true, ageDays: 40 });
-    const other = await createUser({ demo: true, ageDays: 30 });
+    const stuck = await createUser({ ageDays: 40, expiredDaysAgo: 31 });
+    const other = await createUser({ ageDays: 40, expiredDaysAgo: 30 });
 
-    // A shared group where the demo user is the only owner among several members
+    // A shared group where it is the only owner among several members
     const sharedGroupId = newId();
-    const guestId = (await createUser({ demo: false, ageDays: 50 })).id;
+    const guestId = (await createUser({ ageDays: 50 })).id;
 
     await knex('groups').insert({
       id: sharedGroupId,
@@ -208,60 +188,14 @@ describe.skipIf(!enabled)('demo account purge', () => {
       })),
     );
 
-    const result = await purge.purgeDemoUsers();
-
-    expect(result).toEqual({ found: 2, deleted: 1, failed: 1 });
+    expect(await purge()).toEqual({ found: 2, deleted: 1, failed: 1 });
     expect(await exists('users', stuck.id)).toBe(true);
     expect(await exists('users', other.id)).toBe(false);
     expect(await exists('users', guestId)).toBe(true);
   });
 
-  it('deletes sign-ups never verified, a week after their link expired', async () => {
-    const signUp = async (options: {
-      expiredDaysAgo: number;
-      verified?: boolean;
-      signedIn?: boolean;
-    }) => {
-      const user = await createUser({
-        demo: false,
-        ageDays: 40,
-        ...(options.signedIn && { sessionIdleDays: 20 }),
-      });
-
-      await knex('users')
-        .where('id', user.id)
-        .update({
-          email_verified: options.verified ?? false,
-          email_verification_expiration_date: ago(options.expiredDaysAgo),
-        });
-
-      return user;
-    };
-
-    const abandoned = await signUp({ expiredDaysAgo: 8 });
-    const justExpired = await signUp({ expiredDaysAgo: 6 });
-    const verified = await signUp({ expiredDaysAgo: 30, verified: true });
-    // Should not happen; if it did, somebody's notes would be in there
-    const used = await signUp({ expiredDaysAgo: 30, signedIn: true });
-
-    const { purgeUnverifiedUsers } = await import('@deeplib/data');
-    const support = await import('./support/data');
-
-    expect(await purgeUnverifiedUsers(support.dataAbstraction())).toEqual({
-      found: 1,
-      deleted: 1,
-      failed: 0,
-    });
-    expect(await exists('users', abandoned.id)).toBe(false);
-    expect(await exists('pages', abandoned.pageId)).toBe(false);
-
-    for (const kept of [justExpired, verified, used]) {
-      expect(await exists('users', kept.id)).toBe(true);
-    }
-  });
-
   it('deletes the feedback of a purged account with it', async () => {
-    const old = await createUser({ demo: true, ageDays: 30 });
+    const old = await createUser({ ageDays: 40, expiredDaysAgo: 30 });
 
     await knex('feedback').insert({
       user_id: old.id,
@@ -270,7 +204,7 @@ describe.skipIf(!enabled)('demo account purge', () => {
     });
     await knex('feedback').insert({ message: 'anonymous' });
 
-    expect((await purge.purgeDemoUsers()).deleted).toBe(1);
+    expect((await purge()).deleted).toBe(1);
 
     const left = await knex('feedback').select('message', 'reply_email');
 

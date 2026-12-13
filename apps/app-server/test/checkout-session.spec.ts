@@ -21,7 +21,6 @@ function setup(
     req: { headers: { origin: 'https://elsewhere.test' } },
     usingLocks: (_resources: string[], routine: (s: []) => unknown) =>
       routine([]),
-    assertNonDemoAccount: async () => {},
     dataAbstraction: { hget: async () => 'cus_1', patch },
     stripe: {
       customers: { retrieve: async () => ({ id: 'cus_1' }) },

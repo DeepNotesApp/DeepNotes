@@ -48,8 +48,6 @@ export class UserModel extends Model {
 
   declare num_free_pages: number;
 
-  declare demo: boolean;
-
   declare creation_date: Date;
 
   declare new: boolean;

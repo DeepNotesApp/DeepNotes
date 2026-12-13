@@ -16,10 +16,6 @@ export async function createPortalSession({
   ctx,
 }: InferProcedureOpts<typeof baseProcedure>) {
   return await ctx.usingLocks([`user-lock:${ctx.userId}`], async (signals) => {
-    // Assert non-demo account
-
-    await ctx.assertNonDemoAccount({ userId: ctx.userId });
-
     // Get customer ID
 
     const customerId = await ctx.dataAbstraction.hget(

@@ -36,10 +36,6 @@ export async function request({
       loginHash: input.oldLoginHash,
     });
 
-    // Assert non-demo account
-
-    await ctx.assertNonDemoAccount({ userId: ctx.userId });
-
     const emailVerificationCode = padZeroes(randomInt(0, 1000000), 6);
 
     // Before the address is looked up, so that asking which addresses have an

@@ -5,7 +5,6 @@ import {
   GroupMemberModel,
   GroupModel,
   PageModel,
-  SessionModel,
   UserModel,
 } from '@deeplib/db';
 import type { DataTransaction } from '@stdlib/data';
@@ -238,43 +237,10 @@ export async function cleanDeletedObjects(
   return true;
 }
 
-/** A demo account untouched for this long is considered abandoned */
-export const DEMO_MAX_IDLE_MS = 7 * 24 * 60 * 60 * 1000;
-
-/**
- * Deletes demo accounts that nobody has used for a week. Anyone can create
- * them without signing in, so without this they would pile up forever.
- *
- * A demo account counts as in use while any of its sessions was refreshed
- * recently, so one that someone is still working in is never touched.
- */
-export async function purgeDemoUsers(
-  dataAbstraction: AppDataAbstraction,
-  options?: { now?: Date; limit?: number },
-) {
-  const cutoff = new Date(
-    (options?.now ?? new Date()).getTime() - DEMO_MAX_IDLE_MS,
-  );
-
-  const users = await UserModel.query()
-    .where('demo', true)
-    .where('creation_date', '<', cutoff)
-    .whereNotExists(
-      SessionModel.query()
-        .whereColumn('sessions.user_id', 'users.id')
-        .where('sessions.last_refresh_date', '>=', cutoff),
-    )
-    .orderBy('creation_date')
-    .limit(options?.limit ?? 200)
-    .select('id');
-
-  return await deleteUsers(dataAbstraction, users, 'demo');
-}
-
 async function deleteUsers(
   dataAbstraction: AppDataAbstraction,
   users: { id: string }[],
-  kind: 'demo' | 'unverified',
+  kind: 'unverified',
 ) {
   let deleted = 0;
   let failed = 0;
@@ -295,25 +261,6 @@ async function deleteUsers(
   return { found: users.length, deleted, failed };
 }
 
-/** Returns false if the job failed */
-export async function cleanDemoUsers(dataAbstraction: AppDataAbstraction) {
-  try {
-    const result = await purgeDemoUsers(dataAbstraction);
-
-    if (result.found > 0) {
-      console.log(
-        `Purged ${result.deleted} of ${result.found} abandoned demo accounts (${result.failed} failed).`,
-      );
-    }
-
-    return result.failed === 0;
-  } catch (error) {
-    console.error('Failed to purge demo accounts:', error);
-
-    return false;
-  }
-}
-
 /** How long after its link expired a sign-up is still kept */
 export const UNVERIFIED_KEPT_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -330,7 +277,6 @@ export async function purgeUnverifiedUsers(
   );
 
   const users = await UserModel.query()
-    .where('demo', false)
     .where('email_verified', false)
     .where('email_verification_expiration_date', '<', cutoff)
     // Belt and braces: an account that was ever signed in to is left alone

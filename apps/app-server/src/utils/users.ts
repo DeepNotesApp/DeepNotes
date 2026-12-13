@@ -85,8 +85,6 @@ export async function registerUser(
       ),
     ),
 
-    demo: false,
-
     email_verified: false,
     encrypted_new_email: encryptUserEmail(input.email),
     email_verification_code: emailVerificationCode,
@@ -216,18 +214,6 @@ export async function assertUserSubscribed(input: {
     throw new TRPCError({
       code: 'FORBIDDEN',
       message: 'This action requires a Pro plan subscription.',
-    });
-  }
-}
-
-export async function assertNonDemoAccount(input: {
-  dataAbstraction: AppDataAbstraction;
-  userId: string;
-}) {
-  if (await input.dataAbstraction.hget('user', input.userId, 'demo')) {
-    throw new TRPCError({
-      code: 'FORBIDDEN',
-      message: 'This action is unavailable for demo accounts.',
     });
   }
 }

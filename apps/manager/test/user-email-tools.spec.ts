@@ -220,7 +220,6 @@ describe.skipIf(!enabled)('user email tools', () => {
       await createUser(newEmails, 'unverified@example.com', {
         email_verified: false,
       });
-      await createUser(newEmails, 'demo@example.com', { demo: true });
 
       const deviceId = newId();
 

@@ -28,10 +28,6 @@ export async function request({
         loginHash: input.loginHash,
       });
 
-      // Assert non-demo account
-
-      await ctx.assertNonDemoAccount({ userId: ctx.userId });
-
       // Check if two-factor authentication is already enabled
 
       if (

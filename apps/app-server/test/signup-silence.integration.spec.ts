@@ -32,7 +32,7 @@ describe.skipIf(!enabled)('the alert when sign-ups stop', () => {
     const trx = await knex.transaction();
 
     try {
-      await trx('users').update({ demo: true });
+      await trx('users').update({ email_verified: false });
 
       const last = new Date('2030-01-31T12:00:00Z');
 
@@ -42,7 +42,6 @@ describe.skipIf(!enabled)('the alert when sign-ups stop', () => {
         await trx('users')
           .where('id', id)
           .update({
-            demo: false,
             email_verified: true,
             creation_date: new Date(last.getTime() - i * DAY_MS),
           });

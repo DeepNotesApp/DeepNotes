@@ -92,10 +92,6 @@ export async function rotateKeysStep1({
     loginHash: input.loginHash,
   });
 
-  // Assert non-demo account
-
-  await ctx.assertNonDemoAccount({ userId: ctx.userId });
-
   // Get session encryption key
 
   const [user, groupJoinRequests, groupJoinInvitations, groupMembers] =
