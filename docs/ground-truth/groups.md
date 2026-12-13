@@ -29,7 +29,7 @@ The last owner cannot be removed. A user may leave a group.
 ## Live editing
 Edits are Yjs updates, encrypted on the sender's browser, relayed by a per-page room and stored. Presence shows collaborators' names and cursors. The room re-checks permissions every few seconds, so a role change, a removal or a revoked session takes effect within about 5 s, both on what someone may send and on what they are sent. A signed-out visitor to a public page receives live updates but cannot send.
 
-The page says when something is not saved (no connection, or a change too large to send), sends it once it can, and warns before closing. Unsent edits are held in memory only: closing anyway loses them.
+The page says when something is not saved (no connection, or a change too large to send), sends it once it can, and warns before closing. Until the server acknowledges them, edits are also kept in the browser (IndexedDB, encrypted with the page key, for at most 30 days): closing anyway, or a crash, leaves them to be applied and sent when the same user next opens that page in that browser (`collab/pending-edits.ts`). Those of a page that was meanwhile moved cannot be read, and the user is told.
 
 ## Deletion
 Deleting a group (owner/admin) hides it for one month, then purges it ([pages.md](pages.md)). Deleting an account deletes groups the user is alone in; it is refused if a shared group would be left without an owner.

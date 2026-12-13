@@ -6,6 +6,7 @@ import { clientServices } from 'src/core/services';
 import { authStore, pagesStore } from 'src/core/stores';
 import { userSession } from 'src/core/user-session';
 import { isSessionReady } from 'src/features/auth/session-ready';
+import { browserPendingEdits } from 'src/features/canvas/collab/pending-edits';
 import { browserDom } from 'src/features/canvas/dom';
 import { $quasar, route } from 'src/shared/utils/helpers';
 
@@ -86,6 +87,8 @@ export async function initAppRuntime() {
         createPageWebsocket: (collab) =>
           new (PageWebsocket())({
             collab,
+            pendingEdits: browserPendingEdits(),
+            userId: authStore().userId,
             beforeConnect: sessionReady,
             notifyError: (message) =>
               $quasar().notify({ message, type: 'negative' }),

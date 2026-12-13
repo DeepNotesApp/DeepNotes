@@ -20,6 +20,7 @@ import {
   PageWebsocket,
   RESYNC_DELAY_MS,
 } from '../src/features/canvas/collab/websocket';
+import type { PendingEdit } from '../src/features/canvas/collab/pending-edits';
 import { encryptDocUpdate } from '../src/core/page-crypto';
 
 const pageKeyring = createSymmetricKeyring();
@@ -343,5 +344,138 @@ describe('changes made here', () => {
       tooLarge: true,
       unsaved: true,
     });
+  });
+});
+
+describe('changes the server never acknowledged', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  function memory() {
+    const kept = new Map<string, PendingEdit>();
+
+    return {
+      kept,
+      put: async (edit: PendingEdit) => void kept.set(edit.id, edit),
+      remove: async (id: string) => void kept.delete(id),
+      ofPage: async (owner: string, pageId: string) =>
+        [...kept.values()].filter(
+          (edit) => edit.owner === owner && edit.pageId === pageId,
+        ),
+    };
+  }
+
+  /** A visit to the page, which the server answers or not. */
+  function visit(store: ReturnType<typeof memory>, stored: Uint8Array[] = []) {
+    const doc = new Y.Doc();
+    const notifyError = vi.fn();
+    const websocket = new (PageWebsocket())({
+      collab: {
+        page: { id: 'p1', groupId: 'g1' },
+        doc,
+        presence: { awareness: new Awareness(doc) },
+      } as any,
+      notifyError,
+      pendingEdits: store,
+      userId: 'me',
+    });
+    const send = vi.spyOn(websocket, 'send').mockImplementation(() => {});
+    vi.spyOn(websocket, 'connected', 'get').mockReturnValue(true);
+
+    websocket.onMessage(
+      encodeAllUpdatesUnmergedMessage({
+        updateIndex: stored.length,
+        updates: stored,
+        createSnapshot: false,
+      }).slice().buffer,
+    );
+
+    const sent = () =>
+      send.mock.calls
+        .map(([bytes]) => decodeClientMessage(bytes as Uint8Array))
+        .flatMap((message) =>
+          message.type === CollabMessageType.DOC &&
+          message.doc.type === CollabClientDocMessageType.SINGLE_UPDATE
+            ? [message.doc]
+            : [],
+        );
+    const ack = (updateId: number) =>
+      websocket.onMessage(
+        encodeSingleUpdateAckMessage(updateId).slice().buffer,
+      );
+    const tick = () => vi.advanceTimersByTimeAsync(300);
+
+    return { websocket, doc, sent, ack, tick, notifyError };
+  }
+
+  it('are kept until it does', async () => {
+    const store = memory();
+    const page = visit(store);
+
+    page.doc.getText('t').insert(0, 'hello');
+    await page.tick();
+
+    expect(store.kept.size).toBe(1);
+
+    page.ack(page.sent()[0]!.updateId);
+    await page.tick();
+
+    expect(store.kept.size).toBe(0);
+  });
+
+  it('reach it from the next visit, encrypted all the while', async () => {
+    const store = memory();
+    const first = visit(store);
+
+    first.doc.getText('t').insert(0, 'typed offline');
+    // Closed before the change was even sent
+    first.websocket.destroy();
+    await first.tick();
+
+    const [copy] = [...store.kept.values()];
+    expect(Buffer.from(copy!.data).toString()).not.toContain('typed offline');
+
+    const second = visit(store);
+    await second.tick();
+
+    expect(second.doc.getText('t').toString()).toBe('typed offline');
+    expect(second.sent()).toHaveLength(1);
+
+    second.ack(second.sent()[0]!.updateId);
+    await second.tick();
+
+    expect(store.kept.size).toBe(0);
+  });
+
+  it('are dropped, and the user told, when the page key was replaced', async () => {
+    const store = memory();
+
+    await store.put({
+      id: 'old',
+      owner: 'me',
+      pageId: 'p1',
+      data: new Uint8Array([1, 2, 3]),
+      savedAt: Date.now(),
+    });
+
+    const page = visit(store);
+    await page.tick();
+
+    expect(page.notifyError).toHaveBeenCalledOnce();
+    expect(store.kept.size).toBe(0);
+  });
+
+  it('wait while the page itself cannot be read in full', async () => {
+    const store = memory();
+    const first = visit(store);
+
+    first.doc.getText('t').insert(0, 'kept');
+    await first.tick();
+
+    const second = visit(store, [new Uint8Array([1, 2, 3])]);
+    await second.tick();
+
+    expect(second.sent()).toEqual([]);
+    expect(store.kept.size).toBe(1);
   });
 });

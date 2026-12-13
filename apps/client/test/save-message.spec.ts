@@ -8,7 +8,7 @@ describe('saveMessage', () => {
     [{ connected: true, unsaved: true, tooLarge: false }, 'Saving…'],
     [
       { connected: false, unsaved: true, tooLarge: false },
-      'Offline: changes not saved yet',
+      'Offline: changes will be sent later',
     ],
     [
       { connected: false, unsaved: false, tooLarge: false },

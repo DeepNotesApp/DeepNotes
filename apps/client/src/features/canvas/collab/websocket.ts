@@ -13,6 +13,7 @@ import { ClientSocket } from '@stdlib/misc';
 import { Resolvable } from '@stdlib/misc';
 import { Y } from '@syncedstore/core';
 import { once, throttle } from 'lodash';
+import { nanoid } from 'nanoid';
 import {
   groupContentKeyrings,
   pageGroupIds,
@@ -33,6 +34,7 @@ import { reactive } from 'vue';
 import * as awarenessProtocol from 'y-protocols/awareness';
 
 import type { CollabPage, PageCollab } from './collab';
+import type { PendingEdits } from './pending-edits';
 import type { IAwarenessChanges } from './presence';
 
 // The server's runtime refuses a larger message and drops the connection, which
@@ -81,6 +83,12 @@ export const PageWebsocket = once(
       });
       private readonly _unloadGuard = createUnloadGuard();
 
+      /** Where unacknowledged changes are kept, and whose they are. */
+      private readonly _kept?: { edits: PendingEdits; owner: string };
+      /** The stored copy of each unacknowledged update, once it is written. */
+      private readonly _copies = new Map<number, Promise<string | undefined>>();
+      private _restored = false;
+
       /** Resolves once the page's stored content has been applied. */
       readonly synced = new Resolvable();
 
@@ -101,6 +109,9 @@ export const PageWebsocket = once(
         collab: PageCollab;
         beforeConnect?: () => Promise<boolean>;
         notifyError: (message: string) => void;
+        /** Absent: unacknowledged changes are held in memory only. */
+        pendingEdits?: PendingEdits;
+        userId?: string;
       }) {
         // `parts`: a log too large for one message may come in several
         super(
@@ -109,6 +120,10 @@ export const PageWebsocket = once(
         );
 
         this._notifyError = input.notifyError;
+
+        if (input.pendingEdits != null && input.userId) {
+          this._kept = { edits: input.pendingEdits, owner: input.userId };
+        }
         this.page = input.collab.page;
         this.collab = input.collab;
 
@@ -261,7 +276,111 @@ export const PageWebsocket = once(
         this._unackedUpdates.set(updateId, mergedUpdate);
         this._updateSaveState();
 
+        this._copies.set(updateId, this._keepCopy(mergedUpdate));
+
         this._sendUpdate(updateId, mergedUpdate);
+      }
+
+      /** Stores a copy, and returns its id; undefined if none was stored. */
+      private async _keepCopy(update: Uint8Array) {
+        if (this._kept == null) {
+          return undefined;
+        }
+
+        try {
+          await this._loadPageKeyring();
+
+          const pageKeyring = this._pageKeyring();
+
+          if (pageKeyring == null) {
+            return undefined;
+          }
+
+          const id = nanoid();
+
+          await this._kept.edits.put({
+            id,
+            owner: this._kept.owner,
+            pageId: this.page.id,
+            data: encryptDocUpdate(pageKeyring, this.page.id, update),
+            savedAt: Date.now(),
+          });
+
+          return id;
+        } catch (error) {
+          // No space, or a browser that keeps nothing: it stays in memory
+          this._logger.warn('Unable to keep a change: %o', error);
+
+          return undefined;
+        }
+      }
+
+      private _forgetCopy(updateId: number) {
+        const copy = this._copies.get(updateId);
+
+        this._copies.delete(updateId);
+
+        void copy
+          ?.then((id) =>
+            id == null ? undefined : this._kept?.edits.remove(id),
+          )
+          .catch((error) => {
+            this._logger.warn('Unable to forget a change: %o', error);
+          });
+      }
+
+      /** Applies and sends what an earlier visit could not get to the server. */
+      private async _restore() {
+        if (this._kept == null || this._restored) {
+          return;
+        }
+
+        this._restored = true;
+
+        const copies = await this._kept.edits.ofPage(
+          this._kept.owner,
+          this.page.id,
+        );
+        const pageKeyring = this._pageKeyring();
+
+        if (pageKeyring == null) {
+          return;
+        }
+
+        // Those of this visit are on their way already
+        const ours = new Set(await Promise.all(this._copies.values()));
+
+        let unreadable = 0;
+
+        for (const copy of copies.filter(({ id }) => !ours.has(id))) {
+          let update: Uint8Array;
+
+          try {
+            update = decryptDocUpdate(pageKeyring, this.page.id, copy.data);
+          } catch (error) {
+            // The page's key was replaced altogether (it was moved)
+            unreadable++;
+            void this._kept.edits.remove(copy.id);
+            continue;
+          }
+
+          Y.applyUpdateV2(this.doc, update, this);
+
+          const updateId = this._updateId++;
+
+          this._unackedUpdates.set(updateId, update);
+          this._copies.set(updateId, Promise.resolve(copy.id));
+          this._sendUpdate(updateId, update);
+        }
+
+        this._updateSaveState();
+
+        if (unreadable > 0) {
+          this._notifyError(
+            'Some changes made here earlier could not be restored.',
+          );
+          reportError('sync', new Error('A kept change could not be read'));
+        }
       }
 
       private _sendUpdate(updateId: number, update: Uint8Array) {
@@ -530,6 +649,7 @@ export const PageWebsocket = once(
           }
           case CollabServerDocMessageType.SINGLE_UPDATE_ACK:
             this._unackedUpdates.delete(message.updateId);
+            this._forgetCopy(message.updateId);
             this._updateSaveState();
 
             this._logger.info(
@@ -601,6 +721,14 @@ export const PageWebsocket = once(
         this.synced.resolve();
 
         this.doc.on('updateV2', this._handleDocUpdate);
+
+        // A document that lacks some of the page can't take them
+        if (!this.incomplete) {
+          void this._restore().catch((error) => {
+            this._logger.error('Unable to restore kept changes: %o', error);
+            reportError('sync', error);
+          });
+        }
 
         // The server asks for an answer when the page key is due for rotation
         // or a snapshot is wanted. The answer replaces the stored updates, so a
@@ -702,6 +830,9 @@ export const PageWebsocket = once(
 
       destroy() {
         this.doc.off('updateV2', this._handleDocUpdate);
+
+        // What was typed a moment ago is still waiting to be sent
+        this._sendDocSingleUpdateMessageImmediate();
 
         this.disconnect();
 
