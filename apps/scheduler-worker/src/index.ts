@@ -1,6 +1,7 @@
 import {
   cleanDeletedObjects,
   cleanDemoUsers,
+  cleanUnverifiedUsers,
   createPubSub,
   dataHashes,
   purgeExpiredRows,
@@ -74,6 +75,7 @@ async function run(jobs: 'all' | 'deleted' | 'demo' = 'all') {
       }
       if (jobs !== 'deleted') {
         results.push(await cleanDemoUsers(dataAbstraction));
+        results.push(await cleanUnverifiedUsers(dataAbstraction));
         results.push(await purgeExpiredRows(sql));
       }
       if (jobs !== 'demo') {

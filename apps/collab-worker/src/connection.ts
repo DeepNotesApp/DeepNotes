@@ -34,6 +34,9 @@ import type { CollabRoom } from './room';
 
 const moduleLogger = mainLogger.sub('connection.ts');
 
+/** How long whoever was asked for a new key or a snapshot has to answer */
+export const ASK_AGAIN_MINUTES = 5;
+
 // How long a connection trusts the permissions it read. Nothing tells a
 // Durable Object that a session was invalidated or a role changed, so the
 // connection asks the database again every few seconds. Changes to who may
@@ -244,9 +247,9 @@ export class CollabConnection {
       pageUpdateIndex >= nextSnapshotUpdateIndex;
 
     if (createSnapshot) {
-      void this._room.dataAbstraction.patch('page', pageId, {
-        next_snapshot_date: addMinutes(new Date(), 15),
-        next_snapshot_update_index: pageUpdateIndex + 200,
+      // Not asked of others meanwhile. The next one is set when it is stored
+      await this._room.dataAbstraction.patch('page', pageId, {
+        next_snapshot_date: addMinutes(new Date(), ASK_AGAIN_MINUTES),
       });
     }
 
@@ -340,8 +343,10 @@ export class CollabConnection {
               return;
             }
 
+            // A lease, so that one browser is asked at a time: one that does
+            // not answer must not put the rotation off for a week
             await this._room.dataAbstraction.patch('page', pageId, {
-              next_key_rotation_date: addDays(new Date(), 7),
+              next_key_rotation_date: addMinutes(new Date(), ASK_AGAIN_MINUTES),
             });
 
             const [
@@ -582,6 +587,8 @@ export class CollabConnection {
                       response.rotation.encryptedRelativeTitle,
                     encrypted_absolute_title:
                       response.rotation.encryptedAbsoluteTitle,
+
+                    next_key_rotation_date: addDays(new Date(), 7),
                   },
                   { dtrx },
                 );
@@ -612,6 +619,16 @@ export class CollabConnection {
                   type: 'periodic',
                   dtrx,
                 });
+
+                await this._room.dataAbstraction.patch(
+                  'page',
+                  pageId,
+                  {
+                    next_snapshot_date: addMinutes(new Date(), 15),
+                    next_snapshot_update_index: response.updateIndex + 200,
+                  },
+                  { dtrx },
+                );
               }
 
               // Delete old unmerged updates

@@ -1,4 +1,5 @@
 import {
+  DeviceModel,
   GroupJoinInvitationModel,
   GroupJoinRequestModel,
   GroupMemberModel,
@@ -267,6 +268,14 @@ export async function purgeDemoUsers(
     .limit(options?.limit ?? 200)
     .select('id');
 
+  return await deleteUsers(dataAbstraction, users, 'demo');
+}
+
+async function deleteUsers(
+  dataAbstraction: AppDataAbstraction,
+  users: { id: string }[],
+  kind: 'demo' | 'unverified',
+) {
   let deleted = 0;
   let failed = 0;
 
@@ -279,7 +288,7 @@ export async function purgeDemoUsers(
       // One bad account must not stop the others
       failed++;
 
-      console.error(`Failed to purge demo user ${user.id}:`, error);
+      console.error(`Failed to purge ${kind} user ${user.id}:`, error);
     }
   }
 
@@ -305,6 +314,57 @@ export async function cleanDemoUsers(dataAbstraction: AppDataAbstraction) {
   }
 }
 
+/** How long after its link expired a sign-up is still kept */
+export const UNVERIFIED_KEPT_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Deletes sign-ups that were never completed: the address was not verified,
+ * so nobody could sign in to them, and they hold an email address.
+ */
+export async function purgeUnverifiedUsers(
+  dataAbstraction: AppDataAbstraction,
+  options?: { now?: Date; limit?: number },
+) {
+  const cutoff = new Date(
+    (options?.now ?? new Date()).getTime() - UNVERIFIED_KEPT_MS,
+  );
+
+  const users = await UserModel.query()
+    .where('demo', false)
+    .where('email_verified', false)
+    .where('email_verification_expiration_date', '<', cutoff)
+    // Belt and braces: an account that was ever signed in to is left alone
+    .whereNotExists(
+      DeviceModel.query().whereColumn('devices.user_id', 'users.id'),
+    )
+    .orderBy('email_verification_expiration_date')
+    .limit(options?.limit ?? 200)
+    .select('id');
+
+  return await deleteUsers(dataAbstraction, users, 'unverified');
+}
+
+/** Returns false if the job failed */
+export async function cleanUnverifiedUsers(
+  dataAbstraction: AppDataAbstraction,
+) {
+  try {
+    const result = await purgeUnverifiedUsers(dataAbstraction);
+
+    if (result.found > 0) {
+      console.log(
+        `Purged ${result.deleted} of ${result.found} unverified sign-ups (${result.failed} failed).`,
+      );
+    }
+
+    return result.failed === 0;
+  } catch (error) {
+    console.error('Failed to purge unverified sign-ups:', error);
+
+    return false;
+  }
+}
+
 /**
  * Removes what has expired in the short-lived tables. Nothing reads it any
  * more; this only keeps the tables small. Returns false if the job failed.
@@ -312,6 +372,11 @@ export async function cleanDemoUsers(dataAbstraction: AppDataAbstraction) {
 export async function purgeExpiredRows(run: SqlRunner) {
   try {
     await run('DELETE FROM locks WHERE expires_at <= now()', []);
+    // A week past their end, when no token of theirs is valid any more
+    await run(
+      `DELETE FROM sessions WHERE expiration_date < now() - interval '7 days'`,
+      [],
+    );
     await run('DELETE FROM rate_limits WHERE expires_at <= now()', []);
     // A long message is only needed while its notification is delivered
     await run(
