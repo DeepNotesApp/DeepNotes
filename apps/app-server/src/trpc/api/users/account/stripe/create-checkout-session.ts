@@ -12,6 +12,10 @@ import { authProcedure } from 'src/trpc/helpers';
 import type Stripe from 'stripe';
 import { z } from 'zod';
 
+// A boleto is paid by hand, days later, at every renewal. Spread into the
+// session because this SDK version's types don't list the parameter
+const EXCLUDED_METHODS = { excluded_payment_method_types: ['boleto'] };
+
 const baseProcedure = authProcedure.input(
   z.object({
     billingFrequency: z.enum(['monthly', 'yearly']).optional(),
@@ -113,6 +117,8 @@ export async function createCheckoutSession({
 
     const session = await ctx.stripe.checkout.sessions.create({
       mode: 'subscription',
+
+      ...EXCLUDED_METHODS,
 
       line_items: [
         {
