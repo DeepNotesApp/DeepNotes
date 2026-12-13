@@ -119,7 +119,6 @@ page-snapshots > infos | read | page in public group | anonymous=yes outsider=ye
 session > invalidated | not reachable by users
 session > user-id | read | any session | anonymous=yes outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
 user > customer-id | not reachable by users
-user > demo | not reachable by users
 user > email | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes
 user > email | read | the owner's | anonymous=- outsider=- viewer=- member=- moderator=- admin=- owner=yes
 user > encrypted-default-arrow | read | their own | anonymous=- outsider=yes viewer=yes member=yes moderator=yes admin=yes owner=yes

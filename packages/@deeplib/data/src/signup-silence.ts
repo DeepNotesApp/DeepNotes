@@ -26,8 +26,7 @@ export async function signupSilenceToReport(
   knex: Knex,
   options?: { now?: Date },
 ) {
-  const signups = () =>
-    knex('users').where('demo', false).where('email_verified', true);
+  const signups = () => knex('users').where('email_verified', true);
 
   const newest = await signups()
     .max<{ date: Date | null }[]>('creation_date as date')

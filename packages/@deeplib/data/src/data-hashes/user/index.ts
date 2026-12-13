@@ -2,7 +2,6 @@ import { validateDataHash } from '@stdlib/data/src/universal';
 
 import { serverModel } from '../../server-model';
 import { customerId } from './customer-id';
-import { demo } from './demo';
 import { email } from './email';
 import { encryptedDefaultArrow } from './encrypted-default-arrow';
 import { encryptedDefaultNote } from './encrypted-default-note';
@@ -34,7 +33,6 @@ export const user = validateDataHash({
 
   fields: {
     'customer-id': customerId,
-    demo: demo,
     email: email,
     'encrypted-default-arrow': encryptedDefaultArrow,
     'encrypted-default-note': encryptedDefaultNote,

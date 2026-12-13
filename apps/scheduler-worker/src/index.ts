@@ -1,6 +1,5 @@
 import {
   cleanDeletedObjects,
-  cleanDemoUsers,
   cleanUnverifiedUsers,
   createPubSub,
   dataHashes,
@@ -25,7 +24,7 @@ import sodium from 'libsodium-wrappers-sumo';
 
 import { withHeartbeat } from './heartbeat';
 
-// Demo accounts and expired rows hourly; deleted objects, the feedback digest
+// Unverified sign-ups and expired rows hourly; deleted objects, the feedback digest
 // and the sign-up alert daily
 const DAILY_CRON = '0 3 * * *';
 
@@ -84,7 +83,7 @@ async function mailFeedbackDigest(knex: Knex) {
   }
 }
 
-async function run(jobs: 'all' | 'deleted' | 'demo' = 'all') {
+async function run(jobs: 'all' | 'deleted' | 'hourly' = 'all') {
   startSodium();
   await sodium.ready;
 
@@ -103,15 +102,14 @@ async function run(jobs: 'all' | 'deleted' | 'demo' = 'all') {
     const results = await withKnex(knex, async () => {
       const results: boolean[] = [];
 
-      if (jobs !== 'demo') {
+      if (jobs !== 'hourly') {
         results.push(await cleanDeletedObjects(dataAbstraction, withUserLock));
       }
       if (jobs !== 'deleted') {
-        results.push(await cleanDemoUsers(dataAbstraction));
         results.push(await cleanUnverifiedUsers(dataAbstraction));
         results.push(await purgeExpiredRows(sql));
       }
-      if (jobs !== 'demo') {
+      if (jobs !== 'hourly') {
         results.push(await mailFeedbackDigest(knex));
         results.push(await mailSignupSilence(knex));
       }
@@ -138,7 +136,7 @@ export default {
     ctx.waitUntil(
       withHeartbeat(
         daily ? env.HEALTHCHECK_DAILY_URL : env.HEALTHCHECK_HOURLY_URL,
-        () => run(daily ? 'deleted' : 'demo'),
+        () => run(daily ? 'deleted' : 'hourly'),
       ),
     );
   },

@@ -26,7 +26,6 @@ export async function getNoticeRecipients(knex: Knex, sentLogPath: string) {
   const rows = await knex('users')
     .select('users.id', 'users.encrypted_email')
     .where('users.email_verified', true)
-    .whereRaw('users.demo is not true')
     .orderByRaw(
       `(
         select max(sessions.last_refresh_date) from sessions

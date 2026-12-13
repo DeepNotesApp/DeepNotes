@@ -64,10 +64,6 @@ export async function changePasswordStep1({
     loginHash: input.oldLoginHash,
   });
 
-  // Assert non-demo account
-
-  await ctx.assertNonDemoAccount({ userId: ctx.userId });
-
   // Get user data
 
   const user = await UserModel.query().findById(ctx.userId).select(

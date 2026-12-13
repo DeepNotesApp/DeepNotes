@@ -10,7 +10,6 @@ import {
 } from 'src/utils/groups';
 import {
   assertCorrectUserPassword,
-  assertNonDemoAccount,
   assertUserSubscribed,
 } from 'src/utils/users';
 
@@ -116,8 +115,6 @@ export function buildContext(input: {
       ),
     assertUserSubscribed: (check: { userId: string }) =>
       assertUserSubscribed({ ...check, dataAbstraction }),
-    assertNonDemoAccount: (check: { userId: string }) =>
-      assertNonDemoAccount({ ...check, dataAbstraction }),
 
     stripe,
   };
