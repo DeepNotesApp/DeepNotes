@@ -60,6 +60,12 @@ export async function initAppRuntime() {
             console.error(error);
           }
         },
+        () =>
+          $quasar().notify({
+            message:
+              'A change could not be saved. You may no longer have access.',
+            type: 'negative',
+          }),
       ),
   );
 

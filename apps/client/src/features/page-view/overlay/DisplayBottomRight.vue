@@ -29,6 +29,12 @@
     >
       Read-only page{{ subscriptionExpired ? ' (Subscription expired)' : '' }}
     </div>
+
+    <SaveStatus
+      v-if="page.status === 'success'"
+      :key="page.id"
+      :page="page"
+    />
   </div>
 </template>
 
@@ -39,6 +45,8 @@ import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import type { Page } from 'src/features/canvas/page';
 import { computed } from 'vue';
+
+import SaveStatus from './SaveStatus.vue';
 
 const props = defineProps<{ page: Page }>();
 

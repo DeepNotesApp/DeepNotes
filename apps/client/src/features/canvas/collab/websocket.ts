@@ -27,6 +27,8 @@ import {
 } from 'src/core/page-crypto';
 import { mainLogger } from 'src/shared/utils/logger';
 import { reportError } from 'src/shared/utils/report-error';
+import { createUnloadGuard } from 'src/shared/utils/unload-guard';
+import { reactive } from 'vue';
 import * as awarenessProtocol from 'y-protocols/awareness';
 
 import type { CollabPage, PageCollab } from './collab';
@@ -40,6 +42,18 @@ export const MAX_ANSWER_BYTES = 32 * 1024 * 1024 - 1024;
 // (it was just rotated): everything is asked for again, a little later
 export const RESYNC_DELAY_MS = 3000;
 export const RESYNC_MIN_INTERVAL_MS = 60_000;
+
+// One update per message, encrypted, has to stay under what the server takes
+export const MAX_UPDATE_BYTES = MAX_ANSWER_BYTES;
+
+/** What of the page's changes has reached the server. */
+export interface SaveState {
+  connected: boolean;
+  /** Something changed here that the server has not confirmed. */
+  unsaved: boolean;
+  /** A change is too large for the server to ever take. */
+  tooLarge: boolean;
+}
 
 export const PageWebsocket = once(
   () =>
@@ -58,6 +72,13 @@ export const PageWebsocket = once(
       private _unackedUpdates = new Map<number, Uint8Array>();
 
       private _localAwarenessEnabled = false;
+
+      readonly saveState: SaveState = reactive({
+        connected: false,
+        unsaved: false,
+        tooLarge: false,
+      });
+      private readonly _unloadGuard = createUnloadGuard();
 
       /** Resolves once the page's stored content has been applied. */
       readonly synced = new Resolvable();
@@ -93,10 +114,12 @@ export const PageWebsocket = once(
       }
 
       override onOpen() {
-        if (this._unackedUpdates.size > 0) {
-          this._updateBuffer.push(...this._unackedUpdates.values());
+        this.saveState.connected = true;
 
-          this._unackedUpdates.clear();
+        // Each as it was: merged into one, a long time offline could make a
+        // message too large to ever be taken
+        for (const [updateId, update] of this._unackedUpdates) {
+          this._sendUpdate(updateId, update);
         }
 
         this._sendDocSingleUpdateMessageImmediate();
@@ -104,6 +127,19 @@ export const PageWebsocket = once(
         if (this._localAwarenessEnabled) {
           this._sendAwarenessMessageImmediate();
         }
+      }
+
+      override onSocketLost() {
+        this.saveState.connected = false;
+      }
+
+      private _updateSaveState() {
+        this.saveState.unsaved =
+          this._updateBuffer.length > 0 ||
+          this._unackedUpdates.size > 0 ||
+          this.saveState.tooLarge;
+
+        this._unloadGuard.set(this.saveState.unsaved);
       }
 
       override onMessage(data: ArrayBuffer) {
@@ -134,10 +170,9 @@ export const PageWebsocket = once(
 
         // Setup unload listener
 
+        // Not `beforeunload`: the user may answer that they are staying
         if (typeof window !== 'undefined') {
-          window.addEventListener('beforeunload', this.disableLocalAwareness);
-        } else if (typeof process !== 'undefined') {
-          process.on('exit', this.disableLocalAwareness);
+          window.addEventListener('pagehide', this.disableLocalAwareness);
         }
       }
       disableLocalAwareness = () => {
@@ -152,12 +187,7 @@ export const PageWebsocket = once(
         // Clear unload listener
 
         if (typeof window !== 'undefined') {
-          window.removeEventListener(
-            'beforeunload',
-            this.disableLocalAwareness,
-          );
-        } else if (typeof process !== 'undefined') {
-          process.off('exit', this.disableLocalAwareness);
+          window.removeEventListener('pagehide', this.disableLocalAwareness);
         }
 
         // Clear update listener
@@ -192,6 +222,7 @@ export const PageWebsocket = once(
         }
 
         this._updateBuffer.push(update);
+        this._updateSaveState();
 
         this._sendDocSingleUpdateMessageThrottled();
       };
@@ -204,22 +235,55 @@ export const PageWebsocket = once(
         const mergedUpdate = Y.mergeUpdatesV2(this._updateBuffer);
         this._updateBuffer.length = 0;
 
+        if (mergedUpdate.length > MAX_UPDATE_BYTES) {
+          if (!this.saveState.tooLarge) {
+            this._notifyError(
+              'A change is too large to be saved. Copy what you need from it, then reload the page.',
+            );
+          }
+
+          this.saveState.tooLarge = true;
+          this._updateSaveState();
+
+          return;
+        }
+
         // Kept until the server acknowledges it, and sent again if the
         // connection drops first
         const updateId = this._updateId++;
 
         this._unackedUpdates.set(updateId, mergedUpdate);
+        this._updateSaveState();
+
+        this._sendUpdate(updateId, mergedUpdate);
+      }
+
+      private _sendUpdate(updateId: number, update: Uint8Array) {
+        // Not queued for later: `onOpen` sends what is unacknowledged
+        if (!this.connected) {
+          return;
+        }
 
         const pageKeyring = this._pageKeyring();
 
         if (pageKeyring == null) {
+          // It is being derived anew
+          void this._loadPageKeyring().then(() => {
+            if (
+              this._pageKeyring() != null &&
+              this._unackedUpdates.has(updateId)
+            ) {
+              this._sendUpdate(updateId, update);
+            }
+          });
+
           return;
         }
 
         const encryptedData = encryptDocUpdate(
           pageKeyring,
           this.page.id,
-          mergedUpdate,
+          update,
         );
 
         this.send(
@@ -442,6 +506,7 @@ export const PageWebsocket = once(
           }
           case CollabServerDocMessageType.SINGLE_UPDATE_ACK:
             this._unackedUpdates.delete(message.updateId);
+            this._updateSaveState();
 
             this._logger.info(
               `Doc single update ack message received (id: ${message.updateId})`,
@@ -590,6 +655,8 @@ export const PageWebsocket = once(
 
         this.disableLocalAwareness();
 
+        this.saveState.connected = false;
+
         super.disconnect();
       }
 
@@ -597,6 +664,11 @@ export const PageWebsocket = once(
         this.doc.off('updateV2', this._handleDocUpdate);
 
         this.disconnect();
+
+        this._updateBuffer.length = 0;
+        this._unackedUpdates.clear();
+        this.saveState.tooLarge = false;
+        this._updateSaveState();
       }
     },
 );

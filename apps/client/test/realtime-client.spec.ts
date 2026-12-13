@@ -76,7 +76,14 @@ const KEY = 'page:id>group-id';
 
 const onReconnect = vi.fn();
 
-const client = new (RealtimeClient())(async () => {}, undefined, onReconnect);
+const onWriteRefused = vi.fn();
+
+const client = new (RealtimeClient())(
+  async () => {},
+  undefined,
+  onReconnect,
+  onWriteRefused,
+);
 provideRuntimePart('realtime', () => client);
 
 const last = () => sockets[sockets.length - 1];
@@ -130,6 +137,52 @@ describe('RealtimeClient across connections', () => {
     });
 
     expect(await value).toBe('group');
+  });
+
+  const answer = (commandId: number, value: unknown) =>
+    last().receive((encoder) => {
+      encoding.writeVarUint(encoder, RealtimeServerMessageType.RESPONSE);
+      encoding.writeVarUint(encoder, 1);
+      encoding.writeVarUint(encoder, commandId);
+      encoding.writeVarUint8Array(encoder, pack(value));
+    });
+
+  it('keeps a write as unsaved until the server confirms it', async () => {
+    client.hset('page', 'id', 'group-id', 'new');
+    expect(client.saveState.unsaved).toBe(true);
+    await vi.advanceTimersByTimeAsync(1000);
+
+    reconnect();
+
+    const [command] = last().sent.flat();
+    expect(command.type).toBe(RealtimeCommandType.HSET);
+    expect(client.saveState.unsaved).toBe(true);
+
+    answer(command.id, true);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(client.saveState.unsaved).toBe(false);
+    expect(onWriteRefused).not.toHaveBeenCalled();
+  });
+
+  it('says when a write is refused, and asks for what is stored', async () => {
+    client.globalCtx.hget('page', 'id', 'group-id');
+    await vi.advanceTimersByTimeAsync(0);
+    last().notify('old');
+
+    client.hset('page', 'id', 'group-id', 'new');
+    await vi.advanceTimersByTimeAsync(1000);
+    const command = last().sent.flat().at(-1)!;
+
+    answer(command.id, false);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(onWriteRefused).toHaveBeenCalledOnce();
+    expect(types(last()).at(-1)).toBe(RealtimeCommandType.SUBSCRIBE);
+    expect(client.saveState.unsaved).toBe(false);
+
+    last().notify('old');
+    expect(client.values[KEY]).toBe('old');
   });
 
   it('keeps what is set while offline, over the older value that returns', async () => {

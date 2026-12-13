@@ -13,6 +13,7 @@ import * as encoding from 'lib0/encoding';
 import { isEqual, once, throttle } from 'lodash';
 import { pack, unpack } from 'msgpackr';
 import { mainLogger } from 'src/shared/utils/logger';
+import { createUnloadGuard } from 'src/shared/utils/unload-guard';
 import { reactive, toRaw } from 'vue';
 
 import { RealtimeContext } from './context';
@@ -21,7 +22,7 @@ export interface RealtimeCommand {
   type: RealtimeCommandType;
   args: unknown;
 
-  /** Who waits for the answer (`HGET` only). */
+  /** Who waits for the answer (`HGET` and `HSET`). */
   response?: Resolvable<any>;
 }
 
@@ -33,6 +34,11 @@ export const RealtimeClient = once(
       private readonly _logger = mainLogger.sub('RealtimeClient');
 
       private readonly _hsetBuffer = new Map<string, any>();
+      /** Writes made here that the server has not answered. */
+      private _pendingWrites = 0;
+      private readonly _unloadGuard = createUnloadGuard();
+
+      readonly saveState = reactive({ connected: false, unsaved: false });
 
       readonly commandBuffer: RealtimeCommand[] = [];
       /** Commands sent and not answered yet, by command ID. */
@@ -59,6 +65,7 @@ export const RealtimeClient = once(
         ) => Promise<void>,
         beforeConnect?: () => Promise<boolean>,
         private readonly _onReconnect?: () => unknown,
+        private readonly _onWriteRefused?: () => unknown,
       ) {
         super(process.env.REALTIME_SERVER_URL, beforeConnect);
       }
@@ -66,6 +73,8 @@ export const RealtimeClient = once(
       private _hasOpened = false;
 
       override onOpen() {
+        this.saveState.connected = true;
+
         // Subscribed values are asked for again below. What the server only
         // pushes (notifications) has to be loaded by whoever shows it
         if (this._hasOpened) {
@@ -113,6 +122,8 @@ export const RealtimeClient = once(
       }
 
       override onSocketLost() {
+        this.saveState.connected = false;
+
         // Their answers will not come: ask again on the next connection
         this.commandBuffer.unshift(...this._unanswered.values());
         this._unanswered.clear();
@@ -238,6 +249,42 @@ export const RealtimeClient = once(
         }
 
         this._hsetBuffer.set(fullKey, value);
+        this._updateSaveState();
+      }
+
+      private _updateSaveState() {
+        this.saveState.unsaved =
+          this._hsetBuffer.size > 0 || this._pendingWrites > 0;
+
+        this._unloadGuard.set(this.saveState.unsaved);
+      }
+
+      private _pushWrite(prefix: string, suffix: string, args: unknown[]) {
+        const response = new Resolvable<unknown>();
+
+        this._pendingWrites++;
+
+        void response.then((written) => {
+          this._pendingWrites--;
+          this._updateSaveState();
+
+          if (written !== true) {
+            void this._onWriteRefused?.();
+
+            // What is shown here is not what is stored: ask for it
+            this._resubscribe(
+              prefix as DataPrefix,
+              suffix,
+              args[2] as DataFieldName<DataPrefix>,
+            );
+          }
+        });
+
+        this.pushCommand({
+          type: RealtimeCommandType.HSET,
+          args,
+          response,
+        });
       }
       hmset<
         DataPrefix_ extends DataPrefix,
@@ -255,10 +302,7 @@ export const RealtimeClient = once(
             const [key, field] = splitStr(fullKey, '>', 2);
             const [prefix, suffix] = splitStr(key, ':', 2);
 
-            this.pushCommand({
-              type: RealtimeCommandType.HSET,
-              args: [prefix, suffix, field, value],
-            });
+            this._pushWrite(prefix, suffix, [prefix, suffix, field, value]);
           }
 
           this._hsetBuffer.clear();

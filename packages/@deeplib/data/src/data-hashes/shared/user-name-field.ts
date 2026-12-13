@@ -27,6 +27,7 @@ export function userNameField<
         ))
       );
     },
+    valueType: 'bytes',
     userSettable: ({ userId, suffix }) =>
       userId === splitStr(suffix, ':', 2)[1],
 

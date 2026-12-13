@@ -275,7 +275,7 @@ export class RealtimeConnection {
 
     for (const [index, result] of results.entries()) {
       if (result.status === 'rejected') {
-        // A write is never asked for again: report it, and carry on
+        // A failed write is answered as such below: report it, and carry on
         if (commands[index].type === RealtimeCommandType.HSET) {
           moduleLogger.error('Failed to write: %o', result.reason);
         } else {
@@ -289,10 +289,13 @@ export class RealtimeConnection {
       this._flushDataNotificationBuffer();
     }
 
-    // Encode and send response
+    // Encode and send response: the value of each read, and whether each write
+    // was made
 
     commands = commands.filter(
-      (command) => command.type === RealtimeCommandType.HGET,
+      (command) =>
+        command.type === RealtimeCommandType.HGET ||
+        command.type === RealtimeCommandType.HSET,
     );
 
     if (commands.length === 0) {
@@ -312,9 +315,13 @@ export class RealtimeConnection {
 
       const result = results[commandIndex];
 
+      const value = result.status === 'fulfilled' ? result.value : undefined;
+
       encoding.writeVarUint8Array(
         encoder,
-        pack(result.status === 'fulfilled' ? result.value : undefined),
+        pack(
+          command.type === RealtimeCommandType.HSET ? value === true : value,
+        ),
       );
     }
 
@@ -444,25 +451,33 @@ export class RealtimeConnection {
     }
   }
 
-  private async _handleHSet(key: DataKey, value: unknown) {
+  /** Returns whether the value was written */
+  private async _handleHSet(key: DataKey, value: unknown): Promise<boolean> {
     const [prefix, suffix, field] = key;
 
+    const fieldInfo = (dataHashes[prefix] as DataHash).fields[field];
+
     if (
-      !(await (dataHashes[prefix] as DataHash).fields[field]?.userSettable?.({
+      !(await fieldInfo?.userSettable?.({
         dataAbstraction: this._dataAbstraction,
         userId: this.userId,
         suffix,
       }))
     ) {
-      return;
+      return false;
     }
 
-    if (!isSettableValueSizeAllowed(value)) {
+    const rightType =
+      fieldInfo.valueType === 'boolean'
+        ? typeof value === 'boolean'
+        : value instanceof Uint8Array;
+
+    if (!rightType || !isSettableValueSizeAllowed(value)) {
       moduleLogger.warn(
-        `Refused an oversized value for ${prefix}:${suffix}>${field}`,
+        `Refused a value for ${prefix}:${suffix}>${field}: wrong type or size`,
       );
 
-      return;
+      return false;
     }
 
     const resolvable = new Resolvable();
@@ -473,7 +488,9 @@ export class RealtimeConnection {
       setTimeout(() => this._hub.run(() => this._flushHSetBuffer()));
     }
 
-    return await resolvable;
+    await resolvable;
+
+    return true;
   }
   private async _flushHSetBuffer() {
     if (this._hSetBuffer.length === 0) {

@@ -18,6 +18,7 @@ export function pageTitleField(
         await dataAbstraction.hget('page', pageId, 'group-id'),
         'viewGroupPages',
       ),
+    valueType: 'bytes',
     userSettable: async ({ userId, suffix: pageId, dataAbstraction }) => {
       const groupId = await dataAbstraction.hget<DataPrefix>(
         'page',
