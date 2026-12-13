@@ -40,9 +40,8 @@ export function softwareApplication(input: {
       },
       {
         '@type': 'Offer',
-        // "$4 per month billed yearly" is $48 a year: say the amount charged
         name: `${plan.title}, billed yearly`,
-        price: money(plan.yearlyPrice * 12),
+        price: money(plan.yearlyPrice),
         priceCurrency: 'USD',
         url: canonicalUrl('/pricing'),
       },
