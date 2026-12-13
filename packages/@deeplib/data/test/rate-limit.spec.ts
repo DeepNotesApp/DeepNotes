@@ -7,13 +7,22 @@ import type { RateLimitStore } from '../src/rate-limit';
 
 const enabled = process.env.INTEGRATION_TESTS === 'true';
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 describe.skipIf(!enabled)('rate limit', () => {
   let knex: any;
   let mod: typeof import('../src/rate-limit');
 
   const newKey = () => `test-limit:${randomBytes(8).toString('hex')}`;
+
+  /**
+   * Moves a counter's expiry, by the database clock that decides it: sleeping
+   * would compare two clocks, which drift apart in a virtual machine.
+   */
+  const expiresIn = (key: string, seconds: number) =>
+    knex.raw(
+      `UPDATE rate_limits SET expires_at = now() + ? * interval '1 second'
+       WHERE key = ?`,
+      [seconds, key],
+    );
 
   beforeAll(async () => {
     mod = await import('../src/rate-limit');
@@ -107,12 +116,12 @@ describe.skipIf(!enabled)('rate limit', () => {
       const store = create();
       const key = newKey();
 
-      expect(await mod.consumeRateLimit(store, key, 1, 1)).toBe(true);
-      expect(await mod.consumeRateLimit(store, key, 1, 1)).toBe(false);
+      expect(await mod.consumeRateLimit(store, key, 1, 60)).toBe(true);
+      expect(await mod.consumeRateLimit(store, key, 1, 60)).toBe(false);
 
-      await sleep(1300);
+      await expiresIn(key, 0);
 
-      expect(await mod.consumeRateLimit(store, key, 1, 1)).toBe(true);
+      expect(await mod.consumeRateLimit(store, key, 1, 60)).toBe(true);
     });
 
     it('keeps the first window unless asked to refresh', async () => {
@@ -121,7 +130,8 @@ describe.skipIf(!enabled)('rate limit', () => {
 
       await store.hit(fixed, 10);
       await store.hit(sliding, 10, true);
-      await sleep(1100);
+      await expiresIn(fixed, 9);
+      await expiresIn(sliding, 9);
       await store.hit(fixed, 100);
       await store.hit(sliding, 100, true);
 
