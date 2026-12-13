@@ -24,9 +24,26 @@ import { SERVER_URL, startServer, type TestServer } from './support/server';
 
 const session = vi.hoisted(() => ({ services: {} as any }));
 
+// Read when used, as the app's are: modules keep what `clientServices` gives
 vi.mock('../src/core/services', () => ({
-  clientServices: () => session.services,
+  clientServices: () =>
+    new Proxy({}, { get: (_, name) => session.services[name] }),
 }));
+// The app reloads on sign-in, so nothing it derived outlives a session
+vi.mock('../src/core/computed/graph', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('../src/core/computed/graph')>();
+  const fresh = () => actual.createComputedGraph(session.services);
+
+  return Object.fromEntries(
+    Object.keys(actual).map((name) => [
+      name,
+      name === 'createComputedGraph'
+        ? actual.createComputedGraph
+        : () => fresh()[name as keyof ReturnType<typeof fresh>],
+    ]),
+  );
+});
 vi.mock('../src/core/stores', () => ({
   authStore: () => ({ userId: session.services.userId }),
   pagesStore: () => ({ dict: {} }),
@@ -220,6 +237,36 @@ describe.skipIf(!enabled)('operations that re-encrypt keys', () => {
     };
   }
 
+  /** A page under the main page of the user's personal group */
+  async function newPage(
+    services: ClientServices,
+    user: Awaited<ReturnType<typeof newUser>>,
+    title: string,
+  ) {
+    const { sealNewPage } = await import('../src/core/page-crypto');
+    const pageId = nanoid();
+    const content = await createComputedGraph(services)
+      .groupContentKeyrings(user.groupId)
+      .getAsync();
+    const sealed = sealNewPage({
+      pageId,
+      groupContentKeyring: content!,
+      relativeTitle: textToBytes(title),
+      absoluteTitle: textToBytes(''),
+    });
+
+    await server.caller().pages.create({
+      parentPageId: user.pageId,
+      groupId: user.groupId,
+      pageId,
+      pageEncryptedSymmetricKeyring: sealed.encryptedKeyring,
+      pageEncryptedRelativeTitle: sealed.encryptedRelativeTitle,
+      pageEncryptedAbsoluteTitle: sealed.encryptedAbsoluteTitle,
+    });
+
+    return pageId;
+  }
+
   it('changing the password keeps everything readable, under the new one only', async () => {
     const user = await newUser();
     const before = await read(
@@ -283,36 +330,194 @@ describe.skipIf(!enabled)('operations that re-encrypt keys', () => {
     expect(await read(services, user.pageId)).toEqual(before);
   });
 
+  /**
+   * A private group of one user's, with a page, and a second user who was
+   * invited to it and accepted.
+   */
+  async function sharedGroup() {
+    const owner = await newUser();
+    const guest = await newUser();
+    const services = await signIn(owner.email, owner.password);
+
+    const groupId = nanoid();
+
+    const { movePage } = await import('../src/features/pages/api/move');
+    const sharedPageId = await newPage(services, owner, 'Plans');
+
+    await movePage({
+      pageId: sharedPageId,
+      destGroupId: groupId,
+      setAsMainPage: false,
+      groupCreation: {
+        groupName: 'Team',
+        groupMemberName: 'Owner',
+        groupIsPublic: false,
+      },
+    });
+
+    const moved = await read(services, sharedPageId);
+
+    const { sendJoinInvitation } = await import(
+      '../src/features/groups/api/join-invitations/send'
+    );
+
+    await sendJoinInvitation({
+      groupId: moved.groupId,
+      inviteeUserId: guest.userId,
+      inviteeRole: 'admin',
+      inviteeUserName: 'Guest',
+    });
+
+    const { acceptJoinInvitation } = await import(
+      '../src/features/groups/api/join-invitations/accept'
+    );
+
+    await signIn(guest.email, guest.password);
+    await acceptJoinInvitation({
+      groupId: moved.groupId,
+      userName: 'Guest',
+    });
+
+    return { owner, guest, pageId: sharedPageId, groupId: moved.groupId };
+  }
+
+  /** What of a shared group a member reads */
+  async function readGroup(
+    services: ClientServices,
+    group: { groupId: string; pageId: string },
+    userIds: string[],
+  ) {
+    const { decryptPageTitle } = await import('../src/core/page-crypto');
+    const graph = createComputedGraph(services);
+    const name = await graph.groupNames(group.groupId).getAsync();
+    const members = await Promise.all(
+      userIds.map(
+        async (userId) =>
+          (
+            await graph
+              .groupMemberNames(`${group.groupId}:${userId}`)
+              .getAsync()
+          ).text,
+      ),
+    );
+    const keyring = await graph
+      .pageKeyrings(`${group.groupId}:${group.pageId}`)
+      .getAsync();
+
+    return {
+      name: name.text,
+      members,
+      title: bytesToText(
+        decryptPageTitle(
+          keyring!,
+          group.pageId,
+          'relative',
+          await services.realtime.hget(
+            'page',
+            group.pageId,
+            'encrypted-relative-title',
+          ),
+        ),
+      ),
+      pageKeys: keyring?.topLayer,
+    };
+  }
+
+  it('a member who was invited reads the group, also after a rotation', async () => {
+    const group = await sharedGroup();
+    const { owner, guest } = group;
+    const users = [owner.userId, guest.userId];
+    const expected = {
+      name: 'Team',
+      members: ['Owner', 'Guest'],
+      title: 'Plans',
+      pageKeys: DataLayer.Raw,
+    };
+
+    expect(
+      await readGroup(await signIn(guest.email, guest.password), group, users),
+    ).toEqual(expected);
+
+    const { rotateGroupKeys } = await import(
+      '../src/features/groups/api/key-rotation'
+    );
+
+    await signIn(owner.email, owner.password);
+    await rotateGroupKeys({ groupId: group.groupId });
+
+    for (const user of [owner, guest]) {
+      expect(
+        await readGroup(await signIn(user.email, user.password), group, users),
+      ).toEqual(expected);
+    }
+  });
+
+  it('a removed member does not get the new keys', async () => {
+    const group = await sharedGroup();
+    const { owner, guest } = group;
+
+    const { removeGroupUser } = await import(
+      '../src/features/groups/api/remove-user'
+    );
+    const { rotateGroupKeys } = await import(
+      '../src/features/groups/api/key-rotation'
+    );
+
+    // What the guest could keep from the time they were a member
+    const oldAccessKeyring = (await createComputedGraph(
+      await signIn(guest.email, guest.password),
+    )
+      .groupAccessKeyrings(group.groupId)
+      .getAsync())!;
+    const contentKeyring = async () =>
+      createSymmetricKeyring(
+        new Uint8Array(
+          (
+            await server
+              .knex('groups')
+              .where('id', group.groupId)
+              .first('encrypted_content_keyring')
+          ).encrypted_content_keyring,
+        ),
+      );
+    const open = async (accessKeyring: SymmetricKeyring) =>
+      (await contentKeyring()).unwrapSymmetric(accessKeyring, {
+        associatedData: cipherContext('GroupContentKeyring', {
+          groupId: group.groupId,
+        }),
+      });
+
+    await expect(open(oldAccessKeyring)).resolves.toBeDefined();
+
+    await signIn(owner.email, owner.password);
+    await removeGroupUser({ groupId: group.groupId, patientId: guest.userId });
+    await rotateGroupKeys({ groupId: group.groupId });
+
+    await expect(open(oldAccessKeyring)).rejects.toThrow();
+    expect(
+      await readGroup(await signIn(owner.email, owner.password), group, [
+        owner.userId,
+      ]),
+    ).toMatchObject({ name: 'Team', members: ['Owner'], title: 'Plans' });
+
+    const outside = createComputedGraph(
+      await signIn(guest.email, guest.password),
+    );
+    const keyring = await outside
+      .pageKeyrings(`${group.groupId}:${group.pageId}`)
+      .getAsync();
+
+    expect(keyring?.topLayer).not.toBe(DataLayer.Raw);
+  });
+
   it('moving a page to a new group takes its content along', async () => {
     const user = await newUser();
     const services = await signIn(user.email, user.password);
 
-    const { sealNewPage, encryptDocUpdate, decryptDocUpdate } = await import(
+    const { encryptDocUpdate, decryptDocUpdate } = await import(
       '../src/core/page-crypto'
     );
-    const { createComputedGraph: graphOf } = await import(
-      '../src/core/computed/graph'
-    );
-
-    const pageId = nanoid();
-    const content = await graphOf(services)
-      .groupContentKeyrings(user.groupId)
-      .getAsync();
-    const sealed = sealNewPage({
-      pageId,
-      groupContentKeyring: content!,
-      relativeTitle: textToBytes('Travels'),
-      absoluteTitle: textToBytes(''),
-    });
-
-    await server.caller().pages.create({
-      parentPageId: user.pageId,
-      groupId: user.groupId,
-      pageId,
-      pageEncryptedSymmetricKeyring: sealed.encryptedKeyring,
-      pageEncryptedRelativeTitle: sealed.encryptedRelativeTitle,
-      pageEncryptedAbsoluteTitle: sealed.encryptedAbsoluteTitle,
-    });
+    const pageId = await newPage(services, user, 'Travels');
 
     const keyringOfPage = async () => {
       const graph = createComputedGraph(services);

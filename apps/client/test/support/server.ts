@@ -21,6 +21,10 @@ export async function startServer() {
     endpoints,
     { appRouter },
     { default: sodium },
+    { registerGroupsJoinInvitationsSend },
+    { registerGroupsJoinInvitationsAccept },
+    { registerGroupsRemoveUser },
+    { registerGroupsMakePrivate },
     { registerGroupsRotateKeys },
     { registerPagesMove },
     { registerUsersChangePassword },
@@ -34,6 +38,10 @@ export async function startServer() {
     import('../../../app-server/src/utils/websocket-endpoints'),
     import('../../../app-server/src/trpc/router'),
     import('libsodium-wrappers-sumo'),
+    import('../../../app-server/src/websocket/groups/join-invitations/send'),
+    import('../../../app-server/src/websocket/groups/join-invitations/accept'),
+    import('../../../app-server/src/websocket/groups/remove-user'),
+    import('../../../app-server/src/websocket/groups/privacy/make-private'),
     import('../../../app-server/src/websocket/groups/rotate-keys'),
     import('../../../app-server/src/websocket/pages/move'),
     import('../../../app-server/src/websocket/users/account/change-password'),
@@ -78,6 +86,10 @@ export async function startServer() {
 
   const routes: WebsocketRoutes = new Map();
 
+  registerGroupsJoinInvitationsSend(routes);
+  registerGroupsJoinInvitationsAccept(routes);
+  registerGroupsRemoveUser(routes);
+  registerGroupsMakePrivate(routes);
   registerGroupsRotateKeys(routes);
   registerPagesMove(routes);
   registerUsersChangePassword(routes);
