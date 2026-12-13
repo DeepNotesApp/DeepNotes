@@ -76,6 +76,8 @@ export const optionalSecretNamesByPiece = {
     'USER_EMAIL_ENCRYPTION_KEY_FALLBACK',
     'SES_CONFIGURATION_SET',
     'FEEDBACK_DIGEST_TO',
+    'HEALTHCHECK_HOURLY_URL',
+    'HEALTHCHECK_DAILY_URL',
   ],
   // Built into the client, not sent to a Worker; listed so that .env.prod has it
   client: ['TURNSTILE_SITE_KEY'],

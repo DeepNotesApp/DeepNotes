@@ -12,6 +12,7 @@ import { ipLimitKey } from 'src/utils/client-ip';
 
 import { isCorsOriginAllowed } from './cors';
 import { handleCspReport } from './csp-report';
+import { handleHealth } from './health';
 import { handleMultiStep, isMultiStepEndpoint } from './multi-step';
 import { createRequestServices } from './services';
 
@@ -224,6 +225,18 @@ export default {
       }
 
       return handleMultiStep(request, url.pathname);
+    }
+
+    // Monitors send HEAD or GET. Limited: each call opens a database connection
+    if (
+      url.pathname === '/health' &&
+      (request.method === 'GET' || request.method === 'HEAD')
+    ) {
+      if (await isOverLimit(request, env)) {
+        return new Response('Too many requests.', { status: 429 });
+      }
+
+      return handleHealth();
     }
 
     if (url.pathname === '/csp-report' && request.method === 'POST') {

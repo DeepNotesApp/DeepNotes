@@ -145,6 +145,8 @@ jobs:
           SES_SECRET_ACCESS_KEY: ${{ secrets.SES_SECRET_ACCESS_KEY }}
           SES_CONFIGURATION_SET: ${{ secrets.SES_CONFIGURATION_SET }}
           FEEDBACK_DIGEST_TO: ${{ secrets.FEEDBACK_DIGEST_TO }}
+          HEALTHCHECK_HOURLY_URL: ${{ secrets.HEALTHCHECK_HOURLY_URL }}
+          HEALTHCHECK_DAILY_URL: ${{ secrets.HEALTHCHECK_DAILY_URL }}
           TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
           TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
@@ -180,7 +182,7 @@ jobs:
           HYPERDRIVE_ID: cc228e93ca57460583969092dba4e1ac
       - name: Check that production answers
         run: |
-          for url in https://deepnotes.app https://app-server.deepnotes.app/ https://realtime-server.deepnotes.app/ https://collab-server.deepnotes.app/; do
+          for url in https://deepnotes.app https://app-server.deepnotes.app/health https://realtime-server.deepnotes.app/ https://collab-server.deepnotes.app/; do
             code=$(curl -s -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 5 --retry-all-errors "$url" || true)
             echo "$url -> $code"
             # Any answer under 500 proves the Worker runs; a 404 or 426 is fine

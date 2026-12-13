@@ -132,6 +132,8 @@ Limits: pages are rendered once at build time, logged out. Canonical links, `og:
 
 Cost floor: a free Postgres, the static client at no cost, and the Workers' own plan. To check a setup works, run `bash e2e/run.sh`.
 
+**Monitoring** is set up outside the Workers. An uptime monitor watches the client, `/health` on the app Worker (it answers 503 when the database is unreachable) and `/health` on the realtime and collab Workers (only proves they run). The scheduler reports each cron run to a heartbeat monitor (`HEALTHCHECK_HOURLY_URL`, `HEALTHCHECK_DAILY_URL`). Errors reach Cloudflare's Workers Issues, turned on in each `wrangler.jsonc`.
+
 ## Contribute
 
 - Schema changes are SQL files in `packages/@deeplib/data/migrations/`, named `<UTC timestamp>_<what>.sql` (`date -u +%Y%m%d%H%M%S`), plain SQL, schema-qualified (`public.x`). **Never edit a merged migration**: the runner doesn't look at contents once recorded, so an edit changes only fresh databases. Fix forward with a new one. Migrations are forward only; add `-- migrate:no-transaction` for `CREATE INDEX CONCURRENTLY` (one statement, re-runnable).

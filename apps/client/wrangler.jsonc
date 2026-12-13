@@ -8,7 +8,8 @@
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
-    "redact_query_string": true
+    "redact_query_string": true,
+    "issues": { "enabled": true }
   },
   "assets": {
     "directory": "./dist/static",

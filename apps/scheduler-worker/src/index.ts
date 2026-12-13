@@ -16,6 +16,8 @@ import { PostgresLocker, usingLocks } from '@stdlib/locks';
 import type { Knex } from 'knex';
 import sodium from 'libsodium-wrappers-sumo';
 
+import { withHeartbeat } from './heartbeat';
+
 // Demo accounts and expired rows hourly; deleted objects and the feedback
 // digest daily
 const DAILY_CRON = '0 3 * * *';
@@ -92,10 +94,17 @@ async function run(jobs: 'all' | 'deleted' | 'demo' = 'all') {
 export default {
   async scheduled(
     controller: { cron: string },
-    _env: unknown,
+    env: { HEALTHCHECK_HOURLY_URL?: string; HEALTHCHECK_DAILY_URL?: string },
     ctx: { waitUntil(promise: Promise<unknown>): void },
   ) {
-    ctx.waitUntil(run(controller.cron === DAILY_CRON ? 'deleted' : 'demo'));
+    const daily = controller.cron === DAILY_CRON;
+
+    ctx.waitUntil(
+      withHeartbeat(
+        daily ? env.HEALTHCHECK_DAILY_URL : env.HEALTHCHECK_HOURLY_URL,
+        () => run(daily ? 'deleted' : 'demo'),
+      ),
+    );
   },
 
   // For local tests only: `wrangler dev`, then GET /run. A deployed Worker has
