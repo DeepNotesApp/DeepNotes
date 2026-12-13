@@ -2,9 +2,9 @@ import { once } from 'lodash';
 import type { PageEnv } from 'src/features/canvas/page-env';
 import { afterRender } from 'src/shared/utils/after-render';
 import { mainLogger } from 'src/shared/utils/logger';
+import { z } from 'src/shared/utils/zod';
 import type { ComputedRef, UnwrapNestedRefs } from 'vue';
 import { computed, reactive } from 'vue';
-import { z } from 'zod';
 
 import type { NoteResizeState } from '../notes/resize-state';
 import type { Page } from '../page';

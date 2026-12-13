@@ -1,6 +1,6 @@
 import { Y } from '@syncedstore/core';
 import { once } from 'lodash';
-import { z } from 'zod';
+import { z } from 'src/shared/utils/zod';
 
 import { IElemCollab } from '../elems/elem';
 import { IRegionCollab } from '../regions/region';
