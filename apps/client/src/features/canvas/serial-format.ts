@@ -37,7 +37,7 @@ const ISerialTextSection = (enabled: boolean) =>
         expanded: z.string().default('Auto'),
         collapsed: z.string().default('Auto'),
       })
-      .default({}),
+      .prefault({}),
   });
 
 export const ISerialNote = once(() =>
@@ -53,8 +53,8 @@ export const ISerialNote = once(() =>
       nextZIndex: true,
     })
     .extend({
-      head: ISerialTextSection(true).default({}),
-      body: ISerialTextSection(false).default({}),
+      head: ISerialTextSection(true).prefault({}),
+      body: ISerialTextSection(false).prefault({}),
     })
     .merge(ISerialRegion()),
 );
@@ -88,7 +88,7 @@ export const ISerialArrowDefault = once(() => ISerialArrow().parse({}));
 
 export const ISerialObject = once(() =>
   z.object({
-    root: ISerialRegion().default({}),
+    root: ISerialRegion().prefault({}),
     notes: ISerialNote().array().default([]),
     arrows: ISerialArrow().array().default([]),
   }),

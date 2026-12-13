@@ -158,8 +158,8 @@ importers:
         specifier: npm:@deepnotes/superjson@^1.12.4
         version: '@deepnotes/superjson@1.12.4'
       zod:
-        specifier: ^3.22.4
-        version: 3.22.4
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@types/libsodium-wrappers-sumo':
         specifier: ^0.7.7
@@ -436,8 +436,8 @@ importers:
         specifier: ^13.6.8
         version: 13.6.8
       zod:
-        specifier: ^3.22.4
-        version: 3.22.4
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@deepnotes/app-server':
         specifier: workspace:*
@@ -7225,8 +7225,8 @@ packages:
     resolution: {integrity: sha512-zK7YHHz4ZXpW89AHXUPbQVGKI7uvkd3hzusTdotCg1UxyaVtg0zFJSTfW/Dq5f7OBBVnq6cZIaC8Ti4hb6dtCA==}
     engines: {node: '>= 14'}
 
-  zod@3.22.4:
-    resolution: {integrity: sha512-iC+8Io04lddc+mVqQ9AZ7OQ2MrUKGN+oIQyq1vemgt46jwCwLfhq7/pwnBnNXXXZb8VTVLKwp9EDkx+ryxIWmg==}
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
 
@@ -13681,4 +13681,4 @@ snapshots:
       compress-commons: 6.0.2
       readable-stream: 4.8.0
 
-  zod@3.22.4: {}
+  zod@4.6.7: {}
