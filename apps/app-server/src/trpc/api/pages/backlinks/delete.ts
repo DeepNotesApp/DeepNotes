@@ -1,8 +1,9 @@
 import { PageLinkModel } from '@deeplib/db';
 import { isNanoID } from '@stdlib/misc';
-import { once, pull } from 'lodash';
+import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
+import { publishPageBacklinks } from 'src/utils/pages';
 import { z } from 'zod';
 
 const baseProcedure = authProcedure.input(
@@ -39,17 +40,5 @@ export async function delete_({
     .where('target_page_id', input.targetPageId)
     .delete();
 
-  // Update cache
-
-  const pageBacklinks: string[] = await ctx.dataAbstraction.hget(
-    'page-backlinks',
-    input.targetPageId,
-    'list',
-  );
-
-  pull(pageBacklinks, input.sourcePageId);
-
-  await ctx.dataAbstraction.hmset('page-backlinks', input.targetPageId, {
-    list: pageBacklinks,
-  });
+  await publishPageBacklinks(input.targetPageId, ctx.dataAbstraction);
 }
