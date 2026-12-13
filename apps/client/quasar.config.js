@@ -93,6 +93,7 @@ export default defineConfig((ctx) => {
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
     boot: [
+      { path: 'errors.client', server: false },
       { path: 'app-state.universal' },
       { path: 'helpers.universal' },
       { path: 'sodium.universal' },
@@ -148,6 +149,11 @@ export default defineConfig((ctx) => {
       // distDir
 
       extendViteConf(viteConf, { isServer }) {
+        // To read the positions in the error reports (`error-report.ts`). Not
+        // linked from the files; the sources are public anyway
+        viteConf.build ??= {};
+        viteConf.build.sourcemap = 'hidden';
+
         // One Vue, even when a workspace package resolves its own copy: a
         // computed from one copy does not track the data of the other
         viteConf.resolve ??= {};

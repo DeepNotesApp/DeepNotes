@@ -86,6 +86,8 @@ const html = marked(`
   DeepNotes shares your email with [Stripe](https://stripe.com/) for payment processing.
   We also process usage data in order to helps us understand how people use DeepNotes and how to make the app better.
   Usage data is anonymous and can't be linked back to you.
+  When the app fails, your browser sends us the kind of error and where in our code it happened.
+  These reports hold nothing you wrote, no page addresses and no account details.
   
   ## Feedback
 
