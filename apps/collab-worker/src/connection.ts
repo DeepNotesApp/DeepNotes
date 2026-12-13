@@ -258,7 +258,8 @@ export class CollabConnection {
     );
 
     await this._sendUpdatesAfter(access, {
-      after: 0,
+      // From the start: a page move stores the whole document at index 0
+      after: -1,
       count: 0,
       bytes: 0,
       pageKeyring,
@@ -375,7 +376,7 @@ export class CollabConnection {
 
     // Write page updates
 
-    const pageUpdateIndex = sent.after;
+    const pageUpdateIndex = Math.max(sent.after, 0);
 
     const createSnapshot =
       isWriter &&

@@ -757,6 +757,29 @@ describe.skipIf(!enabled)('collab storage', () => {
       ]);
     });
 
+    it.each([true, false])(
+      'sends the document a page move stores, at index 0 (parts: %s)',
+      async (takesParts) => {
+        const pageId = await createLargeLog(0);
+        await knex('page_updates').insert({
+          page_id: pageId,
+          index: 0,
+          encrypted_data: Buffer.from([7]),
+        });
+
+        const { logs } = await join(pageId, takesParts);
+
+        expect(logs().map(indexes)).toEqual([[7]]);
+        expect(logs()[0].updateIndex).toBe(0);
+      },
+    );
+
+    it('says an empty log ends at 0', async () => {
+      const { logs } = await join(await createLargeLog(0), true);
+
+      expect(logs()).toMatchObject([{ updates: [], updateIndex: 0 }]);
+    });
+
     it('sends nothing twice, and nothing that was not reached', async () => {
       const { logs, next } = await join(await createLargeLog(3), true);
 

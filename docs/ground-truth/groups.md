@@ -6,7 +6,7 @@ A **group** owns pages and their encryption keys ([encryption.md](encryption.md)
 - **Personal group**: one per user, made at sign-up, holds the main page. Basic users may use it (including from several devices at once).
 - **Private group**: only members read it. Members' identities and names are encrypted.
 - **Public group**: anyone with a page link can *read*, only members edit. Readers need no account. The content is readable by the server too ([encryption.md](encryption.md)).
-- **Password-protected group**: opening any page asks for the group password, even for members (the content key is wrapped with it).
+- **Password-protected group**: opening any page asks for the group password, even for members (the content key is wrapped with it). Once entered it holds until the app is closed or reloaded, or the password changes.
 
 ## Roles
 | Role | Manages | Edits group settings | Edits pages | Views |
