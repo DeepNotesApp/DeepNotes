@@ -1,6 +1,13 @@
 import path from 'path';
 import { configDefaults, defineConfig } from 'vitest/config';
 
+// Said out loud: a run that skips them looks green all the same
+if (process.env.INTEGRATION_TESTS !== 'true') {
+  console.warn(
+    'The tests that need Postgres are skipped: run scripts/test-integration.sh',
+  );
+}
+
 export default defineConfig({
   resolve: {
     alias: [
