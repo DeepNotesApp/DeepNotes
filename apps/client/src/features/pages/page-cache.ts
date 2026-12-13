@@ -4,6 +4,8 @@ import { reactive, shallowReactive } from 'vue';
 import type { Page } from '../canvas/page';
 import type { Pages } from './pages';
 
+export const MAX_CACHED_PAGES = 3;
+
 export interface IPageCacheReact {
   cache: ShallowReactive<Page[]>;
 }
@@ -31,10 +33,16 @@ export class PageCache {
   add(page: Page): void {
     this.react.cache.push(page);
 
-    if (this.react.cache.length > 3) {
-      const page = this.react.cache.shift();
+    if (this.react.cache.length > MAX_CACHED_PAGES) {
+      // The oldest one with nothing to lose: dropping a page drops the changes
+      // it has not saved yet. The one just added stays in any case
+      const index = this.react.cache
+        .slice(0, -1)
+        .findIndex((cached) => !cached.hasUnsavedChanges);
 
-      page?.destroy();
+      if (index >= 0) {
+        this.react.cache.splice(index, 1)[0].destroy();
+      }
     }
   }
 

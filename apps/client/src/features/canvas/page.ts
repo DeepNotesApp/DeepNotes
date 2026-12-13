@@ -256,6 +256,9 @@ export class Page {
   get loading() {
     return this.react.loading;
   }
+  get hasUnsavedChanges() {
+    return this.collab.websocket.saveState.unsaved;
+  }
   get status() {
     return this.react.status;
   }

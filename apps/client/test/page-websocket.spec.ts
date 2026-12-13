@@ -1,16 +1,21 @@
 // The browser's answer to a merge request replaces the stored updates, so it
 // must only be given for a document that holds all of them
 import {
+  CollabClientDocMessageType,
+  CollabMessageType,
+  decodeClientMessage,
   encodeAllUpdatesUnmergedMessage,
+  encodeSingleUpdateAckMessage,
   encodeSingleUpdateMessage,
 } from '@deeplib/misc';
 import { createSymmetricKeyring } from '@stdlib/crypto';
 import { Y } from '@syncedstore/core';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Awareness } from 'y-protocols/awareness';
 
 import {
   MAX_ANSWER_BYTES,
+  MAX_UPDATE_BYTES,
   PageWebsocket,
   RESYNC_DELAY_MS,
 } from '../src/features/canvas/collab/websocket';
@@ -155,5 +160,94 @@ describe('a live update that cannot be read', () => {
     expect(wake).toHaveBeenCalledExactlyOnceWith({ stale: true });
 
     vi.useRealTimers();
+  });
+});
+
+/** A synced page whose connection the test switches on and off. */
+function syncedPage() {
+  const page = receive([]);
+  const network = { up: true };
+
+  vi.spyOn(page.websocket, 'connected', 'get').mockImplementation(
+    () => network.up,
+  );
+  page.send.mockClear();
+
+  const type = async (text: string) => {
+    page.doc.getText('t').insert(0, text);
+    await vi.advanceTimersByTimeAsync(300);
+  };
+  const sent = () =>
+    page.send.mock.calls
+      .map(([bytes]) => decodeClientMessage(bytes as Uint8Array))
+      .flatMap((message) =>
+        message.type === CollabMessageType.DOC &&
+        message.doc.type === CollabClientDocMessageType.SINGLE_UPDATE
+          ? [message.doc.updateId]
+          : [],
+      );
+  const ack = (updateId: number) =>
+    page.websocket.onMessage(
+      encodeSingleUpdateAckMessage(updateId).slice().buffer,
+    );
+
+  return { ...page, network, type, sent, ack };
+}
+
+describe('changes made here', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('are unsaved until the server confirms them', async () => {
+    const { websocket, type, sent, ack } = syncedPage();
+
+    await type('a');
+    expect(websocket.saveState.unsaved).toBe(true);
+    expect(sent()).toEqual([0]);
+
+    ack(0);
+    expect(websocket.saveState.unsaved).toBe(false);
+  });
+
+  it('made offline are sent one by one on return, not merged', async () => {
+    const { websocket, network, type, sent } = syncedPage();
+
+    network.up = false;
+    await type('a');
+    await type('b');
+    expect(sent()).toEqual([]);
+    expect(websocket.saveState.unsaved).toBe(true);
+
+    network.up = true;
+    websocket.onOpen();
+
+    expect(sent()).toEqual([0, 1]);
+  });
+
+  it('wait for the page key instead of staying behind', async () => {
+    const { type, sent } = syncedPage();
+
+    keys.held = true;
+    await type('a');
+    expect(sent()).toEqual([]);
+
+    keys.arrive();
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(sent()).toEqual([0]);
+  });
+
+  it('too large for the server are not sent, and the user is told', async () => {
+    const { websocket, doc, sent, notifyError } = syncedPage();
+
+    doc.getMap('map').set('bytes', new Uint8Array(MAX_UPDATE_BYTES));
+    await vi.advanceTimersByTimeAsync(300);
+
+    expect(sent()).toEqual([]);
+    expect(notifyError).toHaveBeenCalledOnce();
+    expect(websocket.saveState).toMatchObject({
+      tooLarge: true,
+      unsaved: true,
+    });
   });
 });

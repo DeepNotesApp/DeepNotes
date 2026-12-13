@@ -42,6 +42,7 @@ export function createRealPage(
         connect: noop,
         disconnect: noop,
         synced: Promise.resolve(),
+        saveState: { connected: true, unsaved: false, tooLarge: false },
         destroy: noop,
         enableLocalAwareness: noop,
         disableLocalAwareness: noop,
