@@ -12,6 +12,7 @@ export * from './postgres';
 export * from './pubsub';
 export * from './rate-limit';
 export * from './roles';
+export * from './signup-silence';
 export * from './snapshots';
 export * from './sql';
 export * from './user-access';
