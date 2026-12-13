@@ -216,6 +216,50 @@ describe.skipIf(!enabled)('demo account purge', () => {
     expect(await exists('users', guestId)).toBe(true);
   });
 
+  it('deletes sign-ups never verified, a week after their link expired', async () => {
+    const signUp = async (options: {
+      expiredDaysAgo: number;
+      verified?: boolean;
+      signedIn?: boolean;
+    }) => {
+      const user = await createUser({
+        demo: false,
+        ageDays: 40,
+        ...(options.signedIn && { sessionIdleDays: 20 }),
+      });
+
+      await knex('users')
+        .where('id', user.id)
+        .update({
+          email_verified: options.verified ?? false,
+          email_verification_expiration_date: ago(options.expiredDaysAgo),
+        });
+
+      return user;
+    };
+
+    const abandoned = await signUp({ expiredDaysAgo: 8 });
+    const justExpired = await signUp({ expiredDaysAgo: 6 });
+    const verified = await signUp({ expiredDaysAgo: 30, verified: true });
+    // Should not happen; if it did, somebody's notes would be in there
+    const used = await signUp({ expiredDaysAgo: 30, signedIn: true });
+
+    const { purgeUnverifiedUsers } = await import('@deeplib/data');
+    const support = await import('./support/data');
+
+    expect(await purgeUnverifiedUsers(support.dataAbstraction())).toEqual({
+      found: 1,
+      deleted: 1,
+      failed: 0,
+    });
+    expect(await exists('users', abandoned.id)).toBe(false);
+    expect(await exists('pages', abandoned.pageId)).toBe(false);
+
+    for (const kept of [justExpired, verified, used]) {
+      expect(await exists('users', kept.id)).toBe(true);
+    }
+  });
+
   it('deletes the feedback of a purged account with it', async () => {
     const old = await createUser({ demo: true, ageDays: 30 });
 
