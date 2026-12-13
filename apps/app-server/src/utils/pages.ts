@@ -1,6 +1,6 @@
 import type { AppDataAbstraction } from '@deeplib/data';
 import { PageLinkModel } from '@deeplib/db';
-import { once, pull } from 'lodash';
+import { once } from 'lodash';
 import { contentBytes, valueBytes } from 'src/utils/zod-bytes';
 import { recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
@@ -42,26 +42,21 @@ export async function addPageBacklink(input: {
     .onConflict(['source_page_id', 'target_page_id'])
     .merge();
 
-  // Update backlinks on cache
+  await publishPageBacklinks(input.targetPageId, input.dataAbstraction);
+}
 
-  const pageBacklinks: string[] = await input.dataAbstraction.hget(
-    'page-backlinks',
-    input.targetPageId,
-    'list',
-  );
+/** Tells whoever is listening what now links to the page. */
+export async function publishPageBacklinks(
+  pageId: string,
+  dataAbstraction: AppDataAbstraction,
+) {
+  const links = await PageLinkModel.query()
+    .where('target_page_id', pageId)
+    .orderBy('last_activity_date', 'desc')
+    .limit(100)
+    .select('source_page_id');
 
-  // Prepend source page ID to backlinks
-
-  pull(pageBacklinks, input.sourcePageId);
-  pageBacklinks.splice(0, 0, input.sourcePageId);
-
-  while (pageBacklinks.length > 100) {
-    pageBacklinks.pop();
-  }
-
-  // Update backlinks
-
-  await input.dataAbstraction.hmset('page-backlinks', input.targetPageId, {
-    list: pageBacklinks,
+  await dataAbstraction.hmset('page-backlinks', pageId, {
+    list: links.map((link) => link.source_page_id),
   });
 }

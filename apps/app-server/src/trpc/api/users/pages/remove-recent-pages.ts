@@ -1,9 +1,9 @@
-import { checkLockSignals } from '@stdlib/locks';
 import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import { once, pull } from 'lodash';
+import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
+import { removeFromUserList } from 'src/utils/user-lists';
 import { arrayOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
@@ -21,32 +21,17 @@ export async function removeRecentPages({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await ctx.usingLocks([`user-lock:${ctx.userId}`], async (signals) => {
-    // Get recent page IDs
-
-    const recentPageIds: string[] = await ctx.dataAbstraction.hget(
-      'user',
-      ctx.userId,
-      'recent-page-ids',
-    );
-
-    // Remove page ID from recent page IDs
-
-    const originalLength = recentPageIds.length;
-
-    if (pull(recentPageIds, ...input.pageIds).length === originalLength) {
-      throw new TRPCError({
-        message: 'Recent page not found.',
-        code: 'NOT_FOUND',
-      });
-    }
-
-    checkLockSignals(signals);
-
-    // Update recent page IDs
-
-    await ctx.dataAbstraction.patch('user', ctx.userId, {
-      recent_page_ids: recentPageIds,
-    });
+  const removed = await removeFromUserList({
+    userId: ctx.userId,
+    list: 'recent_page_ids',
+    ids: input.pageIds,
+    dataAbstraction: ctx.dataAbstraction,
   });
+
+  if (!removed) {
+    throw new TRPCError({
+      message: 'Recent page not found.',
+      code: 'NOT_FOUND',
+    });
+  }
 }

@@ -11,9 +11,7 @@ export const clearFavoritePagesProcedure = once(() =>
 export async function clearFavoritePages({
   ctx,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await ctx.usingLocks([`user-lock:${ctx.userId}`], async () => {
-    await ctx.dataAbstraction.patch('user', ctx.userId, {
-      favorite_page_ids: [],
-    });
+  await ctx.dataAbstraction.patch('user', ctx.userId, {
+    favorite_page_ids: [],
   });
 }

@@ -15,6 +15,7 @@ export const pageBacklinks = validateDataHash({
       .query(trx)
       .where('target_page_id', pageId)
       .orderBy('last_activity_date', 'DESC')
+      .limit(100)
       .select('source_page_id'),
 
   fields: {

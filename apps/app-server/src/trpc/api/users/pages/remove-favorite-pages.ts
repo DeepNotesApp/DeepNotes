@@ -1,9 +1,9 @@
-import { checkLockSignals } from '@stdlib/locks';
 import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
-import { once, pull } from 'lodash';
+import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
+import { removeFromUserList } from 'src/utils/user-lists';
 import { arrayOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
@@ -21,32 +21,17 @@ export async function removeFavoritePage({
   ctx,
   input,
 }: InferProcedureOpts<typeof baseProcedure>) {
-  return await ctx.usingLocks([`user-lock:${ctx.userId}`], async (signals) => {
-    // Get favorite page IDs
-
-    const favoritePageIds: string[] = await ctx.dataAbstraction.hget(
-      'user',
-      ctx.userId,
-      'favorite-page-ids',
-    );
-
-    // Remove page ID from favorite page IDs
-
-    const originalLength = favoritePageIds.length;
-
-    if (pull(favoritePageIds, ...input.pageIds).length === originalLength) {
-      throw new TRPCError({
-        message: 'Favorite page not found.',
-        code: 'NOT_FOUND',
-      });
-    }
-
-    checkLockSignals(signals);
-
-    // Update favorite page IDs
-
-    await ctx.dataAbstraction.patch('user', ctx.userId, {
-      favorite_page_ids: favoritePageIds,
-    });
+  const removed = await removeFromUserList({
+    userId: ctx.userId,
+    list: 'favorite_page_ids',
+    ids: input.pageIds,
+    dataAbstraction: ctx.dataAbstraction,
   });
+
+  if (!removed) {
+    throw new TRPCError({
+      message: 'Favorite page not found.',
+      code: 'NOT_FOUND',
+    });
+  }
 }
