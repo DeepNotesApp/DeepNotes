@@ -50,6 +50,12 @@ function main() {
   const button = (page, name) =>
     page.getByRole('button', { name, exact: true }).first();
 
+  // Gone, not only asked to go: a dialog that is closing still takes the clicks
+  async function closeDialog(page) {
+    await button(page, 'Close').click();
+    await page.locator('.q-dialog').first().waitFor({ state: 'detached' });
+  }
+
   async function choose(page, option) {
     await dialog(page).locator('.q-select').first().click();
     // By its name alone: the roles' descriptions mention each other
@@ -123,7 +129,7 @@ function main() {
       await choose(first, 'Member');
       await dialog(first).getByRole('button', { name: 'Ok' }).click();
       await first.waitForTimeout(4000);
-      await button(first, 'Close').click();
+      await closeDialog(first);
     });
 
     await check('the guest accepts and reads the page', async () => {
@@ -156,7 +162,7 @@ function main() {
       await choose(first, 'Viewer');
       await dialog(first).getByRole('button', { name: 'Ok' }).click();
       await first.waitForTimeout(3000);
-      await button(first, 'Close').click();
+      await closeDialog(first);
 
       // The rooms look at permissions again every few seconds
       await second.waitForTimeout(8000);
@@ -177,7 +183,7 @@ function main() {
       await button(first, 'Yes').click();
       // The group's keys are replaced as part of it
       await first.waitForTimeout(10000);
-      await button(first, 'Close').click();
+      await closeDialog(first);
 
       await createNote(first, 450, 650, later);
 
