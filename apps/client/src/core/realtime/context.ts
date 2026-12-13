@@ -101,6 +101,12 @@ export const RealtimeContext = once(
       }
 
       private _subscribe(prefix: DataPrefix, suffix: string, field: string) {
+        // An ID not known yet: there is nothing to ask for, and a computed that
+        // reads this runs again once it is
+        if (!suffix) {
+          return;
+        }
+
         const fullKey = getFullKey(prefix, suffix, field);
 
         if (this.subscriptions.has(fullKey)) {
