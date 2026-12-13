@@ -4,13 +4,13 @@
 
     <div class="price">
       <span class="amount">${{ price }}</span>
-      <span class="period">/ month</span>
+      <span class="period">/ {{ period }}</span>
     </div>
 
     <p class="billing">
       <template v-if="plan.monthlyPrice === 0">Free forever</template>
       <template v-else-if="billingFrequency === 'yearly'">
-        Billed ${{ yearlyTotal }} per year
+        ${{ formatPrice(plan.yearlyPrice / 12) }} / month, billed yearly
       </template>
       <template v-else>Billed monthly</template>
     </p>
@@ -60,16 +60,19 @@ const props = defineProps<{
   billingFrequency: 'monthly' | 'yearly';
 }>();
 
-const price = computed(() => {
-  const value =
-    props.billingFrequency === 'yearly'
-      ? props.plan.yearlyPrice
-      : props.plan.monthlyPrice;
+const yearly = computed(() => props.billingFrequency === 'yearly');
 
-  return Number.isInteger(value) ? String(value) : value.toFixed(2);
-});
+// The free plan reads "$0 / month" whichever is picked
+const period = computed(() =>
+  yearly.value && props.plan.yearlyPrice > 0 ? 'year' : 'month',
+);
 
-const yearlyTotal = computed(() => (props.plan.yearlyPrice * 12).toFixed(2));
+const price = computed(() =>
+  formatPrice(yearly.value ? props.plan.yearlyPrice : props.plan.monthlyPrice),
+);
+
+const formatPrice = (value: number) =>
+  Number.isInteger(value) ? String(value) : value.toFixed(2);
 </script>
 
 <style scoped>

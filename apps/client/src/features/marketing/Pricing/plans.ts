@@ -1,5 +1,6 @@
 // What each plan includes: one list for the homepage and the pricing page.
-// Prices are shown per month; the yearly price is the monthly one with 20% off.
+// Prices are what is charged, per month or per year, in USD. A year costs 20%
+// less than twelve months.
 
 export type PlanFeature = {
   icon: string;
@@ -35,7 +36,7 @@ export const PLANS: Plan[] = [
     id: 'pro',
     title: 'Pro',
     monthlyPrice: 5,
-    yearlyPrice: 4,
+    yearlyPrice: 48,
     previous: 'Basic',
     features: [
       { icon: 'mdi-note', text: 'Unlimited pages' },
