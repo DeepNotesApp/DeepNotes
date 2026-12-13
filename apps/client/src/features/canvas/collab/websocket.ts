@@ -12,8 +12,11 @@ import { ClientSocket } from '@stdlib/misc';
 import { Resolvable } from '@stdlib/misc';
 import { Y } from '@syncedstore/core';
 import { once, throttle } from 'lodash';
-import { groupContentKeyrings } from 'src/core/computed/graph';
-import { pageKeyrings } from 'src/core/computed/graph';
+import {
+  groupContentKeyrings,
+  pageGroupIds,
+  pageKeyrings,
+} from 'src/core/computed/graph';
 import {
   createSnapshot,
   decryptAwareness,
@@ -31,6 +34,11 @@ import type { IAwarenessChanges } from './presence';
 // The server's runtime refuses a larger message and drops the connection, which
 // would bring the same request again on the next one
 export const MAX_ANSWER_BYTES = 32 * 1024 * 1024 - 1024;
+
+// A live update that cannot be read was made with a key that is not here yet
+// (it was just rotated): everything is asked for again, a little later
+export const RESYNC_DELAY_MS = 3000;
+export const RESYNC_MIN_INTERVAL_MS = 60_000;
 
 export const PageWebsocket = once(
   () =>
@@ -50,7 +58,13 @@ export const PageWebsocket = once(
 
       private _localAwarenessEnabled = false;
 
-      syncPromise?: Resolvable;
+      /** Resolves once the page's stored content has been applied. */
+      readonly synced = new Resolvable();
+
+      /** Messages waiting for the page's key, handled in order. */
+      private _waiting?: Promise<void>;
+      private _resyncTimer?: ReturnType<typeof setTimeout>;
+      private _lastResync = -Infinity;
 
       /** The server holds changes of this page that could not be read here. */
       incomplete = false;
@@ -77,12 +91,6 @@ export const PageWebsocket = once(
         this._logger = mainLogger.sub('Websocket').sub(this.page.id);
       }
 
-      connect() {
-        super.connect();
-
-        this.syncPromise ??= new Resolvable();
-      }
-
       override onOpen() {
         if (this._unackedUpdates.size > 0) {
           this._updateBuffer.push(...this._unackedUpdates.values());
@@ -101,11 +109,8 @@ export const PageWebsocket = once(
         this._handleMessage(new Uint8Array(data));
       }
 
+      /** While not connected, what it sends waits for the connection. */
       enableLocalAwareness() {
-        if (!this.connected) {
-          return;
-        }
-
         if (this._localAwarenessEnabled) {
           return;
         }
@@ -284,7 +289,7 @@ export const PageWebsocket = once(
       // Message handling
 
       private _handleMessage(bytes: Uint8Array) {
-        let message;
+        let message: ReturnType<typeof decodeServerMessage>;
 
         try {
           message = decodeServerMessage(bytes);
@@ -294,6 +299,66 @@ export const PageWebsocket = once(
           return;
         }
 
+        if (this._waiting == null && this._pageKeyring() != null) {
+          this._dispatch(message);
+
+          return;
+        }
+
+        // Dropping it would lose it for good: it waits for the key
+        const waiting = (this._waiting ?? Promise.resolve())
+          .then(async () => {
+            await this._loadPageKeyring();
+
+            if (this._pageKeyring() == null) {
+              this._resyncLater();
+            } else {
+              this._dispatch(message);
+            }
+          })
+          .catch((error) => {
+            this._logger.error('Message failed: %o', error);
+          })
+          .finally(() => {
+            if (this._waiting === waiting) {
+              this._waiting = undefined;
+            }
+          });
+
+        this._waiting = waiting;
+      }
+
+      private async _loadPageKeyring() {
+        if (this._pageKeyring() != null) {
+          return;
+        }
+
+        const groupId =
+          this.page.groupId ?? (await pageGroupIds()(this.page.id).getAsync());
+
+        if (groupId != null) {
+          await pageKeyrings()(`${groupId}:${this.page.id}`).getAsync();
+        }
+      }
+
+      /** Reconnects, which has the server send everything again. */
+      private _resyncLater() {
+        if (
+          this._resyncTimer != null ||
+          Date.now() - this._lastResync < RESYNC_MIN_INTERVAL_MS
+        ) {
+          return;
+        }
+
+        this._resyncTimer = setTimeout(() => {
+          this._resyncTimer = undefined;
+          this._lastResync = Date.now();
+
+          this.wake({ stale: true });
+        }, RESYNC_DELAY_MS);
+      }
+
+      private _dispatch(message: ReturnType<typeof decodeServerMessage>) {
         if (message.type === CollabMessageType.AWARENESS) {
           this._handleAwarenessMessage(message.updates);
         } else {
@@ -356,7 +421,7 @@ export const PageWebsocket = once(
               `Doc single update message received (size: ${message.encryptedData.length})`,
             );
 
-            this._applyOrSkip(() =>
+            const applied = this._applyOrSkip(() =>
               Y.applyUpdateV2(
                 this.doc,
                 decryptDocUpdate(
@@ -367,6 +432,10 @@ export const PageWebsocket = once(
                 this,
               ),
             );
+
+            if (!applied) {
+              this._resyncLater();
+            }
             break;
           }
           case CollabServerDocMessageType.SINGLE_UPDATE_ACK:
@@ -424,8 +493,7 @@ export const PageWebsocket = once(
 
         this.incomplete = skipped > 0;
 
-        this.syncPromise?.resolve();
-        this.syncPromise = undefined;
+        this.synced.resolve();
 
         this.doc.on('updateV2', this._handleDocUpdate);
 
@@ -514,7 +582,8 @@ export const PageWebsocket = once(
       override disconnect() {
         this._logger.info('Disconnecting');
 
-        this.syncPromise = undefined;
+        clearTimeout(this._resyncTimer);
+        this._resyncTimer = undefined;
 
         this.disableLocalAwareness();
 

@@ -1,6 +1,9 @@
 // The browser's answer to a merge request replaces the stored updates, so it
 // must only be given for a document that holds all of them
-import { encodeAllUpdatesUnmergedMessage } from '@deeplib/misc';
+import {
+  encodeAllUpdatesUnmergedMessage,
+  encodeSingleUpdateMessage,
+} from '@deeplib/misc';
 import { createSymmetricKeyring } from '@stdlib/crypto';
 import { Y } from '@syncedstore/core';
 import { describe, expect, it, vi } from 'vitest';
@@ -9,13 +12,30 @@ import { Awareness } from 'y-protocols/awareness';
 import {
   MAX_ANSWER_BYTES,
   PageWebsocket,
+  RESYNC_DELAY_MS,
 } from '../src/features/canvas/collab/websocket';
 import { encryptDocUpdate } from '../src/core/page-crypto';
 
 const pageKeyring = createSymmetricKeyring();
 
+// The key is derived asynchronously: tests can hold it back
+const keys = vi.hoisted(() => ({
+  held: false,
+  arrive: () => {},
+}));
+
 vi.mock('src/core/computed/graph', () => ({
-  pageKeyrings: () => () => ({ get: () => pageKeyring }),
+  pageKeyrings: () => () => ({
+    get: () => (keys.held ? undefined : pageKeyring),
+    getAsync: () =>
+      new Promise<void>((resolve) => {
+        keys.arrive = () => {
+          keys.held = false;
+          resolve();
+        };
+      }),
+  }),
+  pageGroupIds: () => () => ({ getAsync: async () => 'g1' }),
   groupContentKeyrings: () => () => ({ getAsync: async () => undefined }),
 }));
 
@@ -97,5 +117,43 @@ describe('the stored updates of a page', () => {
     // What could be read is still shown
     expect(doc.getText('a').toString()).toBe('a');
     expect(doc.getText('b').toString()).toBe('b');
+  });
+});
+
+describe('a message that arrives before the page key', () => {
+  it('waits for it instead of being lost', async () => {
+    keys.held = true;
+
+    const { websocket, doc } = receive([edit('a')]);
+    const synced = vi.fn();
+    void websocket.synced.then(synced);
+
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(synced).not.toHaveBeenCalled();
+
+    keys.arrive();
+
+    await vi.waitFor(() => expect(synced).toHaveBeenCalled());
+    expect(doc.getText('a').toString()).toBe('a');
+  });
+});
+
+describe('a live update that cannot be read', () => {
+  it('has everything asked for again, once', async () => {
+    vi.useFakeTimers();
+
+    const { websocket } = receive([edit('a')]);
+    const wake = vi.spyOn(websocket, 'wake').mockImplementation(() => {});
+
+    const unreadable = encodeSingleUpdateMessage(new Uint8Array([1, 2, 3]));
+    websocket.onMessage(unreadable.slice().buffer);
+    websocket.onMessage(unreadable.slice().buffer);
+    await vi.advanceTimersByTimeAsync(RESYNC_DELAY_MS);
+    websocket.onMessage(unreadable.slice().buffer);
+    await vi.advanceTimersByTimeAsync(RESYNC_DELAY_MS);
+
+    expect(wake).toHaveBeenCalledExactlyOnceWith({ stale: true });
+
+    vi.useRealTimers();
   });
 });
