@@ -3,14 +3,15 @@
     <h3 class="title">{{ plan.title }}</h3>
 
     <div class="price">
-      <span class="amount">${{ price }}</span>
+      <span class="amount">{{ symbol }}{{ price }}</span>
       <span class="period">/ {{ period }}</span>
     </div>
 
     <p class="billing">
-      <template v-if="plan.monthlyPrice === 0">Free forever</template>
+      <template v-if="free">Free forever</template>
       <template v-else-if="billingFrequency === 'yearly'">
-        ${{ formatPrice(plan.yearlyPrice / 12) }} / month, billed yearly
+        {{ symbol }}{{ formatPrice(plan.yearlyPrice[currency] / 12) }} / month,
+        billed yearly
       </template>
       <template v-else>Billed monthly</template>
     </p>
@@ -50,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+import { type Currency, CURRENCY_SYMBOLS } from '@deeplib/misc';
 import Card from 'src/shared/ui/card/Card.vue';
 import { computed } from 'vue';
 
@@ -58,17 +60,23 @@ import type { Plan } from './plans';
 const props = defineProps<{
   plan: Plan;
   billingFrequency: 'monthly' | 'yearly';
+  currency: Currency;
 }>();
 
 const yearly = computed(() => props.billingFrequency === 'yearly');
 
-// The free plan reads "$0 / month" whichever is picked
-const period = computed(() =>
-  yearly.value && props.plan.yearlyPrice > 0 ? 'year' : 'month',
-);
+const free = computed(() => props.plan.monthlyPrice[props.currency] === 0);
+const symbol = computed(() => CURRENCY_SYMBOLS[props.currency]);
+
+// The free plan reads "0 / month" whichever is picked
+const period = computed(() => (yearly.value && !free.value ? 'year' : 'month'));
 
 const price = computed(() =>
-  formatPrice(yearly.value ? props.plan.yearlyPrice : props.plan.monthlyPrice),
+  formatPrice(
+    (yearly.value ? props.plan.yearlyPrice : props.plan.monthlyPrice)[
+      props.currency
+    ],
+  ),
 );
 
 const formatPrice = (value: number) =>

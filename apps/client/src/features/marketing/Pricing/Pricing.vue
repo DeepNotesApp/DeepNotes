@@ -10,7 +10,16 @@
           <BillingFrequencyToggle v-model="billingFrequency" />
         </div>
 
-        <PricingPlans :billing-frequency="billingFrequency">
+        <CurrencySwitch
+          class="currency"
+          :model-value="currency"
+          @update:model-value="choose"
+        />
+
+        <PricingPlans
+          :billing-frequency="billingFrequency"
+          :currency="currency"
+        >
           <template #default="{ plan }">
             <template v-if="plan.id === 'basic'">
               <Button
@@ -125,6 +134,7 @@
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
 import { appRuntime } from 'src/core/app-runtime-state';
+import { appStorages } from 'src/core/app-storages';
 import ViewportLoadingOverlay from 'src/core/components/ViewportLoadingOverlay.vue';
 import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
@@ -136,6 +146,8 @@ import { useMeta } from 'src/shared/utils/use-meta';
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 
+import { createCurrencyChoice } from './currency-choice';
+import CurrencySwitch from './CurrencySwitch.vue';
 import { COMPARISON, FAQ } from './plans';
 import PricingPlans from './PricingPlans.vue';
 
@@ -147,6 +159,11 @@ const COLUMNS = ['basic', 'pro'] as const;
 
 const billingFrequency = ref<'monthly' | 'yearly'>('monthly');
 
+const { currency, choose, load } = createCurrencyChoice({
+  storage: () => appStorages.local,
+  detect: () => trpcClient.users.account.stripe.visitorCurrency.query(),
+});
+
 const currentPlan = computed(() =>
   appRuntime.realtime.globalCtx.hget('user', authStore().userId, 'plan'),
 );
@@ -154,6 +171,8 @@ const currentPlan = computed(() =>
 const loading = ref(true);
 
 onMounted(async () => {
+  void load();
+
   await watchUntilTrue(() => !appRuntime.realtime.globalCtx.loading);
 
   loading.value = false;
@@ -164,6 +183,7 @@ async function createCheckoutSession() {
     const { checkoutSessionUrl } =
       await trpcClient.users.account.stripe.createCheckoutSession.mutate({
         billingFrequency: billingFrequency.value,
+        currency: currency.value,
       });
 
     window.open(checkoutSessionUrl, '_blank');
@@ -197,7 +217,10 @@ async function createPortalSession() {
 }
 
 .toggle {
-  margin-bottom: 40px;
+  margin-bottom: 16px;
+}
+.currency {
+  margin-bottom: 32px;
 }
 .block {
   margin: 112px auto 0;

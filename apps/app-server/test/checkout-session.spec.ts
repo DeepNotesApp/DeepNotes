@@ -9,7 +9,10 @@ const { createCheckoutSession } = await import(
   '../src/trpc/api/users/account/stripe/create-checkout-session'
 );
 
-function setup(subscriptions: { product: string; status: string }[]) {
+function setup(
+  subscriptions: { product: string; status: string }[],
+  input: { currency?: 'brl' } = {},
+) {
   const create = vi.fn(async () => ({ url: 'https://checkout.test' }));
   const patch = vi.fn(async () => undefined);
 
@@ -39,7 +42,7 @@ function setup(subscriptions: { product: string; status: string }[]) {
   return {
     create,
     patch,
-    run: () => createCheckoutSession({ ctx: ctx as any, input: {} }),
+    run: () => createCheckoutSession({ ctx: ctx as any, input }),
   };
 }
 
@@ -65,6 +68,33 @@ describe('starting a checkout', () => {
         excluded_payment_method_types: ['boleto'],
       }),
     );
+  });
+
+  it('is in the currency the visitor saw', async () => {
+    const { create, run } = setup([], { currency: 'brl' });
+
+    await run();
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ currency: 'brl' }),
+    );
+  });
+
+  it('is left to Stripe when it refuses the currency', async () => {
+    const { create, run } = setup([], { currency: 'brl' });
+    create.mockRejectedValueOnce(
+      Object.assign(new Error('currency'), {
+        type: 'StripeInvalidRequestError',
+      }),
+    );
+
+    await expect(run()).resolves.toEqual({
+      checkoutSessionUrl: 'https://checkout.test',
+    });
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(create.mock.lastCall).not.toEqual([
+      expect.objectContaining({ currency: 'brl' }),
+    ]);
   });
 
   it('is refused to someone who pays already, who is made Pro', async () => {

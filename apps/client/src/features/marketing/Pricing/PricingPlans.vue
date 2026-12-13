@@ -5,6 +5,7 @@
       :key="plan.id"
       :plan="plan"
       :billing-frequency="billingFrequency"
+      :currency="currency"
     >
       <slot :plan="plan"></slot>
     </PlanCard>
@@ -12,11 +13,16 @@
 </template>
 
 <script setup lang="ts">
+import type { Currency } from '@deeplib/misc';
+
 import PlanCard from './PlanCard.vue';
 import { PLANS } from './plans';
 
 // Both plans side by side. What the button of each does is up to the page.
-defineProps<{ billingFrequency: 'monthly' | 'yearly' }>();
+defineProps<{
+  billingFrequency: 'monthly' | 'yearly';
+  currency: Currency;
+}>();
 </script>
 
 <style scoped>

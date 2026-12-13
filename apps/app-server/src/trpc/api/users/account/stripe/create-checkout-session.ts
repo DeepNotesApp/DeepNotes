@@ -3,6 +3,7 @@ import {
   isProSubscription,
   PAYING_STATUSES,
 } from '@deeplib/data';
+import { CURRENCIES } from '@deeplib/misc';
 import { checkLockSignals } from '@stdlib/locks';
 import { mainLogger } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
@@ -19,12 +20,39 @@ const EXCLUDED_METHODS = { excluded_payment_method_types: ['boleto'] };
 const baseProcedure = authProcedure.input(
   z.object({
     billingFrequency: z.enum(['monthly', 'yearly']).optional(),
+    currency: z.enum(CURRENCIES).optional(),
   }),
 );
 
 export const createCheckoutSessionProcedure = once(() =>
   baseProcedure.mutation(createCheckoutSession),
 );
+
+// Stripe refuses a currency a price has no amount in, and one other than what
+// the customer's open subscriptions are in: then it picks
+async function createSession(
+  stripe: Stripe,
+  params: Stripe.Checkout.SessionCreateParams,
+  currency: string | undefined,
+) {
+  if (currency == null) {
+    return await stripe.checkout.sessions.create(params);
+  }
+
+  try {
+    return await stripe.checkout.sessions.create({ ...params, currency });
+  } catch (error) {
+    if (
+      (error as Stripe.errors.StripeError).type !== 'StripeInvalidRequestError'
+    ) {
+      throw error;
+    }
+
+    mainLogger.error(error);
+
+    return await stripe.checkout.sessions.create(params);
+  }
+}
 
 export async function createCheckoutSession({
   ctx,
@@ -115,7 +143,7 @@ export async function createCheckoutSession({
 
     // Create checkout session
 
-    const session = await ctx.stripe.checkout.sessions.create({
+    const params: Stripe.Checkout.SessionCreateParams = {
       mode: 'subscription',
 
       ...EXCLUDED_METHODS,
@@ -134,7 +162,9 @@ export async function createCheckoutSession({
 
       // The configured address, not what the request says its origin is
       success_url: `${process.env.CLIENT_URL}/subscribed#/subscribed`,
-    });
+    };
+
+    const session = await createSession(ctx.stripe, params, input.currency);
 
     if (session.url == null) {
       throw new TRPCError({
