@@ -26,7 +26,7 @@ browser (Vue 3 + Quasar, static files)
 - **Postgres is the only datastore**, and the instance is shared with other products, so load counts. Locks (`@stdlib/locks`, fenced at commit), rate limits and messaging (LISTEN/NOTIFY) each sit behind a small interface (`Locker`, `RateLimitStore`, `PubSub`). There is no data cache: reads of one row made at the same time share a query, and a per-request flood limit is Cloudflare's (`FLOOD_LIMIT`), not a query. A cache is added only for a measured problem, since a stale permission is a security bug.
 - **Messaging is best effort**: a realtime hub whose LISTEN connection broke closes its sockets, so browsers reconnect and ask again.
 - **Locks** serialize multi-step operations per user, group and page.
-- **Multi-step WebSockets** (password/email change, key rotation, invitations, moving pages) let the browser decrypt, re-encrypt and send back while the server holds locks.
+- **Multi-step WebSockets** (password/email change, key rotation, invitations, moving pages) let the browser decrypt, re-encrypt and send back while the server holds locks. A browser that disconnects ends its exchange, which lets the locks go once the step in progress is done.
 - **Page storage**: each edit is one encrypted row in `page_updates`, which editing browsers merge; snapshots keep history ([pages.md](pages.md)).
 - Stripe is the single source of plan state ([plans.md](plans.md)).
 

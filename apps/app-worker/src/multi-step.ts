@@ -104,7 +104,18 @@ export async function handleMultiStep(request: Request, pathname: string) {
       return server.readyState;
     },
 
-    on(_event, listener) {
+    on(event: 'message' | 'close', listener: (message: Buffer) => unknown) {
+      if (event === 'close') {
+        const onClose = () => {
+          void request_.run(() => listener(Buffer.alloc(0)));
+        };
+
+        server.addEventListener('close', onClose);
+        server.addEventListener('error', onClose);
+
+        return;
+      }
+
       server.addEventListener('message', (event) => {
         const data = event.data;
 

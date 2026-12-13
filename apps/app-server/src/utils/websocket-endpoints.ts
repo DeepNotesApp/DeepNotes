@@ -26,6 +26,8 @@ export interface SocketLike {
   OPEN: number;
   readyState: number;
   on(event: 'message', listener: (message: Buffer) => unknown): void;
+  /** Also for a connection that was lost */
+  on(event: 'close', listener: () => unknown): void;
   send(data: Uint8Array, callback?: (error?: Error) => void): void;
   close(): void;
   terminate(): void;
@@ -167,6 +169,16 @@ function createWebsocketMessageHandler(input: {
     finishPromise,
     lockSignals,
 
+    // The other side left: end the exchange, so that its locks do not stay
+    // taken until the timeout. A step that is running finishes first, under them
+    disconnect() {
+      previousStep = previousStep.then(() => {
+        if (!finished) {
+          abort('Websocket connection closed.');
+        }
+      });
+    },
+
     // One message at a time: each one is only valid after the previous step
     handle(message: Buffer) {
       previousStep = previousStep.then(() => handleStep(message));
@@ -248,6 +260,11 @@ export function createWebsocketEndpoint<Input, State>(input: {
         }
       });
 
+      // Heard from the start: it may close before the exchange is set up
+      const closed = new Resolvable();
+
+      connection.socket.on('close', () => closed.resolve());
+
       const ctx = await authHelper({ ctx: createContext({ req }) });
 
       if (!ctx) {
@@ -289,6 +306,8 @@ export function createWebsocketEndpoint<Input, State>(input: {
         },
         steps: input.steps,
       });
+
+      void closed.then(() => messageHandler.disconnect());
 
       ctxReadyPromise.resolve();
     } catch (error) {

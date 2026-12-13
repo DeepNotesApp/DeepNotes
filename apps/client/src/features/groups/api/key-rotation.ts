@@ -212,17 +212,17 @@ export async function processGroupKeyRotationValues(
             createKeyring(groupMember.publicKeyring),
           ).wrappedValue,
 
-          encryptedName:
-            groupMember.encryptedName == null
-              ? null
-              : newGroupPrivateKeyring.encrypt(
-                  oldGroupPrivateKeyring.decrypt(groupMember.encryptedName, {
-                    padding: true,
-                  }),
-                  newGroupPublicKeyring,
-                  newGroupPublicKeyring,
-                  { padding: true },
-                ),
+          // Empty in a personal group, whose members have no display name
+          encryptedName: !groupMember.encryptedName?.length
+            ? groupMember.encryptedName ?? null
+            : newGroupPrivateKeyring.encrypt(
+                oldGroupPrivateKeyring.decrypt(groupMember.encryptedName, {
+                  padding: true,
+                }),
+                newGroupPublicKeyring,
+                newGroupPublicKeyring,
+                { padding: true },
+              ),
         },
       ]),
     ),
