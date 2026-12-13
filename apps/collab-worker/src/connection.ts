@@ -1,7 +1,4 @@
-import {
-  insertPageSnapshot,
-  updatePageSnapshots,
-} from '@deeplib/data';
+import { insertPageSnapshot, updatePageSnapshots } from '@deeplib/data';
 import { PageSnapshotModel, PageUpdateModel } from '@deeplib/db';
 import {
   type AllUpdatesUnmergedResponse,
@@ -414,11 +411,7 @@ export class CollabConnection {
 
     // A browser reads the id of a request that asks for neither of the others
     // only if it also refuses to merge what it cannot read in full
-    if (
-      rotatePageKey ||
-      createSnapshot ||
-      (isWriter && isMergeDue(sent))
-    ) {
+    if (rotatePageKey || createSnapshot || (isWriter && isMergeDue(sent))) {
       requestIdBytes = randomBytes(16);
 
       this._room.addPendingRequest(bytesToBase64(requestIdBytes), {

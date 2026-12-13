@@ -91,10 +91,10 @@ export async function getPageUpdatesPart(
 
   return {
     updates: rows.map(
-      (row: { index: string; encrypted_data: Buffer }): [number, Uint8Array] => [
-        Number(row.index),
-        row.encrypted_data,
-      ],
+      (row: {
+        index: string;
+        encrypted_data: Buffer;
+      }): [number, Uint8Array] => [Number(row.index), row.encrypted_data],
     ),
     more: rows.length > 0 && rows.length < Number(rows[0].found),
   };
