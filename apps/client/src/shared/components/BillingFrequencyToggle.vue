@@ -1,28 +1,38 @@
 <template>
-  <div
+  <!-- One switch: a click anywhere on it picks the other option -->
+  <button
+    type="button"
+    role="switch"
     class="toggle"
-    role="radiogroup"
-    aria-label="Billing frequency"
+    aria-label="Yearly billing, save 20%"
+    :aria-checked="modelValue === 'yearly'"
+    @click="
+      $emit(
+        'update:modelValue',
+        modelValue === 'monthly' ? 'yearly' : 'monthly',
+      )
+    "
   >
-    <button
-      v-for="option in OPTIONS"
-      :key="option.value"
-      type="button"
-      role="radio"
-      :aria-checked="modelValue === option.value"
-      class="option"
-      :class="{ active: modelValue === option.value }"
-      @click="$emit('update:modelValue', option.value)"
-    >
-      {{ option.label }}
+    <span
+      class="thumb"
+      :class="{ yearly: modelValue === 'yearly' }"
+    />
 
-      <span
-        v-if="option.value === 'yearly'"
-        class="save"
-        >Save 20%</span
-      >
-    </button>
-  </div>
+    <span
+      class="option"
+      :class="{ active: modelValue === 'monthly' }"
+      >Monthly</span
+    >
+
+    <span
+      class="option"
+      :class="{ active: modelValue === 'yearly' }"
+    >
+      Yearly
+
+      <span class="save">Save 20%</span>
+    </span>
+  </button>
 </template>
 
 <script setup lang="ts">
@@ -31,24 +41,40 @@ defineProps<{
 }>();
 
 defineEmits(['update:modelValue']);
-
-const OPTIONS = [
-  { value: 'monthly', label: 'Monthly' },
-  { value: 'yearly', label: 'Yearly' },
-] as const;
 </script>
 
 <style scoped>
 /* Both options are as wide as the wider one */
 .toggle {
+  --padding: 3px;
+
+  position: relative;
   /* Room for the balloon above Yearly */
   margin-top: 26px;
   display: inline-grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  padding: 3px;
+  padding: var(--padding);
+  border: 0;
   border-radius: calc(var(--radius) + 2px);
   background: var(--secondary);
+  cursor: pointer;
+}
+
+/* The highlight, as wide as one option, slides under the picked one */
+.thumb {
+  position: absolute;
+  top: var(--padding);
+  bottom: var(--padding);
+  left: var(--padding);
+  width: calc(50% - var(--padding));
+  border-radius: var(--radius);
+  background: var(--background);
+  outline: 1px solid var(--border);
+  transition: transform 0.2s;
+}
+.thumb.yearly {
+  transform: translateX(100%);
 }
 
 .option {
@@ -59,18 +85,20 @@ const OPTIONS = [
   height: 32px;
   min-width: 110px;
   padding: 0 14px;
-  border: 0;
-  border-radius: var(--radius);
-  background: transparent;
   color: var(--muted-foreground);
   font-size: 14px;
   font-weight: 500;
-  cursor: pointer;
+  transition: color 0.2s;
 }
 .option.active {
-  background: var(--background);
   color: var(--foreground);
-  outline: 1px solid var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb,
+  .option {
+    transition: none;
+  }
 }
 
 .save {
