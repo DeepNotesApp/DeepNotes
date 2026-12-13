@@ -8,7 +8,7 @@ export function saveMessage(state: SaveState): string | undefined {
 
   if (!state.connected) {
     return state.unsaved
-      ? 'Offline: changes not saved yet'
+      ? 'Offline: changes will be sent later'
       : 'Offline: reconnecting…';
   }
 

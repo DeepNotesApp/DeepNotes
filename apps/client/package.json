@@ -95,6 +95,7 @@
     "@types/qrcode": "^1.5.4",
     "@types/turndown": "^5.0.3",
     "@types/zxcvbn": "^4.4.3",
+    "fake-indexeddb": "^6.2.9",
     "lucide-static": "^1.87.0",
     "serialize-javascript": "^7.1.4",
     "tailwindcss": "^4.3.5",

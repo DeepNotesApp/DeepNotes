@@ -81,6 +81,8 @@ const html = marked(`
   DeepNotes stores all of its data in the United States.
   While already being end-to-end encrypted, the data is also encrypted at rest.
 
+  A change you make to a page that has not reached our server yet is kept in your browser, encrypted, until it does, for at most 30 days.
+
   ## Data processing
 
   DeepNotes shares your email with [Stripe](https://stripe.com/) for payment processing.
