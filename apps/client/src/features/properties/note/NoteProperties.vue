@@ -33,7 +33,7 @@
             @click="showNewPageDialog()"
           >
             <q-item-section avatar>
-              <q-icon name="mdi-note-plus" />
+              <AppIcon name="mdi-note-plus" />
             </q-item-section>
 
             <q-item-section>
@@ -499,6 +499,7 @@ import type { Page } from 'src/features/canvas/page';
 import { createPageBacklink } from 'src/features/pages/api/backlinks/create';
 import LinkURL from 'src/features/pages/ui/LinkURL.vue';
 import { usePages } from 'src/features/pages/use-pages';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import Checkbox from 'src/shared/components/Checkbox.vue';
 import ColorPicker from 'src/shared/components/ColorPicker.vue';
 import Combobox from 'src/shared/components/Combobox.vue';

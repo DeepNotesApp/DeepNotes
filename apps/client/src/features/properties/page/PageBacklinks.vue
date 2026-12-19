@@ -39,7 +39,7 @@
                 @click="deleteBacklink(backlinkPageId)"
               >
                 <q-item-section avatar>
-                  <q-icon name="mdi-trash-can" />
+                  <AppIcon name="mdi-trash-can" />
                 </q-item-section>
 
                 <q-item-section>
@@ -61,6 +61,7 @@ import PageItem from 'src/features/pages/ui/PageItem.vue';
 import PagePopupOptions from 'src/features/pages/ui/PagePopupOptions.vue';
 import { usePages } from 'src/features/pages/use-pages';
 import PanelSection from 'src/features/properties/PanelSection.vue';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';

@@ -18,7 +18,7 @@
             @click="copyAsMarkdown({ includeDescendants: false })"
           >
             <q-item-section avatar>
-              <q-icon name="mdi-content-copy" />
+              <AppIcon name="mdi-content-copy" />
             </q-item-section>
 
             <q-item-section>
@@ -31,7 +31,7 @@
             @click="copyAsMarkdown({ includeDescendants: true })"
           >
             <q-item-section avatar>
-              <q-icon name="mdi-content-copy" />
+              <AppIcon name="mdi-content-copy" />
             </q-item-section>
 
             <q-item-section>
@@ -46,7 +46,7 @@
             @click="downloadAsMarkdown({ includeDescendants: false })"
           >
             <q-item-section avatar>
-              <q-icon name="mdi-download" />
+              <AppIcon name="mdi-download" />
             </q-item-section>
 
             <q-item-section>
@@ -59,7 +59,7 @@
             @click="downloadAsMarkdown({ includeDescendants: true })"
           >
             <q-item-section avatar>
-              <q-icon name="mdi-download" />
+              <AppIcon name="mdi-download" />
             </q-item-section>
 
             <q-item-section>
@@ -79,6 +79,7 @@ import { setClipboardText } from '@stdlib/misc';
 import type { Editor } from '@tiptap/vue-3';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { saveMarkdownFile } from 'src/shared/utils/file-picker';
 import { $quasar } from 'src/shared/utils/helpers';

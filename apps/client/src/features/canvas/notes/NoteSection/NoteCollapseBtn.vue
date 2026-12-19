@@ -17,7 +17,7 @@
       @pointerdown.left.stop
       @dblclick.left.stop
     >
-      <q-icon
+      <AppIcon
         :name="
           note.react.collapsing.collapsed
             ? 'mdi-chevron-down'
@@ -31,6 +31,7 @@
 <script setup lang="ts">
 import { negateProp } from '@stdlib/misc';
 import type { NoteSection, PageNote } from 'src/features/canvas/notes/note';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 
 defineProps<{

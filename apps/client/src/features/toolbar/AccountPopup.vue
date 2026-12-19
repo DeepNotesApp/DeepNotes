@@ -22,7 +22,7 @@
         :href="multiModePath('/')"
       >
         <q-item-section avatar>
-          <q-icon name="mdi-home" />
+          <AppIcon name="mdi-home" />
         </q-item-section>
         <q-item-section>Go to homepage</q-item-section>
       </q-item>
@@ -36,7 +36,7 @@
           :href="multiModePath('/account/general')"
         >
           <q-item-section avatar>
-            <q-icon name="mdi-account" />
+            <AppIcon name="mdi-account" />
           </q-item-section>
           <q-item-section>Account settings</q-item-section>
         </q-item>
@@ -49,7 +49,7 @@
           :href="multiModePath('/login')"
         >
           <q-item-section avatar>
-            <q-icon name="mdi-login" />
+            <AppIcon name="mdi-login" />
           </q-item-section>
           <q-item-section>Login</q-item-section>
         </q-item>
@@ -60,7 +60,7 @@
           :href="multiModePath('/register')"
         >
           <q-item-section avatar>
-            <q-icon name="mdi-account-plus" />
+            <AppIcon name="mdi-account-plus" />
           </q-item-section>
           <q-item-section>Register</q-item-section>
         </q-item>
@@ -70,7 +70,7 @@
 
       <q-item>
         <q-item-section avatar>
-          <q-icon name="mdi-theme-light-dark" />
+          <AppIcon name="mdi-theme-light-dark" />
         </q-item-section>
         <q-item-section>Theme</q-item-section>
         <q-item-section side>
@@ -86,7 +86,7 @@
         :href="multiModePath('/pricing')"
       >
         <q-item-section avatar>
-          <q-icon name="mdi-currency-usd" />
+          <AppIcon name="mdi-currency-usd" />
         </q-item-section>
         <q-item-section>Pricing</q-item-section>
       </q-item>
@@ -97,7 +97,7 @@
         :href="multiModePath('/whitepaper')"
       >
         <q-item-section avatar>
-          <q-icon name="mdi-file-document" />
+          <AppIcon name="mdi-file-document" />
         </q-item-section>
         <q-item-section>Whitepaper</q-item-section>
       </q-item>
@@ -108,7 +108,7 @@
         @click="openFeedbackDialog()"
       >
         <q-item-section avatar>
-          <q-icon name="mdi-message-text" />
+          <AppIcon name="mdi-message-text" />
         </q-item-section>
         <q-item-section>Give feedback</q-item-section>
       </q-item>
@@ -120,7 +120,7 @@
         @click="logout()"
       >
         <q-item-section avatar>
-          <q-icon name="mdi-logout" />
+          <AppIcon name="mdi-logout" />
         </q-item-section>
         <q-item-section>Logout</q-item-section>
       </q-item>
@@ -133,6 +133,7 @@ import { selfUserEmail } from 'src/core/self-user-name';
 import { uiStore } from 'src/core/stores';
 import { logout } from 'src/features/auth/logout';
 import { openFeedbackDialog } from 'src/features/feedback/open-feedback-dialog';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import ThemeSegments from 'src/shared/components/ThemeSegments.vue';
 import { Separator } from 'src/shared/ui/separator';
 import { multiModePath } from 'src/shared/utils/misc';

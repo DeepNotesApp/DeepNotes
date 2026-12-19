@@ -5,7 +5,7 @@
     :aria-label="label"
     @click.stop
   >
-    <q-icon name="mdi-dots-horizontal" />
+    <AppIcon name="mdi-dots-horizontal" />
 
     <q-menu
       auto-close
@@ -20,6 +20,7 @@
 </template>
 
 <script setup lang="ts">
+import AppIcon from 'src/shared/components/AppIcon.vue';
 defineProps<{ label: string }>();
 </script>
 

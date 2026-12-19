@@ -5,7 +5,7 @@
     style="padding: 16px 20px; font-size: 16px"
   >
     <q-item-section avatar>
-      <q-icon name="mdi-cog" />
+      <AppIcon name="mdi-cog" />
     </q-item-section>
     <q-item-section>General</q-item-section>
   </q-item>
@@ -16,7 +16,7 @@
     style="padding: 16px 20px; font-size: 16px"
   >
     <q-item-section avatar>
-      <q-icon name="mdi-cash-multiple" />
+      <AppIcon name="mdi-cash-multiple" />
     </q-item-section>
     <q-item-section>Billing</q-item-section>
   </q-item>
@@ -27,10 +27,14 @@
     style="padding: 16px 20px; font-size: 16px"
   >
     <q-item-section avatar>
-      <q-icon name="mdi-shield" />
+      <AppIcon name="mdi-shield" />
     </q-item-section>
     <q-item-section>Security</q-item-section>
   </q-item>
 </template>
 
 <script setup lang="ts"></script>
+
+<script setup lang="ts">
+import AppIcon from 'src/shared/components/AppIcon.vue';
+</script>

@@ -20,7 +20,7 @@
           @click="removeRecentPages(pages, [pageId])"
         >
           <q-item-section avatar>
-            <q-icon name="mdi-trash-can" />
+            <AppIcon name="mdi-trash-can" />
           </q-item-section>
 
           <q-item-section>
@@ -35,7 +35,7 @@
           @click="removeFavoritePages([pageId])"
         >
           <q-item-section avatar>
-            <q-icon name="mdi-star" />
+            <AppIcon name="mdi-star" />
           </q-item-section>
 
           <q-item-section>
@@ -49,7 +49,7 @@
           @click="addFavoritePages([pageId])"
         >
           <q-item-section avatar>
-            <q-icon name="mdi-star" />
+            <AppIcon name="mdi-star" />
           </q-item-section>
 
           <q-item-section>
@@ -64,7 +64,7 @@
           @click="deselectPage"
         >
           <q-item-section avatar>
-            <q-icon name="mdi-selection-multiple" />
+            <AppIcon name="mdi-selection-multiple" />
           </q-item-section>
 
           <q-item-section>
@@ -78,7 +78,7 @@
           @click="selectPage"
         >
           <q-item-section avatar>
-            <q-icon name="mdi-selection-multiple" />
+            <AppIcon name="mdi-selection-multiple" />
           </q-item-section>
 
           <q-item-section>
@@ -98,6 +98,7 @@ import { addFavoritePages } from 'src/features/pages/api/add-favorite-pages';
 import { removeFavoritePages } from 'src/features/pages/api/remove-favorite-pages';
 import { removeRecentPages } from 'src/features/pages/api/remove-recent-pages';
 import { usePages } from 'src/features/pages/use-pages';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import type { DeepBtnProps } from 'src/shared/components/DeepBtn.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { $quasar } from 'src/shared/utils/helpers';

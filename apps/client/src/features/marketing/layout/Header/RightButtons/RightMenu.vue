@@ -31,7 +31,7 @@
               :to="{ name: 'login' }"
             >
               <q-item-section avatar>
-                <q-icon name="mdi-login" />
+                <AppIcon name="mdi-login" />
               </q-item-section>
               <q-item-section>Log in</q-item-section>
             </q-item>
@@ -41,7 +41,7 @@
               :to="{ name: 'register' }"
             >
               <q-item-section avatar>
-                <q-icon name="mdi-account-plus" />
+                <AppIcon name="mdi-account-plus" />
               </q-item-section>
               <q-item-section>Sign up</q-item-section>
             </q-item>
@@ -53,7 +53,7 @@
               :to="{ name: 'account/general' }"
             >
               <q-item-section avatar>
-                <q-icon name="mdi-account" />
+                <AppIcon name="mdi-account" />
               </q-item-section>
               <q-item-section>Account settings</q-item-section>
             </q-item>
@@ -65,7 +65,7 @@
               :to="{ name: 'pricing' }"
             >
               <q-item-section avatar>
-                <q-icon name="mdi-currency-usd" />
+                <AppIcon name="mdi-currency-usd" />
               </q-item-section>
               <q-item-section>Pricing</q-item-section>
             </q-item>
@@ -75,7 +75,7 @@
               :to="{ name: 'whitepaper' }"
             >
               <q-item-section avatar>
-                <q-icon name="mdi-file-document" />
+                <AppIcon name="mdi-file-document" />
               </q-item-section>
               <q-item-section>Whitepaper</q-item-section>
             </q-item>
@@ -83,7 +83,7 @@
 
           <q-item v-if="uiStore().width < BREAKPOINT_MD_MIN">
             <q-item-section avatar>
-              <q-icon name="mdi-theme-light-dark" />
+              <AppIcon name="mdi-theme-light-dark" />
             </q-item-section>
             <q-item-section>Theme</q-item-section>
             <q-item-section side>
@@ -98,7 +98,7 @@
             @click="openFeedbackDialog()"
           >
             <q-item-section avatar>
-              <q-icon name="mdi-message-text" />
+              <AppIcon name="mdi-message-text" />
             </q-item-section>
             <q-item-section>Give feedback</q-item-section>
           </q-item>
@@ -109,7 +109,7 @@
               @click="logout()"
             >
               <q-item-section avatar>
-                <q-icon name="mdi-logout" />
+                <AppIcon name="mdi-logout" />
               </q-item-section>
               <q-item-section>Logout</q-item-section>
             </q-item>
@@ -126,6 +126,7 @@ import { selfUserEmail } from 'src/core/self-user-name';
 import { uiStore } from 'src/core/stores';
 import { logout } from 'src/features/auth/logout';
 import { openFeedbackDialog } from 'src/features/feedback/open-feedback-dialog';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import ThemeSegments from 'src/shared/components/ThemeSegments.vue';
 import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';

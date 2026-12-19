@@ -28,7 +28,7 @@
           v-model="localFile"
         >
           <template #prepend>
-            <q-icon name="mdi-image" />
+            <AppIcon name="mdi-image" />
           </template>
         </q-file>
 
@@ -90,6 +90,7 @@ import {
   MAX_IMAGE_BYTES,
   readAsDataUrl,
 } from 'src/features/text-editor/images';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';

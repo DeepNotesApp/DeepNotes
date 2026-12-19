@@ -42,7 +42,7 @@
           @click="$q.dialog({ component: PagesSettingsDialog })"
         >
           <q-item-section avatar>
-            <q-icon name="mdi-cog" />
+            <AppIcon name="mdi-cog" />
           </q-item-section>
 
           <q-item-section>Groups and invitations</q-item-section>
@@ -56,6 +56,7 @@
 import { listenPointerEvents } from '@stdlib/misc';
 import { uiStore } from 'src/core/stores';
 import PagesSettingsDialog from 'src/features/groups/my-groups/PagesSettingsDialog.vue';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import BrandLogo from 'src/shared/components/BrandLogo.vue';
 import { multiModePath } from 'src/shared/utils/misc';
 

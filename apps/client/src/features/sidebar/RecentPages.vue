@@ -11,7 +11,7 @@
           @click="clearRecentPages"
         >
           <q-item-section avatar>
-            <q-icon name="mdi-close" />
+            <AppIcon name="mdi-close" />
           </q-item-section>
 
           <q-item-section>Clear recent pages</q-item-section>
@@ -31,6 +31,7 @@ import { useRealtimeContext } from 'src/core/realtime/context';
 import { uiStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { usePages } from 'src/features/pages/use-pages';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { computed } from 'vue';
 

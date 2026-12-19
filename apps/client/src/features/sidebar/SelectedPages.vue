@@ -12,7 +12,7 @@
           @click="movePages(pages, selectedPageIds)"
         >
           <q-item-section avatar>
-            <q-icon name="mdi-file-move" />
+            <AppIcon name="mdi-file-move" />
           </q-item-section>
 
           <q-item-section>Move selection</q-item-section>
@@ -23,7 +23,7 @@
           @click="deletePages(selectedPageIds)"
         >
           <q-item-section avatar>
-            <q-icon name="mdi-trash-can" />
+            <AppIcon name="mdi-trash-can" />
           </q-item-section>
 
           <q-item-section>Delete selection</q-item-section>
@@ -34,7 +34,7 @@
           @click="pageSelectionStore().selectedPages.clear()"
         >
           <q-item-section avatar>
-            <q-icon name="mdi-selection-remove" />
+            <AppIcon name="mdi-selection-remove" />
           </q-item-section>
 
           <q-item-section>Clear selection</q-item-section>
@@ -53,6 +53,7 @@
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { uiStore } from 'src/core/stores';
 import { usePages } from 'src/features/pages/use-pages';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import { computed } from 'vue';
 

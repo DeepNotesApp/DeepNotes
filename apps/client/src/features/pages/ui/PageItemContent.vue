@@ -3,7 +3,7 @@
     v-if="icon"
     avatar
   >
-    <q-icon
+    <AppIcon
       name="mdi-note-text"
       class="page-icon"
       :class="{ empty: isEmpty }"
@@ -47,6 +47,7 @@ import { groupNames } from 'src/core/computed/graph';
 import { pageGroupIds } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { getPageTitle } from 'src/features/pages/page-title';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import { computed, onMounted, ref } from 'vue';
 
 const props = defineProps<{

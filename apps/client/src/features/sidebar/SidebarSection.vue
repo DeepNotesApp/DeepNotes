@@ -7,9 +7,9 @@
         :aria-expanded="open"
         @click="open = !open"
       >
-        <q-icon
+        <AppIcon
           name="mdi-chevron-right"
-          class="chevron icon-sm"
+          class="chevron text-base/none"
           :class="{ open }"
         />
 
@@ -28,6 +28,7 @@
 </template>
 
 <script setup lang="ts">
+import AppIcon from 'src/shared/components/AppIcon.vue';
 // A titled, collapsible block of the left sidebar. Every block collapses on
 // its own and the whole sidebar scrolls, so there is nothing to resize.
 defineProps<{ title: string }>();

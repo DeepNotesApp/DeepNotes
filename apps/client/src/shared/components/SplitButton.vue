@@ -9,7 +9,7 @@
       :disabled="disable || loading"
       @click="run()"
     >
-      <q-icon
+      <AppIcon
         v-if="icon"
         :name="icon"
       />
@@ -26,7 +26,7 @@
       aria-haspopup="menu"
       :disabled="disable"
     >
-      <q-icon name="mdi-chevron-down" />
+      <AppIcon name="mdi-chevron-down" />
 
       <q-menu
         anchor="bottom right"
@@ -40,6 +40,7 @@
 </template>
 
 <script setup lang="ts">
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import { mainLogger } from 'src/shared/utils/logger';
 import { ref } from 'vue';
 // The accent button with a small second half that opens more choices. One

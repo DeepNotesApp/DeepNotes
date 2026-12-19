@@ -15,7 +15,7 @@
             class="tab"
             active-class="active"
           >
-            <q-icon :name="tab.icon" />
+            <AppIcon :name="tab.icon" />
             {{ tab.label }}
           </router-link>
         </nav>
@@ -29,6 +29,7 @@
 </template>
 
 <script setup lang="ts">
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
 const TABS = [
   { name: 'account/general', label: 'General', icon: 'mdi-cog' },
