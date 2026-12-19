@@ -297,7 +297,7 @@ if (
 
   if (hasColumn !== '1') {
     fail(
-      'Your local database predates migrations and is out of date. Recreate it: docker compose down -v, delete postgres_data, run again.',
+      'Your local database predates migrations and is out of date. If it holds nothing you need, recreate it: docker compose down -v, delete postgres_data, run again.',
     );
   }
 
