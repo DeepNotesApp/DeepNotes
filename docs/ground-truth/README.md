@@ -13,6 +13,7 @@ What DeepNotes is, as the code makes it. Marketing, advertising, the README and 
 | [accounts.md](accounts.md) | Sign-up, sign-in, sessions, two-factor, deletion |
 | [limits.md](limits.md) | What it deliberately or currently cannot do |
 | [architecture.md](architecture.md) | How it runs |
+| [client-styling.md](client-styling.md) | Tailwind first, and where it collides with Quasar |
 | [delivery.md](delivery.md) | How a change reaches production |
 | [claims.md](claims.md) | What we may say publicly, and known wrong public text |
 

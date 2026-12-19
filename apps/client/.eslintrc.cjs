@@ -71,10 +71,20 @@ module.exports = {
     // required to lint *.vue files
     'vue',
 
+    // Tailwind class rules (see docs/ground-truth/client-styling.md)
+    'better-tailwindcss',
+
     // https://github.com/typescript-eslint/typescript-eslint/issues/389#issuecomment-509292674
     // Prettier has not been included as plugin to avoid performance impact
     // add it as an extension for your IDE
   ],
+
+  settings: {
+    'better-tailwindcss': {
+      entryPoint: 'src/css/tailwind.css',
+      callees: ['cn', 'cva', 'clsx', 'twMerge'],
+    },
+  },
 
   globals: {
     ga: 'readonly', // Google Analytics
@@ -229,6 +239,26 @@ module.exports = {
     'no-debugger': 'off',
 
     'vue/multi-word-component-names': 'off',
+
+    // Quasar's CSS is global and unlayered, so these names do not mean what
+    // Tailwind's do (docs/ground-truth/client-styling.md, "Collisions")
+    'better-tailwindcss/no-restricted-classes': [
+      'error',
+      {
+        restrict: [
+          {
+            pattern: '^(hidden|invisible)$',
+            message:
+              'Quasar redefines this class (`hidden` is !important, `invisible` hides descendants): use `max-md:hidden`, `md:hidden`, `opacity-0` or v-show.',
+          },
+        ],
+      },
+    ],
+    // Class order, fixed by `pnpm run fix` (Prettier's Tailwind plugin crashes
+    // on .vue files with the Prettier version used here)
+    'better-tailwindcss/enforce-consistent-class-order': 'error',
+    'better-tailwindcss/no-conflicting-classes': 'error',
+    'better-tailwindcss/no-duplicate-classes': 'error',
 
     ...(typeAware
       ? {}

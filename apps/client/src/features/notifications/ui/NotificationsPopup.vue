@@ -78,7 +78,7 @@
           </template>
 
           <template v-slot:loading>
-            <div class="row justify-center q-my-md">
+            <div class="row q-my-md justify-center">
               <q-circular-progress
                 indeterminate
                 size="md"
