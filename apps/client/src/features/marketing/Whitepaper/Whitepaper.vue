@@ -21,7 +21,7 @@
           </div>
         </div>
 
-        <div class="col-12 col-lg-9 doc-main">
+        <div class="col-lg-9 doc-main col-12">
           <Gap style="height: 130px" />
 
           <h1 class="display-title">Whitepaper</h1>

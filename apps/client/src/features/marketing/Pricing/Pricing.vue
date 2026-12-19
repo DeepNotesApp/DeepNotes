@@ -112,7 +112,7 @@
         </div>
       </section>
 
-      <section class="block last">
+      <section class="last block">
         <h2 class="block-title">Questions</h2>
 
         <dl class="faq">
