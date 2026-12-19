@@ -1,7 +1,8 @@
 <template>
   <ListItem
+    class="font-bold"
     clickable
-    style="font-weight: bold; font-size: 18px"
+    style="font-size: 18px"
     @click="scrollToAnchor('overview')"
   >
     <ListItemSection>Overview</ListItemSection>
@@ -11,52 +12,43 @@
     clickable
     @click="scrollToAnchor('encryption-practices')"
   >
-    <ListItemSection style="padding-left: 24px">
-      Encryption practices
-    </ListItemSection>
+    <ListItemSection class="pl-6"> Encryption practices </ListItemSection>
   </ListItem>
 
   <ListItem
     clickable
     @click="scrollToAnchor('encryption-key-hierarchy')"
   >
-    <ListItemSection style="padding-left: 24px">
-      Encryption key hierarchy
-    </ListItemSection>
+    <ListItemSection class="pl-6"> Encryption key hierarchy </ListItemSection>
   </ListItem>
 
   <ListItem
     clickable
     @click="scrollToAnchor('live-collaboration')"
   >
-    <ListItemSection style="padding-left: 24px">
-      Realtime collaboration
-    </ListItemSection>
+    <ListItemSection class="pl-6"> Realtime collaboration </ListItemSection>
   </ListItem>
 
   <ListItem
     clickable
     @click="scrollToAnchor('password-protected-groups')"
   >
-    <ListItemSection style="padding-left: 24px">
-      Password protected groups
-    </ListItemSection>
+    <ListItemSection class="pl-6"> Password protected groups </ListItemSection>
   </ListItem>
 
   <ListItem
     clickable
     @click="scrollToAnchor('public-groups')"
   >
-    <ListItemSection style="padding-left: 24px">
-      Public groups
-    </ListItemSection>
+    <ListItemSection class="pl-6"> Public groups </ListItemSection>
   </ListItem>
 
-  <Gap style="height: 16px" />
+  <Gap class="h-4" />
 
   <ListItem
+    class="font-bold"
     clickable
-    style="font-weight: bold; font-size: 18px"
+    style="font-size: 18px"
     @click="scrollToAnchor('operations')"
   >
     <ListItemSection>Operations</ListItemSection>
@@ -66,45 +58,35 @@
     clickable
     @click="scrollToAnchor('registering-a-user')"
   >
-    <ListItemSection style="padding-left: 24px">
-      Registering a user
-    </ListItemSection>
+    <ListItemSection class="pl-6"> Registering a user </ListItemSection>
   </ListItem>
 
   <ListItem
     clickable
     @click="scrollToAnchor('authenticating-a-user')"
   >
-    <ListItemSection style="padding-left: 24px">
-      Authenticating a user
-    </ListItemSection>
+    <ListItemSection class="pl-6"> Authenticating a user </ListItemSection>
   </ListItem>
 
   <ListItem
     clickable
     @click="scrollToAnchor('refreshing-a-session')"
   >
-    <ListItemSection style="padding-left: 24px">
-      Refreshing a session
-    </ListItemSection>
+    <ListItemSection class="pl-6"> Refreshing a session </ListItemSection>
   </ListItem>
 
   <ListItem
     clickable
     @click="scrollToAnchor('adding-a-group-member')"
   >
-    <ListItemSection style="padding-left: 24px">
-      Adding a group member
-    </ListItemSection>
+    <ListItemSection class="pl-6"> Adding a group member </ListItemSection>
   </ListItem>
 
   <ListItem
     clickable
     @click="scrollToAnchor('removing-a-group-member')"
   >
-    <ListItemSection style="padding-left: 24px">
-      Removing a group member
-    </ListItemSection>
+    <ListItemSection class="pl-6"> Removing a group member </ListItemSection>
   </ListItem>
 </template>
 

@@ -3,7 +3,7 @@
     v-if="
       note.react.collab.collapsing.enabled && note.react.topSection === section
     "
-    style="flex: none"
+    class="flex-none"
   >
     <q-btn
       class="note-collapse-button"

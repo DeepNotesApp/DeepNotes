@@ -1,19 +1,13 @@
 <template>
   <CustomDialog ref="dialogRef">
     <template #header>
-      <div
-        style="padding: 12px 20px"
-        class="relative"
-      >
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Insert image</div>
       </div>
     </template>
 
     <template #body>
-      <div
-        style="padding: 20px; display: flex; flex-direction: column"
-        class="relative"
-      >
+      <div class="relative flex flex-col flex-nowrap! p-5">
         <q-radio
           label="Local image:"
           val="local"
@@ -21,7 +15,7 @@
           v-model="fileType"
         />
 
-        <Gap style="height: 12px" />
+        <Gap class="h-3" />
 
         <q-file
           label="Click here to select"
@@ -36,7 +30,7 @@
           </template>
         </q-file>
 
-        <Gap style="height: 24px" />
+        <Gap class="h-6" />
 
         <q-radio
           label="External image:"
@@ -45,7 +39,7 @@
           v-model="fileType"
         />
 
-        <Gap style="height: 12px" />
+        <Gap class="h-3" />
 
         <TextField
           label="Image URL"
@@ -56,7 +50,7 @@
           :maxlength="maxUrlLength"
         />
 
-        <Gap style="height: 12px" />
+        <Gap class="h-3" />
 
         <q-checkbox
           label="Embed image"

@@ -11,14 +11,7 @@
       :value="
         appRuntime.realtime.globalCtx.hget('user', authStore().userId, 'email')
       "
-      style="
-        position: absolute;
-        opacity: 0;
-        width: 0;
-        height: 0;
-        padding: 0;
-        border: 0;
-      "
+      class="absolute h-0 w-0 border-0 p-0 opacity-0"
     />
 
     <PasswordField
@@ -29,7 +22,7 @@
       v-model="oldPassword"
     />
 
-    <Gap style="height: 16px" />
+    <Gap class="h-4" />
 
     <EvaluatedPasswordField
       label="New password"
@@ -39,7 +32,7 @@
       v-model="newPassword"
     />
 
-    <Gap style="height: 16px" />
+    <Gap class="h-4" />
 
     <PasswordField
       label="Confirm new password"
@@ -49,7 +42,7 @@
       v-model="confirmNewPassword"
     />
 
-    <Gap style="height: 16px" />
+    <Gap class="h-4" />
 
     <DeepBtn
       label="Change password"

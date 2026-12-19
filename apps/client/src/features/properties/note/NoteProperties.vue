@@ -77,7 +77,7 @@
         />
       </div>
 
-      <div style="display: flex">
+      <div class="flex flex-nowrap!">
         <DeepBtn
           label="Swap head and body"
           icon="mdi-cached"
@@ -181,7 +181,7 @@
 
     <PanelSection title="Position">
       <div class="display: flex">
-        <div style="flex: 1">
+        <div class="flex-1">
           <TextField
             label="X position"
             :model-value="note.react.collab.pos.x"
@@ -196,9 +196,9 @@
           />
         </div>
 
-        <Gap style="width: 8px" />
+        <Gap class="w-2" />
 
-        <div style="flex: 1">
+        <div class="flex-1">
           <TextField
             label="Y position"
             :model-value="note.react.collab.pos.y"
@@ -215,7 +215,7 @@
       </div>
 
       <div class="display: flex">
-        <div style="flex: 1">
+        <div class="flex-1">
           <q-select
             label="X anchor"
             :disable="page.readOnly"
@@ -240,9 +240,9 @@
           />
         </div>
 
-        <Gap style="width: 8px" />
+        <Gap class="w-2" />
 
-        <div style="flex: 1">
+        <div class="flex-1">
           <q-select
             label="Y anchor"
             :disable="page.readOnly"
@@ -270,7 +270,7 @@
     </PanelSection>
 
     <PanelSection title="Size">
-      <div style="display: flex">
+      <div class="flex flex-nowrap!">
         <Combobox
           label="Width"
           :disable="page.readOnly"
@@ -289,7 +289,7 @@
           style="flex: 1; min-width: 0"
         />
 
-        <Gap style="width: 8px" />
+        <Gap class="w-2" />
 
         <Combobox
           label="Head height"
@@ -306,7 +306,7 @@
         />
       </div>
 
-      <div style="display: flex">
+      <div class="flex flex-nowrap!">
         <Combobox
           label="Body height"
           :disable="page.readOnly"
@@ -321,7 +321,7 @@
           style="flex: 1; min-width: 0"
         />
 
-        <Gap style="width: 8px" />
+        <Gap class="w-2" />
 
         <Combobox
           label="Container height"

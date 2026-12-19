@@ -1,13 +1,16 @@
 <template>
-  <div style="font-weight: bold; font-size: 19px; max-width: 240px">
+  <div
+    class="max-w-60 font-bold"
+    style="font-size: 19px"
+  >
     {{ groupNames()(groupId).get().text }}
   </div>
 
-  <Gap style="height: 8px" />
+  <Gap class="h-2" />
 
   <div>This group is password protected.</div>
 
-  <Gap style="height: 12px" />
+  <Gap class="h-3" />
 
   <q-form style="display: flex; flex-direction: column; width: 240px">
     <!-- A group-specific username keeps managers from filling the account
@@ -20,14 +23,7 @@
       aria-hidden="true"
       readonly
       :value="`Group: ${groupNames()(groupId).get().text}`"
-      style="
-        position: absolute;
-        opacity: 0;
-        width: 0;
-        height: 0;
-        padding: 0;
-        border: 0;
-      "
+      class="absolute h-0 w-0 border-0 p-0 opacity-0"
     />
 
     <PasswordField
@@ -37,7 +33,7 @@
       v-model="password"
     />
 
-    <Gap style="height: 16px" />
+    <Gap class="h-4" />
 
     <DeepBtn
       label="Enter"

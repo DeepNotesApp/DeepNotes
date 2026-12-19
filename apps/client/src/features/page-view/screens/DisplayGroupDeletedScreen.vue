@@ -1,7 +1,7 @@
 <template>
   <div>This group has been deleted.</div>
 
-  <Gap style="height: 2px" />
+  <Gap class="h-0.5" />
 
   <div>
     It will be permanently deleted
@@ -18,7 +18,7 @@
       @click="_restoreGroup"
     />
 
-    <Gap style="height: 16px" />
+    <Gap class="h-4" />
 
     <DeepBtn
       label="Delete permanently"

@@ -1,10 +1,3 @@
 <template>
-  <div class="gap"></div>
+  <div class="pointer-events-none flex-none"></div>
 </template>
-
-<style scoped>
-.gap {
-  flex: none;
-  pointer-events: none;
-}
-</style>

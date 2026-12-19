@@ -4,7 +4,7 @@
   </div>
 
   <template v-else>
-    <div style="display: flex">
+    <div class="flex flex-nowrap!">
       <DeepBtn
         label="Select all"
         color="primary"
@@ -12,7 +12,7 @@
         @click="selectAll()"
       />
 
-      <Gap style="width: 16px" />
+      <Gap class="w-4" />
 
       <DeepBtn
         label="Clear selection"
@@ -22,10 +22,10 @@
       />
     </div>
 
-    <Gap style="height: 16px" />
+    <Gap class="h-4" />
 
-    <div style="flex: 1; height: 0; display: flex">
-      <div style="flex: 1">
+    <div class="flex h-0 flex-1 flex-nowrap!">
+      <div class="flex-1">
         <Checklist
           :item-ids="groupIds"
           :selected-item-ids="baseSelectedGroupIds"
@@ -49,11 +49,9 @@
         </Checklist>
       </div>
 
-      <Gap style="width: 16px" />
+      <Gap class="w-4" />
 
-      <div
-        style="flex: none; width: 200px; display: flex; flex-direction: column"
-      >
+      <div class="flex w-50 flex-none flex-col flex-nowrap!">
         <DeepBtn
           label="Go to main page"
           color="primary"

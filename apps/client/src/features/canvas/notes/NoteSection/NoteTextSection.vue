@@ -1,7 +1,7 @@
 <template>
   <NoteSection :section="section">
     <div
-      style="flex: 1"
+      class="flex-1"
       :style="{ width: note.style.widthTarget }"
       @click.left="onLeftClick"
     >

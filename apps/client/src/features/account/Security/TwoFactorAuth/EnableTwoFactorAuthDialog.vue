@@ -7,30 +7,16 @@
     }"
   >
     <template #header>
-      <div
-        style="padding: 12px 20px"
-        class="relative"
-      >
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Two-factor authentication</div>
       </div>
     </template>
 
     <template #body>
-      <div
-        style="
-          flex: 1;
-          padding: 20px;
-          display: flex;
-          flex-direction: column;
-          position: relative;
-        "
-        class="relative"
-      >
-        <div style="color: var(--muted-foreground)">
-          1. Get an authenticator app:
-        </div>
+      <div class="relative flex flex-1 flex-col flex-nowrap! p-5">
+        <div class="text-muted-foreground">1. Get an authenticator app:</div>
 
-        <Gap style="height: 8px" />
+        <Gap class="h-2" />
 
         <div>
           Android devices:
@@ -69,13 +55,11 @@
           >.
         </div>
 
-        <Gap style="height: 16px" />
+        <Gap class="h-4" />
 
-        <div style="color: var(--muted-foreground)">
-          2. Scan the QR code below:
-        </div>
+        <div class="text-muted-foreground">2. Scan the QR code below:</div>
 
-        <Gap style="height: 8px" />
+        <Gap class="h-2" />
 
         <div>
           <canvas
@@ -85,11 +69,11 @@
           ></canvas>
         </div>
 
-        <Gap style="height: 8px" />
+        <Gap class="h-2" />
 
         <div>Or use the following code:</div>
 
-        <Gap style="height: 8px" />
+        <Gap class="h-2" />
 
         <TextField
           :model-value="secret"
@@ -99,13 +83,13 @@
           readonly
         />
 
-        <Gap style="height: 16px" />
+        <Gap class="h-4" />
 
-        <div style="color: var(--muted-foreground)">
+        <div class="text-muted-foreground">
           3. Enter the 6-digit verification code below:
         </div>
 
-        <Gap style="height: 8px" />
+        <Gap class="h-2" />
 
         <div>
           <TextField

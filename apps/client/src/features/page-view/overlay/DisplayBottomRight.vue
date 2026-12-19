@@ -1,19 +1,7 @@
 <template>
   <div
-    style="
-      position: absolute;
-
-      bottom: 60px;
-      right: 16px;
-
-      text-align: right;
-
-      pointer-events: none;
-
-      font-size: 12px;
-
-      z-index: var(--z-toolbar);
-    "
+    class="pointer-events-none absolute right-4 bottom-15 text-right"
+    style="font-size: 12px; z-index: var(--z-toolbar)"
   >
     <div
       v-if="page.selection.elems.length > 0"

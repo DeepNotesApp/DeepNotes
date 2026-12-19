@@ -3,7 +3,7 @@
     <ListItemSection>
       <slot></slot>
 
-      <Gap style="height: 6px" />
+      <Gap class="h-1.5" />
 
       <ListItemLabel caption>
         {{

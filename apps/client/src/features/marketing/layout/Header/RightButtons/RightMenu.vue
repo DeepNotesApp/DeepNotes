@@ -13,7 +13,7 @@
         <div>
           <template v-if="uiStore().loggedIn">
             <ListItem>
-              <ListItemSection style="font-weight: bold">
+              <ListItemSection class="font-bold">
                 <ListItemLabel>
                   {{ selfUserEmail().get() }}
                 </ListItemLabel>

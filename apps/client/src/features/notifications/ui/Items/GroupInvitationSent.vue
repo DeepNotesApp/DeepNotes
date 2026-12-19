@@ -9,7 +9,7 @@
       v-if="
         notificationContent.recipientType === 'agent' && canCancelInvitation
       "
-      style="text-align: center"
+      class="text-center"
     >
       <DeepBtn
         label="Cancel invitation"
@@ -23,7 +23,7 @@
       v-if="
         notificationContent.recipientType === 'target' && canAcceptInvitation
       "
-      style="text-align: center"
+      class="text-center"
     >
       <DeepBtn
         label="Reject"

@@ -1,8 +1,9 @@
 <template>
   <ListItem
+    class="px-5 py-4"
     clickable
     :to="{ name: 'account/general' }"
-    style="padding: 16px 20px; font-size: 16px"
+    style="font-size: 16px"
   >
     <ListItemSection avatar>
       <AppIcon name="mdi-cog" />
@@ -11,9 +12,10 @@
   </ListItem>
 
   <ListItem
+    class="px-5 py-4"
     clickable
     :to="{ name: 'account/billing' }"
-    style="padding: 16px 20px; font-size: 16px"
+    style="font-size: 16px"
   >
     <ListItemSection avatar>
       <AppIcon name="mdi-cash-multiple" />
@@ -22,9 +24,10 @@
   </ListItem>
 
   <ListItem
+    class="px-5 py-4"
     clickable
     :to="{ name: 'account/security' }"
-    style="padding: 16px 20px; font-size: 16px"
+    style="font-size: 16px"
   >
     <ListItemSection avatar>
       <AppIcon name="mdi-shield" />

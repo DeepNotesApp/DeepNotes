@@ -9,10 +9,7 @@
     }"
   >
     <template #header>
-      <div
-        style="display: flex"
-        class="relative p-4"
-      >
+      <div class="relative flex flex-nowrap! p-4">
         <div class="text-2xl/8">Group Settings</div>
 
         <div class="grow!" />
@@ -105,12 +102,9 @@
     </template>
 
     <template #body>
-      <div
-        style="flex: 1; height: 0; display: flex; padding: 0"
-        class="relative"
-      >
+      <div class="relative flex h-0 flex-1 flex-nowrap! p-0">
         <template v-if="!maximized">
-          <div style="flex: none; width: 200px">
+          <div class="w-50 flex-none">
             <TabBtn
               name="General"
               icon="mdi-account-group"
@@ -189,14 +183,7 @@
         </template>
 
         <div
-          style="
-            flex: 1;
-            padding: 32px;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            overflow: auto;
-          "
+          class="relative flex flex-1 flex-col flex-nowrap! overflow-auto p-8"
         >
           <GeneralTab v-if="tab === 'General'" />
           <PagesTab v-if="tab === 'Pages'" />

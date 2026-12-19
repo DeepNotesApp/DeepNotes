@@ -10,27 +10,14 @@
     }"
   >
     <template #header>
-      <div
-        style="padding: 12px 20px"
-        class="relative"
-      >
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Two-factor authentication</div>
       </div>
     </template>
 
     <template #body>
-      <div
-        style="
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          position: relative;
-        "
-      >
-        <div
-          style="padding: 20px; display: flex; flex-direction: column"
-          class="relative"
-        >
+      <div class="relative flex flex-1 flex-col flex-nowrap!">
+        <div class="relative flex flex-col flex-nowrap! p-5">
           <template v-if="secret == null">
             <DeepBtn
               label="Add another authenticator"
@@ -42,7 +29,7 @@
           <template v-else>
             <div>Scan the following QR code to add another device:</div>
 
-            <Gap style="height: 8px" />
+            <Gap class="h-2" />
 
             <div>
               <canvas
@@ -52,11 +39,11 @@
               ></canvas>
             </div>
 
-            <Gap style="height: 8px" />
+            <Gap class="h-2" />
 
             <div>Or use the following code:</div>
 
-            <Gap style="height: 8px" />
+            <Gap class="h-2" />
 
             <TextField
               :model-value="secret"
@@ -66,7 +53,7 @@
             />
           </template>
 
-          <Gap style="height: 16px" />
+          <Gap class="h-4" />
 
           <DeepBtn
             label="Forget trusted devices"
@@ -77,16 +64,13 @@
 
         <Separator />
 
-        <div
-          style="flex: 1; padding: 20px; display: flex; flex-direction: column"
-          class="relative"
-        >
+        <div class="relative flex flex-1 flex-col flex-nowrap! p-5">
           <div>
             If you lose access to your authenticator app, your recovery codes
             will be the only way to regain access to your account:
           </div>
 
-          <Gap style="height: 12px" />
+          <Gap class="h-3" />
 
           <DeepBtn
             label="Regenerate recovery codes"
@@ -97,10 +81,7 @@
 
         <Separator />
 
-        <div
-          style="padding: 20px; display: flex; flex-direction: column"
-          class="relative"
-        >
+        <div class="relative flex flex-col flex-nowrap! p-5">
           <DeepBtn
             label="Disable two-factor authentication"
             color="negative"

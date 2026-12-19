@@ -1,5 +1,5 @@
 <template>
-  <div style="display: flex">
+  <div class="flex flex-nowrap!">
     <DeepBtn
       label="Select all"
       color="primary"
@@ -7,7 +7,7 @@
       @click="selectAll()"
     />
 
-    <Gap style="width: 16px" />
+    <Gap class="w-4" />
 
     <DeepBtn
       label="Clear selection"
@@ -16,7 +16,7 @@
       @click="deselectAll()"
     />
 
-    <Gap style="width: 26px" />
+    <Gap class="w-6.5" />
 
     <Checkbox
       label="Show deleted pages"
@@ -24,10 +24,10 @@
     />
   </div>
 
-  <Gap style="height: 16px" />
+  <Gap class="h-4" />
 
-  <div style="flex: 1; height: 0; display: flex">
-    <div style="flex: 1">
+  <div class="flex h-0 flex-1 flex-nowrap!">
+    <div class="flex-1">
       <Checklist
         :item-ids="finalPageIds"
         :items-wrapper="CustomInfiniteScroll"
@@ -64,11 +64,9 @@
       </Checklist>
     </div>
 
-    <Gap style="width: 16px" />
+    <Gap class="w-4" />
 
-    <div
-      style="flex: none; width: 200px; display: flex; flex-direction: column"
-    >
+    <div class="flex w-50 flex-none flex-col flex-nowrap!">
       <DeepBtn
         label="Go to page"
         color="primary"
@@ -76,7 +74,7 @@
         @click="goToPage(finalSelectedPageIds[0])"
       />
 
-      <Gap style="height: 16px" />
+      <Gap class="h-4" />
 
       <DeepBtn
         :label="`Move page${pluralS(finalSelectedPageIds.length)}`"
@@ -94,7 +92,7 @@
         @click="movePages"
       />
 
-      <Gap style="height: 16px" />
+      <Gap class="h-4" />
 
       <DeepBtn
         label="Add to selection"
@@ -112,7 +110,7 @@
         @click="addToSelection"
       />
 
-      <Gap style="height: 16px" />
+      <Gap class="h-4" />
 
       <DeepBtn
         label="Delete"

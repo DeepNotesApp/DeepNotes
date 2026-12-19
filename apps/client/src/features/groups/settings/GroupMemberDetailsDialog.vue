@@ -4,19 +4,11 @@
     card-style="width: 300px"
   >
     <template #header>
-      <div
-        style="padding: 12px 20px"
-        class="relative text-xl/8 font-medium"
-      >
-        User details
-      </div>
+      <div class="relative px-5 py-3 text-xl/8 font-medium">User details</div>
     </template>
 
     <template #body>
-      <div
-        style="position: relative; padding: 20px"
-        class="relative"
-      >
+      <div class="relative p-5">
         <TextField
           label="User display name"
           dense
@@ -25,7 +17,7 @@
           readonly
         />
 
-        <Gap style="height: 16px" />
+        <Gap class="h-4" />
 
         <TextField
           label="User ID"
@@ -35,7 +27,7 @@
           readonly
         />
 
-        <Gap style="height: 16px" />
+        <Gap class="h-4" />
 
         <TextField
           label="User public key"

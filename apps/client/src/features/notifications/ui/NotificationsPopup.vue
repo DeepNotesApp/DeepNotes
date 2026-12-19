@@ -7,23 +7,13 @@
     @before-show="onBeforeShow()"
   >
     <template v-if="pagesStore().notifications.items.length === 0">
-      <div
-        style="
-          margin: 12px;
-          display: flex;
-          flex-direction: column;
-          text-align: center;
-        "
-      >
+      <div class="m-3 flex flex-col flex-nowrap! text-center">
         You have no notifications.
       </div>
     </template>
 
     <template v-else>
-      <div
-        class="overflow-auto"
-        style="flex: 1"
-      >
+      <div class="flex-1 overflow-auto">
         <q-infinite-scroll
           @load="onLoad"
           :disable="!pagesStore().notifications.hasMore"

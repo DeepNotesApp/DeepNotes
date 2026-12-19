@@ -1,19 +1,13 @@
 <template>
   <CustomDialog ref="dialogRef">
     <template #header>
-      <div
-        style="padding: 12px 20px"
-        class="relative"
-      >
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Insert link</div>
       </div>
     </template>
 
     <template #body>
-      <div
-        style="padding: 20px; display: flex; flex-direction: column"
-        class="relative"
-      >
+      <div class="relative flex flex-col flex-nowrap! p-5">
         <LinkURL
           ref="urlElem"
           v-model="url"
@@ -22,10 +16,7 @@
     </template>
 
     <template #footer>
-      <div
-        style="padding: 12px 20px"
-        class="flex flex-wrap items-center justify-end gap-2"
-      >
+      <div class="flex flex-wrap items-center justify-end gap-2 px-5 py-3">
         <DeepBtn
           flat
           label="Cancel"

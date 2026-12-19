@@ -12,7 +12,7 @@
         min-height: 0;
       "
     >
-      <ResponsiveContainer style="display: flex; align-items: center">
+      <ResponsiveContainer class="flex flex-nowrap! items-center">
         <!-- Left menu-->
 
         <template
@@ -41,7 +41,7 @@
             </q-menu>
           </ToolbarBtn>
 
-          <Gap style="width: 10px" />
+          <Gap class="w-2.5" />
         </template>
 
         <!-- App name and Logo -->
@@ -53,16 +53,11 @@
           >
             <BrandLogo :size="28" />
 
-            <div style="width: 8px"></div>
+            <div class="w-2"></div>
 
             <div
-              style="
-                font-size: 17px;
-                font-weight: 600;
-                color: var(--foreground);
-                position: relative;
-                letter-spacing: -0.01em;
-              "
+              class="relative font-semibold text-foreground"
+              style="font-size: 17px; letter-spacing: -0.01em"
             >
               DeepNotes
             </div>
@@ -72,7 +67,7 @@
         <!-- Center buttons -->
 
         <template v-if="uiStore().width >= BREAKPOINT_LG_MIN">
-          <Gap style="width: 24px" />
+          <Gap class="w-6" />
 
           <router-link
             v-for="item in NAV"
@@ -94,11 +89,11 @@
             <ThemeToggle />
 
             <template #placeholder>
-              <div style="width: 32px; height: 32px"></div>
+              <div class="h-8 w-8"></div>
             </template>
           </q-no-ssr>
 
-          <Gap style="width: 8px" />
+          <Gap class="w-2" />
         </template>
 
         <RightButtons></RightButtons>

@@ -7,7 +7,7 @@
 
     <ListItemLabel
       v-if="notificationContent.recipientType === 'agent' && canCancelRequest"
-      style="text-align: center"
+      class="text-center"
     >
       <DeepBtn
         label="Cancel request"
@@ -21,7 +21,7 @@
       v-if="
         notificationContent.recipientType === 'observer' && canAcceptRequest
       "
-      style="text-align: center"
+      class="text-center"
     >
       <DeepBtn
         label="Reject"

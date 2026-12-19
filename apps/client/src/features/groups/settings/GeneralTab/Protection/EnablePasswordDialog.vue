@@ -4,19 +4,13 @@
     card-style="width: 300px"
   >
     <template #header>
-      <div
-        style="padding: 12px 20px"
-        class="relative"
-      >
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Password protection</div>
       </div>
     </template>
 
     <template #body>
-      <div
-        style="padding: 24px"
-        class="relative"
-      >
+      <div class="relative p-6">
         <EvaluatedPasswordField
           label="New password"
           autocomplete="new-password"
@@ -24,7 +18,7 @@
           v-model="password"
         />
 
-        <Gap style="height: 20px" />
+        <Gap class="h-5" />
 
         <PasswordField
           label="Repeat new password"

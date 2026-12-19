@@ -4,19 +4,13 @@
     card-style="width: 260px"
   >
     <template #header>
-      <div
-        style="padding: 12px 20px"
-        class="relative"
-      >
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Change user role</div>
       </div>
     </template>
 
     <template #body>
-      <div
-        style="padding: 20px"
-        class="relative"
-      >
+      <div class="relative p-5">
         <q-select
           :options="manageableRoles"
           option-label="name"

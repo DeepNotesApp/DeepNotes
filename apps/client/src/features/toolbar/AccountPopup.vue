@@ -3,10 +3,10 @@
     anchor="bottom right"
     self="top right"
   >
-    <div style="min-width: 240px">
+    <div class="min-w-60">
       <template v-if="uiStore().loggedIn">
         <ListItem>
-          <ListItemSection style="font-weight: bold">
+          <ListItemSection class="font-bold">
             <ListItemLabel>
               {{ selfUserEmail().get() }}
             </ListItemLabel>

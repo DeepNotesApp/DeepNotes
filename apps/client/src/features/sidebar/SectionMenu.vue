@@ -12,7 +12,7 @@
       anchor="bottom right"
       self="top right"
     >
-      <div style="min-width: 200px">
+      <div class="min-w-50">
         <slot></slot>
       </div>
     </q-menu>

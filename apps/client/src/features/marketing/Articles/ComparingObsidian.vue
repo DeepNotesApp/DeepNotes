@@ -1,9 +1,9 @@
 <template>
   <q-page style="font-size: 16px; margin-top: 150px; margin-bottom: 150px">
-    <ResponsiveContainer style="max-width: 1000px">
+    <ResponsiveContainer class="max-w-250">
       <h1 class="display-title left">Comparing Obsidian and DeepNotes</h1>
 
-      <Gap style="height: 4px" />
+      <Gap class="h-1" />
 
       <div
         style="
@@ -14,7 +14,7 @@
         Dec 17, 2023
       </div>
 
-      <Gap style="height: 56px" />
+      <Gap class="h-14" />
 
       <div class="prose">
         <p>
@@ -32,23 +32,23 @@
 
         <p>Here is a detailed comparison of their features:</p>
 
-        <Gap style="height: 72px" />
+        <Gap class="h-18" />
       </div>
 
-      ✅ Win <InlineGap style="width: 4px" /> ✴️ Neutral
-      <InlineGap style="width: 4px" /> ❌ Loss
+      ✅ Win <InlineGap class="w-1" /> ✴️ Neutral <InlineGap class="w-1" /> ❌
+      Loss
 
-      <Gap style="height: 12px" />
+      <Gap class="h-3" />
 
       <table>
         <tr>
-          <th style="width: 200px">Features</th>
-          <th style="width: 400px">Obsidian</th>
-          <th style="width: 400px">DeepNotes</th>
+          <th class="w-50">Features</th>
+          <th class="w-100">Obsidian</th>
+          <th class="w-100">DeepNotes</th>
         </tr>
 
         <tr>
-          <td style="font-weight: bold">Open source</td>
+          <td class="font-bold">Open source</td>
           <td>❌ Obsidian is not open source.</td>
           <td>
             ✅ DeepNotes is fully open source. Its code is available
@@ -62,13 +62,13 @@
         </tr>
 
         <tr>
-          <td style="font-weight: bold">Extensibility</td>
+          <td class="font-bold">Extensibility</td>
           <td>✅ Obsidian has support for extensibility through plugins.</td>
           <td>❌ DeepNotes doesn't support extensions.</td>
         </tr>
 
         <tr>
-          <td style="font-weight: bold">Canvas flexibility</td>
+          <td class="font-bold">Canvas flexibility</td>
           <td>
             ❌ Notes that can be colored and linked with arrows, but can't be
             nested or collapsed. (With plugins maybe?)
@@ -81,7 +81,7 @@
         </tr>
 
         <tr>
-          <td style="font-weight: bold">Page navigation</td>
+          <td class="font-bold">Page navigation</td>
           <td>
             ✴️ Obsidian allows to navigate through its pages using the file
             system, links between pages, or through file search.
@@ -95,9 +95,7 @@
         </tr>
 
         <tr>
-          <td style="font-weight: bold">
-            WYSIWYG<br />(What You See Is What You Get)
-          </td>
+          <td class="font-bold">WYSIWYG<br />(What You See Is What You Get)</td>
           <td>
             ❌ Obsidian Canvas isn't WYSIWYG (With plugins maybe?). What you see
             during editing differs from the final visual product. Obsidian
@@ -110,7 +108,7 @@
         </tr>
 
         <tr>
-          <td style="font-weight: bold">Offline editing</td>
+          <td class="font-bold">Offline editing</td>
           <td>✅ Obsidian supports note editing while offline.</td>
           <td>
             ❌ DeepNotes currently doesn't support note editing while offline.
@@ -119,7 +117,7 @@
         </tr>
 
         <tr>
-          <td style="font-weight: bold">Realtime collaboration</td>
+          <td class="font-bold">Realtime collaboration</td>
           <td>
             ❌ Obsidian doesn't support realtime collaboration. The closest
             thing available is file syncing, but you must be careful with
@@ -132,7 +130,7 @@
         </tr>
 
         <tr>
-          <td style="font-weight: bold">Text search</td>
+          <td class="font-bold">Text search</td>
           <td>
             ✅ Obsidian offers high performance text search across all pages,
             possible thanks to its offline-first approach.
@@ -144,7 +142,7 @@
         </tr>
 
         <tr>
-          <td style="font-weight: bold">Pricing</td>
+          <td class="font-bold">Pricing</td>
           <td>
             ✴️ Obsidian is free for the base product. It offers two paid
             add-ons: Obsidian Sync and Obsidian Publish, each separately costing
@@ -158,7 +156,7 @@
         </tr>
 
         <tr>
-          <td style="font-weight: bold">Security</td>
+          <td class="font-bold">Security</td>
           <td>
             ✅ Obsidian offers end-to-end encryption through Obsidian Sync.
           </td>
@@ -166,7 +164,7 @@
         </tr>
 
         <tr>
-          <td style="font-weight: bold">Publishing</td>
+          <td class="font-bold">Publishing</td>
           <td>✅ Obsidian supports publishing through Obsidian Publish.</td>
           <td>
             ✅ DeepNotes supports publishing through public groups, which are
@@ -175,13 +173,13 @@
         </tr>
 
         <tr>
-          <td style="font-weight: bold">Graph view</td>
+          <td class="font-bold">Graph view</td>
           <td>✅ Obsidian offers a graph view displaying all of its pages.</td>
           <td>❌ DeepNotes doesn't offer a graph view.</td>
         </tr>
 
         <tr>
-          <td style="font-weight: bold">Themes</td>
+          <td class="font-bold">Themes</td>
           <td>
             ✅ Obsidian supports light and dark themes by default. It also
             supports themes created by the community.
@@ -193,13 +191,13 @@
         </tr>
       </table>
 
-      <Gap style="height: 48px" />
+      <Gap class="h-12" />
 
       <h2>Conclusion</h2>
 
-      <Gap style="height: 16px" />
+      <Gap class="h-4" />
 
-      <div style="max-width: 600px">
+      <div class="max-w-150">
         <p>
           Obsidian and DeepNotes are both great note-taking and personal
           knowledge management apps. Each is really good at what it does.
@@ -215,7 +213,7 @@
           workflow and note-taking style.
         </p>
 
-        <Gap style="height: 42px" />
+        <Gap class="h-10.5" />
 
         <p>
           If you're interested in exploring DeepNotes, you can

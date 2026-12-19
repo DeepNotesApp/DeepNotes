@@ -13,7 +13,7 @@
       @unselect="(snapshotId) => baseSelectedSnapshotIds.delete(snapshotId)"
     >
       <template #empty>
-        <ListItem style="color: var(--muted-foreground)">
+        <ListItem class="text-muted-foreground">
           <ListItemSection>
             <ListItemLabel>No versions available</ListItemLabel>
           </ListItemSection>
@@ -35,9 +35,9 @@
 
             <ListItemLabel
               caption
-              style="display: flex"
+              class="flex flex-nowrap!"
             >
-              <div style="flex: 1">
+              <div class="flex-1">
                 {{
                   groupMemberNames()(
                     `${groupId}:${snapshotInfo.authorId}`,
@@ -45,7 +45,7 @@
                 }}
               </div>
 
-              <Gap style="width: 20px" />
+              <Gap class="w-5" />
 
               <div>{{ capitalize(snapshotInfo.type) }}</div>
             </ListItemLabel>

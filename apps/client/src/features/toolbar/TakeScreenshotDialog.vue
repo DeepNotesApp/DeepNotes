@@ -1,19 +1,13 @@
 <template>
   <CustomDialog ref="dialogRef">
     <template #header>
-      <div
-        style="padding: 12px 20px"
-        class="relative"
-      >
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Take screenshot</div>
       </div>
     </template>
 
     <template #body>
-      <div
-        style="padding: 20px; display: flex; flex-direction: column"
-        class="relative"
-      >
+      <div class="relative flex flex-col flex-nowrap! p-5">
         <q-input
           label="Margin (px):"
           type="number"
@@ -23,7 +17,7 @@
           style="width: 160px"
         />
 
-        <Gap style="height: 16px" />
+        <Gap class="h-4" />
 
         <q-input
           label="Scale (%):"

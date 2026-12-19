@@ -1,6 +1,6 @@
 <template>
   <div
-    style="position: absolute; top: 0; right: 0; bottom: 0; left: 0"
+    class="absolute top-0 right-0 bottom-0 left-0"
     @pointerdown.left="onLeftPointerDown"
     @click.left="onLeftClick"
   >
@@ -10,16 +10,7 @@
 
     <div
       v-if="uiStore().loggedIn && page.root.react.notes.length === 0"
-      style="
-        position: absolute;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        pointer-events: none;
-        display: grid;
-        place-items: center;
-      "
+      class="pointer-events-none absolute top-0 right-0 bottom-0 left-0 grid place-items-center"
     >
       <div>
         <div>Double-click anywhere</div>

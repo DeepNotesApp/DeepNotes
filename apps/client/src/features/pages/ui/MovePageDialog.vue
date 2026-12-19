@@ -1,26 +1,18 @@
 <template>
   <CustomDialog ref="dialogRef">
     <template #header>
-      <div
-        style="padding: 12px 20px"
-        class="relative text-xl/8 font-medium"
-      >
-        Move page
-      </div>
+      <div class="relative px-5 py-3 text-xl/8 font-medium">Move page</div>
     </template>
 
     <template #body>
-      <div
-        style="padding: 0"
-        class="relative"
-      >
+      <div class="relative p-0">
         <div
-          style="display: flex"
+          class="flex flex-nowrap!"
           :style="{
             'flex-direction': horizontal ? 'row' : 'column',
           }"
         >
-          <div style="padding: 20px; width: 260px">
+          <div class="w-65 p-5">
             <q-select
               label="Destination group"
               :options="groupOptions"
@@ -32,7 +24,7 @@
               v-model="destGroupId"
             />
 
-            <Gap style="height: 16px" />
+            <Gap class="h-4" />
 
             <Checkbox
               label="Set as group's main page"
@@ -48,10 +40,15 @@
               class="self-stretch data-[orientation=vertical]:h-auto"
             />
 
-            <div style="padding: 20px; width: 260px">
-              <div style="font-size: 20px; font-weight: bold">New group:</div>
+            <div class="w-65 p-5">
+              <div
+                class="font-bold"
+                style="font-size: 20px"
+              >
+                New group:
+              </div>
 
-              <Gap style="height: 8px" />
+              <Gap class="h-2" />
 
               <TextField
                 ref="groupNameElem"
@@ -60,14 +57,14 @@
                 :maxlength="maxGroupNameLength"
               />
 
-              <Gap style="height: 16px" />
+              <Gap class="h-4" />
 
               <Checkbox
                 label="Public for viewing"
                 v-model="groupIsPublic"
               />
 
-              <Gap style="height: 16px" />
+              <Gap class="h-4" />
 
               <Checkbox
                 label="Password protected"
@@ -75,7 +72,7 @@
               />
 
               <template v-if="groupIsPasswordProtected">
-                <Gap style="height: 16px" />
+                <Gap class="h-4" />
 
                 <EvaluatedPasswordField
                   label="Group password"
@@ -84,7 +81,7 @@
                 />
               </template>
 
-              <Gap style="height: 16px" />
+              <Gap class="h-4" />
 
               <TextField
                 label="Your display name in this group"

@@ -5,7 +5,7 @@
       note.react[section].visible &&
       note.react.bottomSection !== section
     "
-    style="position: relative"
+    class="relative"
   >
     <Separator
       style="background: color-mix(in srgb, var(--foreground) 35%, transparent)"

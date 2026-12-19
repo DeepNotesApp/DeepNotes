@@ -1,19 +1,13 @@
 <template>
   <CustomDialog ref="dialogRef">
     <template #header>
-      <div
-        style="padding: 12px 20px"
-        class="relative"
-      >
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Invite user</div>
       </div>
     </template>
 
     <template #body>
-      <div
-        style="padding: 20px"
-        class="relative"
-      >
+      <div class="relative p-5">
         <TextField
           label="User ID or Email"
           dense
@@ -21,7 +15,7 @@
           :maxlength="maxEmailLength"
         />
 
-        <Gap style="height: 16px" />
+        <Gap class="h-4" />
 
         <TextField
           label="Display name"
@@ -30,7 +24,7 @@
           :maxlength="maxNameLength"
         />
 
-        <Gap style="height: 16px" />
+        <Gap class="h-4" />
 
         <q-select
           :options="manageableRoles"

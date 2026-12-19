@@ -23,7 +23,7 @@
       >
         <ListItemSection
           avatar
-          style="padding-right: 4px"
+          class="pr-1"
         >
           <Checkbox
             :model-value="selectedItemIds.has(itemId)"

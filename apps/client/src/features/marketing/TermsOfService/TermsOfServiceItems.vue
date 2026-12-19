@@ -1,55 +1,62 @@
 <template>
   <ListItem
+    class="font-medium"
     clickable
-    style="font-weight: 500; font-size: 15px"
+    style="font-size: 15px"
     @click="scrollToAnchor('legal-entity-status')"
   >
     <ListItemSection>Legal Entity Status</ListItemSection>
   </ListItem>
 
   <ListItem
+    class="font-medium"
     clickable
-    style="font-weight: 500; font-size: 15px"
+    style="font-size: 15px"
     @click="scrollToAnchor('user-responsibility')"
   >
     <ListItemSection>User Responsibility</ListItemSection>
   </ListItem>
 
   <ListItem
+    class="font-medium"
     clickable
-    style="font-weight: 500; font-size: 15px"
+    style="font-size: 15px"
     @click="scrollToAnchor('acceptable-use')"
   >
     <ListItemSection>Acceptable use</ListItemSection>
   </ListItem>
 
   <ListItem
+    class="font-medium"
     clickable
-    style="font-weight: 500; font-size: 15px"
+    style="font-size: 15px"
     @click="scrollToAnchor('subscription-and-refunds')"
   >
     <ListItemSection>Subscription and refunds</ListItemSection>
   </ListItem>
 
   <ListItem
+    class="font-medium"
     clickable
-    style="font-weight: 500; font-size: 15px"
+    style="font-size: 15px"
     @click="scrollToAnchor('account-suspension')"
   >
     <ListItemSection>Account suspension</ListItemSection>
   </ListItem>
 
   <ListItem
+    class="font-medium"
     clickable
-    style="font-weight: 500; font-size: 15px"
+    style="font-size: 15px"
     @click="scrollToAnchor('limitation-of-liability')"
   >
     <ListItemSection>Limitation of liability</ListItemSection>
   </ListItem>
 
   <ListItem
+    class="font-medium"
     clickable
-    style="font-weight: 500; font-size: 15px"
+    style="font-size: 15px"
     @click="scrollToAnchor('contact-information')"
   >
     <ListItemSection>Contact information</ListItemSection>

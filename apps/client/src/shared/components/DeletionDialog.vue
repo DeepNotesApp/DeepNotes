@@ -4,32 +4,26 @@
     @hide="onDialogHide"
   >
     <q-card :style="cardStyle">
-      <div
-        style="padding: 12px 20px"
-        class="relative"
-      >
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Delete {{ subject }}</div>
       </div>
 
-      <div
-        style="padding: 12px 20px"
-        class="relative"
-      >
+      <div class="relative px-5 py-3">
         <div>
           Are you sure you want to delete
           {{ subject?.endsWith('s') ? 'these' : 'this' }} {{ subject }}?
         </div>
 
-        <Gap style="height: 10px" />
+        <Gap class="h-2.5" />
 
-        <div style="padding-left: 16px">
+        <div class="pl-4">
           <Checkbox
             v-model="deletePermanently"
             label="Delete permanently"
           />
         </div>
 
-        <Gap style="height: 10px" />
+        <Gap class="h-2.5" />
       </div>
 
       <div class="flex flex-wrap items-center justify-end gap-2 p-2">

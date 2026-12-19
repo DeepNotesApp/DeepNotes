@@ -1,55 +1,62 @@
 <template>
   <ListItem
+    class="font-medium"
     clickable
-    style="font-weight: 500; font-size: 15px"
+    style="font-size: 15px"
     @click="scrollToAnchor('data-collection')"
   >
     <ListItemSection> Data collection </ListItemSection>
   </ListItem>
 
   <ListItem
+    class="font-medium"
     clickable
-    style="font-weight: 500; font-size: 15px"
+    style="font-size: 15px"
     @click="scrollToAnchor('data-protection')"
   >
     <ListItemSection> Data protection </ListItemSection>
   </ListItem>
 
   <ListItem
+    class="font-medium"
     clickable
-    style="font-weight: 500; font-size: 15px"
+    style="font-size: 15px"
     @click="scrollToAnchor('data-storage')"
   >
     <ListItemSection> Data storage </ListItemSection>
   </ListItem>
 
   <ListItem
+    class="font-medium"
     clickable
-    style="font-weight: 500; font-size: 15px"
+    style="font-size: 15px"
     @click="scrollToAnchor('data-processing')"
   >
     <ListItemSection> Data processing </ListItemSection>
   </ListItem>
 
   <ListItem
+    class="font-medium"
     clickable
-    style="font-weight: 500; font-size: 15px"
+    style="font-size: 15px"
     @click="scrollToAnchor('cookies')"
   >
     <ListItemSection> Cookies </ListItemSection>
   </ListItem>
 
   <ListItem
+    class="font-medium"
     clickable
-    style="font-weight: 500; font-size: 15px"
+    style="font-size: 15px"
     @click="scrollToAnchor('user-rights')"
   >
     <ListItemSection> User rights </ListItemSection>
   </ListItem>
 
   <ListItem
+    class="font-medium"
     clickable
-    style="font-weight: 500; font-size: 15px"
+    style="font-size: 15px"
     @click="scrollToAnchor('contact')"
   >
     <ListItemSection> Contact </ListItemSection>

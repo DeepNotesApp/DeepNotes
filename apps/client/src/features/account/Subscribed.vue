@@ -1,27 +1,18 @@
 <template>
   <q-page>
     <ResponsiveContainer
-      style="
-        max-width: 700px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-      "
+      class="flex max-w-175 flex-col flex-nowrap! items-center"
     >
-      <Gap style="height: 128px" />
+      <Gap class="h-32" />
 
       <div
-        style="
-          max-width: 450px;
-          font-size: 40px;
-          font-weight: bold;
-          text-align: center;
-        "
+        class="max-w-112.5 text-center font-bold"
+        style="font-size: 40px"
       >
         Thanks for choosing the Pro Plan!
       </div>
 
-      <Gap style="height: 48px" />
+      <Gap class="h-12" />
 
       Enjoy unlimited pages, collaborative groups, and version history for your
       notes!<br />
@@ -30,7 +21,7 @@
 
       You can close this page and go back to the app.
 
-      <Gap style="height: 160px" />
+      <Gap class="h-40" />
     </ResponsiveContainer>
   </q-page>
 </template>

@@ -1,16 +1,12 @@
 <template>
   <PanelSection title="Backlinks">
     <div
-      style="
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        height: 180px;
-        overflow: auto;
-      "
+      class="h-45 overflow-auto"
+      style="border: 1px solid var(--border); border-radius: var(--radius)"
     >
       <ListItem
         v-if="backlinks.length === 0"
-        style="color: var(--muted-foreground)"
+        class="text-muted-foreground"
       >
         <ListItemSection>
           <ListItemLabel>No backlinks available</ListItemLabel>

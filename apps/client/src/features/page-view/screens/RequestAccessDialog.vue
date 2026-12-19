@@ -4,24 +4,13 @@
     card-style="width: 250px"
   >
     <template #header>
-      <div
-        style="padding: 12px 20px"
-        class="relative"
-      >
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Request access</div>
       </div>
     </template>
 
     <template #body>
-      <div
-        style="
-          padding: 20px;
-          display: flex;
-          flex-direction: column;
-          position: relative;
-        "
-        class="relative"
-      >
+      <div class="relative flex flex-col flex-nowrap! p-5">
         <TextField
           label="Your display name in this group"
           v-model="userName"
@@ -33,10 +22,7 @@
     </template>
 
     <template #footer>
-      <div
-        style="padding: 12px 20px"
-        class="flex flex-wrap items-center justify-end gap-2"
-      >
+      <div class="flex flex-wrap items-center justify-end gap-2 px-5 py-3">
         <DeepBtn
           flat
           label="Cancel"

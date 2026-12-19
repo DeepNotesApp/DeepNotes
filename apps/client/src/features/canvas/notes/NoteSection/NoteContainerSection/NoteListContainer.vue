@@ -78,7 +78,7 @@
           "
         />
 
-        <div style="position: relative">
+        <div class="relative">
           <NoteDropZone
             v-if="index < note.react.notes.length - 1"
             :parent-note="note"
@@ -92,7 +92,7 @@
 
       <!-- Last drop zone -->
 
-      <div style="flex: 1; position: relative">
+      <div class="relative flex-1">
         <NoteDropZone
           :parent-note="note"
           always-visible

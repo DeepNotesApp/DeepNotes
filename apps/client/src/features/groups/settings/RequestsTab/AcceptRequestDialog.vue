@@ -4,22 +4,16 @@
     card-style="width: 240px"
   >
     <template #header>
-      <div
-        style="padding: 12px 20px"
-        class="relative"
-      >
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Accept join request</div>
       </div>
     </template>
 
     <template #body>
-      <div
-        style="padding: 20px; padding-top: 16px"
-        class="relative"
-      >
+      <div class="relative p-5 pt-4">
         Target role:
 
-        <Gap style="height: 8px" />
+        <Gap class="h-2" />
 
         <q-select
           :options="manageableRoles"
