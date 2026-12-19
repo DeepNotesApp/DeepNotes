@@ -7,11 +7,11 @@
       <q-form style="display: flex; flex-direction: column; height: 100%">
         <slot name="header"></slot>
 
-        <q-separator />
+        <Separator />
 
         <slot name="body"></slot>
 
-        <q-separator />
+        <Separator />
 
         <slot name="footer"></slot>
       </q-form>
@@ -22,6 +22,7 @@
 <script setup lang="ts">
 import type { QDialogProps } from 'quasar';
 import { useDialogPluginComponent } from 'quasar';
+import { Separator } from 'src/shared/ui/separator';
 
 defineEmits([...useDialogPluginComponent.emits]);
 

@@ -71,7 +71,7 @@
           />
         </q-card-section>
 
-        <q-separator />
+        <Separator />
 
         <q-card-section
           style="flex: 1; padding: 20px; display: flex; flex-direction: column"
@@ -90,7 +90,7 @@
           />
         </q-card-section>
 
-        <q-separator />
+        <Separator />
 
         <q-card-section
           style="padding: 20px; display: flex; flex-direction: column"
@@ -126,6 +126,7 @@ import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { Separator } from 'src/shared/ui/separator';
 import { $quasar } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';

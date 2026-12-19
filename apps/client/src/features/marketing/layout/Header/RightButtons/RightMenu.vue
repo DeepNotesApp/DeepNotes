@@ -20,7 +20,7 @@
               </q-item-section>
             </q-item>
 
-            <q-separator />
+            <Separator />
           </template>
 
           <template
@@ -129,4 +129,5 @@ import { openFeedbackDialog } from 'src/features/feedback/open-feedback-dialog';
 import Gap from 'src/shared/components/Gap.vue';
 import ThemeSegments from 'src/shared/components/ThemeSegments.vue';
 import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
+import { Separator } from 'src/shared/ui/separator';
 </script>

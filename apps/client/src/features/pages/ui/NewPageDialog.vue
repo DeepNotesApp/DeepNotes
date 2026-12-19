@@ -57,7 +57,10 @@
           </div>
 
           <template v-if="destGroupId === 'new'">
-            <q-separator :vertical="horizontal" />
+            <Separator
+              :orientation="horizontal ? 'vertical' : 'horizontal'"
+              class="self-stretch data-[orientation=vertical]:h-auto"
+            />
 
             <div style="padding: 20px; width: 260px">
               <div style="font-size: 20px; font-weight: bold">New group:</div>
@@ -149,6 +152,7 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { Separator } from 'src/shared/ui/separator';
 import { $quasar } from 'src/shared/utils/helpers';
 import { handleError } from 'src/shared/utils/misc';
 import type { ComponentPublicInstance, Ref } from 'vue';

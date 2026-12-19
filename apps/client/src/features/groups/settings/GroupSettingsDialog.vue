@@ -25,7 +25,7 @@
       </q-card-section>
 
       <template v-if="maximized">
-        <q-separator />
+        <Separator />
 
         <q-tabs
           v-model="tab"
@@ -176,7 +176,10 @@
             </template>
           </q-list>
 
-          <q-separator vertical />
+          <Separator
+            orientation="vertical"
+            class="self-stretch data-[orientation=vertical]:h-auto"
+          />
         </template>
 
         <div
@@ -226,6 +229,7 @@ import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
 import TabBtn from 'src/shared/components/TabBtn.vue';
+import { Separator } from 'src/shared/ui/separator';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, onMounted, provide, ref } from 'vue';

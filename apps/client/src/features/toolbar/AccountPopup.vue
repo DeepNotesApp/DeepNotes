@@ -13,7 +13,7 @@
           </q-item-section>
         </q-item>
 
-        <q-separator />
+        <Separator />
       </template>
 
       <q-item
@@ -78,7 +78,7 @@
         </q-item-section>
       </q-item>
 
-      <q-separator />
+      <Separator />
 
       <q-item
         clickable
@@ -134,5 +134,6 @@ import { uiStore } from 'src/core/stores';
 import { logout } from 'src/features/auth/logout';
 import { openFeedbackDialog } from 'src/features/feedback/open-feedback-dialog';
 import ThemeSegments from 'src/shared/components/ThemeSegments.vue';
+import { Separator } from 'src/shared/ui/separator';
 import { multiModePath } from 'src/shared/utils/misc';
 </script>

@@ -99,7 +99,7 @@
 
       <Gap style="height: 28px" />
 
-      <q-separator />
+      <Separator />
 
       <Gap style="height: 20px" />
     </template>
@@ -168,7 +168,7 @@
     >
       <Gap style="height: 28px" />
 
-      <q-separator />
+      <Separator />
 
       <Gap style="height: 20px" />
 
@@ -219,7 +219,7 @@
     >
       <Gap style="height: 28px" />
 
-      <q-separator />
+      <Separator />
 
       <Gap style="height: 20px" />
 
@@ -255,7 +255,7 @@
     >
       <Gap style="height: 28px" />
 
-      <q-separator />
+      <Separator />
 
       <Gap style="height: 20px" />
 
@@ -285,6 +285,7 @@ import type CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { Separator } from 'src/shared/ui/separator';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { isCtrlDown } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';

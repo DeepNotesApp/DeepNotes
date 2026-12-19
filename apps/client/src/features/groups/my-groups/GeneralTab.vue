@@ -35,7 +35,7 @@
 
     <Gap style="height: 24px" />
 
-    <q-separator />
+    <Separator />
 
     <Gap style="height: 20px" />
 
@@ -73,4 +73,5 @@ import { authStore } from 'src/core/stores';
 import { userSession } from 'src/core/user-session';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { Separator } from 'src/shared/ui/separator';
 </script>
