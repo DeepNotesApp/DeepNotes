@@ -4,16 +4,19 @@
     card-style="width: 300px"
   >
     <template #header>
-      <q-card-section
+      <div
         style="padding: 12px 20px"
-        class="text-xl/8 font-medium"
+        class="relative text-xl/8 font-medium"
       >
         User details
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
-      <q-card-section style="position: relative; padding: 20px">
+      <div
+        style="position: relative; padding: 20px"
+        class="relative"
+      >
         <TextField
           label="User display name"
           dense
@@ -43,11 +46,11 @@
         />
 
         <LoadingOverlay v-if="realtimeCtx.loading" />
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions align="right">
+      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
         <DeepBtn
           label="Close"
           type="submit"
@@ -55,7 +58,7 @@
           color="primary"
           @click.prevent="dialogRef.onDialogOK()"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>

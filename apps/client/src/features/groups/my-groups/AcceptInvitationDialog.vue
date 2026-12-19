@@ -4,21 +4,25 @@
     card-style="width: 250px"
   >
     <template #header>
-      <q-card-section style="padding: 12px 20px">
+      <div
+        style="padding: 12px 20px"
+        class="relative"
+      >
         <div class="text-xl/8 font-medium">
           Accept invitation{{ pluralS(groupIds.length) }}
         </div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
-      <q-card-section
+      <div
         style="
           position: relative;
           padding: 20px;
           display: flex;
           flex-direction: column;
         "
+        class="relative"
       >
         <TextField
           label="Your display name in this group"
@@ -27,13 +31,13 @@
         />
 
         <LoadingOverlay v-if="loading" />
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions
-        align="right"
+      <div
         style="padding: 12px 20px"
+        class="flex flex-wrap items-center justify-end gap-2"
       >
         <DeepBtn
           flat
@@ -50,7 +54,7 @@
           :disable="loading"
           @click="accept()"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>

@@ -20,7 +20,7 @@
     </template>
 
     <template v-else>
-      <q-list
+      <div
         class="overflow-auto"
         style="flex: 1"
       >
@@ -86,7 +86,7 @@
             </div>
           </template>
         </q-infinite-scroll>
-      </q-list>
+      </div>
     </template>
   </q-menu>
 </template>

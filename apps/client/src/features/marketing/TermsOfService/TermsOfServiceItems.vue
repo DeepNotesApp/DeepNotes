@@ -1,74 +1,69 @@
 <template>
-  <q-item
+  <ListItem
     clickable
-    dense
     style="font-weight: 500; font-size: 15px"
     @click="scrollToAnchor('legal-entity-status')"
   >
-    <q-item-section>Legal Entity Status</q-item-section>
-  </q-item>
+    <ListItemSection>Legal Entity Status</ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     style="font-weight: 500; font-size: 15px"
     @click="scrollToAnchor('user-responsibility')"
   >
-    <q-item-section>User Responsibility</q-item-section>
-  </q-item>
+    <ListItemSection>User Responsibility</ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     style="font-weight: 500; font-size: 15px"
     @click="scrollToAnchor('acceptable-use')"
   >
-    <q-item-section>Acceptable use</q-item-section>
-  </q-item>
+    <ListItemSection>Acceptable use</ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     style="font-weight: 500; font-size: 15px"
     @click="scrollToAnchor('subscription-and-refunds')"
   >
-    <q-item-section>Subscription and refunds</q-item-section>
-  </q-item>
+    <ListItemSection>Subscription and refunds</ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     style="font-weight: 500; font-size: 15px"
     @click="scrollToAnchor('account-suspension')"
   >
-    <q-item-section>Account suspension</q-item-section>
-  </q-item>
+    <ListItemSection>Account suspension</ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     style="font-weight: 500; font-size: 15px"
     @click="scrollToAnchor('limitation-of-liability')"
   >
-    <q-item-section>Limitation of liability</q-item-section>
-  </q-item>
+    <ListItemSection>Limitation of liability</ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     style="font-weight: 500; font-size: 15px"
     @click="scrollToAnchor('contact-information')"
   >
-    <q-item-section>Contact information</q-item-section>
-  </q-item>
+    <ListItemSection>Contact information</ListItemSection>
+  </ListItem>
 </template>
 
 <script setup lang="ts">
+import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { scrollToAnchor } from 'src/shared/utils/scroll-to-anchor';
 </script>
 
 <style scoped lang="scss">
-.q-item {
+[data-slot='list-item'] {
   height: 40px;
 }
 </style>

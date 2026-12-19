@@ -1,5 +1,5 @@
 <template>
-  <q-list>
+  <div>
     <PassthroughComponent
       :is="itemsWrapper"
       v-bind="wrapperProps"
@@ -21,7 +21,7 @@
         @click="(event) => selectItem(itemId, event)"
         v-bind="props.itemProps?.(itemId, itemIndex)"
       >
-        <q-item-section
+        <ListItemSection
           avatar
           style="padding-right: 4px"
         >
@@ -29,7 +29,7 @@
             :model-value="selectedItemIds.has(itemId)"
             style="pointer-events: none; max-height: 100%"
           />
-        </q-item-section>
+        </ListItemSection>
 
         <slot
           name="item"
@@ -38,12 +38,13 @@
         ></slot>
       </q-item>
     </PassthroughComponent>
-  </q-list>
+  </div>
 </template>
 
 <script setup lang="ts">
 import type { QItemProps, QListProps } from 'quasar';
 import Checkbox from 'src/shared/components/Checkbox.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import PassthroughComponent from 'src/shared/components/PassthroughComponent.vue';
 import type { Component } from 'vue';
 

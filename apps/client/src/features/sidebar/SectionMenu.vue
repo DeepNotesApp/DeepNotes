@@ -12,9 +12,9 @@
       anchor="bottom right"
       self="top right"
     >
-      <q-list style="min-width: 200px">
+      <div style="min-width: 200px">
         <slot></slot>
-      </q-list>
+      </div>
     </q-menu>
   </button>
 </template>

@@ -3,11 +3,10 @@
     :href="`https://deepnotes.app/pages/${pageId}`"
     @click.prevent.stop
   >
-    <q-item
+    <ListItem
       v-bind="$attrs"
       :data-page-id="pageId"
       clickable
-      active-class="bg-secondary"
       class="page-item"
       @click="
         pages.goToPage(pageId, {
@@ -23,7 +22,7 @@
       />
 
       <slot></slot>
-    </q-item>
+    </ListItem>
   </a>
 </template>
 
@@ -36,6 +35,7 @@ export default {
 <script setup lang="ts">
 import PageItemContent from 'src/features/pages/ui/PageItemContent.vue';
 import { usePages } from 'src/features/pages/use-pages';
+import ListItem from 'src/shared/components/list/ListItem.vue';
 import { isCtrlDown } from 'src/shared/utils/misc';
 
 const pages = usePages();

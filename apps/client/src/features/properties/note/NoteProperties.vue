@@ -26,21 +26,21 @@
         :disable="page.readOnly"
         :action="createNewPageQuick"
       >
-        <q-list>
-          <q-item
+        <div>
+          <ListItem
             clickable
             v-close-popup
             @click="showNewPageDialog()"
           >
-            <q-item-section avatar>
+            <ListItemSection avatar>
               <AppIcon name="mdi-note-plus" />
-            </q-item-section>
+            </ListItemSection>
 
-            <q-item-section>
-              <q-item-label>Create with options</q-item-label>
-            </q-item-section>
-          </q-item>
-        </q-list>
+            <ListItemSection>
+              <ListItemLabel>Create with options</ListItemLabel>
+            </ListItemSection>
+          </ListItem>
+        </div>
       </SplitButton>
     </PanelSection>
 
@@ -505,6 +505,9 @@ import ColorPicker from 'src/shared/components/ColorPicker.vue';
 import Combobox from 'src/shared/components/Combobox.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import SplitButton from 'src/shared/components/SplitButton.vue';
 import TextField from 'src/shared/components/TextField.vue';
 import { toColorName } from 'src/shared/utils/colors';

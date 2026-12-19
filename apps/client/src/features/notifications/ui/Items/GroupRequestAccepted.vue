@@ -3,7 +3,7 @@
     :notification="notification"
     @click="onClick"
   >
-    <q-item-label>{{ notificationInfo.get()?.message }}</q-item-label>
+    <ListItemLabel>{{ notificationInfo.get()?.message }}</ListItemLabel>
   </NotificationItem>
 </template>
 
@@ -15,6 +15,7 @@ import { openNotification } from 'src/core/notification-content';
 import { userSession } from 'src/core/user-session';
 import GroupSettingsDialog from 'src/features/groups/settings/GroupSettingsDialog.vue';
 import { getGroupRequestAcceptedNotificationInfo } from 'src/features/notifications/group-request-accepted';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import { $quasar, router } from 'src/shared/utils/helpers';
 import type { Ref } from 'vue';
 import { computed, inject } from 'vue';

@@ -1,20 +1,21 @@
 <template>
-  <q-item
+  <ListItem
     clickable
     :active="currentTab === name"
-    active-class="bg-secondary text-foreground"
-    v-ripple
+    active-class="text-foreground"
     @click="$emit('set-tab', name)"
   >
-    <q-item-section avatar>
+    <ListItemSection avatar>
       <AppIcon :name="icon" />
-    </q-item-section>
-    <q-item-section>{{ name }}</q-item-section>
-  </q-item>
+    </ListItemSection>
+    <ListItemSection>{{ name }}</ListItemSection>
+  </ListItem>
 </template>
 
 <script setup lang="ts">
 import AppIcon from 'src/shared/components/AppIcon.vue';
+import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 defineProps<{
   name: string;
   icon: string;

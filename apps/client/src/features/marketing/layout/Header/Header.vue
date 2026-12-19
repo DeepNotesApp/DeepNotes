@@ -30,14 +30,14 @@
               self="top left"
               auto-close
             >
-              <q-list>
+              <div>
                 <PrivacyPolicyItems v-if="$route.name === 'privacy-policy'" />
                 <TermsOfServiceItems
                   v-if="$route.name === 'terms-of-service'"
                 />
                 <WhitepaperItems v-if="$route.name === 'whitepaper'" />
                 <AccountItems v-if="$route.path.startsWith('/account/')" />
-              </q-list>
+              </div>
             </q-menu>
           </ToolbarBtn>
 
@@ -85,7 +85,7 @@
           </router-link>
         </template>
 
-        <q-space />
+        <div class="grow!" />
 
         <!-- The saved choice is only known in the browser. On narrow screens
              it moves into the menu: the bar has no room for it. -->

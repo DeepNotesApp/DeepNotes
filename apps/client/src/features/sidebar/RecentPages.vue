@@ -5,17 +5,17 @@
   >
     <template #actions>
       <SectionMenu label="Recent pages options">
-        <q-item
+        <ListItem
           clickable
           :disable="recentPageIds.length === 0"
           @click="clearRecentPages"
         >
-          <q-item-section avatar>
+          <ListItemSection avatar>
             <AppIcon name="mdi-close" />
-          </q-item-section>
+          </ListItemSection>
 
-          <q-item-section>Clear recent pages</q-item-section>
-        </q-item>
+          <ListItemSection>Clear recent pages</ListItemSection>
+        </ListItem>
       </SectionMenu>
     </template>
 
@@ -32,6 +32,8 @@ import { uiStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { usePages } from 'src/features/pages/use-pages';
 import AppIcon from 'src/shared/components/AppIcon.vue';
+import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import { computed } from 'vue';
 

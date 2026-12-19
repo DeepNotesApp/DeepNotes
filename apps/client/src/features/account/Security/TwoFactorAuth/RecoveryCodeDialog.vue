@@ -7,14 +7,18 @@
     }"
   >
     <template #header>
-      <q-card-section style="padding: 12px 20px">
+      <div
+        style="padding: 12px 20px"
+        class="relative"
+      >
         <div class="text-xl/8 font-medium">Save your Recovery Codes</div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
-      <q-card-section
+      <div
         style="flex: 1; padding: 20px; display: flex; flex-direction: column"
+        class="relative"
       >
         <div>
           These are one-time use recovery codes that can be used to access your
@@ -124,18 +128,18 @@
 
         <div style="color: red">These won't be displayed again.</div>
         <div>Make sure to store them in a safe and accessible place.</div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions align="right">
+      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
         <DeepBtn
           flat
           label="Finish"
           color="positive"
           @click="dialogRef.onDialogOK()"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>

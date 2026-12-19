@@ -1,130 +1,122 @@
 <template>
-  <q-item
+  <ListItem
     clickable
-    dense
     style="font-weight: bold; font-size: 18px"
     @click="scrollToAnchor('overview')"
   >
-    <q-item-section>Overview</q-item-section>
-  </q-item>
+    <ListItemSection>Overview</ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     @click="scrollToAnchor('encryption-practices')"
   >
-    <q-item-section style="padding-left: 24px">
+    <ListItemSection style="padding-left: 24px">
       Encryption practices
-    </q-item-section>
-  </q-item>
+    </ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     @click="scrollToAnchor('encryption-key-hierarchy')"
   >
-    <q-item-section style="padding-left: 24px">
+    <ListItemSection style="padding-left: 24px">
       Encryption key hierarchy
-    </q-item-section>
-  </q-item>
+    </ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     @click="scrollToAnchor('live-collaboration')"
   >
-    <q-item-section style="padding-left: 24px">
+    <ListItemSection style="padding-left: 24px">
       Realtime collaboration
-    </q-item-section>
-  </q-item>
+    </ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     @click="scrollToAnchor('password-protected-groups')"
   >
-    <q-item-section style="padding-left: 24px">
+    <ListItemSection style="padding-left: 24px">
       Password protected groups
-    </q-item-section>
-  </q-item>
+    </ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     @click="scrollToAnchor('public-groups')"
   >
-    <q-item-section style="padding-left: 24px"> Public groups </q-item-section>
-  </q-item>
+    <ListItemSection style="padding-left: 24px">
+      Public groups
+    </ListItemSection>
+  </ListItem>
 
   <Gap style="height: 16px" />
 
-  <q-item
+  <ListItem
     clickable
-    dense
     style="font-weight: bold; font-size: 18px"
     @click="scrollToAnchor('operations')"
   >
-    <q-item-section>Operations</q-item-section>
-  </q-item>
+    <ListItemSection>Operations</ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     @click="scrollToAnchor('registering-a-user')"
   >
-    <q-item-section style="padding-left: 24px">
+    <ListItemSection style="padding-left: 24px">
       Registering a user
-    </q-item-section>
-  </q-item>
+    </ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     @click="scrollToAnchor('authenticating-a-user')"
   >
-    <q-item-section style="padding-left: 24px">
+    <ListItemSection style="padding-left: 24px">
       Authenticating a user
-    </q-item-section>
-  </q-item>
+    </ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     @click="scrollToAnchor('refreshing-a-session')"
   >
-    <q-item-section style="padding-left: 24px">
+    <ListItemSection style="padding-left: 24px">
       Refreshing a session
-    </q-item-section>
-  </q-item>
+    </ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     @click="scrollToAnchor('adding-a-group-member')"
   >
-    <q-item-section style="padding-left: 24px">
+    <ListItemSection style="padding-left: 24px">
       Adding a group member
-    </q-item-section>
-  </q-item>
+    </ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
-    dense
     @click="scrollToAnchor('removing-a-group-member')"
   >
-    <q-item-section style="padding-left: 24px">
+    <ListItemSection style="padding-left: 24px">
       Removing a group member
-    </q-item-section>
-  </q-item>
+    </ListItemSection>
+  </ListItem>
 </template>
 
 <script setup lang="ts">
 import Gap from 'src/shared/components/Gap.vue';
+import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { scrollToAnchor } from 'src/shared/utils/scroll-to-anchor';
 </script>
 
 <style scoped lang="scss">
-.q-item {
+[data-slot='list-item'] {
   height: 40px;
 }
 </style>

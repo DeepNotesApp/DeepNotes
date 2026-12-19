@@ -1,25 +1,28 @@
 <template>
-  <q-item clickable>
-    <q-item-section>
+  <ListItem clickable>
+    <ListItemSection>
       <slot></slot>
 
       <Gap style="height: 6px" />
 
-      <q-item-label caption>
+      <ListItemLabel caption>
         {{
           relativeTimeStr(
             new Date(notification.dateTime).getTime() - Date.now(),
           )
         }}
-      </q-item-label>
-    </q-item-section>
-  </q-item>
+      </ListItemLabel>
+    </ListItemSection>
+  </ListItem>
 </template>
 
 <script setup lang="ts">
 import type { DeepNotesNotification } from '@deeplib/misc';
 import { relativeTimeStr } from '@stdlib/misc';
 import Gap from 'src/shared/components/Gap.vue';
+import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 
 defineProps<{
   notification: DeepNotesNotification;
@@ -27,7 +30,7 @@ defineProps<{
 </script>
 
 <style scoped>
-.q-item {
+[data-slot='list-item'] {
   margin: 8px;
 
   border-radius: 4px;

@@ -1,8 +1,5 @@
 <template>
-  <q-list
-    dense
-    class="page-list"
-  >
+  <div class="page-list">
     <div
       v-if="pageIds.length === 0"
       class="empty"
@@ -19,17 +16,18 @@
       prefer="absolute"
       group-first
     >
-      <q-item-section side>
+      <ListItemSection side>
         <PagePopupOptions :page-id="pageId" />
-      </q-item-section>
+      </ListItemSection>
     </PageItem>
-  </q-list>
+  </div>
 </template>
 
 <script setup lang="ts">
 import PageItem from 'src/features/pages/ui/PageItem.vue';
 import PagePopupOptions from 'src/features/pages/ui/PagePopupOptions.vue';
 import { usePages } from 'src/features/pages/use-pages';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 
 const pages = usePages();
 

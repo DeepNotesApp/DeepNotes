@@ -10,14 +10,13 @@
               'max-height': `calc(100vh - ${uiStore().headerHeight}px)`,
             }"
           >
-            <q-list
-              tag="nav"
+            <nav
               role="navigation"
               aria-label="Contents"
               style="padding: 80px 0"
             >
               <TermsOfServiceItems />
-            </q-list>
+            </nav>
           </div>
         </div>
 

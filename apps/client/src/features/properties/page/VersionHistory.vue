@@ -13,11 +13,11 @@
       @unselect="(snapshotId) => baseSelectedSnapshotIds.delete(snapshotId)"
     >
       <template #empty>
-        <q-item style="color: var(--muted-foreground)">
-          <q-item-section>
-            <q-item-label>No versions available</q-item-label>
-          </q-item-section>
-        </q-item>
+        <ListItem style="color: var(--muted-foreground)">
+          <ListItemSection>
+            <ListItemLabel>No versions available</ListItemLabel>
+          </ListItemSection>
+        </ListItem>
       </template>
 
       <template #item="{ itemIndex: snapshotIndex }">
@@ -25,15 +25,15 @@
           v-for="snapshotInfo in [snapshotInfos[snapshotIndex]]"
           :key="snapshotInfo.id"
         >
-          <q-item-section>
-            <q-item-label>{{
+          <ListItemSection>
+            <ListItemLabel>{{
               Intl.DateTimeFormat('en', {
                 dateStyle: 'medium',
                 timeStyle: 'short',
               }).format(snapshotInfo.creationDate)
-            }}</q-item-label>
+            }}</ListItemLabel>
 
-            <q-item-label
+            <ListItemLabel
               caption
               style="display: flex"
             >
@@ -48,8 +48,8 @@
               <Gap style="width: 20px" />
 
               <div>{{ capitalize(snapshotInfo.type) }}</div>
-            </q-item-label>
-          </q-item-section>
+            </ListItemLabel>
+          </ListItemSection>
         </template>
       </template>
     </Checklist>
@@ -98,6 +98,9 @@ import PanelSection from 'src/features/properties/PanelSection.vue';
 import Checklist from 'src/shared/components/Checklist.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';

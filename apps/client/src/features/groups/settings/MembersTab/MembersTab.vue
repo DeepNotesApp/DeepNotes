@@ -35,17 +35,17 @@
         "
       >
         <template #item="{ itemId: userId }">
-          <q-item-section>
-            <q-item-label>
+          <ListItemSection>
+            <ListItemLabel>
               {{ groupMemberNames()(`${groupId}:${userId}`).get().text }}
               <span
                 v-if="authStore().userId === userId"
                 style="color: var(--muted-foreground)"
                 >(You)</span
               >
-            </q-item-label>
+            </ListItemLabel>
 
-            <q-item-label caption>
+            <ListItemLabel caption>
               {{
                 rolesMap()[
                   realtimeCtx.hget(
@@ -55,8 +55,8 @@
                   )
                 ]?.name
               }}
-            </q-item-label>
-          </q-item-section>
+            </ListItemLabel>
+          </ListItemSection>
         </template>
       </Checklist>
     </div>
@@ -126,6 +126,8 @@ import { removeGroupUser } from 'src/features/groups/api/remove-user';
 import Checklist from 'src/shared/components/Checklist.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';

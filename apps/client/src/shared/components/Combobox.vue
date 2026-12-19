@@ -25,7 +25,7 @@
           name="item"
           v-bind="scope"
         >
-          <q-item-section>{{ scope.opt.label }}</q-item-section>
+          <ListItemSection>{{ scope.opt.label }}</ListItemSection>
         </slot>
       </q-item>
     </template>
@@ -41,6 +41,7 @@ export interface ComboboxProps extends /* @vue-ignore */ QSelectProps {
 </script>
 
 <script setup lang="ts">
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { ref } from 'vue';
 defineProps<ComboboxProps>();
 

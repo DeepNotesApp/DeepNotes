@@ -1,26 +1,30 @@
 <template>
   <CustomDialog ref="dialogRef">
     <template #header>
-      <q-card-section style="padding: 12px 20px">
+      <div
+        style="padding: 12px 20px"
+        class="relative"
+      >
         <div class="text-xl/8 font-medium">Insert link</div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
-      <q-card-section
+      <div
         style="padding: 20px; display: flex; flex-direction: column"
+        class="relative"
       >
         <LinkURL
           ref="urlElem"
           v-model="url"
         />
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions
-        align="right"
+      <div
         style="padding: 12px 20px"
+        class="flex flex-wrap items-center justify-end gap-2"
       >
         <DeepBtn
           flat
@@ -43,7 +47,7 @@
           color="primary"
           @click.prevent="insertLink()"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>

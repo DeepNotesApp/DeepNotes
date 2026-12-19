@@ -1,16 +1,19 @@
 <template>
   <CustomDialog ref="dialogRef">
     <template #header>
-      <q-card-section
+      <div
         style="padding: 12px 20px"
-        class="text-xl/8 font-medium"
+        class="relative text-xl/8 font-medium"
       >
         Move page
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
-      <q-card-section style="padding: 0">
+      <div
+        style="padding: 0"
+        class="relative"
+      >
         <div
           style="display: flex"
           :style="{
@@ -91,11 +94,11 @@
             </div>
           </template>
         </div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions align="right">
+      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
         <DeepBtn
           flat
           label="Cancel"
@@ -110,7 +113,7 @@
           color="primary"
           @click.prevent="_movePage()"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>

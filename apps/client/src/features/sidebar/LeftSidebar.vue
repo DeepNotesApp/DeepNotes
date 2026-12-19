@@ -36,17 +36,17 @@
       </div>
 
       <footer class="footer">
-        <q-item
+        <ListItem
           clickable
           :disable="!uiStore().loggedIn"
           @click="$q.dialog({ component: PagesSettingsDialog })"
         >
-          <q-item-section avatar>
+          <ListItemSection avatar>
             <AppIcon name="mdi-cog" />
-          </q-item-section>
+          </ListItemSection>
 
-          <q-item-section>Groups and invitations</q-item-section>
-        </q-item>
+          <ListItemSection>Groups and invitations</ListItemSection>
+        </ListItem>
       </footer>
     </div>
   </q-drawer>
@@ -58,6 +58,8 @@ import { uiStore } from 'src/core/stores';
 import PagesSettingsDialog from 'src/features/groups/my-groups/PagesSettingsDialog.vue';
 import AppIcon from 'src/shared/components/AppIcon.vue';
 import BrandLogo from 'src/shared/components/BrandLogo.vue';
+import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { multiModePath } from 'src/shared/utils/misc';
 
 import FavoritePages from './FavoritePages.vue';

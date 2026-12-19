@@ -12,63 +12,63 @@
         style="width: 244px"
         auto-close
       >
-        <q-list>
-          <q-item
+        <div>
+          <ListItem
             clickable
             @click="copyAsMarkdown({ includeDescendants: false })"
           >
-            <q-item-section avatar>
+            <ListItemSection avatar>
               <AppIcon name="mdi-content-copy" />
-            </q-item-section>
+            </ListItemSection>
 
-            <q-item-section>
-              <q-item-label>Copy as markdown</q-item-label>
-            </q-item-section>
-          </q-item>
+            <ListItemSection>
+              <ListItemLabel>Copy as markdown</ListItemLabel>
+            </ListItemSection>
+          </ListItem>
 
-          <q-item
+          <ListItem
             clickable
             @click="copyAsMarkdown({ includeDescendants: true })"
           >
-            <q-item-section avatar>
+            <ListItemSection avatar>
               <AppIcon name="mdi-content-copy" />
-            </q-item-section>
+            </ListItemSection>
 
-            <q-item-section>
-              <q-item-label>
+            <ListItemSection>
+              <ListItemLabel>
                 Copy as markdown (include descendants)
-              </q-item-label>
-            </q-item-section>
-          </q-item>
+              </ListItemLabel>
+            </ListItemSection>
+          </ListItem>
 
-          <q-item
+          <ListItem
             clickable
             @click="downloadAsMarkdown({ includeDescendants: false })"
           >
-            <q-item-section avatar>
+            <ListItemSection avatar>
               <AppIcon name="mdi-download" />
-            </q-item-section>
+            </ListItemSection>
 
-            <q-item-section>
-              <q-item-label>Download as markdown</q-item-label>
-            </q-item-section>
-          </q-item>
+            <ListItemSection>
+              <ListItemLabel>Download as markdown</ListItemLabel>
+            </ListItemSection>
+          </ListItem>
 
-          <q-item
+          <ListItem
             clickable
             @click="downloadAsMarkdown({ includeDescendants: true })"
           >
-            <q-item-section avatar>
+            <ListItemSection avatar>
               <AppIcon name="mdi-download" />
-            </q-item-section>
+            </ListItemSection>
 
-            <q-item-section>
-              <q-item-label>
+            <ListItemSection>
+              <ListItemLabel>
                 Download as markdown (include descendants)
-              </q-item-label>
-            </q-item-section>
-          </q-item>
-        </q-list>
+              </ListItemLabel>
+            </ListItemSection>
+          </ListItem>
+        </div>
       </q-menu>
     </DeepBtn>
   </PanelSection>
@@ -81,6 +81,9 @@ import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import AppIcon from 'src/shared/components/AppIcon.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { saveMarkdownFile } from 'src/shared/utils/file-picker';
 import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';

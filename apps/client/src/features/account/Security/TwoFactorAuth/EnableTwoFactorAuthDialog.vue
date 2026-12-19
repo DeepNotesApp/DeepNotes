@@ -7,13 +7,16 @@
     }"
   >
     <template #header>
-      <q-card-section style="padding: 12px 20px">
+      <div
+        style="padding: 12px 20px"
+        class="relative"
+      >
         <div class="text-xl/8 font-medium">Two-factor authentication</div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
-      <q-card-section
+      <div
         style="
           flex: 1;
           padding: 20px;
@@ -21,6 +24,7 @@
           flex-direction: column;
           position: relative;
         "
+        class="relative"
       >
         <div style="color: var(--muted-foreground)">
           1. Get an authenticator app:
@@ -115,11 +119,11 @@
         </div>
 
         <LoadingOverlay v-if="loading" />
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions align="right">
+      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
         <DeepBtn
           flat
           label="Cancel"
@@ -136,7 +140,7 @@
           :disable="loading"
           @click.prevent="verify()"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>

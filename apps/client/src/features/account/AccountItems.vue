@@ -1,40 +1,42 @@
 <template>
-  <q-item
+  <ListItem
     clickable
     :to="{ name: 'account/general' }"
     style="padding: 16px 20px; font-size: 16px"
   >
-    <q-item-section avatar>
+    <ListItemSection avatar>
       <AppIcon name="mdi-cog" />
-    </q-item-section>
-    <q-item-section>General</q-item-section>
-  </q-item>
+    </ListItemSection>
+    <ListItemSection>General</ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
     :to="{ name: 'account/billing' }"
     style="padding: 16px 20px; font-size: 16px"
   >
-    <q-item-section avatar>
+    <ListItemSection avatar>
       <AppIcon name="mdi-cash-multiple" />
-    </q-item-section>
-    <q-item-section>Billing</q-item-section>
-  </q-item>
+    </ListItemSection>
+    <ListItemSection>Billing</ListItemSection>
+  </ListItem>
 
-  <q-item
+  <ListItem
     clickable
     :to="{ name: 'account/security' }"
     style="padding: 16px 20px; font-size: 16px"
   >
-    <q-item-section avatar>
+    <ListItemSection avatar>
       <AppIcon name="mdi-shield" />
-    </q-item-section>
-    <q-item-section>Security</q-item-section>
-  </q-item>
+    </ListItemSection>
+    <ListItemSection>Security</ListItemSection>
+  </ListItem>
 </template>
 
 <script setup lang="ts"></script>
 
 <script setup lang="ts">
 import AppIcon from 'src/shared/components/AppIcon.vue';
+import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 </script>

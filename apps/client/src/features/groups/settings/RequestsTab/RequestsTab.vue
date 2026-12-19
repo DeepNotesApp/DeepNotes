@@ -40,11 +40,11 @@
           "
         >
           <template #item="{ itemId: userId }">
-            <q-item-section>
-              <q-item-label>
+            <ListItemSection>
+              <ListItemLabel>
                 {{ groupRequestNames()(`${groupId}:${userId}`).get().text }}
-              </q-item-label>
-            </q-item-section>
+              </ListItemLabel>
+            </ListItemSection>
           </template>
         </Checklist>
       </div>
@@ -112,6 +112,8 @@ import { rejectJoinRequest } from 'src/features/groups/api/join-requests/reject'
 import Checklist from 'src/shared/components/Checklist.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
 import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';

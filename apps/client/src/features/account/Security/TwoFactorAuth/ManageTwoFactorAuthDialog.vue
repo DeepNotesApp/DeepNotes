@@ -10,9 +10,12 @@
     }"
   >
     <template #header>
-      <q-card-section style="padding: 12px 20px">
+      <div
+        style="padding: 12px 20px"
+        class="relative"
+      >
         <div class="text-xl/8 font-medium">Two-factor authentication</div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
@@ -24,8 +27,9 @@
           position: relative;
         "
       >
-        <q-card-section
+        <div
           style="padding: 20px; display: flex; flex-direction: column"
+          class="relative"
         >
           <template v-if="secret == null">
             <DeepBtn
@@ -69,12 +73,13 @@
             color="primary"
             @click="forgetTrustedDevices()"
           />
-        </q-card-section>
+        </div>
 
         <Separator />
 
-        <q-card-section
+        <div
           style="flex: 1; padding: 20px; display: flex; flex-direction: column"
+          class="relative"
         >
           <div>
             If you lose access to your authenticator app, your recovery codes
@@ -88,31 +93,32 @@
             color="primary"
             @click="regenerateRecoveryCodes()"
           />
-        </q-card-section>
+        </div>
 
         <Separator />
 
-        <q-card-section
+        <div
           style="padding: 20px; display: flex; flex-direction: column"
+          class="relative"
         >
           <DeepBtn
             label="Disable two-factor authentication"
             color="negative"
             @click="disableTwoFactorAuth()"
           />
-        </q-card-section>
+        </div>
       </div>
     </template>
 
     <template #footer>
-      <q-card-actions align="right">
+      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
         <DeepBtn
           flat
           label="Close"
           color="primary"
           v-close-popup
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>

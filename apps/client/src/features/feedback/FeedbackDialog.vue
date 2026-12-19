@@ -4,13 +4,19 @@
     :card-style="{ width: '560px', maxWidth: '95vw' }"
   >
     <template #header>
-      <q-card-section style="padding: 12px 20px">
+      <div
+        style="padding: 12px 20px"
+        class="relative"
+      >
         <div class="text-xl/8 font-medium">Give feedback</div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
-      <q-card-section style="padding: 20px">
+      <div
+        style="padding: 20px"
+        class="relative"
+      >
         <div style="margin-bottom: 12px; color: var(--muted-foreground)">
           Tell us what you like, what is missing, or what went wrong. We read
           every message.
@@ -75,13 +81,13 @@
         >
           {{ hint }}
         </div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions
-        align="right"
+      <div
         style="padding: 12px 20px"
+        class="flex flex-wrap items-center justify-end gap-2"
       >
         <DeepBtn
           flat
@@ -100,7 +106,7 @@
           :disable="!canSend"
           @click.prevent="send()"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>

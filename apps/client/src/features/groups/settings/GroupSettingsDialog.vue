@@ -9,10 +9,13 @@
     }"
   >
     <template #header>
-      <q-card-section style="display: flex">
+      <div
+        style="display: flex"
+        class="relative p-4"
+      >
         <div class="text-2xl/8">Group Settings</div>
 
-        <q-space />
+        <div class="grow!" />
 
         <DeepBtn
           icon="mdi-close"
@@ -22,7 +25,7 @@
           style="margin: -5px; height: 42px"
           @click="dialogRef.onDialogCancel()"
         />
-      </q-card-section>
+      </div>
 
       <template v-if="maximized">
         <Separator />
@@ -102,9 +105,12 @@
     </template>
 
     <template #body>
-      <q-card-section style="flex: 1; height: 0; display: flex; padding: 0">
+      <div
+        style="flex: 1; height: 0; display: flex; padding: 0"
+        class="relative"
+      >
         <template v-if="!maximized">
-          <q-list style="flex: none; width: 200px">
+          <div style="flex: none; width: 200px">
             <TabBtn
               name="General"
               icon="mdi-account-group"
@@ -174,7 +180,7 @@
                 />
               </template>
             </template>
-          </q-list>
+          </div>
 
           <Separator
             orientation="vertical"
@@ -200,18 +206,18 @@
 
           <LoadingOverlay v-if="loading" />
         </div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions align="right">
+      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
         <DeepBtn
           flat
           label="Close"
           color="primary"
           @click="dialogRef.onDialogOK()"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>
