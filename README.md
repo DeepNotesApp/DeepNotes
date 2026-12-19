@@ -101,7 +101,7 @@ pnpm db:migrate --adopt 20231201000000_baseline.sql
 pnpm db:migrate                # then whatever came after it
 ```
 
-A local development database can simply be recreated (`docker compose down -v`, delete `postgres_data`).
+A local development database that holds no data you need can be recreated (`docker compose down -v`, delete `postgres_data`); look at what it holds first, as it may be a copy of production data.
 
 ### 3. Web client
 
