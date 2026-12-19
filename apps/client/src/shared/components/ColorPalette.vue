@@ -1,6 +1,7 @@
 <template>
   <div
-    style="cursor: pointer; display: flex; border-radius: 4px; overflow: hidden"
+    class="flex cursor-pointer flex-nowrap! overflow-hidden"
+    style="border-radius: 4px"
     :style="{
       'flex-direction': orientation === 'horizontal' ? 'column' : 'row',
     }"
@@ -8,7 +9,7 @@
     <div
       v-for="groupIndex in numGroups"
       :key="groupIndex"
-      style="flex: 1; display: flex"
+      class="flex flex-1 flex-nowrap!"
       :style="{
         'flex-direction': orientation === 'horizontal' ? 'row' : 'column',
       }"

@@ -4,14 +4,14 @@
     :card-style="{ width: '560px', maxWidth: '95vw' }"
   >
     <template #header>
-      <q-card-section style="padding: 12px 20px">
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Give feedback</div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
-      <q-card-section style="padding: 20px">
-        <div style="margin-bottom: 12px; color: var(--muted-foreground)">
+      <div class="relative p-5">
+        <div class="mb-3 text-muted-foreground">
           Tell us what you like, what is missing, or what went wrong. We read
           every message.
         </div>
@@ -59,30 +59,25 @@
         />
 
         <div
+          class="mt-2"
           v-if="checkUnavailable"
-          style="margin-top: 8px; color: var(--q-negative)"
+          style="color: var(--q-negative)"
         >
           The check could not load. If you use a blocker, allow
           challenges.cloudflare.com, or sign in to send feedback.
         </div>
 
         <div
-          style="
-            margin-top: 8px;
-            font-size: 13px;
-            color: var(--muted-foreground);
-          "
+          class="mt-2 text-muted-foreground"
+          style="font-size: 13px"
         >
           {{ hint }}
         </div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions
-        align="right"
-        style="padding: 12px 20px"
-      >
+      <div class="flex flex-wrap items-center justify-end gap-2 px-5 py-3">
         <DeepBtn
           flat
           label="Cancel"
@@ -100,7 +95,7 @@
           :disable="!canSend"
           @click.prevent="send()"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>

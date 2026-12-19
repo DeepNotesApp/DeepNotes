@@ -1,5 +1,5 @@
 <template>
-  <div style="display: flex">
+  <div class="flex flex-nowrap!">
     <DeepBtn
       label="Select all"
       color="primary"
@@ -7,7 +7,7 @@
       @click="selectAll()"
     />
 
-    <Gap style="width: 16px" />
+    <Gap class="w-4" />
 
     <DeepBtn
       label="Clear selection"
@@ -17,10 +17,10 @@
     />
   </div>
 
-  <Gap style="height: 16px" />
+  <Gap class="h-4" />
 
-  <div style="flex: 1; height: 0; display: flex">
-    <div style="flex: 1">
+  <div class="flex h-0 flex-1 flex-nowrap!">
+    <div class="flex-1">
       <Checklist
         :item-ids="membersUserIds"
         :selected-item-ids="baseSelectedUserIds"
@@ -35,17 +35,17 @@
         "
       >
         <template #item="{ itemId: userId }">
-          <q-item-section>
-            <q-item-label>
+          <ListItemSection>
+            <ListItemLabel>
               {{ groupMemberNames()(`${groupId}:${userId}`).get().text }}
               <span
                 v-if="authStore().userId === userId"
-                style="color: var(--muted-foreground)"
+                class="text-muted-foreground"
                 >(You)</span
               >
-            </q-item-label>
+            </ListItemLabel>
 
-            <q-item-label caption>
+            <ListItemLabel caption>
               {{
                 rolesMap()[
                   realtimeCtx.hget(
@@ -55,17 +55,15 @@
                   )
                 ]?.name
               }}
-            </q-item-label>
-          </q-item-section>
+            </ListItemLabel>
+          </ListItemSection>
         </template>
       </Checklist>
     </div>
 
-    <Gap style="width: 16px" />
+    <Gap class="w-4" />
 
-    <div
-      style="flex: none; width: 200px; display: flex; flex-direction: column"
-    >
+    <div class="flex w-50 flex-none flex-col flex-nowrap!">
       <DeepBtn
         label="Show user details"
         color="primary"
@@ -82,7 +80,7 @@
         "
       />
 
-      <Gap style="height: 16px" />
+      <Gap class="h-4" />
 
       <DeepBtn
         label="Change role"
@@ -100,7 +98,7 @@
         "
       />
 
-      <Gap style="height: 16px" />
+      <Gap class="h-4" />
 
       <DeepBtn
         label="Remove"
@@ -126,6 +124,8 @@ import { removeGroupUser } from 'src/features/groups/api/remove-user';
 import Checklist from 'src/shared/components/Checklist.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';

@@ -4,7 +4,7 @@
   </template>
 
   <template v-else>
-    <div style="display: flex">
+    <div class="flex flex-nowrap!">
       <DeepBtn
         label="Select all"
         color="primary"
@@ -12,7 +12,7 @@
         @click="selectAll()"
       />
 
-      <Gap style="width: 16px" />
+      <Gap class="w-4" />
 
       <DeepBtn
         label="Clear selection"
@@ -22,10 +22,10 @@
       />
     </div>
 
-    <Gap style="height: 16px" />
+    <Gap class="h-4" />
 
-    <div style="flex: 1; height: 0; display: flex">
-      <div style="flex: 1">
+    <div class="flex h-0 flex-1 flex-nowrap!">
+      <div class="flex-1">
         <Checklist
           :item-ids="requestsUserIds"
           :selected-item-ids="baseSelectedUserIds"
@@ -40,20 +40,18 @@
           "
         >
           <template #item="{ itemId: userId }">
-            <q-item-section>
-              <q-item-label>
+            <ListItemSection>
+              <ListItemLabel>
                 {{ groupRequestNames()(`${groupId}:${userId}`).get().text }}
-              </q-item-label>
-            </q-item-section>
+              </ListItemLabel>
+            </ListItemSection>
           </template>
         </Checklist>
       </div>
 
-      <Gap style="width: 16px" />
+      <Gap class="w-4" />
 
-      <div
-        style="flex: none; width: 200px; display: flex; flex-direction: column"
-      >
+      <div class="flex w-50 flex-none flex-col flex-nowrap!">
         <DeepBtn
           label="Show user details"
           color="primary"
@@ -70,7 +68,7 @@
           "
         />
 
-        <Gap style="height: 16px" />
+        <Gap class="h-4" />
 
         <DeepBtn
           label="Accept"
@@ -90,7 +88,7 @@
           "
         />
 
-        <Gap style="height: 16px" />
+        <Gap class="h-4" />
 
         <DeepBtn
           label="Reject"
@@ -112,6 +110,8 @@ import { rejectJoinRequest } from 'src/features/groups/api/join-requests/reject'
 import Checklist from 'src/shared/components/Checklist.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
 import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';

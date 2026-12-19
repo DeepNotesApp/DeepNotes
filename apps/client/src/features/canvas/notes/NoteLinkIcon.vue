@@ -1,5 +1,5 @@
 <template>
-  <q-icon
+  <AppIcon
     class="note-link-icon"
     v-if="note.react.link.url"
     :name="note.react.link.external ? 'mdi-launch' : 'mdi-link-variant'"
@@ -9,6 +9,7 @@
 
 <script setup lang="ts">
 import type { PageNote } from 'src/features/canvas/notes/note';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 
 const note = injectStrict<PageNote>('note');

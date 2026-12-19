@@ -1,7 +1,7 @@
 <template>
   <div>{{ page.errorMessage }}</div>
 
-  <Gap style="height: 12px" />
+  <Gap class="h-3" />
 
   <DeepBtn
     label="Reload"

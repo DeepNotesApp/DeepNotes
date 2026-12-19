@@ -9,7 +9,7 @@
       readonly
     />
 
-    <Gap style="height: 16px" />
+    <Gap class="h-4" />
 
     <TextField
       label="New email"
@@ -18,7 +18,7 @@
       :maxlength="maxEmailLength"
     />
 
-    <Gap style="height: 16px" />
+    <Gap class="h-4" />
 
     <DeepBtn
       label="Change email"

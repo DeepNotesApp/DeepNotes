@@ -4,7 +4,7 @@
   </div>
 
   <template v-else>
-    <div style="display: flex">
+    <div class="flex flex-nowrap!">
       <DeepBtn
         label="Select all"
         color="primary"
@@ -12,7 +12,7 @@
         @click="selectAll()"
       />
 
-      <Gap style="width: 16px" />
+      <Gap class="w-4" />
 
       <DeepBtn
         label="Clear selection"
@@ -22,10 +22,10 @@
       />
     </div>
 
-    <Gap style="height: 16px" />
+    <Gap class="h-4" />
 
-    <div style="flex: 1; height: 0; display: flex">
-      <div style="flex: 1">
+    <div class="flex h-0 flex-1 flex-nowrap!">
+      <div class="flex-1">
         <Checklist
           :item-ids="groupIds"
           :selected-item-ids="baseSelectedGroupIds"
@@ -40,11 +40,11 @@
           "
         >
           <template #item="{ itemId: groupId }">
-            <q-item-section>
-              <q-item-label>
+            <ListItemSection>
+              <ListItemLabel>
                 {{ groupNames()(groupId).get().text }}
-              </q-item-label>
-              <q-item-label caption>
+              </ListItemLabel>
+              <ListItemLabel caption>
                 {{
                   rolesMap()[
                     realtimeCtx.hget(
@@ -54,17 +54,15 @@
                     )
                   ]?.name
                 }}
-              </q-item-label>
-            </q-item-section>
+              </ListItemLabel>
+            </ListItemSection>
           </template>
         </Checklist>
       </div>
 
-      <Gap style="width: 16px" />
+      <Gap class="w-4" />
 
-      <div
-        style="flex: none; width: 200px; display: flex; flex-direction: column"
-      >
+      <div class="flex w-50 flex-none flex-col flex-nowrap!">
         <DeepBtn
           label="Go to main page"
           color="primary"
@@ -72,7 +70,7 @@
           @click="goToMainPage($event as MouseEvent)"
         />
 
-        <Gap style="height: 12px" />
+        <Gap class="h-3" />
 
         <DeepBtn
           label="Accept"
@@ -81,7 +79,7 @@
           @click="acceptSelectedInvitations()"
         />
 
-        <Gap style="height: 12px" />
+        <Gap class="h-3" />
 
         <DeepBtn
           label="Reject"
@@ -106,6 +104,8 @@ import Checklist from 'src/shared/components/Checklist.vue';
 import type CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
 import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';

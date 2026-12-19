@@ -88,7 +88,7 @@ body {
 .pages-layout :deep() {
   .q-drawer {
     &.q-drawer--mini {
-      .q-item {
+      [data-slot='list-item'] {
         justify-content: normal !important;
         padding-left: 16px !important;
       }
@@ -98,7 +98,7 @@ body {
       }
     }
 
-    .q-item {
+    [data-slot='list-item'] {
       justify-content: normal !important;
       padding-left: 16px !important;
     }

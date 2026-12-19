@@ -21,13 +21,7 @@
 
   <div
     v-else
-    style="
-      pointer-events: auto;
-      width: 0;
-      height: 0;
-
-      isolation: isolate;
-    "
+    class="pointer-events-auto isolate h-0 w-0"
     v-bind="$attrs"
   >
     <slot></slot>

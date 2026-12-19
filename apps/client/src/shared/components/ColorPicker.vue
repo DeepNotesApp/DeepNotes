@@ -16,7 +16,7 @@
 
     {{ label }}
 
-    <q-icon
+    <AppIcon
       name="mdi-chevron-down"
       class="chevron"
     />
@@ -39,6 +39,7 @@
 </template>
 
 <script setup lang="ts">
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import type { ColorName } from 'src/shared/utils/colors';
 import { colorMap } from 'src/shared/utils/colors';
 

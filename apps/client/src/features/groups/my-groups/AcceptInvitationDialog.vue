@@ -4,22 +4,15 @@
     card-style="width: 250px"
   >
     <template #header>
-      <q-card-section style="padding: 12px 20px">
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">
           Accept invitation{{ pluralS(groupIds.length) }}
         </div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
-      <q-card-section
-        style="
-          position: relative;
-          padding: 20px;
-          display: flex;
-          flex-direction: column;
-        "
-      >
+      <div class="relative flex flex-col flex-nowrap! p-5">
         <TextField
           label="Your display name in this group"
           v-model="userName"
@@ -27,14 +20,11 @@
         />
 
         <LoadingOverlay v-if="loading" />
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions
-        align="right"
-        style="padding: 12px 20px"
-      >
+      <div class="flex flex-wrap items-center justify-end gap-2 px-5 py-3">
         <DeepBtn
           flat
           label="Cancel"
@@ -50,7 +40,7 @@
           :disable="loading"
           @click="accept()"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>

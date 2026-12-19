@@ -7,7 +7,7 @@
     @update:model-value="$emit('update:modelValue', $event)"
   >
     <template #append>
-      <q-icon
+      <AppIcon
         :name="showPassword ? 'visibility' : 'visibility_off'"
         class="cursor-pointer"
         @click="showPassword = !showPassword"
@@ -28,6 +28,7 @@ export interface PasswordFieldProps extends /* @vue-ignore */ QInputProps {
 </script>
 
 <script setup lang="ts">
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import { ref } from 'vue';
 defineProps<PasswordFieldProps>();
 

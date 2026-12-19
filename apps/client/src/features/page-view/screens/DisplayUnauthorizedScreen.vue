@@ -9,7 +9,7 @@
       realtimeCtx.hget('group', groupId, 'are-join-requests-allowed')
     "
   >
-    <Gap style="height: 12px" />
+    <Gap class="h-3" />
 
     <DeepBtn
       v-if="groupJoinRequestRejected == null"
@@ -35,9 +35,9 @@
   </template>
 
   <template v-if="!uiStore().loggedIn">
-    <Gap style="height: 20px" />
+    <Gap class="h-5" />
 
-    <div style="display: flex">
+    <div class="flex flex-nowrap!">
       <DeepBtn
         label="Login"
         color="primary"
@@ -48,7 +48,7 @@
         "
       />
 
-      <Gap style="width: 24px" />
+      <Gap class="w-6" />
 
       <DeepBtn
         label="Register"

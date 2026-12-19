@@ -7,27 +7,22 @@
     }"
   >
     <template #header>
-      <q-card-section style="padding: 12px 20px">
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Save your Recovery Codes</div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
-      <q-card-section
-        style="flex: 1; padding: 20px; display: flex; flex-direction: column"
-      >
+      <div class="relative flex flex-1 flex-col flex-nowrap! p-5">
         <div>
           These are one-time use recovery codes that can be used to access your
           account in case you lose access to your authenticator app:
         </div>
 
-        <Gap style="height: 24px" />
+        <Gap class="h-6" />
 
-        <div style="display: flex">
-          <div
-            class="recovery-codes"
-            style="flex: 1; font-weight: bold"
-          >
+        <div class="flex flex-nowrap!">
+          <div class="recovery-codes flex-1 font-bold">
             <div
               v-for="recoveryCode in recoveryCodes"
               :key="recoveryCode"
@@ -36,9 +31,9 @@
             </div>
           </div>
 
-          <Gap style="width: 16px" />
+          <Gap class="w-4" />
 
-          <div style="flex: none; display: flex; flex-direction: column">
+          <div class="flex flex-none flex-col flex-nowrap!">
             <q-btn
               color="primary"
               style="width: 38px"
@@ -70,7 +65,7 @@
               </q-icon>
             </q-btn>
 
-            <Gap style="height: 16px" />
+            <Gap class="h-4" />
 
             <q-btn
               color="primary"
@@ -94,7 +89,7 @@
               </q-icon>
             </q-btn>
 
-            <Gap style="height: 16px" />
+            <Gap class="h-4" />
 
             <q-btn
               color="primary"
@@ -120,22 +115,22 @@
           </div>
         </div>
 
-        <Gap style="height: 24px" />
+        <Gap class="h-6" />
 
         <div style="color: red">These won't be displayed again.</div>
         <div>Make sure to store them in a safe and accessible place.</div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions align="right">
+      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
         <DeepBtn
           flat
           label="Finish"
           color="positive"
           @click="dialogRef.onDialogOK()"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>

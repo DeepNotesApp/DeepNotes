@@ -7,38 +7,38 @@
   >
     <template #actions>
       <SectionMenu label="Selected pages options">
-        <q-item
+        <ListItem
           clickable
           @click="movePages(pages, selectedPageIds)"
         >
-          <q-item-section avatar>
-            <q-icon name="mdi-file-move" />
-          </q-item-section>
+          <ListItemSection avatar>
+            <AppIcon name="mdi-file-move" />
+          </ListItemSection>
 
-          <q-item-section>Move selection</q-item-section>
-        </q-item>
+          <ListItemSection>Move selection</ListItemSection>
+        </ListItem>
 
-        <q-item
+        <ListItem
           clickable
           @click="deletePages(selectedPageIds)"
         >
-          <q-item-section avatar>
-            <q-icon name="mdi-trash-can" />
-          </q-item-section>
+          <ListItemSection avatar>
+            <AppIcon name="mdi-trash-can" />
+          </ListItemSection>
 
-          <q-item-section>Delete selection</q-item-section>
-        </q-item>
+          <ListItemSection>Delete selection</ListItemSection>
+        </ListItem>
 
-        <q-item
+        <ListItem
           clickable
           @click="pageSelectionStore().selectedPages.clear()"
         >
-          <q-item-section avatar>
-            <q-icon name="mdi-selection-remove" />
-          </q-item-section>
+          <ListItemSection avatar>
+            <AppIcon name="mdi-selection-remove" />
+          </ListItemSection>
 
-          <q-item-section>Clear selection</q-item-section>
-        </q-item>
+          <ListItemSection>Clear selection</ListItemSection>
+        </ListItem>
       </SectionMenu>
     </template>
 
@@ -53,6 +53,9 @@
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { uiStore } from 'src/core/stores';
 import { usePages } from 'src/features/pages/use-pages';
+import AppIcon from 'src/shared/components/AppIcon.vue';
+import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import { computed } from 'vue';
 

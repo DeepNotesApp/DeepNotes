@@ -26,21 +26,21 @@
         :disable="page.readOnly"
         :action="createNewPageQuick"
       >
-        <q-list>
-          <q-item
+        <div>
+          <ListItem
             clickable
             v-close-popup
             @click="showNewPageDialog()"
           >
-            <q-item-section avatar>
-              <q-icon name="mdi-note-plus" />
-            </q-item-section>
+            <ListItemSection avatar>
+              <AppIcon name="mdi-note-plus" />
+            </ListItemSection>
 
-            <q-item-section>
-              <q-item-label>Create with options</q-item-label>
-            </q-item-section>
-          </q-item>
-        </q-list>
+            <ListItemSection>
+              <ListItemLabel>Create with options</ListItemLabel>
+            </ListItemSection>
+          </ListItem>
+        </div>
       </SplitButton>
     </PanelSection>
 
@@ -77,7 +77,7 @@
         />
       </div>
 
-      <div style="display: flex">
+      <div class="flex flex-nowrap!">
         <DeepBtn
           label="Swap head and body"
           icon="mdi-cached"
@@ -181,7 +181,7 @@
 
     <PanelSection title="Position">
       <div class="display: flex">
-        <div style="flex: 1">
+        <div class="flex-1">
           <TextField
             label="X position"
             :model-value="note.react.collab.pos.x"
@@ -196,9 +196,9 @@
           />
         </div>
 
-        <Gap style="width: 8px" />
+        <Gap class="w-2" />
 
-        <div style="flex: 1">
+        <div class="flex-1">
           <TextField
             label="Y position"
             :model-value="note.react.collab.pos.y"
@@ -215,7 +215,7 @@
       </div>
 
       <div class="display: flex">
-        <div style="flex: 1">
+        <div class="flex-1">
           <q-select
             label="X anchor"
             :disable="page.readOnly"
@@ -240,9 +240,9 @@
           />
         </div>
 
-        <Gap style="width: 8px" />
+        <Gap class="w-2" />
 
-        <div style="flex: 1">
+        <div class="flex-1">
           <q-select
             label="Y anchor"
             :disable="page.readOnly"
@@ -270,7 +270,7 @@
     </PanelSection>
 
     <PanelSection title="Size">
-      <div style="display: flex">
+      <div class="flex flex-nowrap!">
         <Combobox
           label="Width"
           :disable="page.readOnly"
@@ -289,7 +289,7 @@
           style="flex: 1; min-width: 0"
         />
 
-        <Gap style="width: 8px" />
+        <Gap class="w-2" />
 
         <Combobox
           label="Head height"
@@ -306,7 +306,7 @@
         />
       </div>
 
-      <div style="display: flex">
+      <div class="flex flex-nowrap!">
         <Combobox
           label="Body height"
           :disable="page.readOnly"
@@ -321,7 +321,7 @@
           style="flex: 1; min-width: 0"
         />
 
-        <Gap style="width: 8px" />
+        <Gap class="w-2" />
 
         <Combobox
           label="Container height"
@@ -499,11 +499,15 @@ import type { Page } from 'src/features/canvas/page';
 import { createPageBacklink } from 'src/features/pages/api/backlinks/create';
 import LinkURL from 'src/features/pages/ui/LinkURL.vue';
 import { usePages } from 'src/features/pages/use-pages';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import Checkbox from 'src/shared/components/Checkbox.vue';
 import ColorPicker from 'src/shared/components/ColorPicker.vue';
 import Combobox from 'src/shared/components/Combobox.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import SplitButton from 'src/shared/components/SplitButton.vue';
 import TextField from 'src/shared/components/TextField.vue';
 import { toColorName } from 'src/shared/utils/colors';

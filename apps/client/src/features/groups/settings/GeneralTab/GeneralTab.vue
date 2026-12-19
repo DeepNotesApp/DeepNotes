@@ -1,5 +1,5 @@
 <template>
-  <div style="display: flex; flex-direction: column">
+  <div class="flex flex-col flex-nowrap!">
     <template
       v-if="authStore().loggedIn && groupId !== userSession.personalGroupId"
     >
@@ -23,7 +23,7 @@
         </q-icon>
       </div>
 
-      <Gap style="height: 8px" />
+      <Gap class="h-2" />
 
       <TextField
         :model-value="groupNames()(groupId).get().text"
@@ -51,7 +51,7 @@
           )
         "
       >
-        <Gap style="height: 20px" />
+        <Gap class="h-5" />
 
         <div>
           Your name in this group
@@ -73,7 +73,7 @@
           </q-icon>
         </div>
 
-        <Gap style="height: 8px" />
+        <Gap class="h-2" />
 
         <TextField
           :model-value="
@@ -97,16 +97,16 @@
         />
       </template>
 
-      <Gap style="height: 28px" />
+      <Gap class="h-7" />
 
-      <q-separator />
+      <Separator />
 
-      <Gap style="height: 20px" />
+      <Gap class="h-5" />
     </template>
 
     <b>Group infos</b>
 
-    <Gap style="height: 20px" />
+    <Gap class="h-5" />
 
     <TextField
       label="Group ID"
@@ -126,7 +126,7 @@
         )
       "
     >
-      <Gap style="height: 16px" />
+      <Gap class="h-4" />
 
       <TextField
         label="Distributor's public key"
@@ -138,7 +138,7 @@
       />
     </template>
 
-    <Gap style="height: 16px" />
+    <Gap class="h-4" />
 
     <DeepBtn
       label="Go to main page"
@@ -166,17 +166,17 @@
         ]?.permissions.editGroupSettings
       "
     >
-      <Gap style="height: 28px" />
+      <Gap class="h-7" />
 
-      <q-separator />
+      <Separator />
 
-      <Gap style="height: 20px" />
+      <Gap class="h-5" />
 
       <b>Group security</b>
 
-      <Gap style="height: 20px" />
+      <Gap class="h-5" />
 
-      <div style="max-width: 300px; display: flex; flex-direction: column">
+      <div class="flex max-w-75 flex-col flex-nowrap!">
         <template v-if="groupId !== userSession.personalGroupId">
           <template
             v-if="
@@ -189,7 +189,7 @@
           >
             <ChangePasswordBtn />
 
-            <Gap style="height: 16px" />
+            <Gap class="h-4" />
 
             <DisablePasswordProtectionBtn />
           </template>
@@ -198,7 +198,7 @@
             <EnablePasswordProtectionBtn />
           </template>
 
-          <Gap style="height: 16px" />
+          <Gap class="h-4" />
         </template>
 
         <RotateGroupKeys />
@@ -217,20 +217,20 @@
         ]?.permissions.editGroupSettings
       "
     >
-      <Gap style="height: 28px" />
+      <Gap class="h-7" />
 
-      <q-separator />
+      <Separator />
 
-      <Gap style="height: 20px" />
+      <Gap class="h-5" />
 
       <b>Group privacy</b>
 
-      <Gap style="height: 20px" />
+      <Gap class="h-5" />
 
-      <div style="max-width: 300px; display: flex; flex-direction: column">
+      <div class="flex max-w-75 flex-col flex-nowrap!">
         <AllowJoinRequestsCheckbox />
 
-        <Gap style="height: 16px" />
+        <Gap class="h-4" />
 
         <MakePrivateBtn
           v-if="
@@ -253,17 +253,17 @@
         ]?.permissions.editGroupSettings
       "
     >
-      <Gap style="height: 28px" />
+      <Gap class="h-7" />
 
-      <q-separator />
+      <Separator />
 
-      <Gap style="height: 20px" />
+      <Gap class="h-5" />
 
       <b>Danger zone</b>
 
-      <Gap style="height: 20px" />
+      <Gap class="h-5" />
 
-      <div style="max-width: 300px; display: flex; flex-direction: column">
+      <div class="flex max-w-75 flex-col flex-nowrap!">
         <DeleteGroupBtn />
       </div>
     </template>
@@ -285,6 +285,7 @@ import type CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { Separator } from 'src/shared/ui/separator';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { isCtrlDown } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';

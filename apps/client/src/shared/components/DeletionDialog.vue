@@ -4,29 +4,29 @@
     @hide="onDialogHide"
   >
     <q-card :style="cardStyle">
-      <q-card-section style="padding: 12px 20px">
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Delete {{ subject }}</div>
-      </q-card-section>
+      </div>
 
-      <q-card-section style="padding: 12px 20px">
+      <div class="relative px-5 py-3">
         <div>
           Are you sure you want to delete
           {{ subject?.endsWith('s') ? 'these' : 'this' }} {{ subject }}?
         </div>
 
-        <Gap style="height: 10px" />
+        <Gap class="h-2.5" />
 
-        <div style="padding-left: 16px">
+        <div class="pl-4">
           <Checkbox
             v-model="deletePermanently"
             label="Delete permanently"
           />
         </div>
 
-        <Gap style="height: 10px" />
-      </q-card-section>
+        <Gap class="h-2.5" />
+      </div>
 
-      <q-card-actions align="right">
+      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
         <DeepBtn
           flat
           autofocus
@@ -41,7 +41,7 @@
           label="Yes"
           @click="onDialogOK({ deletePermanently })"
         />
-      </q-card-actions>
+      </div>
     </q-card>
   </q-dialog>
 </template>

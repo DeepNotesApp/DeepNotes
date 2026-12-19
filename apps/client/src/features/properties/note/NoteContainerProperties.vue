@@ -86,7 +86,7 @@
       :disable="page.readOnly || !note.react.collab.container.enabled"
     />
 
-    <Gap style="height: 24px" />
+    <Gap class="h-6" />
 
     <DeepBtn
       label="Reverse children"

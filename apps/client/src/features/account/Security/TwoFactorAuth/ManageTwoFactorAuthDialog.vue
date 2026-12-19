@@ -10,23 +10,14 @@
     }"
   >
     <template #header>
-      <q-card-section style="padding: 12px 20px">
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Two-factor authentication</div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
-      <div
-        style="
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          position: relative;
-        "
-      >
-        <q-card-section
-          style="padding: 20px; display: flex; flex-direction: column"
-        >
+      <div class="relative flex flex-1 flex-col flex-nowrap!">
+        <div class="relative flex flex-col flex-nowrap! p-5">
           <template v-if="secret == null">
             <DeepBtn
               label="Add another authenticator"
@@ -38,7 +29,7 @@
           <template v-else>
             <div>Scan the following QR code to add another device:</div>
 
-            <Gap style="height: 8px" />
+            <Gap class="h-2" />
 
             <div>
               <canvas
@@ -48,11 +39,11 @@
               ></canvas>
             </div>
 
-            <Gap style="height: 8px" />
+            <Gap class="h-2" />
 
             <div>Or use the following code:</div>
 
-            <Gap style="height: 8px" />
+            <Gap class="h-2" />
 
             <TextField
               :model-value="secret"
@@ -62,57 +53,53 @@
             />
           </template>
 
-          <Gap style="height: 16px" />
+          <Gap class="h-4" />
 
           <DeepBtn
             label="Forget trusted devices"
             color="primary"
             @click="forgetTrustedDevices()"
           />
-        </q-card-section>
+        </div>
 
-        <q-separator />
+        <Separator />
 
-        <q-card-section
-          style="flex: 1; padding: 20px; display: flex; flex-direction: column"
-        >
+        <div class="relative flex flex-1 flex-col flex-nowrap! p-5">
           <div>
             If you lose access to your authenticator app, your recovery codes
             will be the only way to regain access to your account:
           </div>
 
-          <Gap style="height: 12px" />
+          <Gap class="h-3" />
 
           <DeepBtn
             label="Regenerate recovery codes"
             color="primary"
             @click="regenerateRecoveryCodes()"
           />
-        </q-card-section>
+        </div>
 
-        <q-separator />
+        <Separator />
 
-        <q-card-section
-          style="padding: 20px; display: flex; flex-direction: column"
-        >
+        <div class="relative flex flex-col flex-nowrap! p-5">
           <DeepBtn
             label="Disable two-factor authentication"
             color="negative"
             @click="disableTwoFactorAuth()"
           />
-        </q-card-section>
+        </div>
       </div>
     </template>
 
     <template #footer>
-      <q-card-actions align="right">
+      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
         <DeepBtn
           flat
           label="Close"
           color="primary"
           v-close-popup
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>
@@ -126,6 +113,7 @@ import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { Separator } from 'src/shared/ui/separator';
 import { $quasar } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';

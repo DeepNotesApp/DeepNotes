@@ -11,10 +11,10 @@
         )"
         :key="pageId"
       >
-        <q-icon
+        <AppIcon
           v-if="index > 0"
           name="mdi-chevron-right"
-          class="separator icon-sm"
+          class="separator text-base/none"
         />
 
         <PagePathItem
@@ -28,6 +28,7 @@
 
 <script setup lang="ts">
 import { usePages } from 'src/features/pages/use-pages';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 
 import PagePathItem from './PagePathItem.vue';
 

@@ -1,5 +1,5 @@
 <template>
-  <div style="display: flex; flex-direction: column">
+  <div class="flex flex-col flex-nowrap!">
     <div>
       Default group display name
 
@@ -22,7 +22,7 @@
       </q-icon>
     </div>
 
-    <Gap style="height: 10px" />
+    <Gap class="h-2.5" />
 
     <TextField
       :model-value="selfUserName().get()"
@@ -33,15 +33,15 @@
       :maxlength="maxNameLength"
     />
 
-    <Gap style="height: 24px" />
+    <Gap class="h-6" />
 
-    <q-separator />
+    <Separator />
 
-    <Gap style="height: 20px" />
+    <Gap class="h-5" />
 
     <div>User infos</div>
 
-    <Gap style="height: 10px" />
+    <Gap class="h-2.5" />
 
     <TextField
       label="User ID"
@@ -52,7 +52,7 @@
       copy-btn
     />
 
-    <Gap style="height: 16px" />
+    <Gap class="h-4" />
 
     <TextField
       label="User public key"
@@ -73,4 +73,5 @@ import { authStore } from 'src/core/stores';
 import { userSession } from 'src/core/user-session';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { Separator } from 'src/shared/ui/separator';
 </script>

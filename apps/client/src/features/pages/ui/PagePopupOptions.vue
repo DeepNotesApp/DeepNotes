@@ -12,82 +12,77 @@
       auto-close
       @before-show="beforeShow"
     >
-      <q-list>
-        <q-item
+      <div>
+        <ListItem
           v-if="pages.recents.includes(pageId)"
           clickable
-          v-ripple
           @click="removeRecentPages(pages, [pageId])"
         >
-          <q-item-section avatar>
-            <q-icon name="mdi-trash-can" />
-          </q-item-section>
+          <ListItemSection avatar>
+            <AppIcon name="mdi-trash-can" />
+          </ListItemSection>
 
-          <q-item-section>
-            <q-item-label>Remove from recent pages</q-item-label>
-          </q-item-section>
-        </q-item>
+          <ListItemSection>
+            <ListItemLabel>Remove from recent pages</ListItemLabel>
+          </ListItemSection>
+        </ListItem>
 
-        <q-item
+        <ListItem
           v-if="pageFavorited"
           clickable
-          v-ripple
           @click="removeFavoritePages([pageId])"
         >
-          <q-item-section avatar>
-            <q-icon name="mdi-star" />
-          </q-item-section>
+          <ListItemSection avatar>
+            <AppIcon name="mdi-star" />
+          </ListItemSection>
 
-          <q-item-section>
-            <q-item-label>Remove from favorite pages</q-item-label>
-          </q-item-section>
-        </q-item>
-        <q-item
+          <ListItemSection>
+            <ListItemLabel>Remove from favorite pages</ListItemLabel>
+          </ListItemSection>
+        </ListItem>
+        <ListItem
           v-else
           clickable
-          v-ripple
           @click="addFavoritePages([pageId])"
         >
-          <q-item-section avatar>
-            <q-icon name="mdi-star" />
-          </q-item-section>
+          <ListItemSection avatar>
+            <AppIcon name="mdi-star" />
+          </ListItemSection>
 
-          <q-item-section>
-            <q-item-label>Add to favorite pages</q-item-label>
-          </q-item-section>
-        </q-item>
+          <ListItemSection>
+            <ListItemLabel>Add to favorite pages</ListItemLabel>
+          </ListItemSection>
+        </ListItem>
 
-        <q-item
+        <ListItem
           v-if="pageSelected"
           clickable
-          v-ripple
           @click="deselectPage"
         >
-          <q-item-section avatar>
-            <q-icon name="mdi-selection-multiple" />
-          </q-item-section>
+          <ListItemSection avatar>
+            <AppIcon name="mdi-selection-multiple" />
+          </ListItemSection>
 
-          <q-item-section>
-            <q-item-label>Remove from selected pages</q-item-label>
-          </q-item-section>
-        </q-item>
-        <q-item
+          <ListItemSection>
+            <ListItemLabel>Remove from selected pages</ListItemLabel>
+          </ListItemSection>
+        </ListItem>
+        <ListItem
           v-else
           clickable
-          v-ripple
           @click="selectPage"
         >
-          <q-item-section avatar>
-            <q-icon name="mdi-selection-multiple" />
-          </q-item-section>
+          <ListItemSection avatar>
+            <AppIcon name="mdi-selection-multiple" />
+          </ListItemSection>
 
-          <q-item-section>
-            <q-item-label>Add to selected pages</q-item-label>
-          </q-item-section>
-        </q-item>
+          <ListItemSection>
+            <ListItemLabel>Add to selected pages</ListItemLabel>
+          </ListItemSection>
+        </ListItem>
 
         <slot></slot>
-      </q-list>
+      </div>
     </q-menu>
   </DeepBtn>
 </template>
@@ -98,8 +93,12 @@ import { addFavoritePages } from 'src/features/pages/api/add-favorite-pages';
 import { removeFavoritePages } from 'src/features/pages/api/remove-favorite-pages';
 import { removeRecentPages } from 'src/features/pages/api/remove-recent-pages';
 import { usePages } from 'src/features/pages/use-pages';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import type { DeepBtnProps } from 'src/shared/components/DeepBtn.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { $quasar } from 'src/shared/utils/helpers';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import { ref } from 'vue';

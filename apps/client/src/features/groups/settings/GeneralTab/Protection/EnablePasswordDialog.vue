@@ -4,13 +4,13 @@
     card-style="width: 300px"
   >
     <template #header>
-      <q-card-section style="padding: 12px 20px">
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Password protection</div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
-      <q-card-section style="padding: 24px">
+      <div class="relative p-6">
         <EvaluatedPasswordField
           label="New password"
           autocomplete="new-password"
@@ -18,7 +18,7 @@
           v-model="password"
         />
 
-        <Gap style="height: 20px" />
+        <Gap class="h-5" />
 
         <PasswordField
           label="Repeat new password"
@@ -26,11 +26,11 @@
           dense
           v-model="repeatPassword"
         />
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions align="right">
+      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
         <DeepBtn
           flat
           label="Cancel"
@@ -46,7 +46,7 @@
           delay
           @click.prevent="enablePasswordProtection"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>

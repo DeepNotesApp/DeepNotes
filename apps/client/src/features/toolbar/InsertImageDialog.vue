@@ -1,15 +1,13 @@
 <template>
   <CustomDialog ref="dialogRef">
     <template #header>
-      <q-card-section style="padding: 12px 20px">
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Insert image</div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
-      <q-card-section
-        style="padding: 20px; display: flex; flex-direction: column"
-      >
+      <div class="relative flex flex-col flex-nowrap! p-5">
         <q-radio
           label="Local image:"
           val="local"
@@ -17,7 +15,7 @@
           v-model="fileType"
         />
 
-        <Gap style="height: 12px" />
+        <Gap class="h-3" />
 
         <q-file
           label="Click here to select"
@@ -28,11 +26,11 @@
           v-model="localFile"
         >
           <template #prepend>
-            <q-icon name="mdi-image" />
+            <AppIcon name="mdi-image" />
           </template>
         </q-file>
 
-        <Gap style="height: 24px" />
+        <Gap class="h-6" />
 
         <q-radio
           label="External image:"
@@ -41,7 +39,7 @@
           v-model="fileType"
         />
 
-        <Gap style="height: 12px" />
+        <Gap class="h-3" />
 
         <TextField
           label="Image URL"
@@ -52,18 +50,18 @@
           :maxlength="maxUrlLength"
         />
 
-        <Gap style="height: 12px" />
+        <Gap class="h-3" />
 
         <q-checkbox
           label="Embed image"
           dense
           v-model="embedImage"
         />
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions align="right">
+      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
         <DeepBtn
           flat
           label="Cancel"
@@ -77,7 +75,7 @@
           color="primary"
           @click="insertImage"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>
@@ -90,6 +88,7 @@ import {
   MAX_IMAGE_BYTES,
   readAsDataUrl,
 } from 'src/features/text-editor/images';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';

@@ -4,16 +4,16 @@
     card-style="width: 240px"
   >
     <template #header>
-      <q-card-section style="padding: 12px 20px">
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Accept join request</div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
-      <q-card-section style="padding: 20px; padding-top: 16px">
+      <div class="relative p-5 pt-4">
         Target role:
 
-        <Gap style="height: 8px" />
+        <Gap class="h-2" />
 
         <q-select
           :options="manageableRoles"
@@ -37,18 +37,20 @@
               v-bind="scope.itemProps"
               style="max-width: 220px"
             >
-              <q-item-section>
-                <q-item-label>{{ scope.opt.name }}</q-item-label>
-                <q-item-label caption>{{ scope.opt.description }}</q-item-label>
-              </q-item-section>
+              <ListItemSection>
+                <ListItemLabel>{{ scope.opt.name }}</ListItemLabel>
+                <ListItemLabel caption>{{
+                  scope.opt.description
+                }}</ListItemLabel>
+              </ListItemSection>
             </q-item>
           </template>
         </q-select>
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions align="right">
+      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
         <DeepBtn
           flat
           label="Cancel"
@@ -62,7 +64,7 @@
           color="primary"
           @click.prevent="_acceptJoinRequest()"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>
@@ -77,6 +79,8 @@ import { acceptJoinRequest } from 'src/features/groups/api/join-requests/accept'
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';

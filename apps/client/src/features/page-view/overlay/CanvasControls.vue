@@ -17,7 +17,10 @@
       @click="page.undoRedo.redo()"
     />
 
-    <q-separator vertical />
+    <Separator
+      orientation="vertical"
+      class="mx-1.5 my-2 self-stretch data-[orientation=vertical]:h-auto"
+    />
 
     <ToolbarBtn
       tooltip="Find and replace"
@@ -32,7 +35,10 @@
       @click="$q.dialog({ component: TakeScreenshotDialog })"
     />
 
-    <q-separator vertical />
+    <Separator
+      orientation="vertical"
+      class="mx-1.5 my-2 self-stretch data-[orientation=vertical]:h-auto"
+    />
 
     <ToolbarBtn
       tooltip="Fit to screen"
@@ -62,6 +68,7 @@
 import type { Page } from 'src/features/canvas/page';
 import TakeScreenshotDialog from 'src/features/toolbar/TakeScreenshotDialog.vue';
 import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
+import { Separator } from 'src/shared/ui/separator';
 
 const props = defineProps<{ page: Page }>();
 
@@ -81,11 +88,6 @@ function toggleFindAndReplace() {
   border-radius: calc(var(--radius) + 4px);
   background-color: var(--card);
   pointer-events: auto;
-}
-
-.q-separator {
-  margin: 8px 6px;
-  align-self: stretch;
 }
 
 .zoom {

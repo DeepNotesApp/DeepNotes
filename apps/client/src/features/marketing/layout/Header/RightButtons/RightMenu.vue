@@ -10,111 +10,111 @@
         self="top right"
         auto-close
       >
-        <q-list>
+        <div>
           <template v-if="uiStore().loggedIn">
-            <q-item>
-              <q-item-section style="font-weight: bold">
-                <q-item-label>
+            <ListItem>
+              <ListItemSection class="font-bold">
+                <ListItemLabel>
                   {{ selfUserEmail().get() }}
-                </q-item-label>
-              </q-item-section>
-            </q-item>
+                </ListItemLabel>
+              </ListItemSection>
+            </ListItem>
 
-            <q-separator />
+            <Separator />
           </template>
 
           <template
             v-if="!uiStore().loggedIn && uiStore().width < BREAKPOINT_MD_MIN"
           >
-            <q-item
+            <ListItem
               clickable
               :to="{ name: 'login' }"
             >
-              <q-item-section avatar>
-                <q-icon name="mdi-login" />
-              </q-item-section>
-              <q-item-section>Log in</q-item-section>
-            </q-item>
+              <ListItemSection avatar>
+                <AppIcon name="mdi-login" />
+              </ListItemSection>
+              <ListItemSection>Log in</ListItemSection>
+            </ListItem>
 
-            <q-item
+            <ListItem
               clickable
               :to="{ name: 'register' }"
             >
-              <q-item-section avatar>
-                <q-icon name="mdi-account-plus" />
-              </q-item-section>
-              <q-item-section>Sign up</q-item-section>
-            </q-item>
+              <ListItemSection avatar>
+                <AppIcon name="mdi-account-plus" />
+              </ListItemSection>
+              <ListItemSection>Sign up</ListItemSection>
+            </ListItem>
           </template>
 
           <template v-if="uiStore().loggedIn">
-            <q-item
+            <ListItem
               clickable
               :to="{ name: 'account/general' }"
             >
-              <q-item-section avatar>
-                <q-icon name="mdi-account" />
-              </q-item-section>
-              <q-item-section>Account settings</q-item-section>
-            </q-item>
+              <ListItemSection avatar>
+                <AppIcon name="mdi-account" />
+              </ListItemSection>
+              <ListItemSection>Account settings</ListItemSection>
+            </ListItem>
           </template>
 
           <template v-if="uiStore().width < BREAKPOINT_LG_MIN">
-            <q-item
+            <ListItem
               clickable
               :to="{ name: 'pricing' }"
             >
-              <q-item-section avatar>
-                <q-icon name="mdi-currency-usd" />
-              </q-item-section>
-              <q-item-section>Pricing</q-item-section>
-            </q-item>
+              <ListItemSection avatar>
+                <AppIcon name="mdi-currency-usd" />
+              </ListItemSection>
+              <ListItemSection>Pricing</ListItemSection>
+            </ListItem>
 
-            <q-item
+            <ListItem
               clickable
               :to="{ name: 'whitepaper' }"
             >
-              <q-item-section avatar>
-                <q-icon name="mdi-file-document" />
-              </q-item-section>
-              <q-item-section>Whitepaper</q-item-section>
-            </q-item>
+              <ListItemSection avatar>
+                <AppIcon name="mdi-file-document" />
+              </ListItemSection>
+              <ListItemSection>Whitepaper</ListItemSection>
+            </ListItem>
           </template>
 
-          <q-item v-if="uiStore().width < BREAKPOINT_MD_MIN">
-            <q-item-section avatar>
-              <q-icon name="mdi-theme-light-dark" />
-            </q-item-section>
-            <q-item-section>Theme</q-item-section>
-            <q-item-section side>
+          <ListItem v-if="uiStore().width < BREAKPOINT_MD_MIN">
+            <ListItemSection avatar>
+              <AppIcon name="mdi-theme-light-dark" />
+            </ListItemSection>
+            <ListItemSection>Theme</ListItemSection>
+            <ListItemSection side>
               <q-no-ssr>
                 <ThemeSegments />
               </q-no-ssr>
-            </q-item-section>
-          </q-item>
+            </ListItemSection>
+          </ListItem>
 
-          <q-item
+          <ListItem
             clickable
             @click="openFeedbackDialog()"
           >
-            <q-item-section avatar>
-              <q-icon name="mdi-message-text" />
-            </q-item-section>
-            <q-item-section>Give feedback</q-item-section>
-          </q-item>
+            <ListItemSection avatar>
+              <AppIcon name="mdi-message-text" />
+            </ListItemSection>
+            <ListItemSection>Give feedback</ListItemSection>
+          </ListItem>
 
           <template v-if="uiStore().loggedIn">
-            <q-item
+            <ListItem
               clickable
               @click="logout()"
             >
-              <q-item-section avatar>
-                <q-icon name="mdi-logout" />
-              </q-item-section>
-              <q-item-section>Logout</q-item-section>
-            </q-item>
+              <ListItemSection avatar>
+                <AppIcon name="mdi-logout" />
+              </ListItemSection>
+              <ListItemSection>Logout</ListItemSection>
+            </ListItem>
           </template>
-        </q-list>
+        </div>
       </q-menu>
     </ToolbarBtn>
   </template>
@@ -126,7 +126,12 @@ import { selfUserEmail } from 'src/core/self-user-name';
 import { uiStore } from 'src/core/stores';
 import { logout } from 'src/features/auth/logout';
 import { openFeedbackDialog } from 'src/features/feedback/open-feedback-dialog';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import ThemeSegments from 'src/shared/components/ThemeSegments.vue';
 import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
+import { Separator } from 'src/shared/ui/separator';
 </script>

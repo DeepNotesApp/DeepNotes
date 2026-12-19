@@ -1,11 +1,11 @@
 <template>
-  <div style="max-width: 400px">
+  <div class="max-w-100">
     You were invited to join the group
     <b> {{ groupName.status === 'success' ? groupName.text : groupId }}</b
     >.
   </div>
 
-  <Gap style="height: 20px" />
+  <Gap class="h-5" />
 
   <DeepBtn
     label="Accept invitation"
@@ -13,7 +13,7 @@
     @click="_acceptJoinInvitation()"
   />
 
-  <Gap style="height: 16px" />
+  <Gap class="h-4" />
 
   <DeepBtn
     label="Reject invitation"

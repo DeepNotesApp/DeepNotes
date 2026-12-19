@@ -28,7 +28,7 @@
         v-for="feature in plan.features"
         :key="feature.text"
       >
-        <q-icon :name="feature.icon" />
+        <AppIcon :name="feature.icon" />
 
         {{ feature.text }}
 
@@ -52,6 +52,7 @@
 
 <script setup lang="ts">
 import { type Currency, CURRENCY_SYMBOLS } from '@deeplib/misc';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import Card from 'src/shared/ui/card/Card.vue';
 import { computed } from 'vue';
 
@@ -143,7 +144,8 @@ const formatPrice = (value: number) =>
   align-items: center;
   gap: 10px;
 }
-.features .q-icon {
+.features .q-icon,
+.features .app-icon {
   color: var(--muted-foreground);
 }
 .features .help {

@@ -1,20 +1,20 @@
 <template>
   <CustomDialog ref="dialogRef">
     <template #header>
-      <q-card-section style="padding: 12px 20px">
+      <div class="relative px-5 py-3">
         <div class="text-xl/8 font-medium">Create new page</div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #body>
-      <q-card-section style="padding: 0">
+      <div class="relative p-0">
         <div
-          style="display: flex"
+          class="flex flex-nowrap!"
           :style="{
             'flex-direction': horizontal ? 'row' : 'column',
           }"
         >
-          <div style="padding: 20px; width: 260px">
+          <div class="w-65 p-5">
             <TextField
               label="Page title"
               ref="pageRelativeTitleElem"
@@ -22,7 +22,7 @@
               :maxlength="maxPageTitleLength"
             />
 
-            <Gap style="height: 16px" />
+            <Gap class="h-4" />
 
             <q-select
               label="Destination group"
@@ -57,12 +57,20 @@
           </div>
 
           <template v-if="destGroupId === 'new'">
-            <q-separator :vertical="horizontal" />
+            <Separator
+              :orientation="horizontal ? 'vertical' : 'horizontal'"
+              class="self-stretch data-[orientation=vertical]:h-auto"
+            />
 
-            <div style="padding: 20px; width: 260px">
-              <div style="font-size: 20px; font-weight: bold">New group:</div>
+            <div class="w-65 p-5">
+              <div
+                class="font-bold"
+                style="font-size: 20px"
+              >
+                New group:
+              </div>
 
-              <Gap style="height: 8px" />
+              <Gap class="h-2" />
 
               <TextField
                 ref="groupNameElem"
@@ -71,14 +79,14 @@
                 :maxlength="maxGroupNameLength"
               />
 
-              <Gap style="height: 16px" />
+              <Gap class="h-4" />
 
               <Checkbox
                 label="Public for viewing"
                 v-model="groupIsPublic"
               />
 
-              <Gap style="height: 16px" />
+              <Gap class="h-4" />
 
               <Checkbox
                 label="Password protected"
@@ -86,7 +94,7 @@
               />
 
               <template v-if="groupIsPasswordProtected">
-                <Gap style="height: 16px" />
+                <Gap class="h-4" />
 
                 <EvaluatedPasswordField
                   label="Group password"
@@ -95,7 +103,7 @@
                 />
               </template>
 
-              <Gap style="height: 16px" />
+              <Gap class="h-4" />
 
               <TextField
                 label="Your display name in this group"
@@ -105,11 +113,11 @@
             </div>
           </template>
         </div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions align="right">
+      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
         <DeepBtn
           flat
           label="Cancel"
@@ -123,7 +131,7 @@
           color="primary"
           @click.prevent="_createPage()"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>
@@ -149,6 +157,7 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { Separator } from 'src/shared/ui/separator';
 import { $quasar } from 'src/shared/utils/helpers';
 import { handleError } from 'src/shared/utils/misc';
 import type { ComponentPublicInstance, Ref } from 'vue';

@@ -1,8 +1,8 @@
 <template>
   <div>
     <PanelSection title="Anchors">
-      <div style="display: flex">
-        <div style="flex: 1">
+      <div class="flex flex-nowrap!">
+        <div class="flex-1">
           <q-select
             label="Source anchor"
             :disable="page.readOnly"
@@ -26,9 +26,9 @@
           />
         </div>
 
-        <Gap style="width: 8px" />
+        <Gap class="w-2" />
 
-        <div style="flex: 1">
+        <div class="flex-1">
           <q-select
             label="Target anchor"
             :disable="page.readOnly"
@@ -55,8 +55,8 @@
     </PanelSection>
 
     <PanelSection title="Heads">
-      <div style="display: flex">
-        <div style="flex: 1">
+      <div class="flex flex-nowrap!">
+        <div class="flex-1">
           <q-select
             label="Source head"
             :disable="page.readOnly"
@@ -77,9 +77,9 @@
           />
         </div>
 
-        <Gap style="width: 8px" />
+        <Gap class="w-2" />
 
-        <div style="flex: 1">
+        <div class="flex-1">
           <q-select
             label="Target head"
             :disable="page.readOnly"
@@ -110,8 +110,8 @@
     </PanelSection>
 
     <PanelSection title="Body">
-      <div style="display: flex">
-        <div style="flex: 1">
+      <div class="flex flex-nowrap!">
+        <div class="flex-1">
           <q-select
             label="Body type"
             :disable="page.readOnly"
@@ -132,9 +132,9 @@
           />
         </div>
 
-        <Gap style="width: 8px" />
+        <Gap class="w-2" />
 
-        <div style="flex: 1">
+        <div class="flex-1">
           <q-select
             label="Body style"
             :disable="page.readOnly"

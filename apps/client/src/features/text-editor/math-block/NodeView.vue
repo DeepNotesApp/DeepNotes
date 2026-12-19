@@ -18,7 +18,7 @@
       :offset="[0, 8]"
       :transition-duration="200"
     >
-      <div style="background-color: var(--card); padding: 8px">
+      <div class="bg-card p-2">
         <q-input
           :model-value="node.attrs.input"
           @update:model-value="(value) => updateAttributes({ input: value })"

@@ -12,18 +12,20 @@
         v-for="(numSubgroups, groupIndex) in toolbarStructure"
         :key="groupIndex"
       >
-        <q-separator
+        <Separator
           v-if="groupIndex > 0"
-          vertical
+          orientation="vertical"
+          class="mx-[7px] my-2 self-stretch data-[orientation=vertical]:h-auto"
         />
 
         <template
           v-for="subgroupIndex in numSubgroups"
           :key="subgroupIndex"
         >
-          <q-separator
+          <Separator
             v-if="subgroupIndex > 1"
-            vertical
+            orientation="vertical"
+            class="mx-[7px] my-2 self-stretch data-[orientation=vertical]:h-auto"
           />
 
           <template
@@ -43,9 +45,10 @@
         <template
           v-if="numSubgroups < toolbarGroups[groupIndex].subgroups.length"
         >
-          <q-separator
+          <Separator
             v-if="numSubgroups > 0"
-            vertical
+            orientation="vertical"
+            class="mx-[7px] my-2 self-stretch data-[orientation=vertical]:h-auto"
           />
 
           <ToolbarBtn v-bind="toolbarGroups[groupIndex]">
@@ -59,10 +62,10 @@
                   .length - numSubgroups"
                 :key="subgroupIndex"
               >
-                <q-separator
+                <Separator
                   v-if="subgroupIndex > 1"
-                  vertical
-                  class="popup"
+                  orientation="vertical"
+                  class="m-0 self-stretch data-[orientation=vertical]:h-auto"
                 />
 
                 <template
@@ -88,6 +91,7 @@
 <script setup lang="ts">
 import type { Page } from 'src/features/canvas/page';
 import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
+import { Separator } from 'src/shared/ui/separator';
 import { useResizeObserver } from 'src/shared/utils/misc';
 import { computed, ref } from 'vue';
 
@@ -131,14 +135,6 @@ const toolbarStructure = computed(() =>
   border-radius: calc(var(--radius) + 4px);
   background-color: var(--card);
   pointer-events: auto;
-}
-
-.q-separator {
-  margin: 8px 7px;
-  align-self: stretch;
-}
-.q-separator.popup {
-  margin: 0;
 }
 </style>
 

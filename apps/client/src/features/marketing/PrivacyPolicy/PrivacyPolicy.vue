@@ -4,36 +4,36 @@
       <div class="flex flex-wrap">
         <div class="w-1/4 max-lg:hidden">
           <div
-            style="position: sticky; overflow-y: auto; height: min-content"
+            class="sticky overflow-y-auto"
+            style="height: min-content"
             :style="{
               top: `${uiStore().headerHeight}px`,
               'max-height': `calc(100vh - ${uiStore().headerHeight}px)`,
             }"
           >
-            <q-list
-              tag="nav"
+            <nav
               role="navigation"
               aria-label="Contents"
-              style="padding: 80px 0"
+              class="px-0 py-20"
             >
               <PrivacyPolicyItems />
-            </q-list>
+            </nav>
           </div>
         </div>
 
         <div class="w-full lg:w-3/4 lg:pl-8">
-          <Gap style="height: 96px" />
+          <Gap class="h-24" />
 
           <h1 class="display-title">Privacy Policy</h1>
 
-          <Gap style="height: 56px" />
+          <Gap class="h-14" />
 
           <div
             v-html="html"
             class="prose full"
           ></div>
 
-          <Gap style="height: 140px" />
+          <Gap class="h-35" />
         </div>
       </div>
     </ResponsiveContainer>

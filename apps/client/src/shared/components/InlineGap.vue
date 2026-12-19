@@ -1,9 +1,3 @@
 <template>
-  <div class="inline-gap"></div>
+  <div class="inline-block"></div>
 </template>
-
-<style scoped>
-.inline-gap {
-  display: inline-block;
-}
-</style>

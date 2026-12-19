@@ -9,10 +9,10 @@
     }"
   >
     <template #header>
-      <q-card-section style="display: flex">
+      <div class="relative flex flex-nowrap! p-4">
         <div class="text-2xl/8">Group Settings</div>
 
-        <q-space />
+        <div class="grow!" />
 
         <DeepBtn
           icon="mdi-close"
@@ -22,10 +22,10 @@
           style="margin: -5px; height: 42px"
           @click="dialogRef.onDialogCancel()"
         />
-      </q-card-section>
+      </div>
 
       <template v-if="maximized">
-        <q-separator />
+        <Separator />
 
         <q-tabs
           v-model="tab"
@@ -102,9 +102,9 @@
     </template>
 
     <template #body>
-      <q-card-section style="flex: 1; height: 0; display: flex; padding: 0">
+      <div class="relative flex h-0 flex-1 flex-nowrap! p-0">
         <template v-if="!maximized">
-          <q-list style="flex: none; width: 200px">
+          <div class="w-50 flex-none">
             <TabBtn
               name="General"
               icon="mdi-account-group"
@@ -174,20 +174,16 @@
                 />
               </template>
             </template>
-          </q-list>
+          </div>
 
-          <q-separator vertical />
+          <Separator
+            orientation="vertical"
+            class="self-stretch data-[orientation=vertical]:h-auto"
+          />
         </template>
 
         <div
-          style="
-            flex: 1;
-            padding: 32px;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            overflow: auto;
-          "
+          class="relative flex flex-1 flex-col flex-nowrap! overflow-auto p-8"
         >
           <GeneralTab v-if="tab === 'General'" />
           <PagesTab v-if="tab === 'Pages'" />
@@ -197,18 +193,18 @@
 
           <LoadingOverlay v-if="loading" />
         </div>
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions align="right">
+      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
         <DeepBtn
           flat
           label="Close"
           color="primary"
           @click="dialogRef.onDialogOK()"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>
@@ -226,6 +222,7 @@ import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
 import TabBtn from 'src/shared/components/TabBtn.vue';
+import { Separator } from 'src/shared/ui/separator';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, onMounted, provide, ref } from 'vue';

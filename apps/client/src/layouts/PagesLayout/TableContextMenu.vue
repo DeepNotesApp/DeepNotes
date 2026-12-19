@@ -8,19 +8,19 @@
       top: `${ui.tableContextMenuPos.y}px`,
     }"
   >
-    <q-list>
+    <div>
       <q-menu-hover #default="{ activatorAttr, menuAttr }">
-        <q-item
+        <ListItem
           v-bind="activatorAttr"
           clickable
         >
-          <q-item-section avatar>
-            <q-icon name="mdi-table-column" />
-          </q-item-section>
-          <q-item-section>Column</q-item-section>
-          <q-item-section side>
-            <q-icon name="mdi-chevron-right" />
-          </q-item-section>
+          <ListItemSection avatar>
+            <AppIcon name="mdi-table-column" />
+          </ListItemSection>
+          <ListItemSection>Column</ListItemSection>
+          <ListItemSection side>
+            <AppIcon name="mdi-chevron-right" />
+          </ListItemSection>
 
           <q-menu
             v-bind="menuAttr"
@@ -28,53 +28,53 @@
             self="top start"
             auto-close
           >
-            <q-list>
-              <q-item
+            <div>
+              <ListItem
                 clickable
                 @click="format((chain) => chain.addColumnBefore())"
               >
-                <q-item-section avatar>
-                  <q-icon name="mdi-table-column-plus-before" />
-                </q-item-section>
-                <q-item-section>Insert column before</q-item-section>
-              </q-item>
+                <ListItemSection avatar>
+                  <AppIcon name="mdi-table-column-plus-before" />
+                </ListItemSection>
+                <ListItemSection>Insert column before</ListItemSection>
+              </ListItem>
 
-              <q-item
+              <ListItem
                 clickable
                 @click="format((chain) => chain.addColumnAfter())"
               >
-                <q-item-section avatar>
-                  <q-icon name="mdi-table-column-plus-after" />
-                </q-item-section>
-                <q-item-section>Insert column after</q-item-section>
-              </q-item>
+                <ListItemSection avatar>
+                  <AppIcon name="mdi-table-column-plus-after" />
+                </ListItemSection>
+                <ListItemSection>Insert column after</ListItemSection>
+              </ListItem>
 
-              <q-item
+              <ListItem
                 clickable
                 @click="format((chain) => chain.deleteColumn())"
               >
-                <q-item-section avatar>
-                  <q-icon name="mdi-table-column-remove" />
-                </q-item-section>
-                <q-item-section>Remove column</q-item-section>
-              </q-item>
-            </q-list>
+                <ListItemSection avatar>
+                  <AppIcon name="mdi-table-column-remove" />
+                </ListItemSection>
+                <ListItemSection>Remove column</ListItemSection>
+              </ListItem>
+            </div>
           </q-menu>
-        </q-item>
+        </ListItem>
       </q-menu-hover>
 
       <q-menu-hover #default="{ activatorAttr, menuAttr }">
-        <q-item
+        <ListItem
           v-bind="activatorAttr"
           clickable
         >
-          <q-item-section avatar>
-            <q-icon name="mdi-table-row" />
-          </q-item-section>
-          <q-item-section>Row</q-item-section>
-          <q-item-section side>
-            <q-icon name="mdi-chevron-right" />
-          </q-item-section>
+          <ListItemSection avatar>
+            <AppIcon name="mdi-table-row" />
+          </ListItemSection>
+          <ListItemSection>Row</ListItemSection>
+          <ListItemSection side>
+            <AppIcon name="mdi-chevron-right" />
+          </ListItemSection>
 
           <q-menu
             v-bind="menuAttr"
@@ -82,53 +82,53 @@
             self="top start"
             auto-close
           >
-            <q-list>
-              <q-item
+            <div>
+              <ListItem
                 clickable
                 @click="format((chain) => chain.addRowBefore())"
               >
-                <q-item-section avatar>
-                  <q-icon name="mdi-table-row-plus-before" />
-                </q-item-section>
-                <q-item-section>Insert row before</q-item-section>
-              </q-item>
+                <ListItemSection avatar>
+                  <AppIcon name="mdi-table-row-plus-before" />
+                </ListItemSection>
+                <ListItemSection>Insert row before</ListItemSection>
+              </ListItem>
 
-              <q-item
+              <ListItem
                 clickable
                 @click="format((chain) => chain.addRowAfter())"
               >
-                <q-item-section avatar>
-                  <q-icon name="mdi-table-row-plus-after" />
-                </q-item-section>
-                <q-item-section>Insert row after</q-item-section>
-              </q-item>
+                <ListItemSection avatar>
+                  <AppIcon name="mdi-table-row-plus-after" />
+                </ListItemSection>
+                <ListItemSection>Insert row after</ListItemSection>
+              </ListItem>
 
-              <q-item
+              <ListItem
                 clickable
                 @click="format((chain) => chain.deleteRow())"
               >
-                <q-item-section avatar>
-                  <q-icon name="mdi-table-row-remove" />
-                </q-item-section>
-                <q-item-section>Remove row</q-item-section>
-              </q-item>
-            </q-list>
+                <ListItemSection avatar>
+                  <AppIcon name="mdi-table-row-remove" />
+                </ListItemSection>
+                <ListItemSection>Remove row</ListItemSection>
+              </ListItem>
+            </div>
           </q-menu>
-        </q-item>
+        </ListItem>
       </q-menu-hover>
 
       <q-menu-hover #default="{ activatorAttr, menuAttr }">
-        <q-item
+        <ListItem
           v-bind="activatorAttr"
           clickable
         >
-          <q-item-section avatar>
-            <q-icon name="mdi-table-merge-cells" />
-          </q-item-section>
-          <q-item-section>Cells</q-item-section>
-          <q-item-section side>
-            <q-icon name="mdi-chevron-right" />
-          </q-item-section>
+          <ListItemSection avatar>
+            <AppIcon name="mdi-table-merge-cells" />
+          </ListItemSection>
+          <ListItemSection>Cells</ListItemSection>
+          <ListItemSection side>
+            <AppIcon name="mdi-chevron-right" />
+          </ListItemSection>
 
           <q-menu
             v-bind="menuAttr"
@@ -136,42 +136,42 @@
             self="top start"
             auto-close
           >
-            <q-list>
-              <q-item
+            <div>
+              <ListItem
                 clickable
                 @click="format((chain) => chain.mergeCells())"
               >
-                <q-item-section avatar>
-                  <q-icon name="mdi-table-merge-cells" />
-                </q-item-section>
-                <q-item-section>Merge cells</q-item-section>
-              </q-item>
+                <ListItemSection avatar>
+                  <AppIcon name="mdi-table-merge-cells" />
+                </ListItemSection>
+                <ListItemSection>Merge cells</ListItemSection>
+              </ListItem>
 
-              <q-item
+              <ListItem
                 clickable
                 @click="format((chain) => chain.splitCell())"
               >
-                <q-item-section avatar>
-                  <q-icon name="mdi-table-split-cell" />
-                </q-item-section>
-                <q-item-section>Split cell</q-item-section>
-              </q-item>
-            </q-list>
+                <ListItemSection avatar>
+                  <AppIcon name="mdi-table-split-cell" />
+                </ListItemSection>
+                <ListItemSection>Split cell</ListItemSection>
+              </ListItem>
+            </div>
           </q-menu>
-        </q-item>
+        </ListItem>
       </q-menu-hover>
 
-      <q-item
+      <ListItem
         clickable
         v-close-popup
         @click="format((chain) => chain.deleteTable())"
       >
-        <q-item-section avatar>
-          <q-icon name="mdi-table-large-remove" />
-        </q-item-section>
-        <q-item-section>Remove table</q-item-section>
-      </q-item>
-    </q-list>
+        <ListItemSection avatar>
+          <AppIcon name="mdi-table-large-remove" />
+        </ListItemSection>
+        <ListItemSection>Remove table</ListItemSection>
+      </ListItem>
+    </div>
   </q-menu>
 </template>
 
@@ -179,6 +179,9 @@
 import type { ChainedCommands } from '@tiptap/vue-3';
 import { uiStore } from 'src/core/stores';
 import { usePages } from 'src/features/pages/use-pages';
+import AppIcon from 'src/shared/components/AppIcon.vue';
+import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import QMenuHover from 'src/shared/components/QMenuHover.vue';
 
 const pages = usePages();

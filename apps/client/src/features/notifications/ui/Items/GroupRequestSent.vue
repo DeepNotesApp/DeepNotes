@@ -3,11 +3,11 @@
     :notification="notification"
     @click="onClick"
   >
-    <q-item-label>{{ notificationInfo.get()?.message }}</q-item-label>
+    <ListItemLabel>{{ notificationInfo.get()?.message }}</ListItemLabel>
 
-    <q-item-label
+    <ListItemLabel
       v-if="notificationContent.recipientType === 'agent' && canCancelRequest"
-      style="text-align: center"
+      class="text-center"
     >
       <DeepBtn
         label="Cancel request"
@@ -15,13 +15,13 @@
         style="margin: 8px"
         @click.stop="_cancelJoinRequest"
       />
-    </q-item-label>
+    </ListItemLabel>
 
-    <q-item-label
+    <ListItemLabel
       v-if="
         notificationContent.recipientType === 'observer' && canAcceptRequest
       "
-      style="text-align: center"
+      class="text-center"
     >
       <DeepBtn
         label="Reject"
@@ -36,7 +36,7 @@
         style="margin: 8px"
         @click.stop="_acceptJoinRequest"
       />
-    </q-item-label>
+    </ListItemLabel>
   </NotificationItem>
 </template>
 
@@ -56,6 +56,7 @@ import AcceptRequestDialog from 'src/features/groups/settings/RequestsTab/Accept
 import { getGroupRequestSentNotificationInfo } from 'src/features/notifications/group-request-sent';
 import { usePages } from 'src/features/pages/use-pages';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import { $quasar, router } from 'src/shared/utils/helpers';
 import { asyncDialog, handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';

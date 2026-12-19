@@ -1,21 +1,15 @@
 <template>
   <q-page>
     <ResponsiveContainer>
-      <Gap style="height: 150px" />
+      <Gap class="h-37.5" />
 
       <h1 class="display-title">DeepNotes is now web only</h1>
 
-      <Gap style="height: 40px" />
+      <Gap class="h-10" />
 
       <div
-        style="
-          max-width: 620px;
-          margin: 0 auto;
-          font-size: 17px;
-          line-height: 1.6;
-          text-align: center;
-          color: var(--muted-foreground);
-        "
+        class="mx-auto my-0 max-w-155 text-center text-muted-foreground"
+        style="font-size: 17px; line-height: 1.6"
       >
         <p>
           The desktop and mobile apps are discontinued and will no longer
@@ -39,9 +33,9 @@
         </p>
       </div>
 
-      <Gap style="height: 40px" />
+      <Gap class="h-10" />
 
-      <div style="display: flex; justify-content: center">
+      <div class="flex flex-nowrap! justify-center">
         <DeepBtn
           label="Open the web app"
           color="primary"
@@ -50,7 +44,7 @@
         />
       </div>
 
-      <Gap style="height: 180px" />
+      <Gap class="h-45" />
     </ResponsiveContainer>
   </q-page>
 </template>

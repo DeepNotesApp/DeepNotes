@@ -4,16 +4,11 @@
     card-style="width: 300px"
   >
     <template #header>
-      <q-card-section
-        style="padding: 12px 20px"
-        class="text-xl/8 font-medium"
-      >
-        User details
-      </q-card-section>
+      <div class="relative px-5 py-3 text-xl/8 font-medium">User details</div>
     </template>
 
     <template #body>
-      <q-card-section style="position: relative; padding: 20px">
+      <div class="relative p-5">
         <TextField
           label="User display name"
           dense
@@ -22,7 +17,7 @@
           readonly
         />
 
-        <Gap style="height: 16px" />
+        <Gap class="h-4" />
 
         <TextField
           label="User ID"
@@ -32,7 +27,7 @@
           readonly
         />
 
-        <Gap style="height: 16px" />
+        <Gap class="h-4" />
 
         <TextField
           label="User public key"
@@ -43,11 +38,11 @@
         />
 
         <LoadingOverlay v-if="realtimeCtx.loading" />
-      </q-card-section>
+      </div>
     </template>
 
     <template #footer>
-      <q-card-actions align="right">
+      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
         <DeepBtn
           label="Close"
           type="submit"
@@ -55,7 +50,7 @@
           color="primary"
           @click.prevent="dialogRef.onDialogOK()"
         />
-      </q-card-actions>
+      </div>
     </template>
   </CustomDialog>
 </template>

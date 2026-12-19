@@ -91,7 +91,7 @@
                   v-for="column in COLUMNS"
                   :key="column"
                 >
-                  <q-icon
+                  <AppIcon
                     v-if="row[column] === true"
                     name="mdi-check"
                     class="yes"
@@ -138,6 +138,7 @@ import { appStorages } from 'src/core/app-storages';
 import ViewportLoadingOverlay from 'src/core/components/ViewportLoadingOverlay.vue';
 import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import BillingFrequencyToggle from 'src/shared/components/BillingFrequencyToggle.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
 import Button from 'src/shared/ui/button/Button.vue';

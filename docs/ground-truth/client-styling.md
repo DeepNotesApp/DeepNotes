@@ -9,6 +9,10 @@ Tailwind 4 is the way to style the client; Quasar is being replaced, so new code
 - Breakpoints are Quasar's (576, 768, 992 and 1200 px), set in `@theme`, so `md:` and `$q.screen` agree.
 - Class order and duplicates are enforced by ESLint (`better-tailwindcss`), and `pnpm --filter @deepnotes/client run fix` orders them. Prettier's Tailwind plugin is not used: it fails on `.vue` files with this Prettier.
 
+## shadcn-vue
+- Official components come from `node scripts/add-ui.mjs <name>` (in `apps/client`): it runs the shadcn-vue CLI (`components.json` maps the aliases onto `src/shared/ui`), points the CLI's `cn` import at `src/shared/ui/utils.ts` instead of the npm package `cn` it would install, and formats the result. They are built on `reka-ui`.
+- The generated files assume Tailwind's reset (preflight), which is off while Quasar exists: check a new component against the screens that use it. The first seven (`button`, `card`, `input`, `checkbox`, `alert`, `badge`, `field`) are hand-written in that shape, with the app's own tuning (field height, 16px text against the iOS zoom).
+
 ## Collisions with Quasar
 Quasar's CSS is global and unlayered, and Tailwind's utilities sit in `@layer utilities`, so on the same element a Quasar rule beats a Tailwind one.
 - `flex` also wraps (Quasar's `.flex`, `.row` and `.column` set `flex-wrap: wrap`). Where an element must not wrap, such as a scroll container, write `flex-nowrap!`. Quasar's own components use the bare `flex`, `hidden` and `fixed`, so its CSS is never patched.

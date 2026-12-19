@@ -1,25 +1,26 @@
 <template>
-  <q-item-section
+  <ListItemSection
     v-if="icon"
     avatar
   >
-    <q-icon
+    <AppIcon
       name="mdi-note-text"
       class="page-icon"
       :class="{ empty: isEmpty }"
     />
-  </q-item-section>
+  </ListItemSection>
 
-  <q-item-section class="page-item-text">
-    <q-item-label
+  <ListItemSection class="page-item-text">
+    <ListItemLabel
       v-if="groupFirst"
       caption
+      class="mt-0!"
       lines="1"
     >
       {{ groupNameInfo.text }}
-    </q-item-label>
+    </ListItemLabel>
 
-    <q-item-label
+    <ListItemLabel
       class="page-title"
       :class="{
         encrypted: pageTitleInfo.status === 'encrypted',
@@ -28,16 +29,17 @@
       lines="1"
     >
       {{ pageTitleInfo.text }}
-    </q-item-label>
+    </ListItemLabel>
 
-    <q-item-label
+    <ListItemLabel
       v-if="!groupFirst"
       caption
+      class="mt-0!"
       lines="1"
     >
       {{ groupNameInfo.text }}
-    </q-item-label>
-  </q-item-section>
+    </ListItemLabel>
+  </ListItemSection>
 </template>
 
 <script setup lang="ts">
@@ -47,6 +49,9 @@ import { groupNames } from 'src/core/computed/graph';
 import { pageGroupIds } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { getPageTitle } from 'src/features/pages/page-title';
+import AppIcon from 'src/shared/components/AppIcon.vue';
+import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { computed, onMounted, ref } from 'vue';
 
 const props = defineProps<{
@@ -96,10 +101,6 @@ const isEmpty = computed(
 // Two lines: the title, and the group it belongs to underneath. Titles repeat
 // across groups, and both lines get the full width instead of cutting each other
 .page-title {
-  line-height: 1.3;
-}
-.page-item-text :deep(.q-item__label--caption) {
-  margin-top: 0;
   line-height: 1.3;
 }
 .page-title.encrypted {
