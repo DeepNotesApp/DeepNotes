@@ -14,7 +14,7 @@ Quasar's CSS is global and unlayered, and Tailwind's utilities sit in `@layer ut
 - `flex` also wraps (Quasar's `.flex`, `.row` and `.column` set `flex-wrap: wrap`). Where an element must not wrap, such as a scroll container, write `flex-nowrap!`. Quasar's own components use the bare `flex`, `hidden` and `fixed`, so its CSS is never patched.
 - `hidden` is `!important` in Quasar and `invisible` also hides every descendant. Neither is allowed (lint): use `max-md:hidden`, `md:hidden`, `opacity-0` or `v-show`.
 - `bg-` and `text-` with primary, secondary, accent, positive, negative, info, warning and dark are `!important` in Quasar. A variant on the same property (`hover:`, `dark:`, `disabled:`) loses to it unless it ends in `!`, as the `hover:` of `Button` does.
-- `row`, `column`, `col-*`, `no-wrap`, `full-width`, `q-pa-*` and `text-h*` are Quasar's only; `items-center`, `justify-center`, `text-center`, `block`, `fixed` and `absolute` mean the same in both.
+- `row`, `column`, `col-*`, `no-wrap`, `full-width`, `q-pa-*` and `text-h*` are Quasar's only and lint rejects them (write `flex`, `flex-col`, `w-1/4`, `max-lg:hidden`, `text-xl/8`...); `page-container` is the page width (Quasar's container sizes). `items-center`, `justify-center`, `text-center`, `block`, `fixed` and `absolute` mean the same in both.
 
 ## Source
 `apps/client/src/css/tailwind.css`, `apps/client/src/css/tokens.css`, `apps/client/.eslintrc.cjs`, `apps/client/src/shared/ui/`
