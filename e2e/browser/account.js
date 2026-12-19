@@ -85,7 +85,7 @@ run('account', async ({ openPage, check }) => {
     await page.goto(BASE + '/account/general', { waitUntil: 'networkidle' });
     await page.getByRole('textbox', { name: 'New email' }).fill(newEmail);
     await page.getByRole('button', { name: 'Change email' }).click();
-    await page.locator('.q-dialog input').fill(account.password);
+    await page.getByRole('dialog').getByRole('textbox').fill(account.password);
     await page.getByRole('button', { name: 'OK' }).click();
     // The test servers return the verification code instead of emailing it
     await page
