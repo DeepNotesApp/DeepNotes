@@ -46,21 +46,21 @@ function main() {
   const moved = 'Moved to the locked group ' + Date.now();
 
   const world = (page) => page.locator('.display-world');
-  const dialog = (page) => page.locator('.q-dialog').last();
+  const dialog = (page) => page.getByRole('dialog').last();
   const button = (page, name) =>
     page.getByRole('button', { name, exact: true }).first();
 
   // Gone, not only asked to go: a dialog that is closing still takes the clicks
   async function closeDialog(page) {
     await button(page, 'Close').click();
-    await page.locator('.q-dialog').first().waitFor({ state: 'detached' });
+    await page.getByRole('dialog').first().waitFor({ state: 'detached' });
   }
 
   async function choose(page, option) {
-    await dialog(page).locator('.q-select').first().click();
+    await dialog(page).getByRole('combobox').first().click();
     // By its name alone: the roles' descriptions mention each other
     await page
-      .locator('.q-menu .q-item')
+      .getByRole('option')
       .filter({ has: page.getByText(option, { exact: true }) })
       .click();
   }
@@ -153,7 +153,7 @@ function main() {
     const members = async () => {
       await properties(first, 'Group settings');
       await dialog(first).getByText('Members', { exact: true }).click();
-      await dialog(first).locator('.q-item').filter({ hasText: 'Gus' }).click();
+      await dialog(first).getByText('Gus').first().click();
     };
 
     await check('a guest made a viewer can no longer write', async () => {

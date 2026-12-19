@@ -184,7 +184,7 @@ run('screenshots', async ({ openPage, check }) => {
         await inWorld(text).waitFor({ timeout: 20000 });
       } catch (error) {
         const failed = await page
-          .locator('.q-notification')
+          .getByRole('alert')
           .allInnerTexts()
           .catch(() => []);
 
