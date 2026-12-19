@@ -10,7 +10,7 @@
   >
     <template #header>
       <q-card-section style="display: flex">
-        <div class="text-h5">Group Settings</div>
+        <div class="text-2xl/8">Group Settings</div>
 
         <q-space />
 

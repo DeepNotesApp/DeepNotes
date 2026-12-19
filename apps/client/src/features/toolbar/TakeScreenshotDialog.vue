@@ -2,7 +2,7 @@
   <CustomDialog ref="dialogRef">
     <template #header>
       <q-card-section style="padding: 12px 20px">
-        <div class="text-h6">Take screenshot</div>
+        <div class="text-xl/8 font-medium">Take screenshot</div>
       </q-card-section>
     </template>
 

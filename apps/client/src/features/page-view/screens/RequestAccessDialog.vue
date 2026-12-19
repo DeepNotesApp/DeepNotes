@@ -5,7 +5,7 @@
   >
     <template #header>
       <q-card-section style="padding: 12px 20px">
-        <div class="text-h6">Request access</div>
+        <div class="text-xl/8 font-medium">Request access</div>
       </q-card-section>
     </template>
 

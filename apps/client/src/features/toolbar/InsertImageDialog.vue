@@ -2,7 +2,7 @@
   <CustomDialog ref="dialogRef">
     <template #header>
       <q-card-section style="padding: 12px 20px">
-        <div class="text-h6">Insert image</div>
+        <div class="text-xl/8 font-medium">Insert image</div>
       </q-card-section>
     </template>
 

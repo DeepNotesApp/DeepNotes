@@ -3,7 +3,7 @@
     <template #header>
       <q-card-section
         style="padding: 12px 20px"
-        class="text-h6"
+        class="text-xl/8 font-medium"
       >
         Move page
       </q-card-section>

@@ -5,7 +5,7 @@
   >
     <template #header>
       <q-card-section style="padding: 12px 20px">
-        <div class="text-h6">Change user role</div>
+        <div class="text-xl/8 font-medium">Change user role</div>
       </q-card-section>
     </template>
 
