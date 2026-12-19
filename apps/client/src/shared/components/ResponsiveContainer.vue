@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="container"
-    style="padding: 0px 32px"
-  >
+  <div class="page-container px-8">
     <slot></slot>
   </div>
 </template>

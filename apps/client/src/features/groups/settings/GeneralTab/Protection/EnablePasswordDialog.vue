@@ -5,7 +5,7 @@
   >
     <template #header>
       <q-card-section style="padding: 12px 20px">
-        <div class="text-h6">Password protection</div>
+        <div class="text-xl/8 font-medium">Password protection</div>
       </q-card-section>
     </template>
 

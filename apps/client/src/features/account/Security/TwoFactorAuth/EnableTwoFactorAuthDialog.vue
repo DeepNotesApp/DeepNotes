@@ -8,7 +8,7 @@
   >
     <template #header>
       <q-card-section style="padding: 12px 20px">
-        <div class="text-h6">Two-factor authentication</div>
+        <div class="text-xl/8 font-medium">Two-factor authentication</div>
       </q-card-section>
     </template>
 

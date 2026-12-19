@@ -5,7 +5,7 @@
   >
     <template #header>
       <q-card-section style="padding: 12px 20px">
-        <div class="text-h6">
+        <div class="text-xl/8 font-medium">
           Accept invitation{{ pluralS(groupIds.length) }}
         </div>
       </q-card-section>

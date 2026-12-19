@@ -1,8 +1,8 @@
 <template>
   <q-page>
     <ResponsiveContainer>
-      <div class="row">
-        <div class="d-none d-lg-block col-3">
+      <div class="flex flex-wrap">
+        <div class="w-1/4 max-lg:hidden">
           <div
             style="position: sticky; overflow-y: auto; height: min-content"
             :style="{
@@ -21,7 +21,7 @@
           </div>
         </div>
 
-        <div class="col-lg-9 doc-main col-12">
+        <div class="w-full lg:w-3/4 lg:pl-8">
           <Gap style="height: 96px" />
 
           <h1 class="display-title">Privacy Policy</h1>

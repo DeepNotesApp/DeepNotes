@@ -5,7 +5,7 @@
   >
     <q-card :style="cardStyle">
       <q-card-section style="padding: 12px 20px">
-        <div class="text-h6">Delete {{ subject }}</div>
+        <div class="text-xl/8 font-medium">Delete {{ subject }}</div>
       </q-card-section>
 
       <q-card-section style="padding: 12px 20px">

@@ -25,7 +25,7 @@
         <nav
           v-for="column in COLUMNS"
           :key="column.title"
-          class="column"
+          class="link-column"
         >
           <h3>{{ column.title }}</h3>
 
@@ -124,13 +124,13 @@ const COLUMNS = [
   line-height: 1.7;
 }
 
-.column {
+.link-column {
   display: flex;
   flex-direction: column;
   gap: 8px;
   font-size: 14px;
 }
-.column h3 {
+.link-column h3 {
   margin: 0 0 4px;
   font-size: 13px;
   font-weight: 600;
@@ -142,10 +142,10 @@ const COLUMNS = [
   color: var(--foreground);
 }
 
-.column a {
+.link-column a {
   color: var(--muted-foreground);
 }
-.column a:hover {
+.link-column a:hover {
   color: var(--foreground);
 }
 </style>

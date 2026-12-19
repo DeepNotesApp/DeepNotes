@@ -8,7 +8,7 @@
   >
     <template #header>
       <q-card-section style="padding: 12px 20px">
-        <div class="text-h6">Save your Recovery Codes</div>
+        <div class="text-xl/8 font-medium">Save your Recovery Codes</div>
       </q-card-section>
     </template>
 

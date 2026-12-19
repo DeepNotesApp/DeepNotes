@@ -10,7 +10,7 @@
   >
     <template #header>
       <q-card-section style="display: flex">
-        <div class="text-h5">Pages Settings</div>
+        <div class="text-2xl/8">Pages Settings</div>
 
         <q-space />
 

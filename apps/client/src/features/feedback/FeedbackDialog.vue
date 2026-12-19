@@ -5,7 +5,7 @@
   >
     <template #header>
       <q-card-section style="padding: 12px 20px">
-        <div class="text-h6">Give feedback</div>
+        <div class="text-xl/8 font-medium">Give feedback</div>
       </q-card-section>
     </template>
 

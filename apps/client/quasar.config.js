@@ -113,7 +113,7 @@ export default defineConfig((ctx) => {
     ],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#css
-    css: ['tailwind.css', 'icons.css', 'app.scss', 'ui.css'],
+    css: ['tailwind.css', 'icons.css', 'ui.css'],
 
     // https://github.com/quasarframework/quasar/tree/dev/extras
     extras: [

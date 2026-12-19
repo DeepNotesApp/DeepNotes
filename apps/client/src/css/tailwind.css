@@ -29,6 +29,26 @@
   --breakpoint-xl: 1200px;
 }
 
+/* The width of a page's content: Quasar's container sizes, which are a little
+   narrower than the breakpoints themselves */
+@utility page-container {
+  width: 100%;
+  margin-inline: auto;
+
+  @variant sm {
+    max-width: 540px;
+  }
+  @variant md {
+    max-width: 720px;
+  }
+  @variant lg {
+    max-width: 960px;
+  }
+  @variant xl {
+    max-width: 1140px;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

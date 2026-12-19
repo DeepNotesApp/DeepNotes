@@ -5,7 +5,7 @@
     :class="{
       'padding-fix': paddingFix,
 
-      'no-wrap': !note.react.collab[props.section].wrap,
+      'no-text-wrap': !note.react.collab[props.section].wrap,
 
       overflow: overflow,
 
@@ -198,7 +198,7 @@ $note-padding: 9px;
       padding-right: 0;
     }
   }
-  &.no-wrap :deep() {
+  &.no-text-wrap :deep() {
     .ProseMirror {
       white-space: pre;
 

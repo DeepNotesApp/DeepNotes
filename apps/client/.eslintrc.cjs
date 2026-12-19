@@ -251,6 +251,12 @@ module.exports = {
             message:
               'Quasar redefines this class (`hidden` is !important, `invisible` hides descendants): use `max-md:hidden`, `md:hidden`, `opacity-0` or v-show.',
           },
+          {
+            pattern:
+              '^(row|column|no-wrap|full-width|full-height|col(-[a-z0-9]+)*|q-[pm][atrblxy]?-[a-z]+|text-h[1-6]|d-[a-z-]+)$',
+            message:
+              'Quasar-only layout class: use Tailwind (`flex`, `flex-col`, `w-*`, `p-*`, `text-xl/8`, `max-lg:hidden`...).',
+          },
         ],
       },
     ],
