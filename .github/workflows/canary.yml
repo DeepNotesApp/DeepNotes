@@ -1,0 +1,57 @@
+# Once a day, a real browser signs in to the live site with a flagged canary
+# account, writes a note, reads it back from a fresh browser and deletes it
+# (e2e/browser/canary.js). Healthchecks mails the maintainer when the ping is
+# missing or reports a failure. Exit 2 means misconfigured: no ping, so the
+# silence raises the alarm too.
+name: Canary
+
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canary
+
+jobs:
+  canary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install the browser
+        run: |
+          mkdir -p "$RUNNER_TEMP/canary" && cd "$RUNNER_TEMP/canary"
+          npm init -y >/dev/null
+          npm install playwright@1.55.0 libsodium-wrappers-sumo@0.7.13 msgpackr@1.12.1
+          npx playwright install --with-deps chromium
+      - name: Run the canary
+        env:
+          E2E_BASE: https://deepnotes.app
+          CANARY_EMAIL: ${{ secrets.CANARY_EMAIL }}
+          CANARY_PASSWORD: ${{ secrets.CANARY_PASSWORD }}
+          HEALTHCHECK_CANARY_URL: ${{ secrets.HEALTHCHECK_CANARY_URL }}
+        run: |
+          export E2E_OUTPUT_DIR="$RUNNER_TEMP/canary-output"
+          export NODE_PATH="$RUNNER_TEMP/canary/node_modules"
+          mkdir -p "$E2E_OUTPUT_DIR"
+          set +e
+          node e2e/browser/canary.js 2>&1 | tee "$RUNNER_TEMP/canary.log"
+          code=${PIPESTATUS[0]}
+          set -e
+          if [ -z "$HEALTHCHECK_CANARY_URL" ]; then
+            echo "HEALTHCHECK_CANARY_URL is not set"; exit 1
+          fi
+          case "$code" in
+            0) curl -fsS -m 10 --retry 3 "$HEALTHCHECK_CANARY_URL" >/dev/null ;;
+            2) ;;
+            *) tail -c 4000 "$RUNNER_TEMP/canary.log" |
+                 curl -fsS -m 10 --retry 3 --data-binary @- "$HEALTHCHECK_CANARY_URL/fail" >/dev/null || true ;;
+          esac
+          exit "$code"

@@ -16,6 +16,8 @@ How a change reaches users. The binding rules for agents are in `AGENTS.md`; thi
 ## Alerts
 Heartbeat monitors watch the scheduler's runs. Broken registration shows as nothing at all, so the daily job mails the maintainer when a site that had at least 20 sign-ups in the month before has had none for 4 days, then weekly (`packages/@deeplib/data/src/signup-silence.ts`).
 
+A daily canary (`.github/workflows/canary.yml`, `e2e/browser/canary.js`) signs in to the live site in a real browser with a dedicated account flagged `is_canary` (set with the manager's `mark-canary <email>`; left out of the usage report and the sign-up alarm), writes a note, reads it back from a second fresh browser and deletes it, then pings the Healthchecks check `deepnotes-canary` (`/fail` with the log tail on a failure). It never signs up (that would mean bypassing Turnstile and email verification) and only deletes notes whose text starts with `canary-`. It refuses to run against a host other than `deepnotes.app` or localhost, and a misconfiguration (exit 2) sends no ping, so the silence alarms too. Secrets: `CANARY_EMAIL`, `CANARY_PASSWORD`, `HEALTHCHECK_CANARY_URL`.
+
 ## Limits
 The app Worker is behind Cloudflare's rate limiter (`wrangler.jsonc`, per IP and location). Each realtime and collab connection has its own budget (commands, subscriptions, messages, bytes; `TokenBucket`) and is closed past it. Every byte input of the API has a size limit (`apps/app-server/src/utils/zod-bytes.ts`: 256 KiB for keys, names and titles, 32 MiB for page content), and a value written through realtime is limited to 256 KiB.
 
