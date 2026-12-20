@@ -107,6 +107,7 @@ export default defineConfig((ctx) => {
 
       { path: 'array-at-polyfill.client', server: false },
       { path: 'auth.client', server: false },
+      { path: 'signup-source.client', server: false },
       { path: 'theme.client', server: false },
       { path: 'ui.client', server: false },
       { path: 'pwa.client', server: false },

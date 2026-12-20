@@ -69,6 +69,40 @@ describe.skipIf(!enabled)('the alert when sign-ups stop', () => {
     expect(await reported(4, 19)).toBeUndefined();
   });
 
+  it('does not count the test identity of the live check as a sign-up', async () => {
+    const trx = await knex.transaction();
+
+    try {
+      await trx('users').update({ email_verified: false });
+
+      const now = new Date('2030-01-31T12:00:00Z');
+
+      for (let i = 0; i < 20; i++) {
+        const { id } = await createUser(trx);
+
+        await trx('users')
+          .where('id', id)
+          .update({
+            email_verified: true,
+            // Real sign-ups end 4 days before now
+            creation_date: new Date(now.getTime() - (4 + i) * DAY_MS),
+          });
+      }
+
+      const { id: canaryId } = await createUser(trx);
+
+      await trx('users').where('id', canaryId).update({
+        email_verified: true,
+        is_canary: true,
+        creation_date: now,
+      });
+
+      expect(await report(trx, { now })).toBe(4);
+    } finally {
+      await trx.rollback();
+    }
+  });
+
   it('says nothing before anyone signed up', async () => {
     expect(await reported(4, 0)).toBeUndefined();
   });

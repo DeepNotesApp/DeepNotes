@@ -26,7 +26,10 @@ export async function signupSilenceToReport(
   knex: Knex,
   options?: { now?: Date },
 ) {
-  const signups = () => knex('users').where('email_verified', true);
+  // The test identity of the daily check of the live site signed up once, long ago: counting it
+  // would only ever make a quiet week look less quiet
+  const signups = () =>
+    knex('users').where('email_verified', true).where('is_canary', false);
 
   const newest = await signups()
     .max<{ date: Date | null }[]>('creation_date as date')

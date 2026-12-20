@@ -11,7 +11,7 @@
       <Field
         id="email"
         label="Email"
-        hint="The only information the server can read. Used to identify and contact you."
+        hint="The server can read it. Used to identify and contact you."
       >
         <Input
           id="email"
@@ -47,6 +47,21 @@
           v-model="repeatPassword"
           name="repeat-password"
           autocomplete="new-password"
+        />
+      </Field>
+
+      <Field
+        id="heard-from"
+        label="How did you hear about DeepNotes? (optional)"
+        hint="Stored with your account as one of these choices, nothing more. It only tells the maintainer where to spend time."
+      >
+        <Select
+          id="heard-from"
+          v-model="heardFrom"
+          name="heard-from"
+          aria-describedby="heard-from-hint"
+          :options="HEARD_FROM_CHOICES"
+          placeholder="Prefer not to say"
         />
       </Field>
 
@@ -107,6 +122,11 @@ import { trpcClient } from 'src/core/trpc';
 import { deriveDeviceUserValues } from 'src/features/auth/derive-user-values';
 import { getRegistrationValues } from 'src/features/auth/register';
 import { registrationFormError } from 'src/features/auth/registration-form';
+import {
+  forgetSignupRef,
+  HEARD_FROM_CHOICES,
+  storedSignupRef,
+} from 'src/features/auth/signup-source';
 import AuthLayout from 'src/features/auth/ui/AuthLayout.vue';
 import SubmitButton from 'src/features/auth/ui/SubmitButton.vue';
 import { useSubmit } from 'src/features/auth/use-submit';
@@ -116,6 +136,7 @@ import Checkbox from 'src/shared/ui/checkbox/Checkbox.vue';
 import Field from 'src/shared/ui/field/Field.vue';
 import Input from 'src/shared/ui/input/Input.vue';
 import PasswordInput from 'src/shared/ui/input/PasswordInput.vue';
+import Select from 'src/shared/ui/select/Select.vue';
 import { $quasar, route, router } from 'src/shared/utils/helpers';
 import { asyncDialog } from 'src/shared/utils/misc';
 import { useMeta } from 'src/shared/utils/use-meta';
@@ -131,6 +152,7 @@ const password = ref('');
 const repeatPassword = ref('');
 
 const agreed = ref(false);
+const heardFrom = ref('');
 
 const { busy, error, submit } = useSubmit(register);
 
@@ -183,7 +205,14 @@ async function register() {
     loginHash: derivedUserValues.loginHash,
 
     ...registrationValues,
+
+    // Optional, and never a reason for the server to refuse: it keeps only allowed values
+    signupRef: storedSignupRef(appStorages.local) ?? undefined,
+    signupHeardFrom: heardFrom.value || undefined,
   });
+
+  // Counted once: the tag served its purpose
+  forgetSignupRef(appStorages.local);
 
   appStorages.session.setItem('email', email.value);
 

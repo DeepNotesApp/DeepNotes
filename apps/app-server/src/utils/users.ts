@@ -1,7 +1,11 @@
 import type { AppDataAbstraction } from '@deeplib/data';
 import { encryptUserEmail, hashUserEmail } from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
-import { cipherContext } from '@deeplib/misc';
+import {
+  cipherContext,
+  normalizeHeardFrom,
+  normalizeSignupRef,
+} from '@deeplib/misc';
 import { getPasswordHashValues } from '@stdlib/crypto';
 import {
   createPrivateKeyring,
@@ -61,6 +65,10 @@ export async function registerUser(
 
     passwordValues: PasswordValues;
 
+    /** Where the person came from; what is not an allowed value is stored as nothing */
+    signupRef?: unknown;
+    signupHeardFrom?: unknown;
+
     dtrx?: DataTransaction;
   } & UserRegistrationSchema,
 ) {
@@ -115,6 +123,9 @@ export async function registerUser(
     encrypted_name: input.userEncryptedName,
     encrypted_default_note: input.userEncryptedDefaultNote,
     encrypted_default_arrow: input.userEncryptedDefaultArrow,
+
+    signup_ref: normalizeSignupRef(input.signupRef),
+    signup_heard_from: normalizeHeardFrom(input.signupHeardFrom),
   } as UserModel;
 
   await input.dataAbstraction.insert('user', input.userId, userModel, {

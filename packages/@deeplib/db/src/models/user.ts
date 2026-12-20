@@ -51,4 +51,11 @@ export class UserModel extends Model {
   declare creation_date: Date;
 
   declare new: boolean;
+
+  /** Where the sign-up came from: a tag in the link, and the person's own pick. Both optional */
+  declare signup_ref: string | null;
+  declare signup_heard_from: string | null;
+
+  /** The test identity of the daily check of the live site: no count includes it */
+  declare is_canary: boolean;
 }

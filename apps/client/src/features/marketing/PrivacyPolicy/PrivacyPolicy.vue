@@ -91,6 +91,13 @@ const html = marked(`
   When the app fails, your browser sends us the kind of error and where in our code it happened.
   These reports hold nothing you wrote, no page addresses and no account details.
   
+  ## Where you heard about us
+
+  If a link that brought you here carries a short tag (such as \`?ref=hn-show\`), your browser remembers the tag in its local storage, and sends it when you create your account, then forgets it.
+  The registration form also asks, optionally, how you heard about DeepNotes; you pick one of a short list, or leave it empty.
+  We store the tag and your pick with your account, as plain text, and only count them (for example, how many people came from each tag).
+  They are deleted with your account.
+
   ## Feedback
 
   When you send feedback, we store your message, the page you were on and your browser type, along with your account if you were signed in.
