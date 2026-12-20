@@ -59,6 +59,7 @@ function showHelp() {
   console.log('- rotate-email-key [apply]');
   console.log('- web-only-notice [test <to> | send [limit]]');
   console.log('- usage-report [folder]');
+  console.log('- mark-canary <email>');
   console.log('Enter your commands:');
 }
 
@@ -120,6 +121,9 @@ async function handleCommand(command: string) {
       case 'web-only-notice':
         await webOnlyNoticeCommand(args[0], args[1]);
         break;
+      case 'mark-canary':
+        await markCanary(args[0]);
+        break;
       case 'usage-report':
         await usageReport(args[0]);
         break;
@@ -138,6 +142,17 @@ async function handleCommand(command: string) {
  * Counts for judging growth, read-only (see `@deeplib/data` usage-report.ts): printed, and
  * written as `<folder>/YYYY-MM-DD-deepnotes-usage.md`. No id, email or name is in it.
  */
+// The daily canary's account: kept out of the usage report and the sign-up alarm
+async function markCanary(email?: string) {
+  if (!email) throw new Error('Use `mark-canary <email>`.');
+
+  const count = await UserModel.query()
+    .where('email_hash', Buffer.from(hashUserEmail(email)))
+    .patch({ is_canary: true });
+
+  if (count !== 1) throw new Error(`No account found for that email.`);
+}
+
 async function usageReport(folder = DEFAULT_USAGE_FOLDER) {
   const now = new Date();
   const text = formatUsageReport({
