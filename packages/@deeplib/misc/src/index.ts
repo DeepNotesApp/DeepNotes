@@ -7,5 +7,6 @@ export * from './notifications';
 export * from './plans';
 export * from './realtime';
 export * from './roles';
+export * from './signup-source';
 export * from './snapshots';
 export * from './tokens';

@@ -22,7 +22,7 @@ Keys live in **keyrings** (current key first) so keys can rotate without breakin
 - Users can also rotate their own and a group's keys manually.
 
 ## What the server can see (not encrypted)
-Account email (stored "peppered": encrypted under a key held only in server environment, searched by HMAC blind index), plan and Stripe IDs, who is in which group and with which role, which pages exist in which group, the page link graph (backlinks, last-parent), timestamps, sizes, IP addresses for rate limiting. Everything else is ciphertext in Postgres; server-held secrets additionally protect the email, the login-hash verifier, 2FA secret, recovery codes and group password verifier.
+Account email (stored "peppered": encrypted under a key held only in server environment, searched by HMAC blind index), plan and Stripe IDs, who is in which group and with which role, which pages exist in which group, the page link graph (backlinks, last-parent), timestamps, sizes, IP addresses for rate limiting, and how the sign-up was found (the tag of the link and an optional pick from a short list, never free text). Everything else is ciphertext in Postgres; server-held secrets additionally protect the email, the login-hash verifier, 2FA secret, recovery codes and group password verifier.
 
 Server-side pepper keys are the one thing whose loss makes data unreadable that the user cannot rescue: back them up ([architecture.md](architecture.md)).
 

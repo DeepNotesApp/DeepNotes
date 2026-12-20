@@ -23,6 +23,11 @@ const baseProcedure = publicProcedure.input(
         .regex(w3cEmailRegex)
         .transform((email) => email.toLowerCase()),
       loginHash: valueBytes(),
+
+      // Where the person came from. Never a reason to refuse a registration: a value that
+      // is not exactly an allowed one is stored as nothing (`registerUser` checks it again)
+      signupRef: z.unknown().optional(),
+      signupHeardFrom: z.unknown().optional(),
     })
     .merge(userRegistrationSchema()),
 );
