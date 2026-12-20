@@ -4,9 +4,11 @@ import './stripe';
 
 import {
   deleteUser as deleteUserAndData,
+  formatUsageReport,
   getProProductIds,
   hashUserEmail,
   isProSubscription,
+  readUsage,
   reviewFeedback,
 } from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
@@ -16,7 +18,7 @@ import {
   sendSesMail,
   testMail,
 } from '@deeplib/mail';
-import { writeFileSync } from 'fs';
+import { mkdirSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
 import readline from 'readline';
 
@@ -34,6 +36,8 @@ import { webOnlyNotice } from './web-only-notice-mail';
 // Relative to this app's folder, like the env files. Ignored by git
 const NOTICE_SENT_LOG = '../../web-only-notice-sent.log';
 const NOTICE_PREVIEW = '../../web-only-notice-preview.html';
+// Next to the repositories: the promotion folder, which reads the numbers (counts only)
+const DEFAULT_USAGE_FOLDER = '../../../promo/numbers';
 
 initKnex();
 
@@ -54,6 +58,7 @@ function showHelp() {
   console.log('- send-ses-test-mail <from> <to>');
   console.log('- rotate-email-key [apply]');
   console.log('- web-only-notice [test <to> | send [limit]]');
+  console.log('- usage-report [folder]');
   console.log('Enter your commands:');
 }
 
@@ -115,6 +120,9 @@ async function handleCommand(command: string) {
       case 'web-only-notice':
         await webOnlyNoticeCommand(args[0], args[1]);
         break;
+      case 'usage-report':
+        await usageReport(args[0]);
+        break;
       default:
         console.error('Command unknown.');
         return;
@@ -124,6 +132,30 @@ async function handleCommand(command: string) {
   } catch (error) {
     console.error('Command failed with error: %o', error);
   }
+}
+
+/**
+ * Counts for judging growth, read-only (see `@deeplib/data` usage-report.ts): printed, and
+ * written as `<folder>/YYYY-MM-DD-deepnotes-usage.md`. No id, email or name is in it.
+ */
+async function usageReport(folder = DEFAULT_USAGE_FOLDER) {
+  const now = new Date();
+  const text = formatUsageReport({
+    usage: await readUsage(UserModel.knex() as any, now),
+    now,
+  });
+
+  console.log(`\n${text}`);
+
+  mkdirSync(resolve(folder), { recursive: true });
+
+  const file = resolve(
+    folder,
+    `${now.toISOString().slice(0, 10)}-deepnotes-usage.md`,
+  );
+
+  writeFileSync(file, text);
+  console.log(`Written: ${file}`);
 }
 
 async function rotateEmailKey(mode?: string) {

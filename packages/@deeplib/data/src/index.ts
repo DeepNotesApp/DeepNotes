@@ -15,5 +15,6 @@ export * from './roles';
 export * from './signup-silence';
 export * from './snapshots';
 export * from './sql';
+export * from './usage-report';
 export * from './user-access';
 export * from './utils';
