@@ -19,7 +19,7 @@ What marketing, ads and the README may say. Every "may say" traces to a ground-t
 - "Only you can read it" without qualification where it covers public groups. Say "private groups".
 - "Zero knowledge" / "the server knows nothing": the server sees email, plan, group membership, roles and the page link graph ([encryption.md](encryption.md)).
 - "Recover your data", "forgot password": impossible.
-- "Offline", "search all your notes", "import", "plugins", "desktop/mobile app".
+- "Offline", "search all your notes", "plugins", "desktop/mobile app". "Import" only as: `.md`/`.txt` files become notes in a container ([limits.md](limits.md)).
 - "Unlimited history": it is the last 10 snapshots plus 14 days ([pages.md](pages.md)).
 - "$4/year": it is $4 per **month** billed yearly ($48/year).
 - "Collaborate for free": collaborators need Pro.
@@ -29,7 +29,7 @@ What marketing, ads and the README may say. Every "may say" traces to a ground-t
 ## Public text known to disagree with the code (fix or re-verify)
 | Where | Says | Reality |
 |---|---|---|
-| `Articles/ComparingObsidian.vue` (Dec 2023) | Pro costs "$3.99/year" (now fixed to "$5/month or $48/year") | n/a; article also predates theme, PWA, current pricing |
+| `Articles/ComparingObsidian.vue` (Dec 2023) | Pro costs "$3.99/year" (now fixed to "$5/month or $48/year"); says Obsidian is "not open source" and lacks features | n/a; the article predates theme, PWA, current pricing, and says things about Obsidian its own pages do not state. It carries a banner pointing to `/compare`; do not add claims about other products to it |
 | Same article | text search "only within the current page" | correct; but check the rest of the table before reuse |
 | `PrivacyPolicy.vue` | "usage data" is collected and processed | the client has no analytics code; Cloudflare Web Analytics is on for the zone (the maintainer keeps it), so it is collected at the edge. The client reports failures to `/client-error` (`error-report.ts`): error type and code positions only, never a message, an address or an id |
 | `PrivacyPolicy.vue` | data stored in the United States | app Worker is placed in us-east-1, database is Render Virginia (checked in the Hyperdrive config); Durable Objects get location hint `enam` (default in `scripts/workers-deploy.sh`); only the static client is global; confirmed by the maintainer |
@@ -38,8 +38,12 @@ What marketing, ads and the README may say. Every "may say" traces to a ground-t
 | `Whitepaper.vue` | group keys rotate on every member removal | done by the remover's browser; not enforced ([encryption.md](encryption.md)) |
 | Home "Everything is encrypted on your device … Nobody else can read it" | | holds for private groups; not public groups, email |
 
+## Comparing with other products
+`/compare` (`Compare/compare-data.ts`) says about another product only what that product's own pages state, with the page linked and the date read (`READ_ON`); where their pages do not say, it says "Not stated", never "No". A "No" about another product needs a quote of what they say. Prices are not compared. Re-read every source before a launch post and every quarter. The DeepNotes column is held to this file: `test/compare-data.spec.ts` fails on phrases listed under "Must not say".
+`/limits` (`Limits/limits.ts`) lists what DeepNotes cannot do, from [limits.md](limits.md); change both together.
+
 ## Audience notes
 Strongest differentiators, all verifiable: nested containers and collapse, arrows, page navigation by links, E2E by default on the free plan, open source. Weakest: collaboration needs a paid plan for everyone; no offline; no cross-page search.
 
 ## Source
-`apps/client/src/features/{marketing,auth,account}/**`, `README.md`, and every file linked above
+`apps/client/src/features/{marketing,auth,account}/**` (`marketing/Compare`, `marketing/Limits`), `README.md`, and every file linked above

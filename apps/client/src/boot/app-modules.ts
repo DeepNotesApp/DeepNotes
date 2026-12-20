@@ -21,6 +21,8 @@ import { mainLogger } from 'src/shared/utils/logger';
 // decrypted through the realtime client (see needsAppModules).
 const PUBLIC_PREFIXES = [
   '/articles',
+  '/compare',
+  '/limits',
   '/download',
   '/whitepaper',
   '/privacy-policy',

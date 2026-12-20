@@ -89,6 +89,30 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
+  {
+    path: '/compare',
+    component: () => import('src/features/marketing/layout/HomeLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'compare',
+        component: () => import('src/features/marketing/Compare/Compare.vue'),
+      },
+    ],
+  },
+
+  {
+    path: '/limits',
+    component: () => import('src/features/marketing/layout/HomeLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'limits',
+        component: () => import('src/features/marketing/Limits/Limits.vue'),
+      },
+    ],
+  },
+
   // Tells people who follow old links that the other apps were discontinued
   {
     path: '/download',
