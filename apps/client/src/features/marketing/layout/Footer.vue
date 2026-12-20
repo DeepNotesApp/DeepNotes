@@ -62,6 +62,8 @@ const COLUMNS = [
     title: 'Product',
     links: [
       { label: 'Pricing', to: 'pricing' },
+      { label: 'Compare', to: 'compare' },
+      { label: 'What it can’t do', to: 'limits' },
       { label: 'Whitepaper', to: 'whitepaper' },
     ],
   },

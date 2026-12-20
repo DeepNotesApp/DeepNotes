@@ -14,7 +14,22 @@
         Dec 17, 2023
       </div>
 
-      <Gap class="h-14" />
+      <Gap class="h-6" />
+
+      <p
+        class="rounded-md border border-border p-3"
+        style="font-size: 14px"
+      >
+        This article is from December 2023 and has not been kept up to date. For
+        a current comparison, with every statement about other products linked
+        to their own pages, see
+        <router-link :to="{ name: 'compare' }"
+          >DeepNotes compared with Obsidian, Heptabase, Milanote and
+          Anytype</router-link
+        >.
+      </p>
+
+      <Gap class="h-8" />
 
       <div class="prose">
         <p>

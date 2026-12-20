@@ -11,6 +11,8 @@ describe('which pages skip the editor stack', () => {
       '/download',
       '/whitepaper',
       '/articles/comparing-obsidian',
+      '/compare',
+      '/limits',
       '/privacy-policy',
       '/terms-of-service',
     ]) {
