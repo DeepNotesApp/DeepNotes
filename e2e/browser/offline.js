@@ -84,8 +84,16 @@ run('offline', async ({ openPage, check }) => {
       .locator('.save-status')
       .filter({ hasText: /Offline|Saving/ })
       .waitFor({ timeout: 30000 });
+    // All of it: the last keystrokes are stored a moment after they are typed,
+    // and a reload before that would lose them. So until what is kept rests.
     await until(page, 'the change is kept', async () => {
-      return (await kept(page)).length > 0;
+      const before = await kept(page);
+      await page.waitForTimeout(1000);
+
+      return (
+        before.length > 0 &&
+        JSON.stringify(await kept(page)) === JSON.stringify(before)
+      );
     });
   });
 
