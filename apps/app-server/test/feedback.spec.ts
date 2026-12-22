@@ -92,7 +92,7 @@ describe('sending feedback', () => {
   it('stores the feedback with its context', async () => {
     const { result } = await run('Great app', {
       userId: 'u1',
-      extra: { replyEmail: 'a@example.test', pagePath: '/pages/x' },
+      extra: { pagePath: '/pages/x' },
     });
 
     await result;
@@ -103,10 +103,35 @@ describe('sending feedback', () => {
     expect(params).toEqual([
       'u1',
       'Great app',
-      'a@example.test',
+      null,
       '/pages/x',
       null,
     ]);
+  });
+
+  it('keeps the address a visitor gives', async () => {
+    const { result } = await run('hello', {
+      extra: { replyEmail: 'a@example.test' },
+    });
+
+    await result;
+
+    expect(insert.mock.calls[0][1]?.[2]).toBe('a@example.test');
+  });
+
+  it('ignores a typed address from someone signed in', async () => {
+    for (const anonymous of [false, true]) {
+      insert.mockClear();
+
+      const { result } = await run('hello', {
+        userId: 'u1',
+        extra: { anonymous, replyEmail: 'a@example.test' },
+      });
+
+      await result;
+
+      expect(insert.mock.calls[0][1]?.[2]).toBeNull();
+    }
   });
 
   it('is stored even when emails are turned off', async () => {
