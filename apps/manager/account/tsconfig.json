@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+
+  // The client's settings: what is loaded from it and from the server is checked
+  // the way the client already reads the server's sources
+  "extends": "../../client/tsconfig.json",
+
+  "include": [
+    "./*.ts",
+    "../../client/src/**/*.d.ts",
+    "../../client/*.d.ts"
+  ]
+}

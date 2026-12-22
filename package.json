@@ -57,6 +57,7 @@
     "ssr:build": "pnpm --filter @deepnotes/client run build:ssr",
     "build:watch": "turbo run build:watch",
     "clean": "turbo run clean",
+    "cli": "tsx --disable-warning=ExperimentalWarning --disable-warning=DEP0205 apps/manager/account/main.ts",
     "dev": "node scripts/dev.mjs",
     "db:migrate": "pnpm --filter @deeplib/data run migrate",
     "workers:dev": "turbo run dev --parallel --filter=@deepnotes/*-worker",

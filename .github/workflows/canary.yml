@@ -29,7 +29,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/canary" && cd "$RUNNER_TEMP/canary"
           npm init -y >/dev/null
-          npm install playwright@1.55.0 libsodium-wrappers-sumo@0.7.13 msgpackr@1.12.1
+          npm install playwright@1.55.0
           npx playwright install --with-deps chromium
       - name: Run the canary
         env:

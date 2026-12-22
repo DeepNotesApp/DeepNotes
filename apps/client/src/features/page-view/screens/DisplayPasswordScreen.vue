@@ -48,7 +48,7 @@
 
 <script setup lang="ts">
 import { groupNames } from 'src/core/computed/graph';
-import { unlockGroupContentKeyring } from 'src/core/crypto';
+import { unlockGroupContentKeyring } from 'src/core/group-unlock';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import PasswordField from 'src/shared/components/PasswordField.vue';

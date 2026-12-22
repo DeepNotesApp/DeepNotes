@@ -4,10 +4,9 @@
 //   CANARY_EMAIL=... CANARY_PASSWORD=... E2E_BASE=https://deepnotes.app \
 //   E2E_OUTPUT_DIR=/some/dir node e2e/browser/canary.js
 //
-// - It signs in; it never signs up. A live sign-up needs the bot check (Turnstile) and a mailbox for
-//   the verification link, and getting around either on production would be a hole. Registration
-//   is exercised on every build by basic.js.
-// - The identity is a dedicated account, flagged `is_canary` (manager command `mark-canary`), so
+// - It signs in; it never signs up: a live sign-up needs a mailbox for the verification link.
+//   Registration is exercised on every build by basic.js.
+// - The identity is a dedicated account, flagged `is_canary` (made with `pnpm cli create`), so
 //   no count includes it. Never use a real person's account: the check writes and deletes notes.
 // - It only ever deletes the notes it wrote (their text starts with "canary-"), also the ones a
 //   failed earlier run left behind.
