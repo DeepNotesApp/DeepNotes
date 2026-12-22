@@ -15,10 +15,8 @@ import { required, textToBytes } from '@stdlib/misc';
 import { Y } from '@syncedstore/core';
 import { groupContentKeyrings } from 'src/core/computed/graph';
 import { pageKeyrings } from 'src/core/computed/graph';
-import {
-  generateGroupValues,
-  unlockGroupContentKeyring,
-} from 'src/core/crypto';
+import { generateGroupValues } from 'src/core/crypto';
+import { unlockGroupContentKeyring } from 'src/core/group-unlock';
 import { movePageCrypto } from 'src/core/page-crypto';
 import {
   assertGroupDisplayName,

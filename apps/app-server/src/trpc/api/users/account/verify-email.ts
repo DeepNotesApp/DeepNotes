@@ -2,9 +2,9 @@ import { UserModel } from '@deeplib/db';
 import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
-import { ref } from 'objection';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { publicProcedure } from 'src/trpc/helpers';
+import { verifiedEmailPatch } from 'src/utils/users';
 import { z } from 'zod';
 
 const baseProcedure = publicProcedure.input(
@@ -25,13 +25,7 @@ export async function verifyEmail({
       .whereNot('email_verified', true)
       .where('email_verification_code', input.emailVerificationCode)
       .where('email_verification_expiration_date', '>', new Date())
-      .patch({
-        encrypted_email: ref('encrypted_new_email'),
-        encrypted_new_email: null,
-        email_verified: true,
-        email_verification_code: null,
-        email_verification_expiration_date: null,
-      })) !== 1
+      .patch(verifiedEmailPatch())) !== 1
   ) {
     throw new TRPCError({
       code: 'BAD_REQUEST',

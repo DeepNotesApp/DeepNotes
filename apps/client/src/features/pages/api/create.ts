@@ -4,10 +4,8 @@ import { DataLayer } from '@stdlib/crypto';
 import { textToBytes } from '@stdlib/misc';
 import { nanoid } from 'nanoid';
 import { groupContentKeyrings } from 'src/core/computed/graph';
-import {
-  generateGroupValues,
-  unlockGroupContentKeyring,
-} from 'src/core/crypto';
+import { generateGroupValues } from 'src/core/crypto';
+import { unlockGroupContentKeyring } from 'src/core/group-unlock';
 import { sealNewPage } from 'src/core/page-crypto';
 import {
   assertGroupDisplayName,

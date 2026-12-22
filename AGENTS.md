@@ -3,6 +3,7 @@
 - Keep this file small: one short bullet per rule.
 - For each subject: branch from `dev`, work there, merge into `dev`, delete the branch.
 - Make a Conventional Commit per completed task; a branch may hold several tasks on one subject.
+- Need an account to test with? `pnpm cli --help` makes one without a mailbox (never register one on the live site).
 - Watch out for naivety: verify assumptions and consider what could break.
 - Leave the codebase better than you found it: fix the issues you meet or cause (small ones now, in the same task) instead of leaving them behind.
 - Schema changes are SQL files in `packages/@deeplib/data/migrations/` (README, "Contribute"): never edit a merged one; they must work with the code already live (expand, then contract).

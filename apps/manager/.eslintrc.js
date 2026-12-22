@@ -5,7 +5,8 @@ module.exports = {
 
   parserOptions: {
     tsconfigRootDir: __dirname,
-    project: './tsconfig.json',
+    // account/ is checked with the client's settings (see its tsconfig.json)
+    project: ['./tsconfig.json', './account/tsconfig.json'],
   },
 
   ignorePatterns: [
