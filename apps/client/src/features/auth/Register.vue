@@ -92,6 +92,16 @@
         >.
       </Checkbox>
 
+      <!-- Keeps bots out: registering mails the address given -->
+      <TurnstileWidget
+        v-if="turnstileSiteKey !== ''"
+        ref="turnstile"
+        class="min-h-[65px]"
+        :site-key="turnstileSiteKey"
+        @token="turnstileToken = $event"
+        @unavailable="checkUnavailable = true"
+      />
+
       <Alert
         v-if="error"
         variant="destructive"
@@ -131,6 +141,7 @@ import AuthLayout from 'src/features/auth/ui/AuthLayout.vue';
 import SubmitButton from 'src/features/auth/ui/SubmitButton.vue';
 import { useSubmit } from 'src/features/auth/use-submit';
 import PasswordStrength from 'src/shared/components/PasswordStrength.vue';
+import TurnstileWidget from 'src/shared/components/TurnstileWidget.vue';
 import Alert from 'src/shared/ui/alert/Alert.vue';
 import Checkbox from 'src/shared/ui/checkbox/Checkbox.vue';
 import Field from 'src/shared/ui/field/Field.vue';
@@ -154,6 +165,11 @@ const repeatPassword = ref('');
 const agreed = ref(false);
 const heardFrom = ref('');
 
+const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY ?? '';
+const turnstile = ref<{ reset: () => void }>();
+const turnstileToken = ref<string | null>(null);
+const checkUnavailable = ref(false);
+
 const { busy, error, submit } = useSubmit(register);
 
 async function register() {
@@ -162,6 +178,13 @@ async function register() {
     password: password.value,
     repeatPassword: repeatPassword.value,
     agreed: agreed.value,
+    check:
+      turnstileSiteKey === ''
+        ? undefined
+        : {
+            token: turnstileToken.value,
+            unavailable: checkUnavailable.value,
+          },
   });
 
   if (formError != null) {
@@ -200,16 +223,25 @@ async function register() {
     derivedUserValues,
   });
 
-  await trpcClient.users.account.register.mutate({
-    email: email.value,
-    loginHash: derivedUserValues.loginHash,
+  try {
+    await trpcClient.users.account.register.mutate({
+      email: email.value,
+      loginHash: derivedUserValues.loginHash,
 
-    ...registrationValues,
+      ...registrationValues,
 
-    // Optional, and never a reason for the server to refuse: it keeps only allowed values
-    signupRef: storedSignupRef(appStorages.local) ?? undefined,
-    signupHeardFrom: heardFrom.value || undefined,
-  });
+      // Optional, and never a reason for the server to refuse: it keeps only allowed values
+      signupRef: storedSignupRef(appStorages.local) ?? undefined,
+      signupHeardFrom: heardFrom.value || undefined,
+
+      turnstileToken: turnstileToken.value ?? undefined,
+    });
+  } catch (thrown) {
+    // The token works once: a new one for the next try
+    turnstile.value?.reset();
+
+    throw thrown;
+  }
 
   // Counted once: the tag served its purpose
   forgetSignupRef(appStorages.local);

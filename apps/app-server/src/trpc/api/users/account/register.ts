@@ -9,6 +9,7 @@ import { publicProcedure } from 'src/trpc/helpers';
 import { getClientIp, ipLimitKey } from 'src/utils/client-ip';
 import { derivePasswordValues } from 'src/utils/crypto';
 import { emailSubject, withMailCooldown } from 'src/utils/email-cooldown';
+import { assertPassedTurnstile } from 'src/utils/turnstile';
 import { registerUser, userRegistrationSchema } from 'src/utils/users';
 import { valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
@@ -28,6 +29,9 @@ const baseProcedure = publicProcedure.input(
       // is not exactly an allowed one is stored as nothing (`registerUser` checks it again)
       signupRef: z.unknown().optional(),
       signupHeardFrom: z.unknown().optional(),
+
+      // Proof of a person, when the app has a check (see Turnstile)
+      turnstileToken: z.string().max(2048).optional(),
     })
     .merge(userRegistrationSchema()),
 );
@@ -55,6 +59,13 @@ export async function register({
       message: 'Too many registrations. Please try again later.',
     });
   }
+
+  await assertPassedTurnstile({
+    token: input.turnstileToken,
+    clientIp: getClientIp(ctx.req),
+    unavailableMessage:
+      'The check could not be done right now. Please try again later.',
+  });
 
   const emailVerificationCode = await ctx.dataAbstraction.transaction(
     async (dtrx) => {
