@@ -220,6 +220,10 @@ describe.skipIf(!enabled)('user email tools', () => {
       await createUser(newEmails, 'unverified@example.com', {
         email_verified: false,
       });
+      // A test identity has no mailbox: mailing it would bounce
+      await createUser(newEmails, 'canary@deepnotes.invalid', {
+        is_canary: true,
+      });
 
       const deviceId = newId();
 

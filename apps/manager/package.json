@@ -14,8 +14,12 @@
     "stripe": "^14.3.0"
   },
   "devDependencies": {
+    "@inquirer/prompts": "^10.0.1",
+    "@types/libsodium-wrappers-sumo": "^0.7.7",
     "@types/lodash": "^4.14.200",
+    "esbuild": "^0.25.0",
     "libsodium-wrappers-sumo": "^0.7.13",
+    "msgpackr": "^1.12.1",
     "tsup": "^7.2.0"
   },
   "license": "MIT",
@@ -31,6 +35,7 @@
     "preinstall": "npx only-allow pnpm",
     "repo:build": "tsc-alias -p tsconfig.json",
     "repo:build:watch": "tsc-alias -p tsconfig.json --watch",
-    "start": "tsx ./src/index.ts"
+    "start": "tsx ./src/index.ts",
+    "typecheck": "tsc --noEmit -p account/tsconfig.json"
   }
 }

@@ -46,6 +46,7 @@ Layout: `apps/client` (Vue 3 + Quasar), `apps/{app,realtime,collab,scheduler}-wo
 
 - `pnpm test`: unit tests (after `pnpm run repo:build`).
 - `pnpm check`: build, lint, type-check and unit tests, about 17 s (everything the fast loop needs). `pnpm check:full` adds the client's type-aware lint, which takes about a minute and which CI runs.
+- `pnpm cli`: makes a test account without a mailbox, in the database of `.env` or `.env.prod`, and manages those ([delivery](docs/ground-truth/delivery.md)).
 - `bash scripts/test-integration.sh`: also the tests that need Postgres, in a throwaway container.
 - `bash e2e/run.sh`: the production stack (static client plus the four Workers in workerd, Postgres only) driven by a real browser. Needs Node, pnpm and Docker, and runs in CI (locally only with `E2E_LOCAL=1`: it rewrites the Workers' `.dev.vars`). CI runs it on every push.
 

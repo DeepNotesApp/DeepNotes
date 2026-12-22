@@ -19,6 +19,7 @@ import { TRPCError } from '@trpc/server';
 import sodium from 'libsodium-wrappers-sumo';
 import { once } from 'lodash';
 import { nanoid } from 'nanoid';
+import { ref } from 'objection';
 import type { PasswordValues } from 'src/utils/crypto';
 import { decryptUserRehashedLoginHash } from 'src/utils/crypto';
 import {
@@ -53,6 +54,15 @@ export const userRegistrationSchema = once(() =>
 export type UserRegistrationSchema = z.output<
   ReturnType<typeof userRegistrationSchema>
 >;
+
+/** What proving the address changes on the account */
+export const verifiedEmailPatch = () => ({
+  encrypted_email: ref('encrypted_new_email'),
+  encrypted_new_email: null,
+  email_verified: true,
+  email_verification_code: null,
+  email_verification_expiration_date: null,
+});
 
 export async function registerUser(
   input: {

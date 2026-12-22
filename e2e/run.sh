@@ -37,7 +37,7 @@ for mount in /mnt/c /; do
 done
 docker builder prune -f --keep-storage "${E2E_CACHE_GB:-15}GB" >/dev/null 2>&1 || true
 
-mkdir -p "$E2E_OUTPUT"
+mkdir -p "$E2E_OUTPUT" output
 rm -f "$E2E_OUTPUT"/*.png "$E2E_OUTPUT"/*.log "$E2E_OUTPUT"/{state,sharing}.json
 
 # What production runs: the static client and the app, realtime, collab and
@@ -191,6 +191,23 @@ parallel phone browser phone.js
 parallel fit browser fit.js
 parallel legacy-email legacy_email
 parallel_wait
+
+# The daily check of the live site (.github/workflows/canary.yml), with an account
+# made as the live one is: by the account CLI (`pnpm cli`), straight in the
+# database. After the other flows, so that the CLI tries its keys on accounts the
+# Workers made.
+canary() {
+  local email=canary@deepnotes.invalid password=e2e/output/canary-password
+  rm -f "$E2E_REPO/$password"
+  # In a container, where the database is
+  compose run --rm --no-deps -T -w "$E2E_REPO" migrate \
+    node_modules/.bin/tsx apps/manager/account/main.ts create "$email" \
+    --env local --env-path e2e/test.env --password-file "$password" --yes
+  compose run --rm -T -e CANARY_EMAIL="$email" \
+    -e CANARY_PASSWORD="$(cat "$E2E_REPO/$password")" \
+    -e E2E_OUTPUT_DIR=/output browser node canary.js
+}
+canary
 
 # Page history and key rotation only happen after a while, so move the dates back
 page_id="$(sed -n 's|.*"pageUrl": ".*/pages/\([^"?#]*\).*|\1|p' "$E2E_OUTPUT/state.json")"
