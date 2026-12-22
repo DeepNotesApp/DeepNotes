@@ -17,7 +17,7 @@ browser (Vue 3 + Quasar, static files)
 | `apps/client` | Quasar/Vite client; public pages prerendered to static HTML; tRPC client typed from `@deepnotes/app-server` |
 | `apps/app-server` | Library of tRPC routers and WebSocket procedures, imported by `app-worker` and the client (types) |
 | `apps/{app,realtime,collab,scheduler}-worker` | The deployed Workers (`wrangler.jsonc` each) |
-| `apps/manager` | Maintainer CLI: user deletion, email-key rotation, Stripe reconcile, notices, `usage-report` (counts only, written to `../promo/numbers/`: sign-ups by week, tag and pick, who came back, who made a page; `packages/@deeplib/data/src/usage-report.ts`) |
+| `apps/manager` | Maintainer CLI: user deletion, email-key rotation, Stripe reconcile, notices, `usage-report` (counts only, written to `../apps-marketing/numbers/`: sign-ups by week, tag and pick, who came back, who made a page; `packages/@deeplib/data/src/usage-report.ts`) |
 | `packages/@deeplib/*` | Domain: data hashes, models, mail (SES), roles/constants (`misc`), Worker glue |
 | `packages/@stdlib/*` | Generic: crypto, data abstraction, locks, base64, color, Vue helpers |
 
