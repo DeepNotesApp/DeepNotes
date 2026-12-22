@@ -6,6 +6,8 @@ export function registrationFormError(input: {
   password: string;
   repeatPassword: string;
   agreed: boolean;
+  /** The bot check, when the app has one */
+  check?: { token: string | null; unavailable: boolean };
 }): string | undefined {
   if (!w3cEmailRegex.test(input.email)) {
     return 'Email is invalid.';
@@ -21,5 +23,11 @@ export function registrationFormError(input: {
 
   if (!input.agreed) {
     return 'You must agree to the Terms of Service and Privacy Policy.';
+  }
+
+  if (input.check != null && input.check.token == null) {
+    return input.check.unavailable
+      ? 'The check that keeps bots out could not load. Allow challenges.cloudflare.com and reload the page.'
+      : 'Please wait for the check above the button to finish.';
   }
 }

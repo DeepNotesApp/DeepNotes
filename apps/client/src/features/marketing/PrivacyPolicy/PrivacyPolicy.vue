@@ -107,7 +107,7 @@ const html = marked(`
   Once we have read your feedback, we may email you once to say so or to answer, at the address you gave or, if you sent it while signed in and not anonymously, at your account address.
   When you delete your account, the feedback linked to it is deleted too.
 
-  Visitors who are not signed in pass a check by [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/) before sending feedback, to keep out bots.
+  Visitors who are not signed in pass a check by [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/) before creating an account or sending feedback, to keep out bots.
   Cloudflare receives information about your browser to do this, and handles it under [its own privacy policy](https://www.cloudflare.com/privacypolicy/).
 
   ## Cookies

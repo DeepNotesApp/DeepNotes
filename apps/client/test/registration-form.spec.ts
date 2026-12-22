@@ -25,4 +25,19 @@ describe('the registration form', () => {
   ])('refuses %o', (change, message) => {
     expect(registrationFormError({ ...valid, ...change })).toBe(message);
   });
+
+  it('waits for the bot check, when the app has one', () => {
+    const check = { token: null, unavailable: false };
+
+    expect(registrationFormError({ ...valid, check })).toMatch('wait');
+    expect(
+      registrationFormError({
+        ...valid,
+        check: { ...check, unavailable: true },
+      }),
+    ).toMatch('could not load');
+    expect(
+      registrationFormError({ ...valid, check: { ...check, token: 't' } }),
+    ).toBeUndefined();
+  });
 });
