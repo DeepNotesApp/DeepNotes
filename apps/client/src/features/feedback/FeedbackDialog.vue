@@ -31,12 +31,13 @@
         />
 
         <q-input
+          v-if="!uiStore().loggedIn"
           v-model="replyEmail"
           type="email"
           filled
           dense
           style="margin-top: 12px"
-          label="Your email (optional, if you want an answer)"
+          label="Your email (optional, for a reply)"
           :disable="sending"
           :error="replyEmail.trim() !== '' && !isEmailValid"
           error-message="Enter a valid email address"
@@ -119,19 +120,25 @@ const replyEmail = ref('');
 const anonymous = ref(false);
 const sending = ref(false);
 
+// The address to answer a visitor at. Signed-in senders are answered at their
+// account's, so anything left in the field from before signing in is not sent.
+const visitorEmail = computed(() =>
+  uiStore().loggedIn ? '' : replyEmail.value.trim(),
+);
+
 // What the sender is told about being told back, so that it is never a surprise
 const hint = computed(() => {
-  if (replyEmail.value.trim() !== '') {
-    return 'We will email this address once we have read your feedback.';
+  if (uiStore().loggedIn && !anonymous.value) {
+    return 'We may reply at your account email.';
   }
 
-  if (!uiStore().loggedIn) {
-    return 'Add your email if you want to know when we have read it.';
+  if (visitorEmail.value !== '') {
+    return 'We may reply at this address.';
   }
 
-  return anonymous.value
-    ? 'Without an email address, we cannot tell you when we have read it.'
-    : 'We will email your account address once we have read your feedback.';
+  return uiStore().loggedIn
+    ? 'We won’t be able to reply or tell you if it gets fixed.'
+    : 'Without an email address, we can’t reply or tell you if it gets fixed.';
 });
 
 // Visitors who are not signed in must pass a check, when the app has one
@@ -150,7 +157,7 @@ const isEmailValid = computed(() =>
 const canSend = computed(
   () =>
     message.value.trim() !== '' &&
-    (replyEmail.value.trim() === '' || isEmailValid.value) &&
+    (visitorEmail.value === '' || isEmailValid.value) &&
     (!needsCheck.value || turnstileToken.value != null),
 );
 
@@ -164,7 +171,7 @@ async function send() {
   try {
     await sendFeedback({
       message: message.value,
-      replyEmail: replyEmail.value.trim() || undefined,
+      replyEmail: visitorEmail.value || undefined,
       pagePath: window.location.pathname,
       anonymous: anonymous.value || undefined,
       turnstileToken: needsCheck.value

@@ -15,7 +15,8 @@ export const FEEDBACK_WINDOW_SECONDS = 60 * 60;
 const baseProcedure = optionalAuthProcedure.input(
   z.object({
     message: z.string().trim().min(1).max(maxFeedbackLength),
-    // Where to answer; optional, and only as trustworthy as the sender
+    // Where to answer a visitor; optional, and only as trustworthy as the sender.
+    // Ignored from signed-in senders, who are answered at their account's
     replyEmail: z.string().trim().email().max(320).optional(),
     // The route the sender was on, to tell what they were looking at
     pagePath: z.string().trim().max(300).optional(),
@@ -100,7 +101,8 @@ export async function sendFeedback({
     [
       userId,
       input.message,
-      input.replyEmail ?? null,
+      // Not from a signed-in sender: an address would name an anonymous one
+      ctx.userId == null ? input.replyEmail ?? null : null,
       input.pagePath ?? null,
       userAgent === '' ? null : userAgent,
     ],
