@@ -6,7 +6,7 @@ import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { optionalAuthProcedure } from 'src/trpc/helpers';
 import { getClientIp, ipLimitKey } from 'src/utils/client-ip';
-import { turnstileSecret, verifyTurnstile } from 'src/utils/turnstile';
+import { assertPassedTurnstile } from 'src/utils/turnstile';
 import { z } from 'zod';
 
 export const FEEDBACKS_PER_HOUR = 5;
@@ -54,34 +54,14 @@ export async function sendFeedback({
     });
   }
 
-  // Signed-in senders are known and limited by their account. The check comes
-  // after the rate limit, so that bots can't make us ask Cloudflare endlessly.
-
-  const secret = turnstileSecret();
-
-  if (ctx.userId == null && secret != null) {
-    const result = await verifyTurnstile({
-      secret,
+  // Signed-in senders are known and limited by their account
+  if (ctx.userId == null) {
+    await assertPassedTurnstile({
       token: input.turnstileToken,
       clientIp: getClientIp(ctx.req),
+      unavailableMessage:
+        'The check could not be done right now. Try again later, or sign in.',
     });
-
-    if (result === 'failed') {
-      throw new TRPCError({
-        code: 'BAD_REQUEST',
-        message: 'The check was not passed. Please try again.',
-      });
-    }
-
-    if (result === 'unavailable') {
-      mainLogger.sub('sendFeedback').error('Turnstile could not be reached.');
-
-      throw new TRPCError({
-        code: 'INTERNAL_SERVER_ERROR',
-        message:
-          'The check could not be done right now. Try again later, or sign in.',
-      });
-    }
   }
 
   // Stored, to be mailed later in the digest
