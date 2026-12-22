@@ -8,6 +8,11 @@ const BASE = process.env.E2E_BASE ?? 'http://localhost:3003';
 const OUTPUT_DIR = process.env.E2E_OUTPUT_DIR ?? '/output';
 const STATE_FILE = OUTPUT_DIR + '/state.json';
 
+// How the script begins that Cloudflare adds to each page of the live site
+// (JavaScript Detections). The policy blocks it, as expected: see
+// docs/ground-truth/delivery.md
+const CLOUDFLARE_SCRIPT = '(function(){function c(){var b=a.content';
+
 const readState = () => JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
 const writeState = (state) =>
   fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
@@ -28,6 +33,26 @@ async function run(name, test) {
       ...contextOptions,
     });
     await prepare?.(context);
+    // The app must work under its own Content-Security-Policy
+    await context.exposeFunction(
+      'reportPolicyViolation',
+      (directive, blocked, sample) => {
+        if (sample !== CLOUDFLARE_SCRIPT) {
+          pageErrors.push(
+            `Content Security Policy: ${directive} blocked ${blocked} ${sample}`,
+          );
+        }
+      },
+    );
+    await context.addInitScript(() => {
+      document.addEventListener('securitypolicyviolation', (event) =>
+        window.reportPolicyViolation(
+          event.violatedDirective,
+          event.blockedURI,
+          event.sample,
+        ),
+      );
+    });
     const page = await context.newPage();
 
     page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -43,15 +68,8 @@ async function run(name, test) {
       ws.on('socketerror', (e) => note(`ws error ${ws.url()} ${e}`));
     });
     page.on('console', (message) => {
-      if (message.type() !== 'error') {
-        return;
-      }
-
-      problems.push('console: ' + message.text());
-
-      // The app must work under its own Content-Security-Policy
-      if (message.text().includes('Content Security Policy')) {
-        pageErrors.push(message.text());
+      if (message.type() === 'error') {
+        problems.push('console: ' + message.text());
       }
     });
     page.on('requestfailed', (request) =>
