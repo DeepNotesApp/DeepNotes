@@ -2,9 +2,12 @@
 // pnpm db:migrate --status     list the applied and pending ones (changes nothing)
 // pnpm db:migrate --adopt <name>   record the oldest pending one without running it
 //
-// Reads the database from the same POSTGRES_* variables as the services.
+// Reads the database from the same POSTGRES_* variables as the services, or from
+// the checkout's `.env` when the environment names none.
 import Knex from 'knex';
+import { join } from 'path';
 
+import { loadLocalEnvFile } from './env-file';
 import {
   adoptMigration,
   getMigrationStatus,
@@ -29,6 +32,11 @@ async function main() {
 
   if (unknown.length > 0) {
     throw new MigrationError(`Unknown argument: ${unknown.join(' ')}`);
+  }
+
+  // The repository root, from dist/
+  if (loadLocalEnvFile(join(__dirname, '../../../../.env'))) {
+    console.log('Database settings read from .env');
   }
 
   const knex = Knex({

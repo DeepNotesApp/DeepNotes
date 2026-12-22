@@ -83,7 +83,7 @@ Copy `template.env` to `.env` (or set the same names in your host). Every servic
 
 ### 2. Database
 
-From a checkout (Node 22, `pnpm install`, `pnpm run repo:build`), with `POSTGRES_*` or `POSTGRES_URL` set as for the services, and a direct connection:
+From a checkout (Node 22, `pnpm install`, `pnpm run repo:build`), with `POSTGRES_*` or `POSTGRES_URL` set as for the services, and a direct connection (with neither `POSTGRES_URL` nor `POSTGRES_HOST` set, the checkout's `.env` is read):
 
 ```console
 pnpm db:migrate                  # run what is pending
