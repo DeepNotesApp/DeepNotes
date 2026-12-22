@@ -14,7 +14,7 @@ const MAX_CONSECUTIVE_FAILURES = 5;
 
 /**
  * Verified users who haven't been sent the notice yet, most recently active
- * first
+ * first. Test identities are left out: their mail would bounce
  */
 export async function getNoticeRecipients(knex: Knex, sentLogPath: string) {
   const sent = new Set(
@@ -26,6 +26,7 @@ export async function getNoticeRecipients(knex: Knex, sentLogPath: string) {
   const rows = await knex('users')
     .select('users.id', 'users.encrypted_email')
     .where('users.email_verified', true)
+    .where('users.is_canary', false)
     .orderByRaw(
       `(
         select max(sessions.last_refresh_date) from sessions
