@@ -36,8 +36,8 @@ import { webOnlyNotice } from './web-only-notice-mail';
 // Relative to this app's folder, like the env files. Ignored by git
 const NOTICE_SENT_LOG = '../../web-only-notice-sent.log';
 const NOTICE_PREVIEW = '../../web-only-notice-preview.html';
-// Next to the repositories: the promotion folder, which reads the numbers (counts only)
-const DEFAULT_USAGE_FOLDER = '../../../promo/numbers';
+// Next to the repositories: the marketing project, which reads the numbers (counts only)
+const DEFAULT_USAGE_FOLDER = '../../../apps-marketing/numbers';
 
 initKnex();
 

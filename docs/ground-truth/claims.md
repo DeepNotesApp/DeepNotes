@@ -2,6 +2,14 @@
 
 What marketing, ads and the README may say. Every "may say" traces to a ground-truth file. Wording below is the reference; do not stretch it.
 
+## In brief (used by the radar)
+
+- DeepNotes (deepnotes.app): open-source (AGPL), end-to-end encrypted infinite canvas for notes; notes nest inside notes; arrows link them; pages link to pages.
+- Fits mind maps, diagrams, visual outlines, kanban, study notes for people who think spatially and want privacy.
+- Web only, installable; realtime collaboration (every collaborator needs Pro). Free: 50 pages. Pro: $5 a month or $48 a year.
+- It does NOT do: offline use, search across all notes, plugins, native apps, password recovery.
+- Not the same product as "Deepnote", the data-science notebook.
+
 ## One-line identity
 "An open-source, end-to-end encrypted infinite canvas for notes, with deep nesting and realtime collaboration." ([purpose.md](purpose.md))
 
