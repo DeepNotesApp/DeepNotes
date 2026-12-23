@@ -1,3 +1,5 @@
+import type { RateLimitStore } from '@deeplib/data';
+import { consumeRateLimit } from '@deeplib/data';
 import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import { getGroupManagers } from 'src/utils/groups';
@@ -48,16 +50,37 @@ export function registerGroupsJoinRequestsSend(routes: WebsocketRoutes) {
   });
 }
 
+// Each request notifies the group's managers, and an account is free
+const REQUEST_WINDOW_SECONDS = 24 * 60 * 60;
+const REQUESTS_PER_GROUP = 3;
+const REQUESTS_PER_USER = 20;
+
+async function assertMaySendJoinRequest(
+  limits: RateLimitStore,
+  userId: string,
+  groupId: string,
+) {
+  for (const [key, limit] of [
+    [`join-request:${userId}:${groupId}`, REQUESTS_PER_GROUP],
+    [`join-request:${userId}`, REQUESTS_PER_USER],
+  ] as const) {
+    if (!(await consumeRateLimit(limits, key, limit, REQUEST_WINDOW_SECONDS))) {
+      throw new TRPCError({
+        code: 'TOO_MANY_REQUESTS',
+        message: 'You have sent a lot of join requests. Try again tomorrow.',
+      });
+    }
+  }
+}
+
 export async function sendStep1({
   ctx,
   input,
   state,
 }: StepOpts<typeof sendStep1Input, State>): Promise<NotificationsResponse> {
+  await assertMaySendJoinRequest(ctx.rateLimits, ctx.userId, input.groupId);
+
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
-    // Assert that user is subscribed
-
-    await ctx.assertUserSubscribed({ userId: ctx.userId });
-
     const [
       groupAreJoinRequestsAllowed,
       groupJoinRequestRejected,

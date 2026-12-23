@@ -2,7 +2,7 @@
 // removal; then a page moved into a password protected group.
 //   node sharing.js register   makes the accounts (run.sh then upgrades them:
 //                              sharing is a paid feature)
-//   node sharing.js            the rest
+//   node sharing.js            the rest, with a third account left on the free plan
 const fs = require('fs');
 const {
   BASE,
@@ -21,9 +21,10 @@ const groupPassword = 'Gr7#pQz!mN2&vLw5-battery-staple';
 if (process.argv[2] === 'register') {
   const owner = { email: `owner-${Date.now()}@example.com`, password };
   const guest = { email: `guest-${Date.now()}@example.com`, password };
+  const reader = { email: `reader-${Date.now()}@example.com`, password };
 
   run('sharing-register', async ({ openPage, check }) => {
-    for (const account of [owner, guest]) {
+    for (const account of [owner, guest, reader]) {
       await check(`register ${account.email}`, async () => {
         const page = await openPage();
         await register(page, account);
@@ -31,14 +32,17 @@ if (process.argv[2] === 'register') {
       });
     }
 
-    fs.writeFileSync(FILE, JSON.stringify({ owner, guest }, null, 2));
+    // run.sh upgrades every "email" of the file, so not this one
+    const saved = { owner, guest, freeEmail: reader.email };
+    fs.writeFileSync(FILE, JSON.stringify(saved, null, 2));
   });
 } else {
   main();
 }
 
 function main() {
-  const { owner, guest } = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+  const { owner, guest, freeEmail } = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+  const reader = { email: freeEmail, password };
 
   const shared = 'Shared by the owner ' + Date.now();
   const reply = 'Answered by the guest ' + Date.now();
@@ -120,27 +124,35 @@ function main() {
       groupPage = first.url();
     });
 
-    await check('the owner invites the guest', async () => {
+    const invite = async (email, name) => {
       await properties(first, 'Group settings');
       await dialog(first).getByText('Join invitations').click();
       await button(first, 'Invite new member').click();
-      await dialog(first).getByLabel('User ID or Email').fill(guest.email);
-      await dialog(first).getByLabel('Display name').fill('Gus');
+      await dialog(first).getByLabel('User ID or Email').fill(email);
+      await dialog(first).getByLabel('Display name').fill(name);
       await choose(first, 'Member');
       await dialog(first).getByRole('button', { name: 'Ok' }).click();
       await first.waitForTimeout(4000);
       await closeDialog(first);
-    });
+    };
+
+    const accept = async (page, name) => {
+      await page.goto(groupPage, { waitUntil: 'networkidle' });
+      await button(page, 'Accept invitation').click();
+      await dialog(page)
+        .getByLabel('Your display name in this group')
+        .fill(name);
+      await dialog(page).getByRole('button', { name: 'Ok' }).click();
+    };
+
+    await check('the owner invites the guest', () =>
+      invite(guest.email, 'Gus'),
+    );
 
     await check('the guest accepts and reads the page', async () => {
       await logIn(second, guest);
       guestsMainPage = second.url();
-      await second.goto(groupPage, { waitUntil: 'networkidle' });
-      await button(second, 'Accept invitation').click();
-      await dialog(second)
-        .getByLabel('Your display name in this group')
-        .fill('Gus');
-      await dialog(second).getByRole('button', { name: 'Ok' }).click();
+      await accept(second, 'Gus');
       await expectNotes(second, [shared]);
       await ready(second);
     });
@@ -148,6 +160,36 @@ function main() {
     await check('each sees what the other writes', async () => {
       await createNote(second, 700, 250, reply);
       await expectNotes(first, [shared, reply]);
+    });
+
+    await check('someone on the free plan joins and only reads', async () => {
+      const third = await openPage();
+
+      await invite(reader.email, 'Rita');
+      await logIn(third, reader);
+      await accept(third, 'Rita');
+      await expectNotes(third, [shared, reply]);
+      await ready(third);
+      await third.getByText('editing needs Pro').waitFor({ timeout: 60000 });
+
+      const notes = () => world(third).locator('.note-frame').count();
+      const before = await notes();
+      await third.mouse.dblclick(700, 650);
+      await third.waitForTimeout(2000);
+
+      if ((await notes()) !== before) {
+        throw new Error('Someone on the free plan made a note');
+      }
+
+      // And leaves without paying
+      await button(third, 'Groups and invitations').click();
+      await dialog(third).getByText('Team', { exact: true }).click();
+      await button(third, 'Leave').click();
+      await button(third, 'Yes').click();
+      await third
+        .getByText('You do not have permission to access this page.')
+        .waitFor({ timeout: 60000 });
+      await third.context().close();
     });
 
     const members = async () => {

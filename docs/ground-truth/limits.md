@@ -9,7 +9,7 @@ What DeepNotes does not do. State these plainly; do not hide them and do not ove
 | **No password recovery.** | Keys derive from the password | By design |
 | **Web only.** Desktop and mobile apps are discontinued (Dec 2026). Phones and tablets use the browser. | One maintainer | Decided |
 | **No plugins or extensions.** | Simplicity | By design |
-| **Collaborators need Pro.** | Funding | Decided |
+| **Editing in a shared group needs Pro**, for each person. Free accounts can join and read. | Funding | Decided |
 | **Private data lives in one database in one region** (US: Render Virginia, Workers in us-east-1). | Single Postgres | Decided |
 | **Notes are not readable by third-party tools.** Export is Markdown per note (optionally with the notes inside it), one way. Import takes `.md` and `.txt` files, each becoming one note inside a container; there is no import of other apps' formats and no whole-workspace export. | E2E and a custom format | Current |
 | **Hosted service run by one part-time person**, no uptime guarantee stated. | | Fact |

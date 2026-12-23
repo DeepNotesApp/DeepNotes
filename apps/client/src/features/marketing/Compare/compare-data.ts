@@ -144,7 +144,7 @@ export const DEEPNOTES: Product = {
     },
     collaboration: {
       verdict: 'yes',
-      text: 'Live editing with names and cursors, roles, and an optional group password. Every collaborator needs a paid plan.',
+      text: 'Live editing with names and cursors, roles, and an optional group password. People on the free plan can join and read; everyone who edits needs a paid plan.',
     },
     offline: {
       verdict: 'no',
