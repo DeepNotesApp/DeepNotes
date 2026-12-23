@@ -34,13 +34,20 @@ import Recovery from './Recovery.vue';
 import Standard from './Standard.vue';
 
 useMeta(() => ({
-  title: 'Login - DeepNotes',
+  title: 'Log in - DeepNotes',
+  meta: {
+    description: {
+      name: 'description',
+      content:
+        'Log in to DeepNotes, the open-source, end-to-end encrypted infinite canvas for notes.',
+    },
+  },
 }));
 
 const HEADINGS: Record<LoginStep, { title: string; subtitle: string }> = {
   standard: {
     title: 'Welcome back',
-    subtitle: 'Log in to your note universe.',
+    subtitle: 'Log in to open your notes.',
   },
   authenticator: {
     title: 'Two-factor authentication',
@@ -60,6 +67,10 @@ const rememberSession = ref(false);
 provide(loginFormKey, { step, email, password, rememberSession });
 
 onMounted(() => {
-  email.value = appStorages.local.getItem('email') ?? '';
+  // Remembered at an earlier login, or just registered with
+  email.value =
+    appStorages.local.getItem('email') ??
+    appStorages.session.getItem('email') ??
+    '';
 });
 </script>

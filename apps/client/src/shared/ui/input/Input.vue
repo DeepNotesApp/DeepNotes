@@ -7,7 +7,7 @@
     v-model="model"
     :class="
       cn(
-        'h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base! text-foreground transition-colors hover:border-muted-foreground focus:border-ring focus:outline-1 focus:outline-ring',
+        'h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base! text-foreground transition-colors hover:border-muted-foreground focus:border-ring focus:outline-1 focus:outline-ring aria-invalid:border-destructive',
         $attrs.class as string,
       )
     "
