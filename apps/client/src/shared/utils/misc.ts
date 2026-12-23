@@ -48,7 +48,7 @@ export function handleError(error: unknown, logger = mainLogger) {
         {
           label: 'See plans',
           color: 'white',
-          onClick: () => window.open(multiModePath('/pricing'), '_blank'),
+          handler: () => window.open(multiModePath('/pricing'), '_blank'),
         },
       ],
     }),

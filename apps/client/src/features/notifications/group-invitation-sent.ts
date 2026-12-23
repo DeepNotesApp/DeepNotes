@@ -26,7 +26,7 @@ export async function getGroupInvitationSentNotificationInfo(
     };
   } else if (recipientType === 'target') {
     return {
-      message: `Your were invited to join the group ${groupName}.`,
+      message: `You were invited to join the group ${groupName}.`,
 
       actions: [
         {
