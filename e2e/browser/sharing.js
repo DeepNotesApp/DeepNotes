@@ -183,9 +183,12 @@ function main() {
 
       // And leaves without paying
       await button(third, 'Groups and invitations').click();
+      await dialog(third).getByText('Groups', { exact: true }).click();
       await dialog(third).getByText('Team', { exact: true }).click();
       await button(third, 'Leave').click();
       await button(third, 'Yes').click();
+      await third.getByText('You left the group').first().waitFor();
+      await third.goto(groupPage, { waitUntil: 'networkidle' });
       await third
         .getByText('You do not have permission to access this page.')
         .waitFor({ timeout: 60000 });
