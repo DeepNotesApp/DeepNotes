@@ -23,7 +23,9 @@ The last owner cannot be removed. A user may leave a group.
 - **Invitation**: a manager invites by user ID or email, picking the role and a display name. The invitee accepts or rejects.
 - **Request**: someone opens a page of the group and requests access with a chosen name; a manager accepts (choosing a role) or rejects. Groups can switch requests off.
 - Email look-ups for invitations are rate limited so they cannot be used to discover who has an account.
-- **Every person who joins needs Pro** (accepting, requesting, inviting and accepting are Pro actions).
+- **Joining and leaving are free; editing notes needs Pro.** Accepting an invitation, asking to join, cancelling that and leaving work on any plan. Inviting, answering requests, changing roles and removing others are Pro actions.
+- A member on Basic keeps the role they were given but reads only, except pages marked free ([plans.md](plans.md)). Going Pro lets them edit at once, without anyone changing their role. The rest of the role (renaming or deleting a page) does not depend on the plan.
+- Join requests are limited to 3 a day per person and group, and 20 a day per person: each one notifies the managers.
 - Join/remove/role changes send encrypted notifications.
 
 ## Live editing

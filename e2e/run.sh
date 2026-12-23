@@ -171,7 +171,8 @@ basic_flow() {
   browser key-arrives-last.js
 }
 
-# Sharing is a paid feature: the two accounts are upgraded between the steps
+# Editing together is a paid feature: two of the three accounts are upgraded
+# between the steps
 sharing() {
   browser sharing.js register
   for email in $(sed -n 's|.*"email": "\([^"]*\)".*|\1|p' "$E2E_OUTPUT/sharing.json"); do

@@ -46,6 +46,10 @@
             </q-item>
           </template>
         </q-select>
+
+        <div class="pt-3 text-[0.8125rem] leading-snug text-muted-foreground">
+          People on the free plan can read. Editing notes needs Pro.
+        </div>
       </div>
     </template>
 

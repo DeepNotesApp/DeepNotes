@@ -45,7 +45,8 @@ export const PLANS: Plan[] = [
       {
         icon: 'mdi-account-group',
         text: 'Shared groups, edited in real time',
-        tooltip: 'Everyone who joins a group needs Pro too.',
+        tooltip:
+          'People on the free plan can join and read. Everyone who edits needs Pro.',
       },
       {
         icon: 'mdi-earth',
@@ -75,6 +76,7 @@ export const COMPARISON: ComparisonRow[] = [
   { label: 'Linked pages instead of folders', basic: true, pro: true },
   { label: 'Sync across your devices', basic: true, pro: true },
   { label: 'Two-factor authentication', basic: true, pro: true },
+  { label: 'Join and read groups you are invited to', basic: true, pro: true },
   { label: 'Shared groups, edited in real time', basic: false, pro: true },
   { label: 'Private and public groups', basic: false, pro: true },
   { label: 'Password protected groups', basic: false, pro: true },
@@ -91,7 +93,7 @@ export const FAQ: { question: string; answer: string }[] = [
   {
     question: 'Do the people I collaborate with need Pro?',
     answer:
-      'Collaborative groups are for subscribed members, so the people who join them need Pro as well.',
+      'Only to edit. Anyone with a free account can join your group and read its notes, still end-to-end encrypted if the group is private. Everyone who edits them needs Pro.',
   },
   {
     question: 'How do I pay?',

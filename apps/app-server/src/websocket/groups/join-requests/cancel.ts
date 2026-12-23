@@ -50,10 +50,6 @@ export async function cancelStep1({
   state,
 }: StepOpts<typeof cancelStep1Input, State>): Promise<NotificationsResponse> {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
-    // Assert that user is subscribed
-
-    await ctx.assertUserSubscribed({ userId: ctx.userId });
-
     // Check if user has a pending request
 
     if (

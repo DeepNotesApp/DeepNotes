@@ -42,9 +42,9 @@ export const LIMITS: Limit[] = [
     why: 'Simplicity. This is by design.',
   },
   {
-    title: 'Collaborators need Pro',
+    title: 'Editing together needs Pro',
     detail:
-      'Everyone who joins a shared group needs a Pro plan, not only the person who created it. On the free plan you can use DeepNotes on all your own devices.',
+      'Everyone who edits the notes of a shared group needs a Pro plan, not only the person who created it. On the free plan you can join a group you are invited to and read it.',
     why: 'It is how the project is funded.',
   },
   {

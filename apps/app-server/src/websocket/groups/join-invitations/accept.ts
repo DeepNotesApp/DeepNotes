@@ -55,10 +55,6 @@ export async function acceptStep1({
   state,
 }: StepOpts<typeof acceptStep1Input, State>): Promise<NotificationsResponse> {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
-    // Assert that user is subscribed
-
-    await ctx.assertUserSubscribed({ userId: ctx.userId });
-
     // Check if there's a pending invitation
 
     if (
