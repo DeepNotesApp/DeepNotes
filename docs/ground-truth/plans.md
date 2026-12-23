@@ -6,6 +6,7 @@ The only file that holds prices, limits and durations for plans. Public pricing 
 
 - Personal use: pages in your **personal group** only. No shared groups, public groups, passwords, roles or history.
 - Limit: **50 pages created** while on Basic, plus the main page made at sign-up (which is not counted). A slot comes back when a free page is deleted permanently, or expires in the trash and the daily purge removes it; a restored page takes its slot again. A permanently deleted page or group cannot be restored. The slot is that of the user whose personal group the page is in, and also comes back when the page is moved out of that group. A personal group cannot be deleted.
+- An action that needs Pro, or a page over the limit, is refused by the server; the app shows why with a link to the pricing page, and shows a Basic user with no saved versions what page history is instead of its controls.
 - Everything else is the same as Pro: full encryption, canvas, linking, two-factor authentication, sync across your devices.
 
 ## Pro
@@ -34,8 +35,7 @@ Each page is marked **free** if it was created while Basic. After downgrade, fre
 ## Gaps
 
 - "Create up to 50 pages" is really 51 pages in total including the main page.
-- Pricing says "Collaborate between devices" for Basic: true (same account), not collaboration with others.
 
 ## Source
 
-`apps/app-server/src/trpc/api/users/account/stripe/*`, `stripe-webhook.ts`, `utils/users.ts` (`assertUserSubscribed`), `trpc/api/pages/create.ts`, `apps/collab-worker/src/connection.ts` (free-page write rule), `Pricing/plans.ts`
+`apps/app-server/src/trpc/api/users/account/stripe/*`, `stripe-webhook.ts`, `utils/users.ts` (`assertUserSubscribed`), `trpc/api/pages/create.ts`, `packages/@deeplib/misc/src/plans.ts` (the page limit), `apps/collab-worker/src/connection.ts` (free-page write rule), `Pricing/plans.ts`

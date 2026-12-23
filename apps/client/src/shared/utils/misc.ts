@@ -1,3 +1,4 @@
+import { FREE_PAGES_USED_MESSAGE, PRO_REQUIRED_MESSAGE } from '@deeplib/misc';
 import type { ResizeListener } from '@stdlib/misc';
 import {
   isNumeric,
@@ -28,12 +29,30 @@ export async function asyncDialog<T = any>(opts: QDialogOptions): Promise<T> {
   });
 }
 
+const needsBetterPlan = (message: string) =>
+  message === PRO_REQUIRED_MESSAGE || message === FREE_PAGES_USED_MESSAGE;
+
 export function handleError(error: unknown, logger = mainLogger) {
   if (error == null) {
     return;
   }
 
-  $quasar().notify({ message: errorMessage(error), type: 'negative' });
+  const message = errorMessage(error);
+
+  $quasar().notify({
+    message,
+    type: 'negative',
+    ...(needsBetterPlan(message) && {
+      timeout: 10000,
+      actions: [
+        {
+          label: 'See plans',
+          color: 'white',
+          onClick: () => window.open(multiModePath('/pricing'), '_blank'),
+        },
+      ],
+    }),
+  });
 
   logger.error(error);
 }
@@ -155,35 +174,5 @@ export function debounceTick(func: () => any) {
 
       func();
     });
-  };
-}
-
-export function createDoubleClickChecker() {
-  let doubleClick = false;
-
-  const pos = { x: 0, y: 0 };
-
-  return (event: MouseEvent) => {
-    if (doubleClick) {
-      doubleClick = false;
-
-      if (
-        Math.sqrt(
-          Math.pow(event.clientX - pos.x, 2) +
-            Math.pow(event.clientY - pos.y, 2),
-        ) <= 24
-      ) {
-        return true;
-      }
-    } else {
-      doubleClick = true;
-
-      pos.x = event.clientX;
-      pos.y = event.clientY;
-
-      setTimeout(() => {
-        doubleClick = false;
-      }, 250);
-    }
   };
 }

@@ -18,7 +18,7 @@
       class="note-container-placeholder"
     >
       <div>Drag notes here or</div>
-      <div>double-click to create.</div>
+      <div>{{ doubleClick }} to create.</div>
 
       <!-- Initial dropzone -->
 
@@ -118,17 +118,16 @@ import NoteDropZone from 'src/features/canvas/notes/NoteDropZones/NoteDropZone.v
 import type { Page } from 'src/features/canvas/page';
 import DisplayArrows from 'src/features/canvas/world/DisplayArrows.vue';
 import InterregionalArrows from 'src/features/canvas/world/InterregionalArrows.vue';
+import { createDoubleClickChecker } from 'src/shared/utils/double-click';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import {
-  createDoubleClickChecker,
-  debounceTick,
-  useResizeObserver,
-} from 'src/shared/utils/misc';
+import { debounceTick, useResizeObserver } from 'src/shared/utils/misc';
+import { useDoubleClickName } from 'src/shared/utils/touch';
 import { nextTick, ref } from 'vue';
 
 const page = injectStrict<Page>('page');
 const note = injectStrict<PageNote>('note');
 
+const doubleClick = useDoubleClickName();
 const checkDoubleClick = createDoubleClickChecker();
 
 async function onLeftClick(event: MouseEvent, destIndex?: number) {

@@ -13,8 +13,8 @@
 <script setup lang="ts">
 import type { NoteTextSection, PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
+import { createDoubleClickChecker } from 'src/shared/utils/double-click';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { createDoubleClickChecker } from 'src/shared/utils/misc';
 
 import NoteEditor from './NoteEditor.vue';
 import NoteSection from './NoteSection.vue';

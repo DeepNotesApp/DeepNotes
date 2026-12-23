@@ -150,6 +150,7 @@ import { useRealtimeContext } from 'src/core/realtime/context';
 import { selfUserName } from 'src/core/self-user-name';
 import { authStore, uiStore } from 'src/core/stores';
 import { createPage } from 'src/features/pages/api/create';
+import { pageCreatedMessage } from 'src/features/pages/created-message';
 import { usePages } from 'src/features/pages/use-pages';
 import Checkbox from 'src/shared/components/Checkbox.vue';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
@@ -305,11 +306,7 @@ async function _createPage() {
     await pages.goToPage(response.pageId, { fromParent: true });
 
     $quasar().notify({
-      message:
-        'Page created successfully.' +
-        (response.numFreePages != null
-          ? ` (${response.numFreePages + 1}/50)`
-          : ''),
+      message: pageCreatedMessage(response.numFreePages),
       type: 'positive',
     });
   } catch (error) {
