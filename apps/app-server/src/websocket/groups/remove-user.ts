@@ -63,9 +63,11 @@ export async function removeUserStep1({
   State
 >): Promise<NotificationsResponse> {
   return await ctx.dataAbstraction.transaction(async (dtrx) => {
-    // Assert user is subscribed
+    // Managing members needs Pro, leaving does not
 
-    await ctx.assertUserSubscribed({ userId: ctx.userId });
+    if (ctx.userId !== input.patientId) {
+      await ctx.assertUserSubscribed({ userId: ctx.userId });
+    }
 
     // Check sufficient permissions
 

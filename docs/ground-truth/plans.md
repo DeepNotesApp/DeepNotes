@@ -4,14 +4,14 @@ The only file that holds prices, limits and durations for plans. Public pricing 
 
 ## Basic (free)
 
-- Personal use: pages in your **personal group** only. No shared groups, public groups, passwords, roles or history.
+- Personal use: pages in your **personal group**. Can join a shared group and read it, and leave it ([groups.md](groups.md)). Creating or managing shared groups is not included, nor are public groups, passwords, roles or history.
 - Limit: **50 pages created** while on Basic, plus the main page made at sign-up (which is not counted). A slot comes back when a free page is deleted permanently, or expires in the trash and the daily purge removes it; a restored page takes its slot again. A permanently deleted page or group cannot be restored. The slot is that of the user whose personal group the page is in, and also comes back when the page is moved out of that group. A personal group cannot be deleted.
 - An action that needs Pro, or a page over the limit, is refused by the server; the app shows why with a link to the pricing page, and shows a Basic user with no saved versions what page history is instead of its controls.
 - Everything else is the same as Pro: full encryption, canvas, linking, two-factor authentication, sync across your devices.
 
 ## Pro
 
-Unlimited pages; creating groups and moving pages into them; private and public groups; group passwords; roles; page history ([pages.md](pages.md)); joining other people's groups.
+Unlimited pages; creating groups and moving pages into them; private and public groups; group passwords; roles; page history ([pages.md](pages.md)); editing the notes of other people's groups.
 
 Displayed price: **$5 per month**, or **$48 per year** ("$4 / month, billed yearly", 20 % off), charged as one payment; the Stripe prices must be the $5.00/month and $48.00/year ones (`STRIPE_MONTHLY_PRICE_ID`, `STRIPE_YEARLY_PRICE_ID`), with these other amounts in their `currency_options`:
 

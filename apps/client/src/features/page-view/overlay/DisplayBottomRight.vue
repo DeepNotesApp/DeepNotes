@@ -15,7 +15,15 @@
       v-if="page.status === 'success' && page.readOnly"
       style="margin-top: 3px"
     >
-      Read-only page{{ subscriptionExpired ? ' (Subscription expired)' : '' }}
+      Read-only page<template v-if="needsPro"
+        >: editing needs Pro.
+        <a
+          :href="multiModePath('/pricing')"
+          target="_blank"
+          class="pointer-events-auto underline underline-offset-2"
+          >See plans</a
+        ></template
+      >
     </div>
 
     <SaveStatus
@@ -32,6 +40,7 @@ import { pluralS } from '@stdlib/misc';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import type { Page } from 'src/features/canvas/page';
+import { multiModePath } from 'src/shared/utils/misc';
 import { computed } from 'vue';
 
 import SaveStatus from './SaveStatus.vue';
@@ -40,7 +49,8 @@ const props = defineProps<{ page: Page }>();
 
 const realtimeCtx = useRealtimeContext();
 
-const subscriptionExpired = computed(
+// Their role lets them edit, their plan does not
+const needsPro = computed(
   () =>
     props.page.readOnly &&
     realtimeCtx.hget('user', authStore().userId, 'plan') !== 'pro' &&

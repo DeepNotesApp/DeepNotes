@@ -19,6 +19,8 @@
           :maxlength="maxNameLength"
         />
 
+        <FreePlanNote />
+
         <LoadingOverlay v-if="loading" />
       </div>
     </template>
@@ -50,6 +52,7 @@ import { maxNameLength } from '@deeplib/misc';
 import { pluralS } from '@stdlib/misc';
 import { prefillUserName } from 'src/core/self-user-name';
 import { acceptJoinInvitation } from 'src/features/groups/api/join-invitations/accept';
+import FreePlanNote from 'src/features/groups/FreePlanNote.vue';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
