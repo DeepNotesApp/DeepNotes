@@ -9,13 +9,14 @@
     <DisplayGrid />
 
     <div
-      v-if="uiStore().loggedIn && page.root.react.notes.length === 0"
+      v-if="
+        uiStore().loggedIn &&
+        !page.readOnly &&
+        page.root.react.notes.length === 0
+      "
       class="pointer-events-none absolute top-0 right-0 bottom-0 left-0 grid place-items-center"
     >
-      <div>
-        <div>Double-click anywhere</div>
-        <div>to create a note.</div>
-      </div>
+      <EmptyPageHint />
     </div>
   </div>
 </template>
@@ -23,10 +24,12 @@
 <script setup lang="ts">
 import { uiStore } from 'src/core/stores';
 import type { Page } from 'src/features/canvas/page';
+import { createDoubleClickChecker } from 'src/shared/utils/double-click';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { createDoubleClickChecker, isCtrlDown } from 'src/shared/utils/misc';
+import { isCtrlDown } from 'src/shared/utils/misc';
 
 import DisplayGrid from './DisplayGrid.vue';
+import EmptyPageHint from './EmptyPageHint.vue';
 
 const page = injectStrict<Page>('page');
 

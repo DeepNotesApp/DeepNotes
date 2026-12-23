@@ -6,6 +6,7 @@ import {
   normalizeHeardFrom,
   normalizeSignupRef,
 } from '@deeplib/misc';
+import { PRO_REQUIRED_MESSAGE } from '@deeplib/misc';
 import { getPasswordHashValues } from '@stdlib/crypto';
 import {
   createPrivateKeyring,
@@ -234,7 +235,7 @@ export async function assertUserSubscribed(input: {
   ) {
     throw new TRPCError({
       code: 'FORBIDDEN',
-      message: 'This action requires a Pro plan subscription.',
+      message: PRO_REQUIRED_MESSAGE,
     });
   }
 }

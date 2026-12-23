@@ -4,7 +4,9 @@
       <section class="page-section">
         <h1 class="display-title">Pricing Plans</h1>
 
-        <p class="page-subtitle">Start for free. Upgrade when you need more.</p>
+        <p class="page-subtitle">
+          Free for your own notes. Pro to share them and keep history.
+        </p>
 
         <div class="toggle">
           <BillingFrequencyToggle v-model="billingFrequency" />
@@ -154,6 +156,13 @@ import PricingPlans from './PricingPlans.vue';
 
 useMeta(() => ({
   title: 'Pricing - DeepNotes',
+  meta: {
+    description: {
+      name: 'description',
+      content:
+        'DeepNotes is free for personal notes. Pro adds unlimited pages, shared groups with realtime collaboration, and page history. Every plan is end-to-end encrypted.',
+    },
+  },
 }));
 
 const COLUMNS = ['basic', 'pro'] as const;

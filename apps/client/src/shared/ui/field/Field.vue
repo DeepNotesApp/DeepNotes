@@ -10,6 +10,15 @@
     <slot></slot>
 
     <div
+      v-if="error"
+      :id="`${id}-error`"
+      role="alert"
+      class="text-[0.8125rem] leading-snug text-destructive"
+    >
+      {{ error }}
+    </div>
+
+    <div
       v-if="hint"
       :id="`${id}-hint`"
       class="text-[0.8125rem] leading-snug text-muted-foreground"
@@ -26,5 +35,7 @@ defineProps<{
   label: string;
   /** The control points at it with `aria-describedby="<id>-hint"` */
   hint?: string;
+  /** What is wrong with what was entered */
+  error?: string;
 }>();
 </script>

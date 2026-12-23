@@ -99,6 +99,8 @@
       </div>
     </PanelSection>
 
+    <NoteContainerProperties />
+
     <template
       v-if="
         page.collab.store.notes[note.id]?.createdAt != null ||
@@ -423,8 +425,6 @@
         />
       </div>
     </PanelSection>
-
-    <NoteContainerProperties />
 
     <PanelSection
       title="Behavior"

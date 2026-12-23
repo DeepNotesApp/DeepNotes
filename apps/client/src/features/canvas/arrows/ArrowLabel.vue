@@ -32,9 +32,9 @@ import { roundTimeToMinutes } from 'src/features/canvas/notes/date';
 import type { Page } from 'src/features/canvas/page';
 import TextEditor from 'src/features/text-editor/TextEditor.vue';
 import { isTiptapEditorEmpty } from 'src/features/text-editor/utils';
+import { createDoubleClickChecker } from 'src/shared/utils/double-click';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { mainLogger } from 'src/shared/utils/logger';
-import { createDoubleClickChecker } from 'src/shared/utils/misc';
 import { computed } from 'vue';
 
 const props = defineProps<{

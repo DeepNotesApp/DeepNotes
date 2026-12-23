@@ -7,6 +7,7 @@ import { appStorages } from 'src/core/app-storages';
 import { $quasar, route } from 'src/shared/utils/helpers';
 import { multiModePath } from 'src/shared/utils/misc';
 
+import { pathAfterLogin } from './after-login';
 import { storeClientTokenExpirations } from './tokens';
 
 export async function login(input: {
@@ -91,11 +92,11 @@ export async function login(input: {
     type: 'positive',
   });
 
-  if (route().value.query.redirect != null) {
-    location.href = multiModePath(
-      decodeURIComponent(route().value.query.redirect as string),
-    );
-  } else {
-    location.href = multiModePath('/pages');
-  }
+  location.href = multiModePath(
+    pathAfterLogin({
+      redirect: route().value.query.redirect,
+      local: appStorages.local,
+      origin: location.origin,
+    }),
+  );
 }
