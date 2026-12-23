@@ -13,8 +13,11 @@ export async function getGroupInvitationAcceptedNotificationInfo({
   const groupName = await groupNames()(groupId).getAsync();
 
   if (recipientType === 'agent') {
+    // The group's key may still be on its way, and its name cannot be read yet
+    const name = groupName.status === 'success' ? ` ${groupName.text}` : '';
+
     return {
-      message: `You have accepted the invitation to join the group ${groupName.text}.`,
+      message: `You have accepted the invitation to join the group${name}.`,
       type: 'positive',
     };
   } else if (recipientType === 'observer') {
