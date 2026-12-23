@@ -108,6 +108,13 @@ function closeViewer() {
 
 useMeta(() => ({
   title: 'Whitepaper - DeepNotes',
+  meta: {
+    description: {
+      name: 'description',
+      content:
+        'How DeepNotes encrypts your notes: the keys, the algorithms, how groups share them, and how they are rotated.',
+    },
+  },
 }));
 
 marked.use(gfmHeadingId());

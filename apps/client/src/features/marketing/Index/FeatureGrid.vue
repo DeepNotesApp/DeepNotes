@@ -14,7 +14,16 @@
         />
       </span>
 
-      <h3 class="feature-title">{{ feature.title }}</h3>
+      <h3 class="feature-title">
+        {{ feature.title }}
+
+        <Badge
+          v-if="feature.pro"
+          class="ml-1 px-2 py-0 align-middle text-xs"
+        >
+          Pro
+        </Badge>
+      </h3>
 
       <p class="feature-text">{{ feature.text }}</p>
     </Card>
@@ -22,40 +31,42 @@
 </template>
 
 <script setup lang="ts">
-import { Code, KeyRound, Layers, Lock, Orbit, Users } from '@lucide/vue';
+import { Code, Layers, Link, Lock, Orbit, Users } from '@lucide/vue';
+import Badge from 'src/shared/ui/badge/Badge.vue';
 import Card from 'src/shared/ui/card/Card.vue';
 
-// Same claims the rest of the site makes (whitepaper, terms of service)
+// Held to docs/ground-truth/claims.md
 const FEATURES = [
   {
     icon: Orbit,
     title: 'Infinite canvas',
-    text: 'Place notes anywhere and zoom freely. No pages to fill, no grid to obey.',
+    text: 'Place notes anywhere and zoom freely. No lines to fill, no grid to obey.',
   },
   {
     icon: Layers,
-    title: 'Deep nesting',
-    text: 'Notes can hold other notes, as deep as your ideas go. Zoom into a note to work inside it.',
+    title: 'Notes inside notes',
+    text: 'Any note can hold other notes, as deep as your ideas go. Collapse it to hide what is inside.',
+  },
+  {
+    icon: Link,
+    title: 'Linked pages, no folders',
+    text: 'Give a note a page of its own. Pages link to pages, so there is no folder tree to keep in order.',
   },
   {
     icon: Lock,
     title: 'End-to-end encrypted',
-    text: 'Everything is encrypted on your device before it is sent. Nobody else can read it.',
+    text: 'Your notes are encrypted in your browser before they are sent. On the free plan too.',
   },
   {
     icon: Users,
     title: 'Realtime collaboration',
-    text: 'Work with your team, or from several devices at once, and see changes as they happen.',
-  },
-  {
-    icon: KeyRound,
-    title: 'Password-protected groups',
-    text: 'Add a password to a group for an extra layer of protection.',
+    pro: true,
+    text: 'Share a group of pages, choose who can edit, and see changes as they happen.',
   },
   {
     icon: Code,
     title: 'Open source',
-    text: 'The code is public, so you can read how your notes are protected.',
+    text: 'The code is public, so anyone can read how notes are protected.',
   },
 ];
 </script>

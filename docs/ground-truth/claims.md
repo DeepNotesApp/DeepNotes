@@ -23,6 +23,9 @@ What marketing, ads and the README may say. Every "may say" traces to a ground-t
 - Works in any modern browser, installable as an app, on computers, phones and tablets.
 - 7-day full refund.
 
+## Headline
+"Private notes on an infinite canvas", with what makes it different right below: notes inside notes, arrows, linked pages, encryption in the browser. A feature that needs Pro says so where it is advertised, and the home page states the free limit, that a password cannot be reset, and that there is no offline editing.
+
 ## Must not say
 - "Only you can read it" without qualification where it covers public groups. Say "private groups".
 - "Zero knowledge" / "the server knows nothing": the server sees email, plan, group membership, roles and the page link graph ([encryption.md](encryption.md)).
@@ -44,7 +47,6 @@ What marketing, ads and the README may say. Every "may say" traces to a ground-t
 | `Pricing/plans.ts` | "Create up to 50 pages" | 50 created + main page ([plans.md](plans.md)) |
 | `Whitepaper.vue` | "email as salt" | hash of the lowercase email |
 | `Whitepaper.vue` | group keys rotate on every member removal | done by the remover's browser; not enforced ([encryption.md](encryption.md)) |
-| Home "Everything is encrypted on your device … Nobody else can read it" | | holds for private groups; not public groups, email |
 
 ## Comparing with other products
 `/compare` (`Compare/compare-data.ts`) says about another product only what that product's own pages state, with the page linked and the date read (`READ_ON`); where their pages do not say, it says "Not stated", never "No". A "No" about another product needs a quote of what they say. Prices are not compared. Re-read every source before a launch post and every quarter. The DeepNotes column is held to this file: `test/compare-data.spec.ts` fails on phrases listed under "Must not say".

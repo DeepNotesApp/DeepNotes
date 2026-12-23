@@ -72,6 +72,16 @@
 
             <ListItem
               clickable
+              :to="{ name: 'compare' }"
+            >
+              <ListItemSection avatar>
+                <AppIcon name="mdi-table-column" />
+              </ListItemSection>
+              <ListItemSection>Compare</ListItemSection>
+            </ListItem>
+
+            <ListItem
+              clickable
               :to="{ name: 'whitepaper' }"
             >
               <ListItemSection avatar>

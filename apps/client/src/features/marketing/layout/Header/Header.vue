@@ -124,6 +124,7 @@ import RightMenu from './RightButtons/RightMenu.vue';
 
 const NAV = [
   { name: 'pricing', label: 'Pricing' },
+  { name: 'compare', label: 'Compare' },
   { name: 'whitepaper', label: 'Whitepaper' },
 ];
 
