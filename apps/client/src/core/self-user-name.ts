@@ -4,6 +4,7 @@ import { createSmartComputed } from '@stdlib/vue';
 import { once } from 'lodash';
 import { clientServices } from 'src/core/services';
 import { authStore } from 'src/core/stores';
+import type { Ref } from 'vue';
 
 const services = clientServices();
 
@@ -97,5 +98,17 @@ export async function rememberSelfUserName(name: string) {
 export function assertGroupDisplayName(name: string) {
   if (name.trim() === '') {
     throw new Error('Please enter your display name for this group.');
+  }
+}
+
+/**
+ * Fills a name field with the user's saved name, unless they typed one while
+ * it was loading.
+ */
+export async function prefillUserName(field: Ref<string>) {
+  const savedName = await selfUserName().getAsync();
+
+  if (field.value === '') {
+    field.value = savedName;
   }
 }

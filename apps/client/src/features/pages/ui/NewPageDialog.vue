@@ -147,7 +147,7 @@ import { BREAKPOINT_MD_MIN, sleep } from '@stdlib/misc';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { groupNames } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
-import { selfUserName } from 'src/core/self-user-name';
+import { prefillUserName } from 'src/core/self-user-name';
 import { authStore, uiStore } from 'src/core/stores';
 import { createPage } from 'src/features/pages/api/create';
 import { pageCreatedMessage } from 'src/features/pages/created-message';
@@ -259,7 +259,7 @@ onMounted(async () => {
     })(),
 
     (async () => {
-      groupMemberName.value = await selfUserName().getAsync();
+      await prefillUserName(groupMemberName);
     })(),
   ]);
 });

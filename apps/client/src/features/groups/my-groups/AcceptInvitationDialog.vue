@@ -48,7 +48,7 @@
 <script setup lang="ts">
 import { maxNameLength } from '@deeplib/misc';
 import { pluralS } from '@stdlib/misc';
-import { selfUserName } from 'src/core/self-user-name';
+import { prefillUserName } from 'src/core/self-user-name';
 import { acceptJoinInvitation } from 'src/features/groups/api/join-invitations/accept';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
@@ -68,7 +68,7 @@ const loading = ref(true);
 const userName = ref('');
 
 onMounted(async () => {
-  userName.value = await selfUserName().getAsync();
+  await prefillUserName(userName);
 
   loading.value = false;
 });
