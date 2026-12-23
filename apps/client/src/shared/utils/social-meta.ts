@@ -5,11 +5,11 @@ import type { MetaOptions } from 'quasar/dist/types/meta';
 
 export const SITE_URL = 'https://deepnotes.app';
 export const SITE_NAME = 'DeepNotes';
-export const SITE_TITLE = 'DeepNotes - Deeply-Nested Infinite Canvases';
+export const SITE_TITLE = 'DeepNotes - Private notes on an infinite canvas';
 
 /** What the site says about itself, wherever a page has nothing more specific */
 export const SITE_DESCRIPTION =
-  'DeepNotes is an open source, end-to-end encrypted infinite canvas tool with deep page nesting and realtime collaboration. Create mind maps, diagrams, kanban boards, and more.';
+  'An open-source, end-to-end encrypted infinite canvas for notes. Put notes inside notes, connect them, and build mind maps, diagrams and boards. Free plan.';
 
 /** public/meta-image.png: its real size, and what it shows */
 export const SHARE_IMAGE = {

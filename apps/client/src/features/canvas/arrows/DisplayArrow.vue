@@ -36,8 +36,8 @@
 import type { PageArrow } from 'src/features/canvas/arrows/arrow';
 import { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
+import { createDoubleClickChecker } from 'src/shared/utils/double-click';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { createDoubleClickChecker } from 'src/shared/utils/misc';
 import { provide } from 'vue';
 
 import CurveArrow from './Bodies/CurveArrow.vue';

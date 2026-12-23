@@ -41,7 +41,7 @@
 
 <script setup lang="ts">
 import AppIcon from 'src/shared/components/AppIcon.vue';
-import { mainLogger } from 'src/shared/utils/logger';
+import { handleError } from 'src/shared/utils/misc';
 import { ref } from 'vue';
 // The accent button with a small second half that opens more choices. One
 // rounded shape and one divider: nothing of Quasar's own split button, whose
@@ -51,7 +51,7 @@ const props = defineProps<{
   icon?: string;
   disable?: boolean;
   // What the main half does. While a promise is pending the button waits, so a
-  // double click cannot do it twice.
+  // double click cannot do it twice. The user is told when it fails.
   action: () => unknown;
 }>();
 
@@ -63,7 +63,7 @@ async function run() {
   try {
     await props.action();
   } catch (error) {
-    mainLogger.error(error);
+    handleError(error);
   } finally {
     loading.value = false;
   }

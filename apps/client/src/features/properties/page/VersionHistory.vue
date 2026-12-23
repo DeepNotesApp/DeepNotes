@@ -1,87 +1,102 @@
 <template>
   <PanelSection title="Version history">
-    <Checklist
-      style="
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        height: 180px;
-        overflow: auto;
-      "
-      :item-ids="snapshotInfos.map((snapshotInfo) => snapshotInfo.id)"
-      :selected-item-ids="baseSelectedSnapshotIds"
-      @select="(snapshotId) => baseSelectedSnapshotIds.add(snapshotId)"
-      @unselect="(snapshotId) => baseSelectedSnapshotIds.delete(snapshotId)"
+    <div
+      v-if="needsPro"
+      class="text-[0.8125rem] leading-snug text-muted-foreground"
     >
-      <template #empty>
-        <ListItem class="text-muted-foreground">
-          <ListItemSection>
-            <ListItemLabel>No versions available</ListItemLabel>
-          </ListItemSection>
-        </ListItem>
-      </template>
+      Pro keeps earlier versions of your pages, so you can go back to them.
+      <a
+        :href="multiModePath('/pricing')"
+        target="_blank"
+        class="underline underline-offset-2"
+        >See plans</a
+      >
+    </div>
 
-      <template #item="{ itemIndex: snapshotIndex }">
-        <template
-          v-for="snapshotInfo in [snapshotInfos[snapshotIndex]]"
-          :key="snapshotInfo.id"
-        >
-          <ListItemSection>
-            <ListItemLabel>{{
-              Intl.DateTimeFormat('en', {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-              }).format(snapshotInfo.creationDate)
-            }}</ListItemLabel>
-
-            <ListItemLabel
-              caption
-              class="flex flex-nowrap!"
-            >
-              <div class="flex-1">
-                {{
-                  groupMemberNames()(
-                    `${groupId}:${snapshotInfo.authorId}`,
-                  ).get().text
-                }}
-              </div>
-
-              <Gap class="w-5" />
-
-              <div>{{ capitalize(snapshotInfo.type) }}</div>
-            </ListItemLabel>
-          </ListItemSection>
+    <template v-else>
+      <Checklist
+        style="
+          border: 1px solid var(--border);
+          border-radius: var(--radius);
+          height: 180px;
+          overflow: auto;
+        "
+        :item-ids="snapshotInfos.map((snapshotInfo) => snapshotInfo.id)"
+        :selected-item-ids="baseSelectedSnapshotIds"
+        @select="(snapshotId) => baseSelectedSnapshotIds.add(snapshotId)"
+        @unselect="(snapshotId) => baseSelectedSnapshotIds.delete(snapshotId)"
+      >
+        <template #empty>
+          <ListItem class="text-muted-foreground">
+            <ListItemSection>
+              <ListItemLabel>No versions available</ListItemLabel>
+            </ListItemSection>
+          </ListItem>
         </template>
-      </template>
-    </Checklist>
 
-    <DeepBtn
-      label="Restore selected version"
-      icon="mdi-restore"
-      color="secondary"
-      :disable="page.readOnly || finalSelectedSnapshotIds.length !== 1"
-      title="Backup the current version of the page manually"
-      @click="() => restoreSnapshot(finalSelectedSnapshotIds[0])"
-    />
+        <template #item="{ itemIndex: snapshotIndex }">
+          <template
+            v-for="snapshotInfo in [snapshotInfos[snapshotIndex]]"
+            :key="snapshotInfo.id"
+          >
+            <ListItemSection>
+              <ListItemLabel>{{
+                Intl.DateTimeFormat('en', {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                }).format(snapshotInfo.creationDate)
+              }}</ListItemLabel>
 
-    <DeepBtn
-      :label="`Delete selected version${pluralS(
-        finalSelectedSnapshotIds.length,
-      )}`"
-      icon="mdi-trash-can"
-      color="negative"
-      :disable="page.readOnly || finalSelectedSnapshotIds.length === 0"
-      title="Backup the current version of the page manually"
-      @click="deleteSelectedSnapshots"
-    />
+              <ListItemLabel
+                caption
+                class="flex flex-nowrap!"
+              >
+                <div class="flex-1">
+                  {{
+                    groupMemberNames()(
+                      `${groupId}:${snapshotInfo.authorId}`,
+                    ).get().text
+                  }}
+                </div>
 
-    <DeepBtn
-      label="Save current version"
-      icon="mdi-content-save"
-      color="secondary"
-      :disable="page.readOnly"
-      title="Backup the current version of the page manually"
-      @click="saveCurrentSnapshot"
-    />
+                <Gap class="w-5" />
+
+                <div>{{ capitalize(snapshotInfo.type) }}</div>
+              </ListItemLabel>
+            </ListItemSection>
+          </template>
+        </template>
+      </Checklist>
+
+      <DeepBtn
+        label="Restore selected version"
+        icon="mdi-restore"
+        color="secondary"
+        :disable="page.readOnly || finalSelectedSnapshotIds.length !== 1"
+        title="Replace the page with the selected version (the current one is saved first)"
+        @click="() => restoreSnapshot(finalSelectedSnapshotIds[0])"
+      />
+
+      <DeepBtn
+        :label="`Delete selected version${pluralS(
+          finalSelectedSnapshotIds.length,
+        )}`"
+        icon="mdi-trash-can"
+        color="negative"
+        :disable="page.readOnly || finalSelectedSnapshotIds.length === 0"
+        title="Delete the selected versions"
+        @click="deleteSelectedSnapshots"
+      />
+
+      <DeepBtn
+        label="Save current version"
+        icon="mdi-content-save"
+        color="secondary"
+        :disable="page.readOnly"
+        title="Save a copy of the page as it is now"
+        @click="saveCurrentSnapshot"
+      />
+    </template>
   </PanelSection>
 </template>
 
@@ -90,6 +105,7 @@ import type { PageSnapshotInfo } from '@deeplib/misc';
 import { pluralS } from '@stdlib/misc';
 import { capitalize } from 'lodash';
 import { groupMemberNames } from 'src/core/computed/graph';
+import { authStore } from 'src/core/stores';
 import type { Page } from 'src/features/canvas/page';
 import { deletePageSnapshot } from 'src/features/pages/api/snapshots/delete';
 import { restorePageSnapshot } from 'src/features/pages/api/snapshots/restore';
@@ -103,7 +119,7 @@ import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { asyncDialog, handleError, multiModePath } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
 
@@ -114,6 +130,13 @@ const page = injectStrict<Ref<Page>>('page');
 const snapshotInfos = computed(
   (): PageSnapshotInfo[] =>
     page.value.realtimeCtx.hget('page-snapshots', page.value.id, 'infos') ?? [],
+);
+
+// Versions kept from an earlier subscription stay listed
+const needsPro = computed(
+  () =>
+    snapshotInfos.value.length === 0 &&
+    page.value.realtimeCtx.hget('user', authStore().userId, 'plan') === 'basic',
 );
 
 const baseSelectedSnapshotIds = ref(new Set<string>());
@@ -156,16 +179,6 @@ async function restoreSnapshot(snapshotId: string) {
 
 async function saveCurrentSnapshot() {
   try {
-    await asyncDialog({
-      title: 'Save version',
-      message: 'Are you sure you want to save this version?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
-    });
-
     await savePageSnapshot({
       pageId: page.value.id,
       groupId: props.groupId,

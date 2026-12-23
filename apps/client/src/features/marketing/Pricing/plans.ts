@@ -2,7 +2,7 @@
 // Prices are what is charged, per month or per year, in each currency. A year
 // costs about 20% less than twelve months.
 
-import type { Currency } from '@deeplib/misc';
+import { type Currency, maxFreePages } from '@deeplib/misc';
 
 export type PlanFeature = {
   icon: string;
@@ -26,11 +26,11 @@ export const PLANS: Plan[] = [
     monthlyPrice: { usd: 0, brl: 0, eur: 0, gbp: 0 },
     yearlyPrice: { usd: 0, brl: 0, eur: 0, gbp: 0 },
     features: [
-      { icon: 'mdi-note', text: 'Create up to 50 pages' },
+      { icon: 'mdi-note', text: `Create up to ${maxFreePages} pages` },
       { icon: 'mdi-server-security', text: 'End-to-end encryption' },
-      { icon: 'mdi-axis-arrow', text: 'Spatial note-taking' },
-      { icon: 'mdi-graph-outline', text: 'Graph-based navigation' },
-      { icon: 'mdi-cellphone-link', text: 'Collaborate between devices' },
+      { icon: 'mdi-axis-arrow', text: 'Infinite canvas, notes inside notes' },
+      { icon: 'mdi-graph-outline', text: 'Linked pages instead of folders' },
+      { icon: 'mdi-cellphone-link', text: 'Sync across your devices' },
       { icon: 'mdi-shield-account', text: 'Two-factor authentication' },
     ],
   },
@@ -44,8 +44,8 @@ export const PLANS: Plan[] = [
       { icon: 'mdi-note', text: 'Unlimited pages' },
       {
         icon: 'mdi-account-group',
-        text: 'Collaborative groups',
-        tooltip: 'Collaborate with other subscribed members.',
+        text: 'Shared groups, edited in real time',
+        tooltip: 'Everyone who joins a group needs Pro too.',
       },
       {
         icon: 'mdi-earth',
@@ -69,13 +69,13 @@ export type ComparisonRow = {
 };
 
 export const COMPARISON: ComparisonRow[] = [
-  { label: 'Pages', basic: 'Up to 50', pro: 'Unlimited' },
+  { label: 'Pages', basic: `Up to ${maxFreePages}`, pro: 'Unlimited' },
   { label: 'End-to-end encryption', basic: true, pro: true },
-  { label: 'Spatial note-taking', basic: true, pro: true },
-  { label: 'Graph-based navigation', basic: true, pro: true },
-  { label: 'Collaborate between devices', basic: true, pro: true },
+  { label: 'Infinite canvas, notes inside notes', basic: true, pro: true },
+  { label: 'Linked pages instead of folders', basic: true, pro: true },
+  { label: 'Sync across your devices', basic: true, pro: true },
   { label: 'Two-factor authentication', basic: true, pro: true },
-  { label: 'Collaborative groups', basic: false, pro: true },
+  { label: 'Shared groups, edited in real time', basic: false, pro: true },
   { label: 'Private and public groups', basic: false, pro: true },
   { label: 'Password protected groups', basic: false, pro: true },
   { label: 'Manage user roles', basic: false, pro: true },
@@ -86,7 +86,7 @@ export const FAQ: { question: string; answer: string }[] = [
   {
     question: 'Is my data encrypted on the free plan?',
     answer:
-      'Yes. Every plan is end-to-end encrypted: your notes are encrypted on your device and only you can read them.',
+      'Yes. Every plan is end-to-end encrypted: your notes are encrypted in your browser before they are sent.',
   },
   {
     question: 'Do the people I collaborate with need Pro?',
@@ -102,6 +102,16 @@ export const FAQ: { question: string; answer: string }[] = [
     question: 'Can I change or cancel my plan?',
     answer:
       'Yes, from the billing portal. Open it with "Manage subscription" on this page, or from your account settings.',
+  },
+  {
+    question: 'What happens to my pages if I stop paying?',
+    answer:
+      'Nothing is deleted. Pages created while you had Pro become read-only: you can still open and export them. The ones created on the free plan stay editable.',
+  },
+  {
+    question: 'Can I get a refund?',
+    answer:
+      'Yes, in full within 7 days of paying. Write to contact@deepnotes.app.',
   },
   {
     question: 'What does the yearly plan save?',

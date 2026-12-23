@@ -58,5 +58,12 @@ import { useMeta } from 'src/shared/utils/use-meta';
 
 useMeta(() => ({
   title: 'Apps discontinued - DeepNotes',
+  meta: {
+    description: {
+      name: 'description',
+      content:
+        'The DeepNotes desktop and mobile apps are discontinued. DeepNotes runs in any modern browser and can be installed from it.',
+    },
+  },
 }));
 </script>

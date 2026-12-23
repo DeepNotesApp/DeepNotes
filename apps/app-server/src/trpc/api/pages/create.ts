@@ -1,3 +1,4 @@
+import { FREE_PAGES_USED_MESSAGE, maxFreePages } from '@deeplib/misc';
 import { isNanoID } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import { once } from 'lodash';
@@ -67,10 +68,10 @@ export async function create({
               'num-free-pages',
             )) + 1;
 
-          if (numFreePages > 50) {
+          if (numFreePages > maxFreePages) {
             throw new TRPCError({
               code: 'FORBIDDEN',
-              message: 'You have reached your limit of 50 free pages.',
+              message: FREE_PAGES_USED_MESSAGE,
             });
           }
 

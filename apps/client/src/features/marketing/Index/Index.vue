@@ -5,11 +5,12 @@
       <section class="hero">
         <Badge>Open source · End-to-end encrypted</Badge>
 
-        <h1 class="hero-title">Dive into your<br />note universe</h1>
+        <h1 class="hero-title">Private notes on an infinite canvas</h1>
 
         <p class="hero-text">
-          An infinite canvas for your notes, with deep nesting and realtime
-          collaboration. Encrypted on your device, so only you can read it.
+          Put notes inside notes, connect them with arrows, and give any of them
+          a page of its own. Your notes are encrypted in your browser before
+          they are sent.
         </p>
 
         <div
@@ -28,11 +29,19 @@
             :as="RouterLink"
             variant="ghost"
             size="lg"
-            :to="{ name: 'whitepaper' }"
+            :to="{ name: 'compare' }"
           >
-            Read the whitepaper
+            Compare with other apps
           </Button>
         </div>
+
+        <p
+          v-if="!authStore().loggedIn"
+          class="hero-note"
+        >
+          Free for up to {{ maxFreePages }} pages. No card needed, nothing to
+          install.
+        </p>
 
         <div class="window hero-window">
           <ThemedImage
@@ -46,11 +55,11 @@
 
       <!-- Features -->
       <section class="section">
-        <h2 class="section-title">Everything a note universe needs</h2>
+        <h2 class="section-title">Notes, arrows and pages</h2>
 
         <p class="section-text">
-          Simple to start, with room to grow from a single note to a whole
-          knowledge base.
+          That is all there is to learn. The structure comes from how you
+          arrange and link them.
         </p>
 
         <FeatureGrid />
@@ -62,9 +71,9 @@
           <h2 class="section-title left">Simple, yet powerful notes</h2>
 
           <p class="section-text left">
-            Double-click to create a note and start typing. Format text with
-            headings, lists, checklists, code and highlights, then move, resize
-            and colorize your notes.
+            Double-click (or double-tap) to create a note and start typing.
+            Format text with headings, lists, checklists, code and highlights,
+            then move, resize and colorize your notes.
           </p>
         </div>
 
@@ -85,8 +94,8 @@
 
           <p class="section-text left">
             Turn any note into a container and put other notes inside it. Build
-            boards, outlines and diagrams that you can zoom into, level by
-            level.
+            boards, outlines and diagrams, as many levels deep as you need, and
+            collapse what you are not using.
           </p>
         </div>
 
@@ -118,18 +127,43 @@
         </ul>
       </section>
 
+      <!-- What people would rather know before than after -->
+      <section class="section">
+        <h2 class="section-title">Before you sign up</h2>
+
+        <ul class="use-cases facts">
+          <Card
+            v-for="fact in FACTS"
+            :key="fact.title"
+            as="li"
+            class="use-case"
+          >
+            <h3 class="use-case-title">{{ fact.title }}</h3>
+
+            <p class="use-case-text">{{ fact.text }}</p>
+
+            <router-link
+              :to="{ name: fact.link.to }"
+              class="mt-3 inline-block text-sm font-medium underline underline-offset-2"
+            >
+              {{ fact.link.label }}
+            </router-link>
+          </Card>
+        </ul>
+      </section>
+
       <section
         v-if="!authStore().loggedIn"
         class="section closing"
       >
-        <h2 class="section-title">Ready to dive in?</h2>
+        <h2 class="section-title">Start with one note</h2>
 
         <Button
           :as="RouterLink"
           size="lg"
           :to="{ name: 'register' }"
         >
-          Get started - It's free!
+          Get started for free
         </Button>
       </section>
     </ResponsiveContainer>
@@ -137,6 +171,7 @@
 </template>
 
 <script setup lang="ts">
+import { maxFreePages } from '@deeplib/misc';
 import { authStore } from 'src/core/stores';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
 import ThemedImage from 'src/shared/components/ThemedImage.vue';
@@ -172,6 +207,25 @@ const USE_CASES = [
   { title: 'Cheat sheets', text: 'Keep everything on one canvas.' },
   { title: 'Study notes', text: 'Link topics, then zoom into the details.' },
 ];
+
+// Each one is explained in docs/ground-truth/{plans,encryption,limits}.md
+const FACTS = [
+  {
+    title: 'Free for your own notes',
+    text: `Up to ${maxFreePages} pages, on all your devices. Pro adds unlimited pages, page history and shared groups; everyone in a shared group needs it.`,
+    link: { to: 'pricing', label: 'See the plans' },
+  },
+  {
+    title: 'Your password is the key',
+    text: 'Nobody can reset it, because nobody else has it. If you forget it, your notes cannot be read again.',
+    link: { to: 'whitepaper', label: 'How the encryption works' },
+  },
+  {
+    title: 'It runs in your browser',
+    text: 'On computers, phones and tablets, and you can install it from there. It needs a connection: there is no offline editing.',
+    link: { to: 'limits', label: 'Everything it can’t do' },
+  },
+];
 </script>
 
 <style lang="scss" scoped>
@@ -190,6 +244,8 @@ const USE_CASES = [
   font-weight: 650;
   line-height: 1.08;
   letter-spacing: -0.035em;
+  max-width: 11em;
+  text-wrap: balance;
 }
 
 .hero-text {
@@ -208,6 +264,13 @@ const USE_CASES = [
   justify-content: center;
 }
 
+.hero-note {
+  margin: 16px 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  text-wrap: balance;
+}
+
 /* App screenshots sit in a window frame. box-shadow is disabled app-wide
    (App.vue), so the depth comes from a border and a drop-shadow filter. */
 .window {
@@ -223,6 +286,16 @@ const USE_CASES = [
 
 .hero-window {
   margin-top: 56px;
+}
+
+/* A whole desktop window is unreadable at the width of a phone: show the canvas
+   in the middle of the picture, without the sidebars. Pressing the picture still
+   opens all of it. */
+@media (max-width: $breakpoint-sm-max) {
+  .window :deep(img) {
+    aspect-ratio: 14 / 15;
+    object-fit: cover;
+  }
 }
 
 .section {
@@ -294,6 +367,10 @@ const USE_CASES = [
   display: grid;
   gap: 16px;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.facts {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
 
 .use-case {

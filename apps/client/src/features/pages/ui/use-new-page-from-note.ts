@@ -2,6 +2,7 @@ import { splitStr } from '@stdlib/misc';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import { createPage } from 'src/features/pages/api/create';
+import { pageCreatedMessage } from 'src/features/pages/created-message';
 import { usePages } from 'src/features/pages/use-pages';
 import { $quasar } from 'src/shared/utils/helpers';
 import type { Ref } from 'vue';
@@ -74,11 +75,7 @@ export function useNewPageFromNote(
     await pages.goToPage(response.pageId, { fromParent: true });
 
     $quasar().notify({
-      message:
-        'Page created successfully.' +
-        (response.numFreePages != null
-          ? ` (${response.numFreePages + 1}/50)`
-          : ''),
+      message: pageCreatedMessage(response.numFreePages),
       type: 'positive',
     });
   }

@@ -17,7 +17,7 @@
 
       <template v-if="note.react.notes.length === 0">
         <div>Drag notes here or</div>
-        <div>double-click to create.</div>
+        <div>{{ doubleClick }} to create.</div>
       </template>
     </div>
 
@@ -59,8 +59,10 @@ import type { Page } from 'src/features/canvas/page';
 import DisplayArrows from 'src/features/canvas/world/DisplayArrows.vue';
 import DOMDisplay from 'src/features/canvas/world/DOMDisplay.vue';
 import InterregionalArrows from 'src/features/canvas/world/InterregionalArrows.vue';
+import { createDoubleClickChecker } from 'src/shared/utils/double-click';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { createDoubleClickChecker, isCtrlDown } from 'src/shared/utils/misc';
+import { isCtrlDown } from 'src/shared/utils/misc';
+import { useDoubleClickName } from 'src/shared/utils/touch';
 import { ref } from 'vue';
 
 const page = injectStrict<Page>('page');
@@ -107,6 +109,7 @@ async function onLeftPointerUp(event: PointerEvent) {
   }
 }
 
+const doubleClick = useDoubleClickName();
 const checkDoubleClick = createDoubleClickChecker();
 
 async function onLeftClick(event: MouseEvent) {

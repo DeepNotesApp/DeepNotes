@@ -12,7 +12,7 @@
       "theme": "dark",
       "width": 2880,
       "height": 1800,
-      "bytes": 115218
+      "bytes": 115022
     },
     {
       "file": "notes-dark.webp",
@@ -20,7 +20,7 @@
       "theme": "dark",
       "width": 2880,
       "height": 1800,
-      "bytes": 120872
+      "bytes": 120880
     },
     {
       "file": "boards-dark.webp",
@@ -28,7 +28,7 @@
       "theme": "dark",
       "width": 2880,
       "height": 1800,
-      "bytes": 141582
+      "bytes": 143306
     },
     {
       "file": "canvas-light.webp",
@@ -36,7 +36,7 @@
       "theme": "light",
       "width": 2880,
       "height": 1800,
-      "bytes": 120948
+      "bytes": 120892
     },
     {
       "file": "notes-light.webp",
@@ -44,7 +44,7 @@
       "theme": "light",
       "width": 2880,
       "height": 1800,
-      "bytes": 125382
+      "bytes": 124862
     },
     {
       "file": "boards-light.webp",
@@ -52,7 +52,7 @@
       "theme": "light",
       "width": 2880,
       "height": 1800,
-      "bytes": 144310
+      "bytes": 146072
     }
   ]
 }

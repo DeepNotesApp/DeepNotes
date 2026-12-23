@@ -1,7 +1,7 @@
 <template>
   <AuthLayout
     title="Create your account"
-    subtitle="Your notes are encrypted on your device, so only you can read them."
+    subtitle="Free, with your notes encrypted in your browser before they are sent."
   >
     <form
       class="grid gap-5"
@@ -11,7 +11,8 @@
       <Field
         id="email"
         label="Email"
-        hint="The server can read it. Used to identify and contact you."
+        hint="Used to log in and to contact you. Unlike your notes, the server can read it."
+        :error="errorOf('email')"
       >
         <Input
           id="email"
@@ -19,7 +20,8 @@
           type="email"
           name="email"
           autocomplete="username"
-          aria-describedby="email-hint"
+          aria-describedby="email-error email-hint"
+          :aria-invalid="errorOf('email') != null"
           :maxlength="maxEmailLength"
         />
       </Field>
@@ -27,12 +29,15 @@
       <Field
         id="password"
         label="Password"
+        :error="errorOf('password')"
       >
         <PasswordInput
           id="password"
           v-model="password"
           name="password"
           autocomplete="new-password"
+          aria-describedby="password-error"
+          :aria-invalid="errorOf('password') != null"
         />
 
         <PasswordStrength :password="password" />
@@ -41,19 +46,27 @@
       <Field
         id="repeat-password"
         label="Repeat password"
+        :error="errorOf('repeat-password')"
       >
         <PasswordInput
           id="repeat-password"
           v-model="repeatPassword"
           name="repeat-password"
           autocomplete="new-password"
+          aria-describedby="repeat-password-error"
+          :aria-invalid="errorOf('repeat-password') != null"
         />
       </Field>
+
+      <Alert>
+        Keep your password safe. It cannot be reset or recovered: if you forget
+        it, your notes cannot be read again.
+      </Alert>
 
       <Field
         id="heard-from"
         label="How did you hear about DeepNotes? (optional)"
-        hint="Stored with your account as one of these choices, nothing more. It only tells the maintainer where to spend time."
+        hint="Stored with your account, to know where to spend time."
       >
         <Select
           id="heard-from"
@@ -64,11 +77,6 @@
           placeholder="Prefer not to say"
         />
       </Field>
-
-      <Alert>
-        Keep your password safe. It cannot be reset or recovered: if you forget
-        it, your notes cannot be read again.
-      </Alert>
 
       <Checkbox
         id="agree"
@@ -91,6 +99,14 @@
           >Terms of Service</router-link
         >.
       </Checkbox>
+
+      <div
+        v-if="errorOf('agree')"
+        role="alert"
+        class="-mt-3 text-[0.8125rem] leading-snug text-destructive"
+      >
+        {{ errorOf('agree') }}
+      </div>
 
       <!-- Keeps bots out: registering mails the address given -->
       <TurnstileWidget
@@ -129,9 +145,14 @@
 import { maxEmailLength } from '@stdlib/misc';
 import { appStorages } from 'src/core/app-storages';
 import { trpcClient } from 'src/core/trpc';
+import { rememberPlanChoice } from 'src/features/auth/after-login';
 import { deriveDeviceUserValues } from 'src/features/auth/derive-user-values';
 import { getRegistrationValues } from 'src/features/auth/register';
-import { registrationFormError } from 'src/features/auth/registration-form';
+import {
+  type RegistrationField,
+  type RegistrationFormError,
+  registrationFormError,
+} from 'src/features/auth/registration-form';
 import {
   forgetSignupRef,
   HEARD_FROM_CHOICES,
@@ -152,10 +173,17 @@ import { $quasar, route, router } from 'src/shared/utils/helpers';
 import { asyncDialog } from 'src/shared/utils/misc';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 useMeta(() => ({
-  title: 'Register - DeepNotes',
+  title: 'Create a free account - DeepNotes',
+  meta: {
+    description: {
+      name: 'description',
+      content:
+        'Create a free DeepNotes account: an encrypted infinite canvas for your notes, in any modern browser, with up to 50 pages.',
+    },
+  },
 }));
 
 const email = ref('');
@@ -172,8 +200,20 @@ const checkUnavailable = ref(false);
 
 const { busy, error, submit } = useSubmit(register);
 
+// Shown at the field, which takes the focus: on a phone the button is a screen
+// away from the first fields
+const formError = ref<RegistrationFormError>();
+
+const errorOf = (field: RegistrationField) =>
+  formError.value?.field === field ? formError.value.message : undefined;
+
+watch(
+  [email, password, repeatPassword, agreed],
+  () => (formError.value = undefined),
+);
+
 async function register() {
-  const formError = registrationFormError({
+  formError.value = registrationFormError({
     email: email.value,
     password: password.value,
     repeatPassword: repeatPassword.value,
@@ -187,8 +227,14 @@ async function register() {
           },
   });
 
-  if (formError != null) {
-    throw new Error(formError);
+  if (formError.value?.field != null) {
+    document.getElementById(formError.value.field)?.focus();
+
+    return;
+  }
+
+  if (formError.value != null) {
+    throw new Error(formError.value.message);
   }
 
   // Check password strength
@@ -247,6 +293,7 @@ async function register() {
   forgetSignupRef(appStorages.local);
 
   appStorages.session.setItem('email', email.value);
+  rememberPlanChoice(route().value.query.plan, appStorages.local);
 
   if (process.env.SEND_EMAILS !== 'false') {
     $quasar().notify({
