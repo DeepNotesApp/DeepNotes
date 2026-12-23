@@ -121,7 +121,7 @@ import { BREAKPOINT_MD_MIN } from '@stdlib/misc';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { groupNames } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
-import { selfUserName } from 'src/core/self-user-name';
+import { prefillUserName } from 'src/core/self-user-name';
 import { authStore, uiStore } from 'src/core/stores';
 import type { movePage } from 'src/features/pages/api/move';
 import Checkbox from 'src/shared/components/Checkbox.vue';
@@ -213,7 +213,7 @@ onMounted(async () => {
     })(),
 
     (async () => {
-      groupMemberName.value = await selfUserName().getAsync();
+      await prefillUserName(groupMemberName);
     })(),
   ]);
 });
