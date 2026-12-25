@@ -1,6 +1,6 @@
 import type { CipherContexts } from '@deeplib/misc';
 import { cipherContext } from '@deeplib/misc';
-import type { SymmetricKeyring } from '@stdlib/crypto';
+import type { PrivateKey, SymmetricKeyring } from '@stdlib/crypto';
 import {
   createSymmetricKeyring,
   DataLayer,
@@ -274,26 +274,51 @@ export const unwrapPageKeyring = (
   });
 
 /**
- * The same page keyring, wrapped by another content keyring of the group. One
- * that was stored unwrapped (accounts made by an older version have their first
- * page's so) is wrapped by it.
+ * A page keyring that the server sealed to the group's public key. Accounts
+ * made by an older version had their first page's stored unwrapped, and the
+ * server, which has no content keyring, can only lock it this way
+ * (`sealReadablePageKeyrings`). The page's next key rotation, or the group's,
+ * wraps it like any other.
+ */
+export const unsealPageKeyring = (
+  sealed: SymmetricKeyring,
+  groupPrivateKeyring: PrivateKey,
+) => sealed.unwrapAsymmetric(groupPrivateKeyring);
+
+/**
+ * The same page keyring, wrapped by another content keyring of the group,
+ * however it was stored: wrapped by the old one, sealed or unwrapped.
  */
 export const rewrapPageKeyring = (input: {
   encrypted: SymmetricKeyring;
   oldGroupContentKeyring: SymmetricKeyring;
+  oldGroupPrivateKeyring: PrivateKey;
   newGroupContentKeyring: SymmetricKeyring;
   pageId: string;
 }) =>
-  (input.encrypted.topLayer === DataLayer.Raw
-    ? input.encrypted
-    : unwrapPageKeyring(
+  openStoredPageKeyring(input).wrapSymmetric(input.newGroupContentKeyring, {
+    associatedData: cipherContext('PageKeyring', { pageId: input.pageId }),
+  });
+
+function openStoredPageKeyring(input: {
+  encrypted: SymmetricKeyring;
+  oldGroupContentKeyring: SymmetricKeyring;
+  oldGroupPrivateKeyring: PrivateKey;
+  pageId: string;
+}) {
+  switch (input.encrypted.topLayer) {
+    case DataLayer.Raw:
+      return input.encrypted;
+    case DataLayer.Asymmetric:
+      return unsealPageKeyring(input.encrypted, input.oldGroupPrivateKeyring);
+    default:
+      return unwrapPageKeyring(
         input.encrypted,
         input.oldGroupContentKeyring,
         input.pageId,
-      )
-  ).wrapSymmetric(input.newGroupContentKeyring, {
-    associatedData: cipherContext('PageKeyring', { pageId: input.pageId }),
-  });
+      );
+  }
+}
 
 /** The two titles of a page: how it is named from the page itself, and from its parent. */
 export type PageTitleKind = 'absolute' | 'relative';

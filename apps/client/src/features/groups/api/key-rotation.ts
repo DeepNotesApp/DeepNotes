@@ -282,6 +282,7 @@ export async function processGroupKeyRotationValues(
               groupPage.encryptedSymmetricKeyring,
             ),
             oldGroupContentKeyring,
+            oldGroupPrivateKeyring,
             newGroupContentKeyring,
             pageId,
           }).wrappedValue,

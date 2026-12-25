@@ -38,7 +38,10 @@ export function createComputedGraph(services: ClientServices) {
     groupPrivateKeyrings,
   });
   const pageGroupIds = createPageGroupIds(services);
-  const pageKeyrings = createPageKeyrings(services, { groupContentKeyrings });
+  const pageKeyrings = createPageKeyrings(services, {
+    groupContentKeyrings,
+    groupPrivateKeyrings,
+  });
   const pageAbsoluteTitles = createPageTitles('absolute', services, {
     pageGroupIds,
     pageKeyrings,
