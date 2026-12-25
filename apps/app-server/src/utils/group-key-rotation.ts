@@ -6,7 +6,7 @@ import type { DataTransaction } from '@stdlib/data';
 import { objFromEntries } from '@stdlib/misc';
 import { TRPCError } from '@trpc/server';
 import { has } from 'lodash';
-import { valueBytes } from 'src/utils/zod-bytes';
+import { lockedKeyringBytes, valueBytes } from 'src/utils/zod-bytes';
 import { recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
@@ -42,7 +42,7 @@ export const groupKeyRotationSchema = z.object({
 
   groupPages: recordOf(
     z.object({
-      encryptedSymmetricKeyring: valueBytes(),
+      encryptedSymmetricKeyring: lockedKeyringBytes(),
     }),
   ),
 });

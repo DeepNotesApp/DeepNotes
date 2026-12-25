@@ -6,5 +6,6 @@ export * from './keys/private-key';
 export * from './keys/public-key';
 export * from './keys/symmetric-key';
 export * from './password-hashing';
+export * from './seal-keyring';
 export * from './sha256';
 export * from './wrapped-data';

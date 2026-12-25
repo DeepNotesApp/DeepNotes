@@ -1,8 +1,11 @@
 import { readFileSync, readdirSync, statSync } from 'fs';
 import path from 'path';
 import {
+  createKeyring,
+  createPrivateKeyring,
   createSymmetricKeyring,
   DataLayer,
+  sealKeyring,
   wrapSymmetricKey,
 } from '@stdlib/crypto';
 import sodium from 'libsodium-wrappers-sumo';
@@ -21,6 +24,7 @@ import {
   rewrapPageKeyring,
   rotatePageKey,
   sealNewPage,
+  unsealPageKeyring,
   unwrapPageKeyring,
 } from '../src/core/page-crypto';
 
@@ -265,6 +269,7 @@ describe('the page keyring when the group rotates its content key', () => {
     const rewrapped = rewrapPageKeyring({
       encrypted,
       oldGroupContentKeyring: oldGroup,
+      oldGroupPrivateKeyring: createPrivateKeyring(new Uint8Array(32)),
       newGroupContentKeyring: newGroup,
       pageId: 'p1',
     });
@@ -284,6 +289,7 @@ describe('a page keyring stored unwrapped', () => {
     const rewrapped = rewrapPageKeyring({
       encrypted: createSymmetricKeyring(page.wrappedValue),
       oldGroupContentKeyring: createSymmetricKeyring(),
+      oldGroupPrivateKeyring: createPrivateKeyring(new Uint8Array(32)),
       newGroupContentKeyring: newGroup,
       pageId: 'p1',
     });
@@ -294,6 +300,36 @@ describe('a page keyring stored unwrapped', () => {
         page.encrypt(bytes(4)),
       ),
     ).toEqual(bytes(4));
+  });
+
+  it('is wrapped, once the server sealed it, when a key changes', async () => {
+    const pair = sodium.crypto_box_keypair();
+    const oldGroupPrivateKeyring = createPrivateKeyring(pair.privateKey);
+    const newGroup = createSymmetricKeyring();
+    const page = createSymmetricKeyring();
+    const encrypted = createSymmetricKeyring(
+      await sealKeyring(
+        page.wrappedValue,
+        createKeyring(pair.publicKey).wrappedValue,
+      ),
+    );
+
+    expect(
+      unsealPageKeyring(encrypted, oldGroupPrivateKeyring).content,
+    ).toEqual(page.content);
+
+    const rewrapped = rewrapPageKeyring({
+      encrypted,
+      oldGroupContentKeyring: createSymmetricKeyring(),
+      oldGroupPrivateKeyring,
+      newGroupContentKeyring: newGroup,
+      pageId: 'p1',
+    });
+
+    expect(rewrapped.layers).toEqual([DataLayer.Symmetric, DataLayer.Raw]);
+    expect(unwrapPageKeyring(rewrapped, newGroup, 'p1').content).toEqual(
+      page.content,
+    );
   });
 
   it('is wrapped by the rotation of its own key', () => {
