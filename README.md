@@ -130,6 +130,7 @@ Limits: pages are rendered once at build time, logged out. Canonical links, `og:
 - Workers ignore `POSTGRES_CA_CERTIFICATE`; whether the host name is checked is unconfirmed.
 - The scheduler Worker has `GET /run`, which runs every job once, only when `RUN_ENDPOINT=1` (the test stack sets it).
 - Replacing `USER_EMAIL_ENCRYPTION_KEY`: set the new key as `USER_EMAIL_ENCRYPTION_KEY_FALLBACK` and deploy; run `rotate-email-key` from the manager with the new key as current and the old as fallback (a dry run first, then `apply`); swap, deploy, and delete the fallback.
+- Page keyrings stored readable by the server (first pages of accounts made before 2026-12-06): `seal-page-keyrings` in the manager counts them and changes nothing. It names the database it looks at: `.env` wins over `.env.prod`, so for production start the manager with `cd apps/manager && pnpm exec tsx --env-file=../../.env.prod src/index.ts`. Apply it only once the client that opens sealed pages has been live long enough for open tabs to have reloaded: an older one says the page cannot be read. Start with one page of an account you can sign in to (`seal-page-keyrings apply <page id>`), open it, then a few (`apply 20`), then `apply all`. Run it again if any changed meanwhile. Database backups from before still hold the readable keyrings until they expire.
 
 Cost floor: a free Postgres, the static client at no cost, and the Workers' own plan. To check a setup works, run `bash e2e/run.sh`.
 
