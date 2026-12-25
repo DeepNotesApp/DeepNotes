@@ -1,19 +1,14 @@
 <template>
   <template v-if="!uiStore().loggedIn && uiStore().width >= BREAKPOINT_MD_MIN">
     <Button
-      :as="RouterLink"
       variant="ghost"
-      size="sm"
-      class="rounded-lg"
       :to="{ name: 'login' }"
     >
       Log in
     </Button>
 
     <Button
-      :as="RouterLink"
-      size="sm"
-      class="ml-2 rounded-lg"
+      class="ml-2"
       :to="{ name: 'register' }"
     >
       Start for free
@@ -22,9 +17,6 @@
 
   <Button
     v-if="uiStore().loggedIn"
-    as="a"
-    size="sm"
-    class="rounded-lg"
     href="/pages"
   >
     <span class="long">Go to pages</span>
@@ -37,7 +29,6 @@
 import { BREAKPOINT_MD_MIN } from '@stdlib/misc';
 import { uiStore } from 'src/core/stores';
 import Button from 'src/shared/ui/button/Button.vue';
-import { RouterLink } from 'vue-router';
 </script>
 
 <style scoped>

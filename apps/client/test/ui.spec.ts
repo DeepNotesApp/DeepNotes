@@ -32,6 +32,6 @@ describe('buttonVariants', () => {
     const classes = buttonVariants({ variant: 'outline', size: 'lg' });
 
     expect(classes).toContain('h-12');
-    expect(classes).toContain('bg-background');
+    expect(classes).toContain('border-input');
   });
 });

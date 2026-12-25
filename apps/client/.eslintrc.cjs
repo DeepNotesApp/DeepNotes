@@ -187,6 +187,19 @@ module.exports = {
       },
     },
     {
+      // A field, a list of choices or a box to tick looks the same everywhere
+      files: ['src/{features,layouts,pages}/**/*.vue'],
+      rules: {
+        'vue/no-restricted-html-elements': [
+          'error',
+          ...['input', 'select', 'textarea'].map((element) => ({
+            element,
+            message: 'Use the component of src/shared/ui/form.',
+          })),
+        ],
+      },
+    },
+    {
       // Where zod is set up
       files: ['src/shared/utils/zod.ts'],
       rules: {

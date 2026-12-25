@@ -57,6 +57,7 @@ const WIRING = [
   'entry-server.ts',
   'boot',
   'layouts',
+  'ui-kit',
   'pages',
   'router',
 ];

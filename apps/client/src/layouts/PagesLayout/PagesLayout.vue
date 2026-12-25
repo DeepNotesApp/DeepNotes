@@ -1,5 +1,8 @@
 <template>
-  <div class="pages-layout relative flex h-full overflow-hidden">
+  <div
+    data-density="compact"
+    class="pages-layout relative flex h-full overflow-hidden"
+  >
     <LeftSidebar v-if="!pagesStore().loading" />
 
     <!-- Its layers stay below the sidebars, which cover it on a phone -->
@@ -37,7 +40,7 @@ import RightSidebar from 'src/features/properties/RightSidebar.vue';
 import LeftSidebar from 'src/features/sidebar/LeftSidebar.vue';
 import TopBar from 'src/features/toolbar/TopBar.vue';
 import { useKeyboardShortcuts } from 'src/features/toolbar/use-keyboard-shortcuts';
-import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
+import LoadingOverlay from 'src/shared/ui/spinner/LoadingOverlay.vue';
 import { onMounted, onUnmounted } from 'vue';
 
 import TableContextMenu from './TableContextMenu.vue';

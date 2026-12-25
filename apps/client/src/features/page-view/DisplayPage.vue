@@ -28,7 +28,7 @@ import { pageKeyrings } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import type { Page } from 'src/features/canvas/page';
-import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
+import LoadingOverlay from 'src/shared/ui/spinner/LoadingOverlay.vue';
 import { mainLogger } from 'src/shared/utils/logger';
 import { provide, shallowRef, watch, watchEffect } from 'vue';
 

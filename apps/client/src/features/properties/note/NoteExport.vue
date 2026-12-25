@@ -1,75 +1,66 @@
 <template>
-  <PanelSection>
-    <Menu
-      side="top"
-      align="center"
-      style="width: 244px"
+  <Menu
+    side="top"
+    class="w-70"
+  >
+    <template #trigger>
+      <PanelButton icon="mdi-export">Export</PanelButton>
+    </template>
+
+    <ListItem
+      clickable
+      @click="copyAsMarkdown({ includeDescendants: false })"
     >
-      <template #trigger>
-        <DeepBtn
-          label="Export"
-          icon="mdi-export"
-          color="primary"
-        />
-      </template>
+      <ListItemSection avatar>
+        <AppIcon name="mdi-content-copy" />
+      </ListItemSection>
 
-      <ListItem
-        clickable
-        @click="copyAsMarkdown({ includeDescendants: false })"
-      >
-        <ListItemSection avatar>
-          <AppIcon name="mdi-content-copy" />
-        </ListItemSection>
+      <ListItemSection>
+        <ListItemLabel>Copy as markdown</ListItemLabel>
+      </ListItemSection>
+    </ListItem>
 
-        <ListItemSection>
-          <ListItemLabel>Copy as markdown</ListItemLabel>
-        </ListItemSection>
-      </ListItem>
+    <ListItem
+      clickable
+      @click="copyAsMarkdown({ includeDescendants: true })"
+    >
+      <ListItemSection avatar>
+        <AppIcon name="mdi-content-copy" />
+      </ListItemSection>
 
-      <ListItem
-        clickable
-        @click="copyAsMarkdown({ includeDescendants: true })"
-      >
-        <ListItemSection avatar>
-          <AppIcon name="mdi-content-copy" />
-        </ListItemSection>
+      <ListItemSection>
+        <ListItemLabel> Copy as markdown (include descendants) </ListItemLabel>
+      </ListItemSection>
+    </ListItem>
 
-        <ListItemSection>
-          <ListItemLabel>
-            Copy as markdown (include descendants)
-          </ListItemLabel>
-        </ListItemSection>
-      </ListItem>
+    <ListItem
+      clickable
+      @click="downloadAsMarkdown({ includeDescendants: false })"
+    >
+      <ListItemSection avatar>
+        <AppIcon name="mdi-download" />
+      </ListItemSection>
 
-      <ListItem
-        clickable
-        @click="downloadAsMarkdown({ includeDescendants: false })"
-      >
-        <ListItemSection avatar>
-          <AppIcon name="mdi-download" />
-        </ListItemSection>
+      <ListItemSection>
+        <ListItemLabel>Download as markdown</ListItemLabel>
+      </ListItemSection>
+    </ListItem>
 
-        <ListItemSection>
-          <ListItemLabel>Download as markdown</ListItemLabel>
-        </ListItemSection>
-      </ListItem>
+    <ListItem
+      clickable
+      @click="downloadAsMarkdown({ includeDescendants: true })"
+    >
+      <ListItemSection avatar>
+        <AppIcon name="mdi-download" />
+      </ListItemSection>
 
-      <ListItem
-        clickable
-        @click="downloadAsMarkdown({ includeDescendants: true })"
-      >
-        <ListItemSection avatar>
-          <AppIcon name="mdi-download" />
-        </ListItemSection>
-
-        <ListItemSection>
-          <ListItemLabel>
-            Download as markdown (include descendants)
-          </ListItemLabel>
-        </ListItemSection>
-      </ListItem>
-    </Menu>
-  </PanelSection>
+      <ListItemSection>
+        <ListItemLabel>
+          Download as markdown (include descendants)
+        </ListItemLabel>
+      </ListItemSection>
+    </ListItem>
+  </Menu>
 </template>
 
 <script setup lang="ts">
@@ -78,10 +69,9 @@ import type { Editor } from '@tiptap/vue-3';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
 import AppIcon from 'src/shared/components/AppIcon.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import ListItem from 'src/shared/components/list/ListItem.vue';
-import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import ListItem from 'src/shared/ui/list/ListItem.vue';
+import ListItemLabel from 'src/shared/ui/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/ui/list/ListItemSection.vue';
 import { Menu } from 'src/shared/ui/menu';
 import { showToast } from 'src/shared/ui/toast';
 import { saveMarkdownFile } from 'src/shared/utils/file-picker';
@@ -90,7 +80,7 @@ import { handleError } from 'src/shared/utils/misc';
 import TurndownService from 'turndown';
 import type { Ref } from 'vue';
 
-import PanelSection from '../PanelSection.vue';
+import PanelButton from '../PanelButton.vue';
 
 const page = injectStrict<Ref<Page>>('page');
 

@@ -5,7 +5,6 @@
   >
     <div class="fields">
       <TextField
-        dense
         placeholder="Find"
         v-model="find"
         autofocus
@@ -13,7 +12,6 @@
 
       <TextField
         v-if="page.findAndReplace.replacing"
-        dense
         placeholder="Replace"
         v-model="replacement"
       />
@@ -21,13 +19,13 @@
 
     <div class="buttons">
       <div>
-        <ToolbarBtn
+        <IconButton
           tooltip="Find next"
           icon="mdi-arrow-down"
           @click="page.findAndReplace.findNext()"
         />
 
-        <ToolbarBtn
+        <IconButton
           tooltip="Find previous"
           icon="mdi-arrow-up"
           @click="page.findAndReplace.findPrev()"
@@ -35,13 +33,13 @@
       </div>
 
       <div v-if="page.findAndReplace.replacing">
-        <ToolbarBtn
+        <IconButton
           tooltip="Replace"
           icon="mdi-file-find-outline"
           @click="page.findAndReplace.replace(replacement)"
         />
 
-        <ToolbarBtn
+        <IconButton
           tooltip="Replace all"
           icon="mdi-find-replace"
           @click="page.findAndReplace.replaceAll(replacement)"
@@ -60,8 +58,8 @@ const replacement = ref('');
 
 <script setup lang="ts">
 import type { Page } from 'src/features/canvas/page';
-import TextField from 'src/shared/components/TextField.vue';
-import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
+import IconButton from 'src/shared/ui/button/IconButton.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { ref, watch } from 'vue';
 
 const props = defineProps<{ page: Page }>();
@@ -82,7 +80,7 @@ watch([() => props.page.findAndReplace.active, find, replacement], async () => {
   gap: 4px 8px;
   padding: 8px;
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 4px);
+  border-radius: var(--radius-surface);
   background-color: var(--card);
   pointer-events: auto;
 }
@@ -100,7 +98,7 @@ watch([() => props.page.findAndReplace.active, find, replacement], async () => {
 
   > div {
     display: flex;
-    height: 40px;
+    height: var(--control);
     align-items: center;
   }
 }
@@ -108,6 +106,6 @@ watch([() => props.page.findAndReplace.active, find, replacement], async () => {
 .count {
   grid-column: 1 / -1;
   color: var(--muted-foreground);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 </style>

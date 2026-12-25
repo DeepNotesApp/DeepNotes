@@ -1,15 +1,23 @@
 <template>
-  <section class="panel-section">
-    <h3
+  <section
+    class="grid gap-2 px-4 py-3 [&+&]:border-t [&+&]:border-sidebar-border"
+  >
+    <header
       v-if="title"
-      class="heading"
+      class="flex min-h-5 items-center justify-between"
     >
-      {{ title }}
-    </h3>
+      <h3 class="m-0 text-xs font-semibold text-muted-foreground">
+        {{ title }}
+      </h3>
+
+      <!-- Such as the switch that turns all of it on -->
+      <slot name="action"></slot>
+    </header>
 
     <div
-      class="body"
-      :class="{ columns }"
+      v-if="$slots.default"
+      class="grid gap-x-2"
+      :class="columns ? 'grid-cols-2 gap-y-2' : 'grid-cols-1 gap-y-2'"
     >
       <slot></slot>
     </div>
@@ -17,65 +25,7 @@
 </template>
 
 <script setup lang="ts">
-// A titled group of the properties panel. Spacing lives here, so the panels
-// do not need Gap elements or separators between their controls.
+// A titled group of the properties panel. Spacing lives here, so the panels do
+// not space their controls themselves.
 defineProps<{ title?: string; columns?: boolean }>();
 </script>
-
-<style scoped>
-.panel-section {
-  padding: 12px 16px;
-}
-.panel-section + .panel-section {
-  border-top: 1px solid var(--sidebar-border);
-}
-
-.body.columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-/* Checkboxes with short labels: two per line */
-.body :deep(.check-grid) {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-/* Checkboxes with long labels: one per line */
-.body :deep(.check-row) {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.panel-section.meta {
-  color: var(--muted-foreground);
-  font-size: 12px;
-}
-.panel-section.meta :deep(span) {
-  font-size: 12px !important;
-}
-.panel-section.meta :deep(b) {
-  font-weight: 500;
-}
-.panel-section.meta .body {
-  gap: 2px;
-}
-
-.heading {
-  margin: 0 0 8px;
-  color: var(--muted-foreground);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: 0;
-}
-
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-</style>

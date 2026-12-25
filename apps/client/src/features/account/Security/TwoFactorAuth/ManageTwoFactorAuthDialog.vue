@@ -1,139 +1,101 @@
 <template>
-  <CustomDialog
+  <Dialog
     ref="dialogRef"
-    :maximized="maximized"
-    :card-style="{
-      display: 'flex',
-      'flex-direction': 'column',
-      position: 'relative',
-      width: maximized ? undefined : '400px',
-    }"
+    title="Two-factor authentication"
   >
-    <template #header>
-      <div class="relative px-5 py-3">
-        <DialogTitle
-          as="div"
-          class="text-xl/8 font-medium"
-          >Two-factor authentication</DialogTitle
-        >
-      </div>
-    </template>
-
-    <template #body>
-      <div class="relative flex flex-1 flex-col">
-        <div class="relative flex flex-col p-5">
-          <template v-if="secret == null">
-            <DeepBtn
-              label="Add another authenticator"
-              color="primary"
-              @click="showSecret()"
-            />
-          </template>
-
-          <template v-else>
-            <div>Scan the following QR code to add another device:</div>
-
-            <Gap class="h-2" />
-
-            <div>
-              <canvas
-                ref="canvasElem"
-                width="175"
-                height="175"
-              ></canvas>
-            </div>
-
-            <Gap class="h-2" />
-
-            <div>Or use the following code:</div>
-
-            <Gap class="h-2" />
-
-            <TextField
-              :model-value="secret"
-              readonly
-              dense
-              copy-btn
-            />
-          </template>
-
-          <Gap class="h-4" />
-
-          <DeepBtn
-            label="Forget trusted devices"
-            color="primary"
-            @click="forgetTrustedDevices()"
-          />
-        </div>
-
-        <Separator />
-
-        <div class="relative flex flex-1 flex-col p-5">
-          <div>
-            If you lose access to your authenticator app, your recovery codes
-            will be the only way to regain access to your account:
+    <div>
+      <FormSection title="Devices">
+        <template v-if="secret != null">
+          <div class="text-muted-foreground">
+            Scan this code with the authenticator app of the other device:
           </div>
 
-          <Gap class="h-3" />
+          <canvas
+            ref="canvasElem"
+            width="175"
+            height="175"
+            class="rounded-md"
+          ></canvas>
 
-          <DeepBtn
-            label="Regenerate recovery codes"
-            color="primary"
+          <TextField
+            label="Or enter this one by hand"
+            :model-value="secret"
+            readonly
+            copyable
+          />
+        </template>
+
+        <div class="flex flex-wrap gap-2">
+          <Button
+            v-if="secret == null"
+            variant="outline"
+            @click="showSecret()"
+          >
+            Add another authenticator
+          </Button>
+
+          <Button
+            variant="outline"
+            @click="forgetTrustedDevices()"
+          >
+            Forget trusted devices
+          </Button>
+        </div>
+      </FormSection>
+
+      <FormSection title="Recovery codes">
+        <div class="text-muted-foreground">
+          If you lose your authenticator app, they are the only way back into
+          your account.
+        </div>
+
+        <div>
+          <Button
+            variant="outline"
             @click="regenerateRecoveryCodes()"
-          />
+          >
+            Regenerate recovery codes
+          </Button>
         </div>
+      </FormSection>
 
-        <Separator />
-
-        <div class="relative flex flex-col p-5">
-          <DeepBtn
-            label="Disable two-factor authentication"
-            color="negative"
+      <FormSection
+        title="Turn off"
+        danger
+      >
+        <div>
+          <Button
+            variant="destructive-outline"
             @click="disableTwoFactorAuth()"
-          />
+          >
+            Disable two-factor authentication
+          </Button>
         </div>
-      </div>
-    </template>
-
-    <template #footer>
-      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
-        <DeepBtn
-          flat
-          label="Close"
-          color="primary"
-          @click="dialogRef.onDialogCancel()"
-        />
-      </div>
-    </template>
-  </CustomDialog>
+      </FormSection>
+    </div>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
-import { BREAKPOINT_SM_MIN } from '@stdlib/misc';
 import QRCode from 'qrcode';
-import { DialogTitle } from 'reka-ui';
-import { uiStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
-import CustomDialog from 'src/shared/components/CustomDialog.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import TextField from 'src/shared/components/TextField.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { confirmDialog, openDialog, promptDialog } from 'src/shared/ui/dialog';
-import { Separator } from 'src/shared/ui/separator';
+import Dialog from 'src/shared/ui/dialog/Dialog.vue';
+import FormSection from 'src/shared/ui/form/FormSection.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
-import { computed, nextTick, ref } from 'vue';
+import { nextTick, ref } from 'vue';
 
 import RecoveryCodeDialog from './RecoveryCodeDialog.vue';
 
-const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
+const dialogRef = ref() as Ref<InstanceType<typeof Dialog>>;
 
 const props = defineProps<{
   loginHash: Uint8Array;
 }>();
-
-const maximized = computed(() => uiStore().width < BREAKPOINT_SM_MIN);
 
 const canvasElem = ref<HTMLElement>();
 const secret = ref<string>();
@@ -177,6 +139,7 @@ async function forgetTrustedDevices() {
       title: 'Forget trusted devices',
       message:
         'Are you sure you want to forget trusted devices in regard to two-factor authentication?',
+      confirm: 'Forget devices',
     });
 
     await trpcClient.users.account.twoFactorAuth.forgetTrustedDevices.mutate({
@@ -197,6 +160,7 @@ async function regenerateRecoveryCodes() {
     await confirmDialog({
       title: 'Regenerate recovery codes',
       message: 'Are you sure you want to regenerate the recovery codes?',
+      confirm: 'Regenerate',
     });
 
     const recoveryCodes =
@@ -217,6 +181,8 @@ async function disableTwoFactorAuth() {
     await confirmDialog({
       title: 'Disable two-factor authentication',
       message: 'Are you sure you want to disable two-factor authentication?',
+      confirm: 'Turn off',
+      danger: true,
     });
 
     await trpcClient.users.account.twoFactorAuth.disable.mutate({
@@ -228,7 +194,7 @@ async function disableTwoFactorAuth() {
       type: 'positive',
     });
 
-    dialogRef.value.onDialogOK();
+    dialogRef.value.ok();
   } catch (error) {
     handleError(error);
   }

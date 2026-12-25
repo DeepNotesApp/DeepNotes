@@ -50,8 +50,8 @@ import { pageGroupIds } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { getPageTitle } from 'src/features/pages/page-title';
 import AppIcon from 'src/shared/components/AppIcon.vue';
-import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import ListItemLabel from 'src/shared/ui/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/ui/list/ListItemSection.vue';
 import { computed, onMounted, ref } from 'vue';
 
 const props = defineProps<{

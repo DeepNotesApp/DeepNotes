@@ -8,7 +8,6 @@
     <h1 class="message">This page does not exist</h1>
 
     <Button
-      :as="RouterLink"
       class="home"
       :to="{ name: 'home' }"
     >
@@ -26,7 +25,6 @@ export default defineComponent({
 <script setup lang="ts">
 import Button from 'src/shared/ui/button/Button.vue';
 import { defineComponent } from 'vue';
-import { RouterLink } from 'vue-router';
 </script>
 
 <style scoped>
@@ -46,7 +44,7 @@ import { RouterLink } from 'vue-router';
 .code {
   margin: 0;
   color: var(--muted-foreground);
-  font-size: 6rem;
+  font-size: clamp(4rem, 16vw, 6rem);
   font-weight: 650;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -54,7 +52,7 @@ import { RouterLink } from 'vue-router';
 
 .message {
   margin: 16px 0 32px;
-  font-size: 1.5rem;
+  font-size: var(--text-2xl);
   font-weight: 600;
   letter-spacing: -0.02em;
 }

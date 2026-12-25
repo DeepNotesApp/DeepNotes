@@ -1,31 +1,30 @@
 <template>
-  <form @submit.prevent>
+  <form
+    class="grid gap-4"
+    @submit.prevent
+  >
     <TextField
       label="Current email"
-      dense
       :model-value="
         appRuntime.realtime.globalCtx.hget('user', authStore().userId, 'email')
       "
       readonly
     />
 
-    <Gap class="h-4" />
-
     <TextField
-      label="New email"
-      dense
       v-model="newEmail"
+      label="New email"
       :maxlength="maxEmailLength"
     />
 
-    <Gap class="h-4" />
-
-    <DeepBtn
-      label="Change email"
-      type="submit"
-      color="primary"
-      @click.prevent="_changeEmail()"
-    />
+    <div>
+      <Button
+        type="submit"
+        @click="_changeEmail()"
+      >
+        Change email
+      </Button>
+    </div>
   </form>
 </template>
 
@@ -38,10 +37,9 @@ import { trpcClient } from 'src/core/trpc';
 import { changeEmail } from 'src/features/account/api/change-email';
 import { deriveDeviceUserValues } from 'src/features/auth/derive-user-values';
 import { logout } from 'src/features/auth/logout';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import TextField from 'src/shared/components/TextField.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { promptDialog } from 'src/shared/ui/dialog';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';
 import { ref } from 'vue';

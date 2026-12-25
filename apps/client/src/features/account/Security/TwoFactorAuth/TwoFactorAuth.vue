@@ -1,6 +1,7 @@
 <template>
   <div>
-    <DeepBtn
+    <Button
+      variant="outline"
       v-if="
         appRuntime.realtime.globalCtx.hget(
           'user',
@@ -8,17 +9,18 @@
           'two-factor-auth-enabled',
         )
       "
-      label="Manage two-factor authentication"
-      color="secondary"
       @click="manageTwoFactorAuth"
-    />
+    >
+      Manage two-factor authentication
+    </Button>
 
-    <DeepBtn
+    <Button
+      variant="outline"
       v-else
-      label="Enable two-factor authentication"
-      color="primary"
       @click="enableTwoFactorAuth"
-    />
+    >
+      Enable two-factor authentication
+    </Button>
   </div>
 </template>
 
@@ -27,7 +29,7 @@ import { appRuntime } from 'src/core/app-runtime-state';
 import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { deriveDeviceUserValues } from 'src/features/auth/derive-user-values';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { openDialog, promptDialog } from 'src/shared/ui/dialog';
 import { handleError } from 'src/shared/utils/misc';
 

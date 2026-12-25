@@ -114,7 +114,7 @@ const isEmpty = computed(
   white-space: nowrap;
 }
 .group-name {
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 400;
   opacity: 0.8;
 }

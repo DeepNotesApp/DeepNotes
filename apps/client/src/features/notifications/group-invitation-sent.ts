@@ -45,6 +45,7 @@ export async function getGroupInvitationSentNotificationInfo(
               await confirmDialog({
                 title: 'Reject join invitation',
                 message: 'Are you sure you want to reject the join invitation?',
+                confirm: 'Reject',
               });
 
               await rejectJoinInvitation({ groupId });

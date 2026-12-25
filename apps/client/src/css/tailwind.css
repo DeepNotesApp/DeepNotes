@@ -14,10 +14,31 @@
 @import './tokens.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant compact (&:where([data-density='compact'], [data-density='compact'] *));
 
 @theme static {
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* The only text sizes. 12 for what is secondary, 14 for the interface, 16 for
+     reading; the rest are headings */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl: 2.5rem; /* a price, the title of a public page */
+  --text-4xl--line-height: 2.875rem;
 }
 
 /* The same as BREAKPOINT_* in @stdlib/misc */
@@ -70,6 +91,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-check: var(--check);
   --color-link: var(--link);
   --color-canvas: var(--canvas);
   --color-canvas-grid: var(--canvas-grid);
@@ -80,8 +102,9 @@
   --color-hover: var(--hover);
   --color-hover-strong: var(--hover-strong);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-*: initial;
+  --radius-sm: var(--radius-small);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-surface);
+  --radius-full: 9999px;
 }

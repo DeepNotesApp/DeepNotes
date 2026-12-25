@@ -1,18 +1,19 @@
 <template>
-  <DeepBtn
-    label="Delete group"
-    color="negative"
+  <Button
+    variant="destructive-outline"
     @click="_deleteGroup()"
-  />
+  >
+    Delete group
+  </Button>
 </template>
 
 <script setup lang="ts">
 import { deleteGroup } from 'src/features/groups/api/deletion/delete';
 import { deleteGroupPermanently } from 'src/features/groups/api/deletion/delete-permanently';
-import type CustomDialog from 'src/shared/components/CustomDialog.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import DeletionDialog from 'src/shared/components/DeletionDialog.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { askDialog } from 'src/shared/ui/dialog';
+import DeletionDialog from 'src/shared/ui/dialog/DeletionDialog.vue';
+import type Dialog from 'src/shared/ui/dialog/Dialog.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
@@ -20,7 +21,7 @@ import type { Ref } from 'vue';
 
 const groupId = injectStrict<string>('groupId');
 
-const dialog = injectStrict<Ref<InstanceType<typeof CustomDialog>>>('dialog');
+const dialog = injectStrict<Ref<InstanceType<typeof Dialog>>>('dialog');
 
 async function _deleteGroup() {
   try {
@@ -41,7 +42,7 @@ async function _deleteGroup() {
       type: 'positive',
     });
 
-    dialog.value.onDialogOK();
+    dialog.value.ok();
   } catch (error) {
     handleError(error);
   }

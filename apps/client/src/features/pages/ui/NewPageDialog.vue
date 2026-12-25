@@ -1,163 +1,64 @@
 <template>
-  <CustomDialog ref="dialogRef">
-    <template #header>
-      <div class="relative px-5 py-3">
-        <DialogTitle
-          as="div"
-          class="text-xl/8 font-medium"
-          >Create new page</DialogTitle
-        >
-      </div>
-    </template>
+  <Dialog
+    ref="dialogRef"
+    title="Create page"
+    submit="Create page"
+    @submit="_createPage()"
+  >
+    <TextField
+      ref="pageRelativeTitleElem"
+      v-model="pageRelativeTitle"
+      label="Page title"
+      :maxlength="maxPageTitleLength"
+    />
 
-    <template #body>
-      <div class="relative p-0">
-        <div
-          class="flex"
-          :style="{
-            'flex-direction': horizontal ? 'row' : 'column',
-          }"
-        >
-          <div class="w-65 p-5">
-            <TextField
-              label="Page title"
-              ref="pageRelativeTitleElem"
-              v-model="pageRelativeTitle"
-              :maxlength="maxPageTitleLength"
-            />
+    <SelectField
+      label="Destination group"
+      :options="groupOptions"
+      :model-value="destGroupId"
+      @update:model-value="onGroupChange"
+      @close-auto-focus="onGroupChosen"
+    />
 
-            <Gap class="h-4" />
-
-            <SelectField
-              label="Destination group"
-              :options="groupOptions"
-              :model-value="destGroupId"
-              @update:model-value="onGroupChange"
-              @close-auto-focus="onGroupChosen"
-            />
-          </div>
-
-          <template v-if="destGroupId === 'new'">
-            <Separator
-              :orientation="horizontal ? 'vertical' : 'horizontal'"
-              class="self-stretch data-[orientation=vertical]:h-auto"
-            />
-
-            <div class="w-65 p-5">
-              <div
-                class="font-bold"
-                style="font-size: 20px"
-              >
-                New group:
-              </div>
-
-              <Gap class="h-2" />
-
-              <TextField
-                ref="groupNameElem"
-                label="Group name"
-                v-model="groupName"
-                :maxlength="maxGroupNameLength"
-              />
-
-              <Gap class="h-4" />
-
-              <Checkbox
-                label="Public for viewing"
-                v-model="groupIsPublic"
-              />
-
-              <Gap class="h-4" />
-
-              <Checkbox
-                label="Password protected"
-                v-model="groupIsPasswordProtected"
-              />
-
-              <template v-if="groupIsPasswordProtected">
-                <Gap class="h-4" />
-
-                <EvaluatedPasswordField
-                  label="Group password"
-                  autocomplete="new-password"
-                  v-model="groupPassword"
-                />
-              </template>
-
-              <Gap class="h-4" />
-
-              <TextField
-                label="Your display name in this group"
-                v-model="groupMemberName"
-                :maxlength="maxNameLength"
-              />
-            </div>
-          </template>
-        </div>
-      </div>
-    </template>
-
-    <template #footer>
-      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
-        <DeepBtn
-          flat
-          label="Cancel"
-          color="primary"
-          @click="dialogRef.onDialogCancel()"
-        />
-        <DeepBtn
-          label="Ok"
-          type="submit"
-          flat
-          color="primary"
-          @click.prevent="_createPage()"
-        />
-      </div>
-    </template>
-  </CustomDialog>
+    <NewGroupFields
+      v-if="destGroupId === 'new'"
+      ref="newGroupElem"
+      v-model="group"
+    />
+  </Dialog>
 </template>
 
 <script setup lang="ts">
-import {
-  maxGroupNameLength,
-  maxNameLength,
-  maxPageTitleLength,
-  rolesMap,
-} from '@deeplib/misc';
-import { BREAKPOINT_MD_MIN, sleep } from '@stdlib/misc';
-import { DialogTitle } from 'reka-ui';
+import { maxPageTitleLength, rolesMap } from '@deeplib/misc';
+import { sleep } from '@stdlib/misc';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { groupNames } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { prefillUserName } from 'src/core/self-user-name';
-import { authStore, uiStore } from 'src/core/stores';
+import { authStore } from 'src/core/stores';
 import { createPage } from 'src/features/pages/api/create';
 import { pageCreatedMessage } from 'src/features/pages/created-message';
 import { usePages } from 'src/features/pages/use-pages';
-import Checkbox from 'src/shared/components/Checkbox.vue';
-import CustomDialog from 'src/shared/components/CustomDialog.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import SelectField from 'src/shared/components/SelectField.vue';
-import TextField from 'src/shared/components/TextField.vue';
-import { Separator } from 'src/shared/ui/separator';
+import Dialog from 'src/shared/ui/dialog/Dialog.vue';
+import SelectField from 'src/shared/ui/form/SelectField.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, toRef } from 'vue';
+
+import { groupCreation, newGroup } from './new-group';
+import NewGroupFields from './NewGroupFields.vue';
 
 const pages = usePages();
 
-const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
+const dialogRef = ref() as Ref<InstanceType<typeof Dialog>>;
 
 const props = defineProps<{
   initialPageTitle: string;
   /** The group of the page the new one is made from. */
   groupId: string;
 }>();
-
-const horizontal = computed(() => uiStore().width >= BREAKPOINT_MD_MIN);
 
 const pageRelativeTitle = ref(props.initialPageTitle);
 const pageRelativeTitleElem = ref<InstanceType<typeof TextField>>();
@@ -198,15 +99,15 @@ const destGroupId = ref('');
 
 // Choosing a new group moves the title typed so far to the group's name, which
 // is then what is left to write
-let fieldToFocus: Ref<InstanceType<typeof TextField> | undefined> | undefined;
+let fieldToFocus: Ref<{ focus: () => void } | undefined> | undefined;
 
 function onGroupChange(value: string) {
   if (value === 'new') {
-    groupName.value = pageRelativeTitle.value;
+    group.value.name = pageRelativeTitle.value;
     pageRelativeTitle.value = 'Main page';
-    fieldToFocus = groupNameElem;
+    fieldToFocus = newGroupElem;
   } else if (destGroupId.value === 'new') {
-    pageRelativeTitle.value = groupName.value;
+    pageRelativeTitle.value = group.value.name;
     fieldToFocus = pageRelativeTitleElem;
   }
 
@@ -224,15 +125,8 @@ function onGroupChosen(event: Event) {
 
 // Group creation
 
-const groupName = ref('');
-const groupNameElem = ref<InstanceType<typeof TextField>>();
-
-const groupIsPublic = ref(false);
-
-const groupIsPasswordProtected = ref(false);
-const groupPassword = ref('');
-
-const groupMemberName = ref('');
+const group = ref(newGroup());
+const newGroupElem = ref<InstanceType<typeof NewGroupFields>>();
 
 onMounted(async () => {
   // Initialize group IDs
@@ -268,7 +162,7 @@ onMounted(async () => {
     })(),
 
     (async () => {
-      await prefillUserName(groupMemberName);
+      await prefillUserName(toRef(group.value, 'memberName'));
     })(),
   ]);
 });
@@ -294,19 +188,10 @@ async function _createPage() {
       pageRelativeTitle: pageRelativeTitle.value,
 
       createGroup:
-        destGroupId.value === 'new'
-          ? {
-              groupName: groupName.value,
-              groupMemberName: groupMemberName.value,
-              groupIsPublic: groupIsPublic.value,
-              groupPassword: groupIsPasswordProtected.value
-                ? groupPassword.value
-                : undefined,
-            }
-          : undefined,
+        destGroupId.value === 'new' ? groupCreation(group.value) : undefined,
     });
 
-    dialogRef.value.onDialogOK(
+    dialogRef.value.ok(
       /* destGroupId.value === 'new' // Buggy, implement later
       ? `/groups/${request.groupId}`
       : */ `/pages/${response.pageId}`,

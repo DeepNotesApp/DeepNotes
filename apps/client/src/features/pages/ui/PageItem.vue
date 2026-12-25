@@ -35,7 +35,7 @@ export default {
 <script setup lang="ts">
 import PageItemContent from 'src/features/pages/ui/PageItemContent.vue';
 import { usePages } from 'src/features/pages/use-pages';
-import ListItem from 'src/shared/components/list/ListItem.vue';
+import ListItem from 'src/shared/ui/list/ListItem.vue';
 import { isCtrlDown } from 'src/shared/utils/misc';
 
 const pages = usePages();

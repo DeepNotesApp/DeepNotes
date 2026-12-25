@@ -4,27 +4,22 @@
     novalidate
     @submit.prevent="submit()"
   >
-    <Field
+    <TextField
       id="otp"
+      ref="codeInput"
+      v-model="authenticatorToken"
       label="6-digit code"
-    >
-      <Input
-        id="otp"
-        ref="codeInput"
-        v-model="authenticatorToken"
-        name="otp"
-        autocomplete="one-time-code"
-        inputmode="numeric"
-        class="text-center font-mono text-xl! tracking-[0.4em]"
-      />
-    </Field>
+      name="otp"
+      autocomplete="one-time-code"
+      inputmode="numeric"
+      input-class="text-center font-mono text-xl tracking-[0.4em] pointer-coarse:text-xl"
+    />
 
     <Checkbox
       id="remember-device"
       v-model="rememberDevice"
-    >
-      Remember this device
-    </Checkbox>
+      label="Remember this device"
+    />
 
     <Alert
       v-if="error"
@@ -35,11 +30,17 @@
     </Alert>
 
     <div class="grid gap-2">
-      <SubmitButton :busy="busy">Verify</SubmitButton>
+      <Button
+        type="submit"
+        class="w-full"
+        :loading="busy"
+      >
+        Verify
+      </Button>
 
       <Button
         variant="ghost"
-        class="h-11 w-full"
+        class="w-full"
         :disabled="busy"
         @click="step = 'standard'"
       >
@@ -49,13 +50,12 @@
 
     <div class="text-center text-sm text-muted-foreground">
       Lost your phone?
-      <button
-        type="button"
-        class="cursor-pointer border-0 bg-transparent p-0 text-sm text-link underline underline-offset-2"
-        @click="step = 'recovery'"
+      <a
+        href="#"
+        class="underline underline-offset-2"
+        @click.prevent="step = 'recovery'"
+        >Use a recovery code</a
       >
-        Use a recovery code
-      </button>
     </div>
   </form>
 </template>
@@ -63,13 +63,11 @@
 <script setup lang="ts">
 import { required } from '@stdlib/misc';
 import { logInWithPassword } from 'src/features/auth/password-login';
-import SubmitButton from 'src/features/auth/ui/SubmitButton.vue';
 import { useSubmit } from 'src/features/auth/use-submit';
 import Alert from 'src/shared/ui/alert/Alert.vue';
 import Button from 'src/shared/ui/button/Button.vue';
-import Checkbox from 'src/shared/ui/checkbox/Checkbox.vue';
-import Field from 'src/shared/ui/field/Field.vue';
-import Input from 'src/shared/ui/input/Input.vue';
+import Checkbox from 'src/shared/ui/form/Checkbox.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { inject, onMounted, ref } from 'vue';
 
 import { loginFormKey } from './login-form';
@@ -82,7 +80,7 @@ const { step, email, password, rememberSession } = required(
 const authenticatorToken = ref('');
 const rememberDevice = ref(false);
 
-const codeInput = ref<InstanceType<typeof Input>>();
+const codeInput = ref<InstanceType<typeof TextField>>();
 
 onMounted(() => codeInput.value?.focus());
 

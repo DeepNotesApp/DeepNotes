@@ -35,8 +35,9 @@
       <Button
         v-if="registeredEmail"
         variant="outline"
-        class="h-11 w-full"
-        :disabled="secondsRemaining > 0 || busy"
+        class="w-full"
+        :disabled="secondsRemaining > 0"
+        :loading="busy"
         @click="submit()"
       >
         Resend verification email{{

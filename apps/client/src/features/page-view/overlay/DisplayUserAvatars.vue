@@ -51,7 +51,7 @@ defineProps<{ page: Page }>();
 
   width: 32px;
   height: 32px;
-  font-size: 12px;
+  font-size: var(--text-xs);
 
   display: flex;
   justify-content: center;

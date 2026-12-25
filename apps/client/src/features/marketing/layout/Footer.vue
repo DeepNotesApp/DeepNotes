@@ -122,7 +122,7 @@ const COLUMNS = [
 .copyright {
   margin: 12px 0 0;
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.7;
 }
 
@@ -130,11 +130,11 @@ const COLUMNS = [
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .link-column h3 {
   margin: 0 0 4px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 .mail {

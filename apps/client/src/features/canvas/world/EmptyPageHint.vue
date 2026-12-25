@@ -6,7 +6,7 @@
     </p>
 
     <ul
-      class="m-0 mt-4 grid list-none gap-2 p-0 text-[0.8125rem] leading-snug text-muted-foreground"
+      class="m-0 mt-4 grid list-none gap-2 p-0 text-sm leading-snug text-muted-foreground"
     >
       <li>Drag the arrows around a note to connect it to another.</li>
       <li>

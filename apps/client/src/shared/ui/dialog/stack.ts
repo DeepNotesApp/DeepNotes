@@ -48,7 +48,7 @@ export function createDialogs() {
 
   let lastId = 0;
 
-  /** Opens one of our dialog components (built on `CustomDialog`). */
+  /** Opens one of our dialog components (built on `Dialog`). */
   function open(
     component: Component,
     props: Record<string, unknown> = {},

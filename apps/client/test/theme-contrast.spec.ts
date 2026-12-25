@@ -79,6 +79,11 @@ const PAIRS: [string, string, number][] = [
   // Focus rings and input borders are non-text UI: WCAG asks 3:1
   ['ring', 'background', 3],
   ['input', 'background', 1.5],
+  // The outline of a checkbox is all that shows it: also in menus and dialogs
+  ['check', 'background', 3],
+  ['check', 'popover', 3],
+  ['check', 'sidebar', 3],
+  ['check', 'card', 3],
   // Every note color carries the note's text and its links
   ...NOTE_COLORS.flatMap((color): [string, string, number][] => [
     ['note-fg', `note-${color}`, 7],
@@ -110,7 +115,7 @@ describe('theme contrast', () => {
 
   it('defines the same tokens in both themes', () => {
     const light = Object.keys(block(':root')).filter(
-      (name) => !name.startsWith('z-') && name !== 'radius',
+      (name) => !name.startsWith('z-') && !name.startsWith('radius'),
     );
     const dark = Object.keys(block('.dark'));
 

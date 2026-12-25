@@ -3,6 +3,7 @@
        page from assistive technology -->
   <div
     aria-live="polite"
+    data-density="compact"
     class="toast-host pointer-events-none fixed inset-x-0 bottom-0 flex flex-col items-center gap-2 p-3"
   >
     <TransitionGroup
@@ -39,16 +40,16 @@
           v-if="toast.actions?.length"
           class="flex flex-wrap gap-1"
         >
-          <button
+          <Button
             v-for="action in toast.actions"
             :key="action.label"
-            type="button"
-            class="cursor-pointer rounded-md border-0 bg-transparent px-2.5 py-1.5 text-sm font-medium hover:bg-hover"
+            variant="ghost"
+            class="px-2.5"
             :class="TONES[action.tone ?? 'default']"
             @click="act(toast.id, action)"
           >
             {{ action.label }}
-          </button>
+          </Button>
         </div>
 
         <span
@@ -63,6 +64,7 @@
 </template>
 
 <script setup lang="ts">
+import Button from '../button/Button.vue';
 import { type ToastAction, toasts, type ToastType } from './toasts';
 
 const ACCENTS: Record<ToastType, string> = {

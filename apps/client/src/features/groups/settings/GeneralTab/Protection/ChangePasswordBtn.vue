@@ -1,14 +1,15 @@
 <template>
-  <DeepBtn
-    label="Change group password"
-    color="primary"
+  <Button
+    variant="outline"
     @click="changeGroupPassword()"
-  />
+  >
+    Change group password
+  </Button>
 </template>
 
 <script setup lang="ts">
 import { changeGroupPasswordProtection } from 'src/features/groups/api/password/change';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { promptDialog } from 'src/shared/ui/dialog';
 import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';

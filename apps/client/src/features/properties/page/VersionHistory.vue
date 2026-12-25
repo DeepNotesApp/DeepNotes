@@ -2,7 +2,7 @@
   <PanelSection title="Version history">
     <div
       v-if="needsPro"
-      class="text-[0.8125rem] leading-snug text-muted-foreground"
+      class="text-sm text-muted-foreground"
     >
       Pro keeps earlier versions of your pages, so you can go back to them.
       <a
@@ -15,12 +15,7 @@
 
     <template v-else>
       <Checklist
-        style="
-          border: 1px solid var(--border);
-          border-radius: var(--radius);
-          height: 180px;
-          overflow: auto;
-        "
+        class="h-45 overflow-y-auto rounded-md border border-border p-1"
         :item-ids="snapshotInfos.map((snapshotInfo) => snapshotInfo.id)"
         :selected-item-ids="baseSelectedSnapshotIds"
         @select="(snapshotId) => baseSelectedSnapshotIds.add(snapshotId)"
@@ -49,7 +44,7 @@
 
               <ListItemLabel
                 caption
-                class="flex"
+                class="flex gap-5"
               >
                 <div class="flex-1">
                   {{
@@ -59,8 +54,6 @@
                   }}
                 </div>
 
-                <Gap class="w-5" />
-
                 <div>{{ capitalize(snapshotInfo.type) }}</div>
               </ListItemLabel>
             </ListItemSection>
@@ -68,34 +61,35 @@
         </template>
       </Checklist>
 
-      <DeepBtn
-        label="Restore selected version"
+      <PanelButton
         icon="mdi-restore"
-        color="secondary"
-        :disable="page.readOnly || finalSelectedSnapshotIds.length !== 1"
+        :disabled="page.readOnly || finalSelectedSnapshotIds.length !== 1"
         title="Replace the page with the selected version (the current one is saved first)"
         @click="() => restoreSnapshot(finalSelectedSnapshotIds[0])"
-      />
+      >
+        Restore selected version
+      </PanelButton>
 
-      <DeepBtn
-        :label="`Delete selected version${pluralS(
-          finalSelectedSnapshotIds.length,
-        )}`"
+      <PanelButton
         icon="mdi-trash-can"
-        color="negative"
-        :disable="page.readOnly || finalSelectedSnapshotIds.length === 0"
+        danger
+        :disabled="page.readOnly || finalSelectedSnapshotIds.length === 0"
         title="Delete the selected versions"
         @click="deleteSelectedSnapshots"
-      />
+      >
+        {{
+          `Delete selected version${pluralS(finalSelectedSnapshotIds.length)}`
+        }}
+      </PanelButton>
 
-      <DeepBtn
-        label="Save current version"
+      <PanelButton
         icon="mdi-content-save"
-        color="secondary"
-        :disable="page.readOnly"
+        :disabled="page.readOnly"
         title="Save a copy of the page as it is now"
         @click="saveCurrentSnapshot"
-      />
+      >
+        Save current version
+      </PanelButton>
     </template>
   </PanelSection>
 </template>
@@ -110,19 +104,19 @@ import type { Page } from 'src/features/canvas/page';
 import { deletePageSnapshot } from 'src/features/pages/api/snapshots/delete';
 import { restorePageSnapshot } from 'src/features/pages/api/snapshots/restore';
 import { savePageSnapshot } from 'src/features/pages/api/snapshots/save';
-import PanelSection from 'src/features/properties/PanelSection.vue';
-import Checklist from 'src/shared/components/Checklist.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import ListItem from 'src/shared/components/list/ListItem.vue';
-import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { confirmDialog } from 'src/shared/ui/dialog';
+import Checklist from 'src/shared/ui/list/Checklist.vue';
+import ListItem from 'src/shared/ui/list/ListItem.vue';
+import ListItemLabel from 'src/shared/ui/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/ui/list/ListItemSection.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
+
+import PanelButton from '../PanelButton.vue';
+import PanelSection from '../PanelSection.vue';
 
 const props = defineProps<{ groupId: string }>();
 
@@ -155,6 +149,7 @@ async function restoreSnapshot(snapshotId: string) {
     await confirmDialog({
       title: 'Restore version',
       message: 'Are you sure you want to restore this version?',
+      confirm: 'Restore',
     });
 
     await restorePageSnapshot({
@@ -199,6 +194,8 @@ async function deleteSelectedSnapshots() {
       message: `Are you sure you want to delete the selected page version${
         multiple ? 's' : ''
       }?`,
+      confirm: 'Delete',
+      danger: true,
     });
 
     for (const selectedSnapshotId of finalSelectedSnapshotIds.value) {
@@ -214,20 +211,3 @@ async function deleteSelectedSnapshots() {
   }
 }
 </script>
-
-<style scoped lang="scss">
-.delete-btn {
-  position: absolute;
-
-  top: 4px;
-  right: 10px;
-
-  opacity: 0;
-  transition: opacity 0.2s;
-
-  min-width: 24px;
-  min-height: 24px;
-  width: 24px;
-  height: 24px;
-}
-</style>

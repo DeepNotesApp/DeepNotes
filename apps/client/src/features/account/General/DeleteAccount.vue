@@ -1,10 +1,11 @@
 <template>
   <div>
-    <DeepBtn
-      label="Delete account"
-      color="negative"
+    <Button
+      variant="destructive-outline"
       @click="_deleteAccount()"
-    />
+    >
+      Delete account
+    </Button>
   </div>
 </template>
 
@@ -12,7 +13,7 @@
 import { sleep } from '@stdlib/misc';
 import { deleteAccount } from 'src/features/account/api/delete-account';
 import { logout } from 'src/features/auth/logout';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { confirmDialog, promptDialog } from 'src/shared/ui/dialog';
 import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';
@@ -22,6 +23,8 @@ async function _deleteAccount() {
     await confirmDialog({
       title: 'Delete account',
       message: 'Are you sure you want to delete your account?',
+      confirm: 'Delete account',
+      danger: true,
     });
 
     const password = await promptDialog({

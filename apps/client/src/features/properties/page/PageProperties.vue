@@ -3,12 +3,11 @@
     <PanelSection title="Title">
       <TextField
         label="Relative title"
-        dense
         :model-value="pageRelativeTitles()(page.id).get().text"
         @update:model-value="
           pageRelativeTitles()(page.id).set(String($event ?? ''))
         "
-        :disable="pageRelativeTitles()(page.id).get().status !== 'success'"
+        :disabled="pageRelativeTitles()(page.id).get().status !== 'success'"
         :readonly="page.readOnly"
         :maxlength="maxPageTitleLength"
         title="Title displayed in the page path"
@@ -16,12 +15,11 @@
 
       <TextField
         label="Absolute title"
-        dense
         :model-value="pageAbsoluteTitles()(page.id).get().text"
         @update:model-value="
           pageAbsoluteTitles()(page.id).set(String($event ?? ''))
         "
-        :disable="pageAbsoluteTitles()(page.id).get().status !== 'success'"
+        :disabled="pageAbsoluteTitles()(page.id).get().status !== 'success'"
         :readonly="page.readOnly"
         :maxlength="maxPageTitleLength"
         title="Title displayed outside the page path"
@@ -29,10 +27,8 @@
     </PanelSection>
 
     <PanelSection title="Page">
-      <DeepBtn
-        label="Copy link"
+      <PanelButton
         icon="mdi-content-copy"
-        color="primary"
         @click="
           async () => {
             await setClipboardText(`https://deepnotes.app/pages/${page.id}`);
@@ -43,41 +39,43 @@
             });
           }
         "
-      />
+      >
+        Copy link
+      </PanelButton>
 
-      <DeepBtn
+      <PanelButton
+        icon="mdi-star"
         v-if="pages.favorites.includes(page.id)"
-        label="Remove from favorites"
-        icon="mdi-star"
-        color="primary"
-        :disable="page.readOnly"
+        :disabled="page.readOnly"
         @click="removeFavoritePages([page.id])"
-      />
-      <DeepBtn
-        v-else
-        label="Add to favorites"
+      >
+        Remove from favorites
+      </PanelButton>
+      <PanelButton
         icon="mdi-star"
-        color="primary"
-        :disable="page.readOnly"
+        v-else
+        :disabled="page.readOnly"
         @click="addFavoritePages([page.id])"
-      />
+      >
+        Add to favorites
+      </PanelButton>
 
-      <DeepBtn
-        label="Move page"
+      <PanelButton
         icon="mdi-file-move"
-        color="primary"
-        :disable="page.readOnly || page.groupId == null"
+        :disabled="page.readOnly || page.groupId == null"
         title="Move page to another group or set as group's main page"
         @click="_movePage"
-      />
+      >
+        Move page
+      </PanelButton>
 
-      <DeepBtn
-        label="Group settings"
+      <PanelButton
         icon="mdi-account-cog"
-        color="primary"
-        :disable="page.groupId == null"
+        :disabled="page.groupId == null"
         @click="_openGroupSettings"
-      />
+      >
+        Group settings
+      </PanelButton>
     </PanelSection>
 
     <PageSelection />
@@ -92,19 +90,19 @@
     <PanelSection>
       <TextField
         label="Page ID"
-        dense
         :model-value="page.id"
-        copy-btn
+        copyable
         readonly
       />
 
-      <DeepBtn
-        label="Delete page"
+      <PanelButton
         icon="mdi-trash-can"
-        color="negative"
-        :disable="page.readOnly"
+        danger
+        :disabled="page.readOnly"
         @click="_deletePage"
-      />
+      >
+        Delete page
+      </PanelButton>
     </PanelSection>
   </div>
 </template>
@@ -122,17 +120,17 @@ import { deletePagePermanently } from 'src/features/pages/api/deletion/delete-pe
 import { movePage } from 'src/features/pages/api/move';
 import { removeFavoritePages } from 'src/features/pages/api/remove-favorite-pages';
 import { usePages } from 'src/features/pages/use-pages';
-import PanelSection from 'src/features/properties/PanelSection.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import DeletionDialog from 'src/shared/components/DeletionDialog.vue';
-import TextField from 'src/shared/components/TextField.vue';
 import { askDialog, openDialog } from 'src/shared/ui/dialog';
+import DeletionDialog from 'src/shared/ui/dialog/DeletionDialog.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 
 import MovePageDialog from '../../pages/ui/MovePageDialog.vue';
+import PanelButton from '../PanelButton.vue';
+import PanelSection from '../PanelSection.vue';
 import PageBacklinks from './PageBacklinks.vue';
 import PageSelection from './PageSelection.vue';
 import VersionHistory from './VersionHistory.vue';

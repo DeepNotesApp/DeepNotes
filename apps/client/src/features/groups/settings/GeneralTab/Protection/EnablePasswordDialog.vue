@@ -1,74 +1,36 @@
 <template>
-  <CustomDialog
+  <Dialog
     ref="dialogRef"
-    card-style="width: 300px"
+    title="Password protection"
+    delay
+    submit="Set password"
+    @submit="enablePasswordProtection()"
   >
-    <template #header>
-      <div class="relative px-5 py-3">
-        <DialogTitle
-          as="div"
-          class="text-xl/8 font-medium"
-          >Password protection</DialogTitle
-        >
-      </div>
-    </template>
+    <PasswordField
+      v-model="password"
+      label="New password"
+      autocomplete="new-password"
+      strength
+    />
 
-    <template #body>
-      <div class="relative p-6">
-        <EvaluatedPasswordField
-          label="New password"
-          autocomplete="new-password"
-          dense
-          v-model="password"
-        />
-
-        <Gap class="h-5" />
-
-        <PasswordField
-          label="Repeat new password"
-          autocomplete="new-password"
-          dense
-          v-model="repeatPassword"
-        />
-      </div>
-    </template>
-
-    <template #footer>
-      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
-        <DeepBtn
-          flat
-          label="Cancel"
-          color="negative"
-          @click="dialogRef.onDialogCancel()"
-        />
-
-        <DeepBtn
-          label="Ok"
-          type="submit"
-          flat
-          color="primary"
-          delay
-          @click.prevent="enablePasswordProtection"
-        />
-      </div>
-    </template>
-  </CustomDialog>
+    <PasswordField
+      v-model="repeatPassword"
+      label="Repeat new password"
+      autocomplete="new-password"
+    />
+  </Dialog>
 </template>
 
 <script setup lang="ts">
-import { DialogTitle } from 'reka-ui';
-import CustomDialog from 'src/shared/components/CustomDialog.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import PasswordField from 'src/shared/components/PasswordField.vue';
 import { confirmDialog } from 'src/shared/ui/dialog';
+import Dialog from 'src/shared/ui/dialog/Dialog.vue';
+import PasswordField from 'src/shared/ui/form/PasswordField.vue';
 import { handleError } from 'src/shared/utils/misc';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';
 import type { Ref } from 'vue';
 import { ref } from 'vue';
 
-const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
+const dialogRef = ref() as Ref<InstanceType<typeof Dialog>>;
 
 const password = ref('');
 const repeatPassword = ref('');
@@ -84,10 +46,11 @@ async function enablePasswordProtection() {
         title: 'Weak password',
         message:
           'Your password is relatively weak.\nAre you sure you want to continue?',
+        confirm: 'Use it anyway',
       });
     }
 
-    dialogRef.value.onDialogOK(password.value);
+    dialogRef.value.ok(password.value);
   } catch (error) {
     handleError(error);
   }

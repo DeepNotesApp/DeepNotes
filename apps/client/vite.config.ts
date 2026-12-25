@@ -58,6 +58,13 @@ export default defineConfig(({ command, isSsrBuild }) => {
     },
 
     build: {
+      // Every control on one page (src/ui-kit), only where it is asked for: it
+      // is not part of the site. The dev server has it at /ui-kit.html
+      rollupOptions:
+        process.env.UI_KIT && !server
+          ? { input: [path('./index.html'), path('./ui-kit.html')] }
+          : {},
+
       target: server
         ? 'node22'
         : ['es2019', 'edge88', 'firefox78', 'chrome87', 'safari13.1'],

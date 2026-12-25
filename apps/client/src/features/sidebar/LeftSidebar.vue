@@ -34,7 +34,7 @@
       <footer class="footer">
         <ListItem
           clickable
-          :disable="!uiStore().loggedIn"
+          :disabled="!uiStore().loggedIn"
           @click="openDialog(PagesSettingsDialog)"
         >
           <ListItemSection avatar>
@@ -54,10 +54,10 @@ import { uiStore } from 'src/core/stores';
 import PagesSettingsDialog from 'src/features/groups/my-groups/PagesSettingsDialog.vue';
 import AppIcon from 'src/shared/components/AppIcon.vue';
 import BrandLogo from 'src/shared/components/BrandLogo.vue';
-import ListItem from 'src/shared/components/list/ListItem.vue';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { openDialog } from 'src/shared/ui/dialog';
 import { Drawer } from 'src/shared/ui/drawer';
+import ListItem from 'src/shared/ui/list/ListItem.vue';
+import ListItemSection from 'src/shared/ui/list/ListItemSection.vue';
 import { useIsNarrow } from 'src/shared/utils/breakpoints';
 
 import FavoritePages from './FavoritePages.vue';

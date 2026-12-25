@@ -1,128 +1,88 @@
 <template>
-  <CustomDialog
+  <Dialog
     ref="dialogRef"
-    :card-style="{ width: '560px', maxWidth: '95vw' }"
+    title="Give feedback"
+    size="md"
+    :submit-disabled="!canSend"
+    :submitting="sending"
+    submit="Send"
+    @submit="send()"
   >
-    <template #header>
-      <div class="relative px-5 py-3">
-        <DialogTitle
-          as="div"
-          class="text-xl/8 font-medium"
-          >Give feedback</DialogTitle
-        >
-      </div>
-    </template>
+    <div class="text-muted-foreground">
+      Tell us what you like, what is missing, or what went wrong. We read every
+      message.
+    </div>
 
-    <template #body>
-      <div class="relative p-5">
-        <div class="mb-3 text-muted-foreground">
-          Tell us what you like, what is missing, or what went wrong. We read
-          every message.
-        </div>
+    <TextArea
+      v-model="message"
+      autofocus
+      placeholder="Your feedback"
+      aria-label="Your feedback"
+      :maxlength="maxFeedbackLength"
+      counter
+      :disabled="sending"
+      class="max-h-[50vh] min-h-60 overflow-y-auto"
+      @keydown.ctrl.enter.prevent="send()"
+      @keydown.meta.enter.prevent="send()"
+    />
 
-        <TextArea
-          v-model="message"
-          autofocus
-          placeholder="Your feedback"
-          aria-label="Your feedback"
-          :maxlength="maxFeedbackLength"
-          counter
-          :disabled="sending"
-          class="max-h-[50vh] min-h-60 overflow-y-auto"
-          @keydown.ctrl.enter.prevent="send()"
-          @keydown.meta.enter.prevent="send()"
-        />
+    <TextField
+      v-if="!uiStore().loggedIn"
+      v-model="replyEmail"
+      type="email"
+      label="Your email (optional, for a reply)"
+      :hint="hint"
+      :disabled="sending"
+      :error="
+        replyEmail.trim() !== '' && !isEmailValid
+          ? 'Enter a valid email address'
+          : undefined
+      "
+    />
 
-        <TextField
-          v-if="!uiStore().loggedIn"
-          v-model="replyEmail"
-          type="email"
-          dense
-          class="mt-3"
-          label="Your email (optional, for a reply)"
-          :disable="sending"
-          :error="
-            replyEmail.trim() !== '' && !isEmailValid
-              ? 'Enter a valid email address'
-              : undefined
-          "
-        />
+    <Checkbox
+      v-else
+      v-model="anonymous"
+      label="Send anonymously (not linked to your account)"
+      :hint="hint"
+      :disabled="sending"
+    />
 
-        <Checkbox
-          class="mt-2"
-          v-if="uiStore().loggedIn"
-          v-model="anonymous"
-          label="Send anonymously (not linked to your account)"
-          :disable="sending"
-        />
+    <TurnstileWidget
+      v-if="needsCheck"
+      ref="turnstile"
+      :site-key="turnstileSiteKey"
+      class="min-h-[65px]"
+      @token="turnstileToken = $event"
+      @unavailable="checkUnavailable = true"
+    />
 
-        <TurnstileWidget
-          v-if="needsCheck"
-          ref="turnstile"
-          :site-key="turnstileSiteKey"
-          style="margin-top: 12px; min-height: 65px"
-          @token="turnstileToken = $event"
-          @unavailable="checkUnavailable = true"
-        />
-
-        <div
-          v-if="checkUnavailable"
-          class="mt-2 text-destructive"
-        >
-          The check could not load. If you use a blocker, allow
-          challenges.cloudflare.com, or sign in to send feedback.
-        </div>
-
-        <div
-          class="mt-2 text-muted-foreground"
-          style="font-size: 13px"
-        >
-          {{ hint }}
-        </div>
-      </div>
-    </template>
-
-    <template #footer>
-      <div class="flex flex-wrap items-center justify-end gap-2 px-5 py-3">
-        <DeepBtn
-          flat
-          label="Cancel"
-          color="primary"
-          :disable="sending"
-          @click="dialogRef.onDialogCancel()"
-        />
-
-        <DeepBtn
-          flat
-          label="Send"
-          type="submit"
-          color="primary"
-          :loading="sending"
-          :disable="!canSend"
-          @click.prevent="send()"
-        />
-      </div>
-    </template>
-  </CustomDialog>
+    <Alert
+      v-if="checkUnavailable"
+      variant="destructive"
+    >
+      The check could not load. If you use a blocker, allow
+      challenges.cloudflare.com, or sign in to send feedback.
+    </Alert>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
 import { maxFeedbackLength } from '@deeplib/misc';
-import { DialogTitle } from 'reka-ui';
 import { uiStore } from 'src/core/stores';
 import { sendFeedback } from 'src/features/feedback/api/send';
-import Checkbox from 'src/shared/components/Checkbox.vue';
-import CustomDialog from 'src/shared/components/CustomDialog.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import TextArea from 'src/shared/components/TextArea.vue';
-import TextField from 'src/shared/components/TextField.vue';
 import TurnstileWidget from 'src/shared/components/TurnstileWidget.vue';
+import Alert from 'src/shared/ui/alert/Alert.vue';
+import Dialog from 'src/shared/ui/dialog/Dialog.vue';
+import Checkbox from 'src/shared/ui/form/Checkbox.vue';
+import TextArea from 'src/shared/ui/form/TextArea.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
 
-const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
+const dialogRef = ref() as Ref<InstanceType<typeof Dialog>>;
 
 const message = ref('');
 const replyEmail = ref('');
@@ -193,7 +153,7 @@ async function send() {
       type: 'positive',
     });
 
-    dialogRef.value.onDialogOK();
+    dialogRef.value.ok();
   } catch (error) {
     // The dialog stays open, so what was written is not lost. The token is
     // used up even when the sending failed, so a new one is needed.

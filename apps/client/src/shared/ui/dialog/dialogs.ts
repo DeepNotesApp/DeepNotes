@@ -30,9 +30,13 @@ export interface ConfirmOptions {
   title: string;
   /** Plain text: a `\n` starts a new line. */
   message: string;
+  /** What its button does, in a word or two: "Leave group", not "Yes" */
+  confirm: string;
+  /** It cannot be undone: the button is red, and "Cancel" has the focus */
+  danger?: boolean;
 }
 
-/** Asks yes or no. "No" has the focus, and rejects as `askDialog` does. */
+/** Asks before doing something. Cancelling rejects as `askDialog` does. */
 export const confirmDialog = (options: ConfirmOptions) =>
   askDialog<void>(ConfirmDialog, { ...options });
 
