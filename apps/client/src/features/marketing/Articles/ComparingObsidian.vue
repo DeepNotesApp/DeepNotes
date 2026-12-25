@@ -56,154 +56,162 @@
       <Gap class="h-3" />
 
       <table>
-        <tr>
-          <th class="w-50">Features</th>
-          <th class="w-100">Obsidian</th>
-          <th class="w-100">DeepNotes</th>
-        </tr>
+        <tbody>
+          <tr>
+            <th class="w-50">Features</th>
+            <th class="w-100">Obsidian</th>
+            <th class="w-100">DeepNotes</th>
+          </tr>
 
-        <tr>
-          <td class="font-bold">Open source</td>
-          <td>❌ Obsidian is not open source.</td>
-          <td>
-            ✅ DeepNotes is fully open source. Its code is available
-            <a
-              href="https://github.com/DeepNotesApp/DeepNotes"
-              target="_blank"
-            >
-              here</a
-            >.
-          </td>
-        </tr>
+          <tr>
+            <td class="font-bold">Open source</td>
+            <td>❌ Obsidian is not open source.</td>
+            <td>
+              ✅ DeepNotes is fully open source. Its code is available
+              <a
+                href="https://github.com/DeepNotesApp/DeepNotes"
+                target="_blank"
+              >
+                here</a
+              >.
+            </td>
+          </tr>
 
-        <tr>
-          <td class="font-bold">Extensibility</td>
-          <td>✅ Obsidian has support for extensibility through plugins.</td>
-          <td>❌ DeepNotes doesn't support extensions.</td>
-        </tr>
+          <tr>
+            <td class="font-bold">Extensibility</td>
+            <td>✅ Obsidian has support for extensibility through plugins.</td>
+            <td>❌ DeepNotes doesn't support extensions.</td>
+          </tr>
 
-        <tr>
-          <td class="font-bold">Canvas flexibility</td>
-          <td>
-            ❌ Notes that can be colored and linked with arrows, but can't be
-            nested or collapsed. (With plugins maybe?)
-          </td>
-          <td>
-            ✅ DeepNotes offers very flexible notes as a differentiator. Each
-            note can have a head and a body, and can also be nested, collapsed,
-            colored and linked with arrows.
-          </td>
-        </tr>
+          <tr>
+            <td class="font-bold">Canvas flexibility</td>
+            <td>
+              ❌ Notes that can be colored and linked with arrows, but can't be
+              nested or collapsed. (With plugins maybe?)
+            </td>
+            <td>
+              ✅ DeepNotes offers very flexible notes as a differentiator. Each
+              note can have a head and a body, and can also be nested,
+              collapsed, colored and linked with arrows.
+            </td>
+          </tr>
 
-        <tr>
-          <td class="font-bold">Page navigation</td>
-          <td>
-            ✴️ Obsidian allows to navigate through its pages using the file
-            system, links between pages, or through file search.
-          </td>
-          <td>
-            ✴️ One of the differentiators of DeepNotes is its unique page
-            navigation system, which keeps track of the last path taken to reach
-            each page. This allows the user to automatically build their page
-            hierarchy by simply creating and navigating through their pages.
-          </td>
-        </tr>
+          <tr>
+            <td class="font-bold">Page navigation</td>
+            <td>
+              ✴️ Obsidian allows to navigate through its pages using the file
+              system, links between pages, or through file search.
+            </td>
+            <td>
+              ✴️ One of the differentiators of DeepNotes is its unique page
+              navigation system, which keeps track of the last path taken to
+              reach each page. This allows the user to automatically build their
+              page hierarchy by simply creating and navigating through their
+              pages.
+            </td>
+          </tr>
 
-        <tr>
-          <td class="font-bold">WYSIWYG<br />(What You See Is What You Get)</td>
-          <td>
-            ❌ Obsidian Canvas isn't WYSIWYG (With plugins maybe?). What you see
-            during editing differs from the final visual product. Obsidian
-            (non-canvas) is WYSIWYG though.
-          </td>
-          <td>
-            ✅ DeepNotes is WYSIWYG. What you see during editing is the final
-            visual product.
-          </td>
-        </tr>
+          <tr>
+            <td class="font-bold">
+              WYSIWYG<br />(What You See Is What You Get)
+            </td>
+            <td>
+              ❌ Obsidian Canvas isn't WYSIWYG (With plugins maybe?). What you
+              see during editing differs from the final visual product. Obsidian
+              (non-canvas) is WYSIWYG though.
+            </td>
+            <td>
+              ✅ DeepNotes is WYSIWYG. What you see during editing is the final
+              visual product.
+            </td>
+          </tr>
 
-        <tr>
-          <td class="font-bold">Offline editing</td>
-          <td>✅ Obsidian supports note editing while offline.</td>
-          <td>
-            ❌ DeepNotes currently doesn't support note editing while offline.
-            This is due to technical challenges regarding data synchronization.
-          </td>
-        </tr>
+          <tr>
+            <td class="font-bold">Offline editing</td>
+            <td>✅ Obsidian supports note editing while offline.</td>
+            <td>
+              ❌ DeepNotes currently doesn't support note editing while offline.
+              This is due to technical challenges regarding data
+              synchronization.
+            </td>
+          </tr>
 
-        <tr>
-          <td class="font-bold">Realtime collaboration</td>
-          <td>
-            ❌ Obsidian doesn't support realtime collaboration. The closest
-            thing available is file syncing, but you must be careful with
-            conflicts and data loss. Syncing takes a few seconds to complete.
-          </td>
-          <td>
-            ✅ DeepNotes supports true realtime collaboration. Users editing the
-            same page can see each other's names and what they're doing.
-          </td>
-        </tr>
+          <tr>
+            <td class="font-bold">Realtime collaboration</td>
+            <td>
+              ❌ Obsidian doesn't support realtime collaboration. The closest
+              thing available is file syncing, but you must be careful with
+              conflicts and data loss. Syncing takes a few seconds to complete.
+            </td>
+            <td>
+              ✅ DeepNotes supports true realtime collaboration. Users editing
+              the same page can see each other's names and what they're doing.
+            </td>
+          </tr>
 
-        <tr>
-          <td class="font-bold">Text search</td>
-          <td>
-            ✅ Obsidian offers high performance text search across all pages,
-            possible thanks to its offline-first approach.
-          </td>
-          <td>
-            ❌ DeepNotes currently only offers text search within the current
-            page.
-          </td>
-        </tr>
+          <tr>
+            <td class="font-bold">Text search</td>
+            <td>
+              ✅ Obsidian offers high performance text search across all pages,
+              possible thanks to its offline-first approach.
+            </td>
+            <td>
+              ❌ DeepNotes currently only offers text search within the current
+              page.
+            </td>
+          </tr>
 
-        <tr>
-          <td class="font-bold">Pricing</td>
-          <td>
-            ✴️ Obsidian is free for the base product. It offers two paid
-            add-ons: Obsidian Sync and Obsidian Publish, each separately costing
-            $8/year or $10/month.
-          </td>
-          <td>
-            ✴️ DeepNotes offers 50 personal pages for free. It has a Pro plan,
-            which costs $5/month or $48/year, and offers unlimited pages and
-            collaborative groups.
-          </td>
-        </tr>
+          <tr>
+            <td class="font-bold">Pricing</td>
+            <td>
+              ✴️ Obsidian is free for the base product. It offers two paid
+              add-ons: Obsidian Sync and Obsidian Publish, each separately
+              costing $8/year or $10/month.
+            </td>
+            <td>
+              ✴️ DeepNotes offers 50 personal pages for free. It has a Pro plan,
+              which costs $5/month or $48/year, and offers unlimited pages and
+              collaborative groups.
+            </td>
+          </tr>
 
-        <tr>
-          <td class="font-bold">Security</td>
-          <td>
-            ✅ Obsidian offers end-to-end encryption through Obsidian Sync.
-          </td>
-          <td>✅ DeepNotes offers end-to-end encryption by default.</td>
-        </tr>
+          <tr>
+            <td class="font-bold">Security</td>
+            <td>
+              ✅ Obsidian offers end-to-end encryption through Obsidian Sync.
+            </td>
+            <td>✅ DeepNotes offers end-to-end encryption by default.</td>
+          </tr>
 
-        <tr>
-          <td class="font-bold">Publishing</td>
-          <td>✅ Obsidian supports publishing through Obsidian Publish.</td>
-          <td>
-            ✅ DeepNotes supports publishing through public groups, which are
-            included in the Pro plan.
-          </td>
-        </tr>
+          <tr>
+            <td class="font-bold">Publishing</td>
+            <td>✅ Obsidian supports publishing through Obsidian Publish.</td>
+            <td>
+              ✅ DeepNotes supports publishing through public groups, which are
+              included in the Pro plan.
+            </td>
+          </tr>
 
-        <tr>
-          <td class="font-bold">Graph view</td>
-          <td>✅ Obsidian offers a graph view displaying all of its pages.</td>
-          <td>❌ DeepNotes doesn't offer a graph view.</td>
-        </tr>
+          <tr>
+            <td class="font-bold">Graph view</td>
+            <td>
+              ✅ Obsidian offers a graph view displaying all of its pages.
+            </td>
+            <td>❌ DeepNotes doesn't offer a graph view.</td>
+          </tr>
 
-        <tr>
-          <td class="font-bold">Themes</td>
-          <td>
-            ✅ Obsidian supports light and dark themes by default. It also
-            supports themes created by the community.
-          </td>
-          <td>
-            ✅ DeepNotes supports light and dark themes, and can follow your
-            system.
-          </td>
-        </tr>
+          <tr>
+            <td class="font-bold">Themes</td>
+            <td>
+              ✅ Obsidian supports light and dark themes by default. It also
+              supports themes created by the community.
+            </td>
+            <td>
+              ✅ DeepNotes supports light and dark themes, and can follow your
+              system.
+            </td>
+          </tr>
+        </tbody>
       </table>
 
       <Gap class="h-12" />

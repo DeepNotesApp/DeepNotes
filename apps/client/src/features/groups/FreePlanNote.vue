@@ -5,7 +5,7 @@
   >
     On the free plan you can read the notes of a group. Editing them needs Pro.
     <a
-      :href="multiModePath('/pricing')"
+      href="/pricing"
       target="_blank"
       class="underline underline-offset-2"
       >See plans</a
@@ -16,7 +16,6 @@
 <script setup lang="ts">
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
-import { multiModePath } from 'src/shared/utils/misc';
 import { computed } from 'vue';
 
 const realtimeCtx = useRealtimeContext();

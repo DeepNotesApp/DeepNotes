@@ -19,7 +19,7 @@
       <ListItem
         clickable
         v-close-popup
-        :href="multiModePath('/')"
+        href="/"
       >
         <ListItemSection avatar>
           <AppIcon name="mdi-home" />
@@ -33,7 +33,7 @@
         <ListItem
           clickable
           v-close-popup
-          :href="multiModePath('/account/general')"
+          href="/account/general"
         >
           <ListItemSection avatar>
             <AppIcon name="mdi-account" />
@@ -46,7 +46,7 @@
         <ListItem
           clickable
           v-close-popup
-          :href="multiModePath('/login')"
+          href="/login"
         >
           <ListItemSection avatar>
             <AppIcon name="mdi-login" />
@@ -57,7 +57,7 @@
         <ListItem
           clickable
           v-close-popup
-          :href="multiModePath('/register')"
+          href="/register"
         >
           <ListItemSection avatar>
             <AppIcon name="mdi-account-plus" />
@@ -83,7 +83,7 @@
       <ListItem
         clickable
         v-close-popup
-        :href="multiModePath('/pricing')"
+        href="/pricing"
       >
         <ListItemSection avatar>
           <AppIcon name="mdi-currency-usd" />
@@ -94,7 +94,7 @@
       <ListItem
         clickable
         v-close-popup
-        :href="multiModePath('/whitepaper')"
+        href="/whitepaper"
       >
         <ListItemSection avatar>
           <AppIcon name="mdi-file-document" />
@@ -139,5 +139,4 @@ import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import ThemeSegments from 'src/shared/components/ThemeSegments.vue';
 import { Separator } from 'src/shared/ui/separator';
-import { multiModePath } from 'src/shared/utils/misc';
 </script>

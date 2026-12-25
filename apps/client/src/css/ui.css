@@ -1,7 +1,7 @@
 /*
  * One look for every Quasar component, driven only by the tokens. Quasar
  * itself switches between its light and dark variants (Dark.set in
- * src/code/theme), so this file only restyles what is shared by both: shape,
+ * src/shared/theme), so this file only restyles what is shared by both: shape,
  * density, and the neutral colors. Per-screen CSS should not repeat any of it.
  *
  * Unlayered on purpose: it must win over Quasar's own unlayered rules.

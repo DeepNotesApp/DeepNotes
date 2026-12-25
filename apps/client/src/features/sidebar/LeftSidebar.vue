@@ -19,7 +19,7 @@
       <header class="brand">
         <a
           class="home-link"
-          :href="multiModePath('/')"
+          href="/"
         >
           <BrandLogo :size="22" />
 
@@ -62,7 +62,6 @@ import ListItem from 'src/shared/components/list/ListItem.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { openDialog } from 'src/shared/ui/dialog';
 import { useIsNarrow } from 'src/shared/utils/breakpoints';
-import { multiModePath } from 'src/shared/utils/misc';
 
 import FavoritePages from './FavoritePages.vue';
 import RecentPages from './RecentPages.vue';

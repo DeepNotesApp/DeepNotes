@@ -1,6 +1,6 @@
 import { appStore, authStore, pagesStore, uiStore } from 'src/core/stores';
 
-import { defineBoot } from '#q-app/wrappers';
+import { defineBoot } from './define-boot';
 
 export default defineBoot(async ({ app }) => {
   app.config.globalProperties.global = globalThis;

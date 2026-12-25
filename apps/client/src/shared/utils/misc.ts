@@ -7,7 +7,6 @@ import {
   unobserveResize,
 } from '@stdlib/misc';
 import { pull } from 'lodash';
-import { nanoid } from 'nanoid';
 import { showToast } from 'src/shared/ui/toast';
 import { errorMessage } from 'src/shared/utils/error-message';
 import { mainLogger } from 'src/shared/utils/logger';
@@ -32,7 +31,7 @@ export function handleError(error: unknown, logger = mainLogger) {
       actions: [
         {
           label: 'See plans',
-          handler: () => window.open(multiModePath('/pricing'), '_blank'),
+          handler: () => window.open('/pricing', '_blank'),
         },
       ],
     }),
@@ -92,14 +91,6 @@ export function getNameInitials(name: string): string {
   }
 
   return initials;
-}
-
-export function multiModePath(path: string) {
-  if (process.env.MODE === 'ssr' || process.env.VUE_ROUTER_MODE === 'history') {
-    return path;
-  } else {
-    return `?rand=${nanoid()}#${path}`;
-  }
 }
 
 export function useResizeObserver(

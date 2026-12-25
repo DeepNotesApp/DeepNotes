@@ -1,7 +1,7 @@
 /*
  * Design tokens. Names follow shadcn-vue, so its components work unchanged.
  * Every color the UI uses should come from here, never be written inline:
- * `.dark` on <html> switches the whole set (see src/code/theme).
+ * `.dark` on <html> switches the whole set (see src/shared/theme).
  *
  * Contrast of every text/background pair below is checked by
  * test/theme-contrast.spec.ts. Run it after changing a color.

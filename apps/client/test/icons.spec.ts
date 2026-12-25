@@ -28,7 +28,7 @@ it('maps every icon the code uses', () => {
 
   for (const file of files(path.resolve(__dirname, '../src'))) {
     for (const match of readFileSync(file, 'utf8').matchAll(
-      /mdi-([a-z0-9]+(?:-[a-z0-9]+)*)(?![a-z0-9]|-\$\{)/g,
+      /(?<!svg-)mdi-([a-z0-9]+(?:-[a-z0-9]+)*)(?![a-z0-9]|-\$\{)/g,
     )) {
       used.add(match[1]);
     }

@@ -39,7 +39,7 @@
         <DeepBtn
           label="Open the web app"
           color="primary"
-          :href="multiModePath('/pages')"
+          href="/pages"
           style="padding: 10px 20px; font-size: 15px"
         />
       </div>
@@ -53,7 +53,6 @@
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
-import { multiModePath } from 'src/shared/utils/misc';
 import { useMeta } from 'src/shared/utils/use-meta';
 
 useMeta(() => ({

@@ -2,7 +2,7 @@ import { appRuntime } from 'src/core/app-runtime-state';
 import { PAGES_KEY } from 'src/features/pages/use-pages';
 import { EDITOR_VIEWPORT_KEY } from 'src/features/text-editor/editor-viewport';
 
-import { defineBoot } from '#q-app/wrappers';
+import { defineBoot } from './define-boot';
 
 export default defineBoot(({ app }) => {
   // App level, so that dialogs and editor node views (which Vue mounts

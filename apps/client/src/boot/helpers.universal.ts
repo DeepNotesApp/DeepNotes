@@ -1,7 +1,7 @@
 import { appStore, authStore, pagesStore, uiStore } from 'src/core/stores';
 import { $quasar } from 'src/shared/utils/helpers';
 
-import { defineBoot } from '#q-app/wrappers';
+import { defineBoot } from './define-boot';
 
 export default defineBoot(async ({ app, store }) => {
   $quasar(app.config.globalProperties.$q);

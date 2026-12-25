@@ -6,7 +6,7 @@
     >
       Pro keeps earlier versions of your pages, so you can go back to them.
       <a
-        :href="multiModePath('/pricing')"
+        href="/pricing"
         target="_blank"
         class="underline underline-offset-2"
         >See plans</a
@@ -120,7 +120,7 @@ import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { confirmDialog } from 'src/shared/ui/dialog';
 import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { handleError, multiModePath } from 'src/shared/utils/misc';
+import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
 

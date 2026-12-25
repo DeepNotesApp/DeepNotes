@@ -87,14 +87,7 @@ module.exports = {
   },
 
   globals: {
-    ga: 'readonly', // Google Analytics
-    __statics: 'readonly',
-    __QUASAR_SSR__: 'readonly',
-    __QUASAR_SSR_SERVER__: 'readonly',
-    __QUASAR_SSR_CLIENT__: 'readonly',
-    __QUASAR_SSR_PWA__: 'readonly',
     process: 'readonly',
-    chrome: 'readonly',
   },
 
   // A disable comment that no longer silences anything is a leftover: fail
@@ -106,7 +99,6 @@ module.exports = {
     'dist',
     'node_modules',
     '.eslintrc.js',
-    'src-ssr',
     'src-worker',
     // Outside the TypeScript project that the lint rules need
     'test',
