@@ -7,6 +7,7 @@
 #   E2E_NO_BUILD=1 bash e2e/run.sh   reuse the last build (and the images)
 #   E2E_KEEP=1 bash e2e/run.sh       leave the stack running afterwards
 #   bash e2e/screenshots.sh          take the homepage screenshots instead
+#   E2E_LOOKS=1 bash e2e/run.sh      photograph every screen (browser/looks.js)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -102,6 +103,12 @@ browser() { compose run --rm -T -e E2E_WAIT_FILE browser node "$@"; }
 # Homepage screenshots instead of the tests: the same stack, see screenshots.sh
 if [ -n "${E2E_SCREENSHOTS:-}" ]; then
   browser screenshots.js
+  exit
+fi
+
+# Pictures of the whole interface, to compare a branch with another
+if [ -n "${E2E_LOOKS:-}" ]; then
+  browser looks.js
   exit
 fi
 

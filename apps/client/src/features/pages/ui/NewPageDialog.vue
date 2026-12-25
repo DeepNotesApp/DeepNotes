@@ -2,14 +2,18 @@
   <CustomDialog ref="dialogRef">
     <template #header>
       <div class="relative px-5 py-3">
-        <div class="text-xl/8 font-medium">Create new page</div>
+        <DialogTitle
+          as="div"
+          class="text-xl/8 font-medium"
+          >Create new page</DialogTitle
+        >
       </div>
     </template>
 
     <template #body>
       <div class="relative p-0">
         <div
-          class="flex flex-nowrap!"
+          class="flex"
           :style="{
             'flex-direction': horizontal ? 'row' : 'column',
           }"
@@ -24,35 +28,12 @@
 
             <Gap class="h-4" />
 
-            <q-select
+            <SelectField
               label="Destination group"
               :options="groupOptions"
-              option-label="name"
-              option-value="id"
-              filled
-              emit-value
-              map-options
               :model-value="destGroupId"
-              @update:model-value="
-                async (value) => {
-                  if (value === 'new') {
-                    groupName = pageRelativeTitle;
-                    pageRelativeTitle = 'Main page';
-
-                    await $nextTick();
-
-                    groupNameElem?.$el.focus();
-                  } else if (destGroupId === 'new') {
-                    pageRelativeTitle = groupName;
-
-                    await $nextTick();
-
-                    pageRelativeTitleElem?.$el.focus();
-                  }
-
-                  destGroupId = value;
-                }
-              "
+              @update:model-value="onGroupChange"
+              @close-auto-focus="onGroupChosen"
             />
           </div>
 
@@ -144,6 +125,7 @@ import {
   rolesMap,
 } from '@deeplib/misc';
 import { BREAKPOINT_MD_MIN, sleep } from '@stdlib/misc';
+import { DialogTitle } from 'reka-ui';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { groupNames } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
@@ -157,11 +139,12 @@ import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import SelectField from 'src/shared/components/SelectField.vue';
 import TextField from 'src/shared/components/TextField.vue';
 import { Separator } from 'src/shared/ui/separator';
 import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';
-import type { ComponentPublicInstance, Ref } from 'vue';
+import type { Ref } from 'vue';
 import { computed, onMounted, ref } from 'vue';
 
 const pages = usePages();
@@ -177,7 +160,7 @@ const props = defineProps<{
 const horizontal = computed(() => uiStore().width >= BREAKPOINT_MD_MIN);
 
 const pageRelativeTitle = ref(props.initialPageTitle);
-const pageRelativeTitleElem = ref<ComponentPublicInstance>();
+const pageRelativeTitleElem = ref<InstanceType<typeof TextField>>();
 
 const realtimeCtx = useRealtimeContext();
 
@@ -185,7 +168,7 @@ const groupIds = ref<string[]>([]);
 const groupMemberRoles = ref<string[]>([]);
 
 const groupOptions = computed(() => [
-  { id: 'new', name: '(New group)' },
+  { value: 'new', label: '(New group)' },
   ...groupIds.value
     .map((groupId, groupIndex) => {
       if (
@@ -205,7 +188,7 @@ const groupOptions = computed(() => [
       const groupName = groupNames()(groupId).get();
 
       if (groupName.status === 'success') {
-        return { id: groupId, name: groupName.text };
+        return { value: groupId, label: groupName.text };
       }
     })
     .filter((item) => item != null),
@@ -213,10 +196,36 @@ const groupOptions = computed(() => [
 
 const destGroupId = ref('');
 
+// Choosing a new group moves the title typed so far to the group's name, which
+// is then what is left to write
+let fieldToFocus: Ref<InstanceType<typeof TextField> | undefined> | undefined;
+
+function onGroupChange(value: string) {
+  if (value === 'new') {
+    groupName.value = pageRelativeTitle.value;
+    pageRelativeTitle.value = 'Main page';
+    fieldToFocus = groupNameElem;
+  } else if (destGroupId.value === 'new') {
+    pageRelativeTitle.value = groupName.value;
+    fieldToFocus = pageRelativeTitleElem;
+  }
+
+  destGroupId.value = value;
+}
+
+function onGroupChosen(event: Event) {
+  if (fieldToFocus != null) {
+    event.preventDefault();
+
+    fieldToFocus.value?.focus();
+    fieldToFocus = undefined;
+  }
+}
+
 // Group creation
 
 const groupName = ref('');
-const groupNameElem = ref<ComponentPublicInstance>();
+const groupNameElem = ref<InstanceType<typeof TextField>>();
 
 const groupIsPublic = ref(false);
 
@@ -235,7 +244,7 @@ onMounted(async () => {
 
   await sleep();
 
-  pageRelativeTitleElem.value?.$el.focus();
+  pageRelativeTitleElem.value?.focus();
 
   // Load recent group IDs
 
@@ -273,7 +282,7 @@ async function _createPage() {
 
   try {
     if (pageRelativeTitle.value === '') {
-      pageRelativeTitleElem.value?.$el.focus();
+      pageRelativeTitleElem.value?.focus();
 
       throw new Error('Please enter a page title.');
     }

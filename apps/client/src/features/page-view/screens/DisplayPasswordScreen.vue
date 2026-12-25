@@ -12,7 +12,10 @@
 
   <Gap class="h-3" />
 
-  <q-form style="display: flex; flex-direction: column; width: 240px">
+  <form
+    @submit.prevent
+    style="display: flex; flex-direction: column; width: 240px"
+  >
     <!-- A group-specific username keeps managers from filling the account
          password here, or overwriting it with the group password -->
     <input
@@ -43,7 +46,7 @@
       delay
       @click.prevent="onEnterPassword()"
     />
-  </q-form>
+  </form>
 </template>
 
 <script setup lang="ts">

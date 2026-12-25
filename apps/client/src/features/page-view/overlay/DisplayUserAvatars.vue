@@ -1,35 +1,31 @@
 <template>
   <div class="display-user-avatars">
-    <div
+    <Tooltip
       v-for="userState in page.collab.presence.react.userStates"
       :key="userState[0]"
-      class="display-user-avatar"
-      :class="{ self: userState[0] === authStore().userId }"
-      :style="{
-        // You are not told apart from yourself: only the others get a hue
-        'background-color':
-          userState[0] === authStore().userId
-            ? undefined
-            : userState[1].user.color,
-      }"
+      :text="userState[1].user.name"
     >
-      {{ getNameInitials(userState[1].user.name ?? '') }}
-
-      <q-tooltip
-        anchor="top middle"
-        self="bottom middle"
-        transition-show="jump-up"
-        transition-hide="jump-down"
+      <div
+        class="display-user-avatar"
+        :class="{ self: userState[0] === authStore().userId }"
+        :style="{
+          // You are not told apart from yourself: only the others get a hue
+          'background-color':
+            userState[0] === authStore().userId
+              ? undefined
+              : userState[1].user.color,
+        }"
       >
-        {{ userState[1].user.name }}
-      </q-tooltip>
-    </div>
+        {{ getNameInitials(userState[1].user.name ?? '') }}
+      </div>
+    </Tooltip>
   </div>
 </template>
 
 <script setup lang="ts">
 import { authStore } from 'src/core/stores';
 import type { Page } from 'src/features/canvas/page';
+import { Tooltip } from 'src/shared/ui/tooltip';
 import { getNameInitials } from 'src/shared/utils/misc';
 
 defineProps<{ page: Page }>();

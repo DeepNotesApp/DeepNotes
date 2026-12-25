@@ -35,7 +35,8 @@
             :key="buttonIndex"
           >
             <ToolbarBtn
-              v-bind="button"
+              :tooltip="button.tooltip"
+              :icon="button.icon"
               :disable="button.disable?.(page)"
               @click="button.click?.(page)"
             />
@@ -51,37 +52,43 @@
             class="mx-[7px] my-2 self-stretch data-[orientation=vertical]:h-auto"
           />
 
-          <ToolbarBtn v-bind="toolbarGroups[groupIndex]">
-            <q-menu
-              class="toolbar-menu"
-              :offset="[0, 6]"
-              auto-close
-            >
-              <template
-                v-for="subgroupIndex in toolbarGroups[groupIndex].subgroups
-                  .length - numSubgroups"
-                :key="subgroupIndex"
-              >
-                <Separator
-                  v-if="subgroupIndex > 1"
-                  orientation="vertical"
-                  class="m-0 self-stretch data-[orientation=vertical]:h-auto"
-                />
+          <Menu
+            align="center"
+            :offset="6"
+            class="flex items-center"
+          >
+            <template #trigger>
+              <ToolbarBtn
+                :tooltip="toolbarGroups[groupIndex].tooltip"
+                :icon="toolbarGroups[groupIndex].icon"
+              />
+            </template>
 
-                <template
-                  v-for="(button, buttonIndex) in toolbarGroups[groupIndex]
-                    .subgroups[numSubgroups + subgroupIndex - 1]"
-                  :key="buttonIndex"
-                >
-                  <ToolbarBtn
-                    v-bind="button"
-                    :disable="button.disable?.(page)"
-                    @click="button.click?.(page)"
-                  />
-                </template>
+            <template
+              v-for="subgroupIndex in toolbarGroups[groupIndex].subgroups
+                .length - numSubgroups"
+              :key="subgroupIndex"
+            >
+              <Separator
+                v-if="subgroupIndex > 1"
+                orientation="vertical"
+                class="m-0 self-stretch data-[orientation=vertical]:h-auto"
+              />
+
+              <template
+                v-for="(button, buttonIndex) in toolbarGroups[groupIndex]
+                  .subgroups[numSubgroups + subgroupIndex - 1]"
+                :key="buttonIndex"
+              >
+                <ToolbarBtn
+                  :tooltip="button.tooltip"
+                  :icon="button.icon"
+                  :disable="button.disable?.(page)"
+                  @click="button.click?.(page)"
+                />
               </template>
-            </q-menu>
-          </ToolbarBtn>
+            </template>
+          </Menu>
         </template>
       </template>
     </div>
@@ -91,6 +98,7 @@
 <script setup lang="ts">
 import type { Page } from 'src/features/canvas/page';
 import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
+import { Menu } from 'src/shared/ui/menu';
 import { Separator } from 'src/shared/ui/separator';
 import { useResizeObserver } from 'src/shared/utils/misc';
 import { computed, ref } from 'vue';
@@ -135,14 +143,5 @@ const toolbarStructure = computed(() =>
   border-radius: calc(var(--radius) + 4px);
   background-color: var(--card);
   pointer-events: auto;
-}
-</style>
-
-<style>
-/* The menu with what did not fit: the buttons in a row, like the bar */
-.toolbar-menu {
-  display: flex;
-  align-items: center;
-  padding: 3px 4px;
 }
 </style>

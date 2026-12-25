@@ -1,15 +1,24 @@
 <template>
-  <router-view></router-view>
+  <TooltipProvider
+    :delay-duration="300"
+    disable-hoverable-content
+    ignore-non-keyboard-focus
+  >
+    <router-view></router-view>
 
-  <LoadingOverlay v-if="appStore().loading" />
+    <LoadingOverlay v-if="appStore().loading" />
 
-  <ToastHost />
+    <DialogHost />
+    <ToastHost />
+  </TooltipProvider>
 </template>
 
 <script setup lang="ts">
 import { useEventListener } from '@vueuse/core';
+import { TooltipProvider } from 'reka-ui';
 import { appStore, authStore, uiStore } from 'src/core/stores';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
+import DialogHost from 'src/shared/ui/dialog/DialogHost.vue';
 import ToastHost from 'src/shared/ui/toast/ToastHost.vue';
 import { SITE_DESCRIPTION, SITE_TITLE } from 'src/shared/utils/social-meta';
 import { useMeta } from 'src/shared/utils/use-meta';
@@ -88,143 +97,3 @@ onMounted(onWindowResize);
 
 useEventListener(globalThis.window, 'resize', onWindowResize);
 </script>
-
-<style>
-* {
-  font-family: var(--font-sans);
-
-  box-sizing: border-box;
-
-  box-shadow: none !important;
-}
-
-/* Quasar >= 2.14 wraps icon ligature text in a <span>, which the rule above
-   would give the text font, so the icon font must be inherited back */
-.q-icon * {
-  font-family: inherit;
-}
-*::before {
-  box-shadow: none !important;
-}
-*::after {
-  box-shadow: none !important;
-}
-
-html,
-body,
-#q-app {
-  height: 100%;
-}
-
-#q-app {
-  padding-top: env(safe-area-inset-top);
-  padding-right: env(safe-area-inset-right);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-}
-
-.q-layout,
-.q-page {
-  min-height: 100% !important; /* necessary */
-}
-
-.q-header,
-.q-drawer {
-  position: absolute;
-}
-
-body {
-  color: var(--foreground) !important;
-  background: var(--background);
-}
-
-code *,
-kbd *,
-pre *,
-samp * {
-  font-family: var(--font-mono);
-}
-
-html {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-.q-page {
-  min-height: initial;
-  isolation: isolate;
-}
-
-a {
-  text-decoration: none;
-}
-
-h1,
-h2,
-h3 {
-  line-height: unset;
-  letter-spacing: unset;
-  font-weight: bold;
-}
-h1 {
-  font-size: 2.5em;
-}
-h2 {
-  font-size: 1.75em;
-}
-h3 {
-  font-size: 1.25em;
-}
-
-.q-dark {
-  color: inherit;
-}
-
-.text-white {
-  color: inherit !important;
-}
-
-/* Text on a filled brand color, readable in both themes (tokens.css) */
-.bg-primary,
-.q-btn.bg-primary {
-  color: var(--primary-foreground) !important;
-}
-
-.q-notifications__list {
-  z-index: 2147483647;
-}
-.q-notification {
-  z-index: 2147483647;
-}
-
-.disabled,
-.disabled *,
-[disabled],
-[disabled] *,
-.q-field--disabled * {
-  cursor: auto !important;
-}
-
-.q-field__label {
-  color: var(--muted-foreground);
-}
-
-.q-layout__section--marginal {
-  color: inherit;
-}
-
-/* Lists */
-
-.q-list {
-  user-select: none;
-}
-
-.q-list--dark,
-.q-item--dark {
-  color: var(--foreground);
-}
-
-.q-item__section--side {
-  min-width: 0px;
-}
-</style>

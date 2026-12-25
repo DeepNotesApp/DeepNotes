@@ -9,8 +9,12 @@
     }"
   >
     <template #header>
-      <div class="relative flex flex-nowrap! p-4">
-        <div class="text-2xl/8">Pages Settings</div>
+      <div class="relative flex p-4">
+        <DialogTitle
+          as="div"
+          class="text-2xl/8"
+          >Pages Settings</DialogTitle
+        >
 
         <div class="grow!" />
 
@@ -27,65 +31,21 @@
       <template v-if="maximized">
         <Separator />
 
-        <q-tabs
+        <TabList
           v-model="tab"
-          inline-label
-          outside-arrows
-          mobile-arrows
-        >
-          <q-tab
-            name="General"
-            icon="mdi-account"
-            label="General"
-          />
-          <q-tab
-            name="Groups"
-            icon="mdi-account-group"
-            label="Groups"
-          />
-          <q-tab
-            name="Join invitations"
-            icon="mdi-calendar"
-            label="Join invitations"
-          />
-          <q-tab
-            name="Join requests"
-            icon="mdi-account-multiple-plus"
-            label="Join requests"
-          />
-        </q-tabs>
+          :tabs="tabs"
+          horizontal
+        />
       </template>
     </template>
 
     <template #body>
-      <div class="relative flex h-0 flex-1 flex-nowrap! p-0">
+      <div class="relative flex h-0 flex-1 p-0">
         <template v-if="!maximized">
-          <div class="w-50 flex-none">
-            <TabBtn
-              name="General"
-              icon="mdi-account"
-              :current-tab="tab"
-              @set-tab="(targetTab: string) => (tab = targetTab)"
-            />
-            <TabBtn
-              name="Groups"
-              icon="mdi-account-group"
-              :current-tab="tab"
-              @set-tab="(targetTab: string) => (tab = targetTab)"
-            />
-            <TabBtn
-              name="Join invitations"
-              icon="mdi-calendar"
-              :current-tab="tab"
-              @set-tab="(targetTab: string) => (tab = targetTab)"
-            />
-            <TabBtn
-              name="Join requests"
-              icon="mdi-account-multiple-plus"
-              :current-tab="tab"
-              @set-tab="(targetTab: string) => (tab = targetTab)"
-            />
-          </div>
+          <TabList
+            v-model="tab"
+            :tabs="tabs"
+          />
 
           <Separator
             orientation="vertical"
@@ -93,7 +53,7 @@
           />
         </template>
 
-        <div class="relative flex flex-1 flex-col flex-nowrap! p-8">
+        <div class="relative flex flex-1 flex-col p-8">
           <GeneralTab v-if="tab === 'General'" />
           <GroupsTab v-if="tab === 'Groups'" />
           <InvitationsTab v-if="tab === 'Join invitations'" />
@@ -119,6 +79,7 @@
 
 <script setup lang="ts">
 import { watchUntilTrue } from '@stdlib/vue';
+import { DialogTitle } from 'reka-ui';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { uiStore } from 'src/core/stores';
@@ -126,7 +87,7 @@ import { trpcClient } from 'src/core/trpc';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
-import TabBtn from 'src/shared/components/TabBtn.vue';
+import TabList from 'src/shared/components/TabList.vue';
 import { Separator } from 'src/shared/ui/separator';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
@@ -145,6 +106,12 @@ const maximized = computed(
 );
 
 const tab = ref('General');
+const tabs = [
+  { name: 'General', icon: 'mdi-account' },
+  { name: 'Groups', icon: 'mdi-account-group' },
+  { name: 'Join invitations', icon: 'mdi-calendar' },
+  { name: 'Join requests', icon: 'mdi-account-multiple-plus' },
+];
 
 const groupIds = ref<string[]>([]);
 provide('groupIds', groupIds);

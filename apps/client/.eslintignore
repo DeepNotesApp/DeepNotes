@@ -1,9 +1,5 @@
 /dist
-/src-capacitor
-/src-cordova
-/.quasar
 /node_modules
 .eslintrc.cjs
-/src-ssr
 components.d.ts
 /public

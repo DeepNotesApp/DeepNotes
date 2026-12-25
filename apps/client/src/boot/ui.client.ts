@@ -1,7 +1,7 @@
 import { appStorages } from 'src/core/app-storages';
 import { uiStore } from 'src/core/stores';
 
-import { defineBoot } from '#q-app/wrappers';
+import { defineBoot } from './define-boot';
 
 export default defineBoot(({ store }) => {
   if (appStorages.local.getItem('leftSidebarExpanded') != null) {

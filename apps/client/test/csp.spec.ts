@@ -20,11 +20,11 @@ const servers = {
 
 describe('inline script hashes', () => {
   it('hashes each inline script exactly as the browser reads it', () => {
-    const code = 'window.__Q_META__={"title":"DeepNotes"}';
+    const code = 'window.start={"title":"DeepNotes"}';
 
     expect(
       inlineScriptHashes(
-        `<head><script id="qmeta-init">${code}</script></head>`,
+        `<head><script id="start">${code}</script></head>`,
       ),
     ).toEqual([hash(code)]);
   });

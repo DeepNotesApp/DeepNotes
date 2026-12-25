@@ -1,39 +1,27 @@
 <template>
-  <q-icon
-    name="mdi-content-copy"
-    size="23px"
-    class="cursor-pointer"
-    style="margin-right: -3px"
-    @click="
-      async () => {
-        await setClipboardText(text);
-
-        showToast({
-          message: 'Copied to clipboard.',
-          type: 'positive',
-        });
-      }
-    "
-  >
-    <q-tooltip
-      anchor="top middle"
-      self="bottom middle"
-      transition-show="jump-up"
-      transition-hide="jump-down"
+  <Tooltip text="Copy">
+    <button
+      type="button"
+      class="grid size-8 cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 text-muted-foreground hover:text-foreground"
+      aria-label="Copy"
+      @click="copy"
     >
-      Copy
-    </q-tooltip>
-  </q-icon>
+      <AppIcon name="mdi-content-copy" />
+    </button>
+  </Tooltip>
 </template>
 
 <script setup lang="ts">
 import { setClipboardText } from '@stdlib/misc';
-import type { QIconProps } from 'quasar';
+import AppIcon from 'src/shared/components/AppIcon.vue';
 import { showToast } from 'src/shared/ui/toast';
+import { Tooltip } from 'src/shared/ui/tooltip';
 
-interface Props extends /* @vue-ignore */ QIconProps {
-  text: string;
+const props = defineProps<{ text: string }>();
+
+async function copy() {
+  await setClipboardText(props.text);
+
+  showToast({ message: 'Copied to clipboard.', type: 'positive' });
 }
-
-defineProps<Props>();
 </script>

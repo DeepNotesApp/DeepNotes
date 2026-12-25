@@ -1,4 +1,3 @@
-import { useQuasar } from 'quasar';
 import type { Ref } from 'vue';
 import { getCurrentInstance } from 'vue';
 import type { RouteLocationNormalized, Router } from 'vue-router';
@@ -40,7 +39,6 @@ function makeHelper<T>(
 }
 
 export const router = makeHelper('router', useRouter, '$router');
-export const $quasar = makeHelper('Quasar', useQuasar, '$q');
 
 // Route
 

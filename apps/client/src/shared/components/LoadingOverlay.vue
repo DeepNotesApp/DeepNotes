@@ -4,10 +4,9 @@
       class="absolute top-0 right-0 bottom-0 left-0"
       :style="frameStyle"
     >
-      <q-circular-progress
-        indeterminate
-        size="lg"
-      />
+      <div class="absolute inset-0 grid place-items-center">
+        <Spinner :size="38" />
+      </div>
 
       <div
         v-if="slow"
@@ -15,9 +14,8 @@
       >
         <div>This is taking longer than usual. Check your connection.</div>
 
-        <q-btn
+        <DeepBtn
           flat
-          no-caps
           color="primary"
           label="Reload"
           @click="reload"
@@ -28,6 +26,8 @@
 </template>
 
 <script setup lang="ts">
+import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import { Spinner } from 'src/shared/ui/spinner';
 import type { StyleValue } from 'vue';
 import { onBeforeUnmount, ref } from 'vue';
 
@@ -64,13 +64,6 @@ const reload = () => window.location.reload();
   z-index: 2147483646;
 
   pointer-events: none;
-}
-
-.q-circular-progress {
-  transform: translate(-50%, -50%);
-
-  left: 50%;
-  top: 50%;
 }
 
 .slow-hint {

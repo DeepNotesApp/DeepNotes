@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import logoUrl from 'assets/white-logo-outline.webp';
+import logoUrl from 'src/assets/white-logo-outline.webp';
 
 withDefaults(defineProps<{ size?: number }>(), { size: 36 });
 </script>

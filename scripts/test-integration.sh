@@ -12,7 +12,8 @@ pnpm run repo:build
 # The homepage screenshot scenes, and whether their pictures are up to date
 node e2e/browser/selftest-scene.js
 
-PG=deepnotes-test-postgres
+# Its own name for each run: two worktrees may test at the same time
+PG=deepnotes-test-postgres-$$
 
 cleanup() { docker rm -fv "$PG" >/dev/null 2>&1 || true; }
 cleanup

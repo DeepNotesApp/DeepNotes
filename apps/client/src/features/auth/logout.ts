@@ -3,7 +3,6 @@ import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { removeCookie } from 'src/shared/utils/cookies';
 import { mainLogger } from 'src/shared/utils/logger';
-import { multiModePath } from 'src/shared/utils/misc';
 
 import { clearClientTokenExpirations } from './tokens';
 
@@ -42,5 +41,5 @@ export async function logout() {
     mainLogger.error(error);
   }
 
-  location.href = multiModePath('/');
+  location.href = '/';
 }

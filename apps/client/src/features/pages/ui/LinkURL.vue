@@ -1,15 +1,16 @@
 <template>
   <Combobox
+    ref="field"
     label="Link URL"
     :disable="pages.page?.readOnly"
     :options="linkOptions"
     :model-value="modelValue"
     @update:model-value="$emit('update:modelValue', $event)"
   >
-    <template #item="scope">
+    <template #item="{ option }">
       <PageItemContent
         :icon="false"
-        :page-id="scope.opt.pageId"
+        :page-id="option.pageId"
         prefer="absolute"
       />
     </template>
@@ -19,19 +20,20 @@
 <script setup lang="ts">
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { usePages } from 'src/features/pages/use-pages';
-import type { ComboboxProps } from 'src/shared/components/Combobox.vue';
 import Combobox from 'src/shared/components/Combobox.vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import PageItemContent from './PageItemContent.vue';
 
 const pages = usePages();
 
-interface Props extends /* @vue-ignore */ ComboboxProps {
-  modelValue: unknown;
-}
+defineProps<{ modelValue: string | null | undefined }>();
 
-defineProps<Props>();
+defineEmits<{ 'update:modelValue': [value: string] }>();
+
+const field = ref<{ focus: () => void }>();
+
+defineExpose({ focus: () => field.value?.focus() });
 
 const realtimeCtx = useRealtimeContext();
 
@@ -59,9 +61,3 @@ const linkOptions = computed(() =>
     .filter((page) => page != null),
 );
 </script>
-
-<style scoped>
-.group-name {
-  color: var(--link);
-}
-</style>

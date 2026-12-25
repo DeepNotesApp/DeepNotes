@@ -46,21 +46,15 @@
       @click="page.zooming.fitToScreen()"
     />
 
-    <button
-      type="button"
-      class="zoom"
-      @click="page.zooming.resetZoom()"
-    >
-      {{ Math.round(page.camera.zoom * 100) }}%
-
-      <q-tooltip
-        anchor="top middle"
-        self="bottom middle"
-        :offset="[0, 6]"
+    <Tooltip text="Reset zoom">
+      <button
+        type="button"
+        class="zoom"
+        @click="page.zooming.resetZoom()"
       >
-        Reset zoom
-      </q-tooltip>
-    </button>
+        {{ Math.round(page.camera.zoom * 100) }}%
+      </button>
+    </Tooltip>
   </div>
 </template>
 
@@ -70,6 +64,7 @@ import TakeScreenshotDialog from 'src/features/toolbar/TakeScreenshotDialog.vue'
 import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
 import { openDialog } from 'src/shared/ui/dialog';
 import { Separator } from 'src/shared/ui/separator';
+import { Tooltip } from 'src/shared/ui/tooltip';
 
 const props = defineProps<{ page: Page }>();
 

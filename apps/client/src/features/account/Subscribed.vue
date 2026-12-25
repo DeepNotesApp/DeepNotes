@@ -1,8 +1,6 @@
 <template>
-  <q-page>
-    <ResponsiveContainer
-      class="flex max-w-175 flex-col flex-nowrap! items-center"
-    >
+  <div>
+    <ResponsiveContainer class="flex max-w-175 flex-col items-center">
       <Gap class="h-32" />
 
       <div
@@ -23,7 +21,7 @@
 
       <Gap class="h-40" />
     </ResponsiveContainer>
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">

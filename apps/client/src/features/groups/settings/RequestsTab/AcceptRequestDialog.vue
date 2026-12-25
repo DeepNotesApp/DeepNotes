@@ -5,7 +5,11 @@
   >
     <template #header>
       <div class="relative px-5 py-3">
-        <div class="text-xl/8 font-medium">Accept join request</div>
+        <DialogTitle
+          as="div"
+          class="text-xl/8 font-medium"
+          >Accept join request</DialogTitle
+        >
       </div>
     </template>
 
@@ -15,37 +19,12 @@
 
         <Gap class="h-2" />
 
-        <q-select
+        <SelectField
           :options="manageableRoles"
-          option-label="name"
-          option-value="id"
-          filled
-          emit-value
-          map-options
+          placeholder="(Select a role)"
           dense
           v-model="targetRole"
-        >
-          <template #selected>
-            <template v-if="targetRole">
-              {{ rolesMap()[targetRole].name }}
-            </template>
-            <template v-else>(Select a role)</template>
-          </template>
-
-          <template #option="scope">
-            <q-item
-              v-bind="scope.itemProps"
-              style="max-width: 220px"
-            >
-              <ListItemSection>
-                <ListItemLabel>{{ scope.opt.name }}</ListItemLabel>
-                <ListItemLabel caption>{{
-                  scope.opt.description
-                }}</ListItemLabel>
-              </ListItemSection>
-            </q-item>
-          </template>
-        </q-select>
+        />
 
         <div class="pt-3 text-[0.8125rem] leading-snug text-muted-foreground">
           People on the free plan can read. Editing notes needs Pro.
@@ -76,15 +55,15 @@
 <script setup lang="ts">
 import type { GroupRoleID } from '@deeplib/misc';
 import { canManageRole } from '@deeplib/misc';
-import { roles, rolesMap } from '@deeplib/misc';
+import { roles } from '@deeplib/misc';
+import { DialogTitle } from 'reka-ui';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { acceptJoinRequest } from 'src/features/groups/api/join-requests/accept';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
-import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import SelectField from 'src/shared/components/SelectField.vue';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
@@ -107,7 +86,11 @@ const manageableRoles = computed(() => {
 
   for (const role of roles()) {
     if (canManageRole(selfGroupRole, role.id)) {
-      result.push(role);
+      result.push({
+        value: role.id,
+        label: role.name,
+        description: role.description,
+      });
     }
   }
 

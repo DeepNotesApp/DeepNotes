@@ -2,16 +2,19 @@
   <CustomDialog ref="dialogRef">
     <template #header>
       <div class="relative px-5 py-3">
-        <div class="text-xl/8 font-medium">Take screenshot</div>
+        <DialogTitle
+          as="div"
+          class="text-xl/8 font-medium"
+          >Take screenshot</DialogTitle
+        >
       </div>
     </template>
 
     <template #body>
-      <div class="relative flex flex-col flex-nowrap! p-5">
-        <q-input
+      <div class="relative flex flex-col p-5">
+        <TextField
           label="Margin (px):"
           type="number"
-          filled
           dense
           v-model="margin"
           style="width: 160px"
@@ -19,10 +22,9 @@
 
         <Gap class="h-4" />
 
-        <q-input
+        <TextField
           label="Scale (%):"
           type="number"
-          filled
           dense
           v-model="scale"
           style="width: 160px"
@@ -51,20 +53,22 @@
 </template>
 
 <script lang="ts">
-const margin = ref(100);
-
-const scale = ref(100);
+// Kept for the next screenshot. A field gives its text
+const margin = ref<number | string>(100);
+const scale = ref<number | string>(100);
 </script>
 
 <script setup lang="ts">
 import { saveAs } from 'file-saver';
 import html2canvas from 'html2canvas';
+import { DialogTitle } from 'reka-ui';
 import type { IRegionElemsOutput } from 'src/features/canvas/regions/region';
 import { usePages } from 'src/features/pages/use-pages';
 import { makeColorsReadable } from 'src/features/toolbar/screenshot-colors';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import TextField from 'src/shared/components/TextField.vue';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { nextTick, ref } from 'vue';
@@ -111,7 +115,7 @@ async function takeScreenshot() {
         `.display-world[data-page-id="${page.id}"]`,
       ) as HTMLElement,
       {
-        scale: (1 / page.camera.zoom) * (scale.value / 100),
+        scale: (1 / page.camera.zoom) * (Number(scale.value) / 100),
 
         x: -finalMargin * page.camera.zoom + displayRect.topLeft.x,
         y: -finalMargin * page.camera.zoom + displayRect.topLeft.y,

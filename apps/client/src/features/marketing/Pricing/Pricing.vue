@@ -1,5 +1,5 @@
 <template>
-  <q-page>
+  <div>
     <ResponsiveContainer>
       <section class="page-section">
         <h1 class="display-title">Pricing Plans</h1>
@@ -130,7 +130,7 @@
     </ResponsiveContainer>
 
     <ViewportLoadingOverlay v-if="loading" />
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">

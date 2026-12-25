@@ -1,6 +1,6 @@
 import { reportError } from 'src/shared/utils/report-error';
 
-import { defineBoot } from '#q-app/wrappers';
+import { defineBoot } from './define-boot';
 
 export default defineBoot(({ app }) => {
   window.addEventListener('error', (event) =>

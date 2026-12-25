@@ -1,18 +1,17 @@
-// Turns the server-rendered build (dist/ssr) into static files for Cloudflare
-// Workers assets (dist/static), so crawlers get real HTML without JavaScript.
+// Writes the public pages as static files for Cloudflare Workers assets
+// (dist/static), so crawlers get real HTML without JavaScript.
 //
-//   pnpm run build:static     (= build:ssr, then this script)
+//   pnpm run build:static     (both builds of the app, then this script)
 //
 // - Public pages are rendered once, logged out, and saved as <path>.html.
-//   The same client bundle then hydrates them, as the server-rendered site did.
+//   The client bundle then hydrates them.
 // - shell.html is an empty page of the same bundle. src-worker serves it for
 //   the routes that cannot be prerendered (accounts, pages, groups, login...).
 // - 404.html is the "not found" route, which Workers serves with status 404.
 // - sitemap.xml lists the public pages.
 //
 // Nothing user-specific may end up in these files: they are rendered without
-// cookies, and the script refuses to write a page that looks logged in.
-import { spawn } from 'node:child_process';
+// a session, and the script refuses to write a page that looks logged in.
 import {
   appendFile,
   cp,
@@ -23,13 +22,15 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { buildHeaderRules } from './csp.mjs';
+import { loadEnv } from './env.mjs';
 import { checkSeo } from './seo-checks.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const ssrDir = join(root, 'dist/ssr');
+const clientDir = join(root, 'dist/client');
+const serverDir = join(root, 'dist/server');
 const outDir = join(root, 'dist/static');
 
 const SITE = 'https://deepnotes.app';
@@ -59,11 +60,8 @@ const NOT_IN_SITEMAP = new Set([]);
 
 // ---------------------------------------------------------------------------
 
-let server;
-
 function fail(message) {
   console.error(`prerender: ${message}`);
-  server?.kill();
   process.exit(1);
 }
 
@@ -129,97 +127,80 @@ for (const path of publicPaths) {
 }
 
 // ---------------------------------------------------------------------------
-// Render with the built server (no backend is needed: logged-out public pages
-// never call it, and a failing call would make the page fail to render)
+// Render (no backend is needed: logged-out public pages never call it, and a
+// failing call would make the page fail to render)
 
-const port = 20000 + Math.floor(Math.random() * 20000);
+const env = loadEnv();
 
-server = spawn('node', ['index.js'], {
-  cwd: ssrDir,
-  env: { ...process.env, PORT: String(port), PROD: '1' },
-  stdio: ['ignore', 'pipe', 'pipe'],
-});
+const { render } = await import(
+  pathToFileURL(join(serverDir, 'entry-server.js')).href
+);
 
-let serverLog = '';
-let serverExit;
-server.stdout.on('data', (data) => (serverLog += data));
-server.stderr.on('data', (data) => (serverLog += data));
-server.on('exit', (code, signal) => (serverExit = { code, signal }));
+/** For each component, the files the browser needs to show it */
+const manifest = JSON.parse(
+  await readFile(join(clientDir, '.vite/ssr-manifest.json'), 'utf8'),
+);
 
-// The end of the server's output, with long lines cut: a crash prints the
-// minified source line it happened in, which would bury the error itself
-function serverLogTail() {
-  const lines = serverLog
-    .split('\n')
-    .map((line) =>
-      line.length > 400
-        ? `${line.slice(0, 200)} ... ${line.slice(-150)}`
-        : line,
-    );
+// The page every other is made from. Its comments are for whoever edits it
+const template = (
+  await readFile(join(clientDir, 'index.html'), 'utf8')
+).replace(/<!--[\s\S]*?-->\s*/g, '');
 
-  return lines.slice(-60).join('\n');
-}
-
-async function waitForServer() {
-  // A busy machine (the Docker build runs several steps at once) can take a
-  // while to start it
-  for (let i = 0; i < 300; i++) {
-    if (serverExit != null) {
-      fail(
-        `the server stopped (${
-          serverExit.signal ?? `exit code ${serverExit.code}`
-        }) before it answered:\n${serverLogTail()}`,
-      );
+/** Fills in the template; each part must be there, once */
+function fill(parts) {
+  return parts.reduce((html, [placeholder, text]) => {
+    if (html.split(placeholder).length !== 2) {
+      fail(`index.html must have "${placeholder}" exactly once`);
     }
 
-    try {
-      await fetch(`http://localhost:${port}/robots.txt`);
-      return;
-    } catch {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-    }
-  }
-  fail(`the server did not start in 60 s:\n${serverLogTail()}`);
+    // A function, because `$&` and the like mean something in a string
+    return html.replace(placeholder, () => text);
+  }, template);
 }
 
-async function render(path) {
-  const response = await fetch(`http://localhost:${port}${path}`);
+/** Tags that fetch the route's own files along with the page, not after it */
+function preloadTags(modules) {
+  const files = new Set([...modules].flatMap((id) => manifest[id] ?? []));
 
-  if (response.status !== 200) {
-    fail(
-      `${path} answered ${response.status}, expected 200\n${serverLogTail()}`,
-    );
-  }
+  return [...files]
+    .filter((file) => !template.includes(`"${file}"`))
+    .map((file) => {
+      if (file.endsWith('.js')) {
+        return `<link rel="modulepreload" crossorigin href="${file}">`;
+      }
 
-  return await response.text();
+      if (file.endsWith('.css')) {
+        return `<link rel="stylesheet" crossorigin href="${file}">`;
+      }
+
+      // Pictures and fonts are fetched when something shows them: a preload is
+      // downloaded whether the page does or not
+      return '';
+    })
+    .join('');
 }
 
-// The page without its content: same head and scripts, empty #q-app
-const APP_OPEN = /<div id="?q-app"?[^>]*>/;
-const APP_CLOSE = '</div></body></html>';
+// The text font, which every page shows
+const textFont = (await readdir(join(clientDir, 'assets'))).find((file) =>
+  /^geist-latin-wght.*\.woff2$/.test(file),
+);
 
-function toShell(html) {
-  const open = html.match(APP_OPEN);
-  if (open == null || !html.endsWith(APP_CLOSE)) {
-    fail('unexpected server-rendered markup: cannot build shell.html');
-  }
+if (textFont == null) fail('the text font is not among the built files');
 
-  return (
-    html
-      .slice(0, open.index + open[0].length)
-      // Whatever the rendered route put in the head does not apply to other routes
-      .replace(/<title>[^<]*<\/title>/, '<title>DeepNotes</title>')
-      .replace(/<meta [^>]*data-qmeta[^>]*>/g, '')
-      .replace(/<link [^>]*data-qmeta[^>]*>/g, '')
-      // Quasar's client reads this to learn which tags the server put in the head
-      // (and removes it), so it must stay, describing the empty head above
-      .replace(
-        /<script id="?qmeta-init"?>.*?<\/script>/s,
-        '<script id="qmeta-init">window.__Q_META__={"title":"DeepNotes"}</script>',
-      )
-      .replace(/ data-server-rendered(="[^"]*")?/, '') + APP_CLOSE
-  );
+const fontTag = `<link rel="preload" href="/assets/${textFont}" as="font" type="font/woff2" crossorigin>`;
+
+async function renderPage(path) {
+  const page = await render(path);
+
+  return fill([
+    ['<title>DeepNotes</title>', page.head],
+    ['</head>', `${fontTag}${preloadTags(page.modules)}</head>`],
+    ['<div id="app"></div>', `<div id="app">${page.html}</div>${page.state}`],
+  ]);
 }
+
+/** A page without content: what the browser starts from for the other routes */
+const shellHtml = fill([['</head>', `${fontTag}</head>`]]);
 
 const pagesWithoutH1 = [];
 
@@ -239,7 +220,7 @@ function checkPage(path, html, notFoundHtml) {
   if (!html.includes('"auth":{"loggedIn":false,"userId":"","sessionId":""')) {
     problems.push('initial state is not a logged-out one');
   }
-  if (/<body[^>]*data-server-rendered/.test(html) === false) {
+  if (html.includes('<div id="app"></div>')) {
     problems.push('not server-rendered');
   }
   if (html.includes('data-page="not-found"') || html === notFoundHtml) {
@@ -249,56 +230,50 @@ function checkPage(path, html, notFoundHtml) {
   if (problems.length > 0) fail(`${path}: ${problems.join(', ')}`);
 }
 
-try {
-  await waitForServer();
+await rm(outDir, { recursive: true, force: true });
+await mkdir(outDir, { recursive: true });
+await cp(clientDir, outDir, { recursive: true });
+// Only this script reads the manifest: it is not for browsers
+await rm(join(outDir, '.vite'), { recursive: true });
 
-  await rm(outDir, { recursive: true, force: true });
-  await mkdir(outDir, { recursive: true });
-  await cp(join(ssrDir, 'client'), outDir, { recursive: true });
-
-  const notFoundHtml = await render('/this-page-does-not-exist');
-  if (!notFoundHtml.includes('data-page="not-found"')) {
-    fail('the catch-all route no longer renders the "not found" page');
-  }
-
-  // URL path -> HTML, for the Content-Security-Policy of each page
-  const pagesForCsp = new Map();
-
-  const shellHtml = toShell(notFoundHtml);
-
-  await writeFile(join(outDir, '404.html'), notFoundHtml);
-  await writeFile(join(outDir, 'shell.html'), shellHtml);
-
-  // The Worker answers the session-only routes with this file, asked for as /shell
-  pagesForCsp.set('/shell', shellHtml);
-
-  for (const path of publicPaths) {
-    const html = await render(path);
-
-    checkPage(path, html, notFoundHtml);
-
-    // Workers serves /pricing from pricing.html, and / from index.html
-    const file = path === '/' ? 'index.html' : `${path.slice(1)}.html`;
-
-    await mkdir(dirname(join(outDir, file)), { recursive: true });
-    await writeFile(join(outDir, file), html);
-
-    pagesForCsp.set(path, html);
-
-    console.log(`prerender: ${path} -> ${file}`);
-  }
-
-  await appendFile(
-    join(outDir, '_headers'),
-    buildHeaderRules(pagesForCsp, {
-      appServerUrl: process.env.APP_SERVER_URL,
-      realtimeServerUrl: process.env.REALTIME_SERVER_URL,
-      collabServerUrl: process.env.COLLAB_SERVER_URL,
-    }),
-  );
-} finally {
-  server.kill();
+const notFoundHtml = await renderPage('/this-page-does-not-exist');
+if (!notFoundHtml.includes('data-page="not-found"')) {
+  fail('the catch-all route no longer renders the "not found" page');
 }
+
+// URL path -> HTML, for the Content-Security-Policy of each page
+const pagesForCsp = new Map();
+
+await writeFile(join(outDir, '404.html'), notFoundHtml);
+await writeFile(join(outDir, 'shell.html'), shellHtml);
+
+// The Worker answers the session-only routes with this file, asked for as /shell
+pagesForCsp.set('/shell', shellHtml);
+
+for (const path of publicPaths) {
+  const html = await renderPage(path);
+
+  checkPage(path, html, notFoundHtml);
+
+  // Workers serves /pricing from pricing.html, and / from index.html
+  const file = path === '/' ? 'index.html' : `${path.slice(1)}.html`;
+
+  await mkdir(dirname(join(outDir, file)), { recursive: true });
+  await writeFile(join(outDir, file), html);
+
+  pagesForCsp.set(path, html);
+
+  console.log(`prerender: ${path} -> ${file}`);
+}
+
+await appendFile(
+  join(outDir, '_headers'),
+  buildHeaderRules(pagesForCsp, {
+    appServerUrl: env.APP_SERVER_URL,
+    realtimeServerUrl: env.REALTIME_SERVER_URL,
+    collabServerUrl: env.COLLAB_SERVER_URL,
+  }),
+);
 
 // ---------------------------------------------------------------------------
 // Sitemap
@@ -342,3 +317,6 @@ console.log(`prerender: ${publicPaths.length} pages, sitemap, shell, 404`);
 if (pagesWithoutH1.length > 0) {
   console.warn(`prerender: no <h1> on ${pagesWithoutH1.join(' ')}`);
 }
+
+// Rendering leaves timers behind (the realtime client's, for one)
+process.exit(0);

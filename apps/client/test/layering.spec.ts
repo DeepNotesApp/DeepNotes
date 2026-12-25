@@ -50,7 +50,16 @@ const LAYERS: string[][] = [
  * The app is wired together on top (startup, routes, the page shell): it may
  * import anything, and nothing below may import it.
  */
-const WIRING = ['App.vue', 'boot', 'layouts', 'pages', 'router'];
+const WIRING = [
+  'App.vue',
+  'app.ts',
+  'entry-client.ts',
+  'entry-server.ts',
+  'boot',
+  'layouts',
+  'pages',
+  'router',
+];
 
 /**
  * Where the layers meet the features: `appRuntime` names the types of the
@@ -81,7 +90,7 @@ function sourceFiles(dir: string): string[] {
 function areaOf(file: string): string {
   const [first, second] = path.relative(SRC, file).split(path.sep);
 
-  // The Pinia stores are core's state, kept where Quasar looks for them
+  // The Pinia stores are core's state, in a folder of their own
   return first === 'features'
     ? `features/${second}`
     : first === 'stores'
@@ -96,6 +105,11 @@ function importsOf(file: string): string[] {
     ),
   ].flatMap((match) => {
     const spec = match[1];
+
+    // Pictures and the like are no layer
+    if (spec.startsWith('src/assets/')) {
+      return [];
+    }
 
     if (spec.startsWith('src/')) {
       return [path.join(SRC, spec.slice('src/'.length))];

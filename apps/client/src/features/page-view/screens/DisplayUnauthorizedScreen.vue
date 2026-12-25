@@ -33,15 +33,11 @@
   <template v-if="!uiStore().loggedIn">
     <Gap class="h-5" />
 
-    <div class="flex flex-nowrap!">
+    <div class="flex">
       <DeepBtn
         label="Login"
         color="primary"
-        :href="
-          multiModePath(
-            `/login?redirect=${encodeURIComponent($route.fullPath)}`,
-          )
-        "
+        :href="`/login?redirect=${encodeURIComponent($route.fullPath)}`"
       />
 
       <Gap class="w-6" />
@@ -49,11 +45,7 @@
       <DeepBtn
         label="Register"
         color="primary"
-        :href="
-          multiModePath(
-            `/register?redirect=${encodeURIComponent($route.fullPath)}`,
-          )
-        "
+        :href="`/register?redirect=${encodeURIComponent($route.fullPath)}`"
       />
     </div>
   </template>
@@ -67,7 +59,6 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
 import { handleError } from 'src/shared/utils/misc';
-import { multiModePath } from 'src/shared/utils/misc';
 import { computed } from 'vue';
 
 import RequestAccessDialog from './RequestAccessDialog.vue';

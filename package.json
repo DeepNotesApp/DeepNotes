@@ -54,7 +54,6 @@
   "scripts": {
     "build": "turbo run build",
     "static:build": "pnpm --filter @deepnotes/client run build:static",
-    "ssr:build": "pnpm --filter @deepnotes/client run build:ssr",
     "build:watch": "turbo run build:watch",
     "clean": "turbo run clean",
     "cli": "tsx --disable-warning=ExperimentalWarning --disable-warning=DEP0205 apps/manager/account/main.ts",

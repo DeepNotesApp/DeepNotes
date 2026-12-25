@@ -4,7 +4,6 @@ node_modules
 
 dist
  
-.quasar
 
 *.log
 web-only-notice-preview.html

@@ -1,7 +1,7 @@
 /*
  * Design tokens. Names follow shadcn-vue, so its components work unchanged.
  * Every color the UI uses should come from here, never be written inline:
- * `.dark` on <html> switches the whole set (see src/code/theme).
+ * `.dark` on <html> switches the whole set (see src/shared/theme).
  *
  * Contrast of every text/background pair below is checked by
  * test/theme-contrast.spec.ts. Run it after changing a color.
@@ -90,9 +90,7 @@
   /* Stacking order shared by everything that floats */
   --z-sidebar: 10;
   --z-toolbar: 20;
-  --z-popover: 3000;
-  --z-dialog: 4000;
-  --z-toast: 5000;
+  --z-overlay: 4000; /* menus and dialogs: the last one opened is on top */
 }
 
 .dark {
@@ -164,21 +162,4 @@
 
 :root:not(.dark) {
   color-scheme: light;
-}
-
-/*
- * Quasar draws its own brand colors from --q-*, and its `.bg-primary`,
- * `.text-primary`... classes carry !important, so they would override
- * Tailwind classes of the same name. Pointing them at our tokens keeps both
- * in agreement in either theme.
- */
-:root,
-.dark {
-  --q-primary: var(--primary);
-  --q-secondary: var(--secondary);
-  --q-accent: var(--accent);
-  --q-positive: var(--success);
-  --q-negative: var(--destructive);
-  --q-info: var(--info);
-  --q-warning: var(--warning);
 }

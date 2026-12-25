@@ -25,7 +25,7 @@
     as="a"
     size="sm"
     class="rounded-lg"
-    :href="multiModePath('/pages')"
+    href="/pages"
   >
     <span class="long">Go to pages</span>
     <span class="short">Pages</span>
@@ -37,7 +37,6 @@
 import { BREAKPOINT_MD_MIN } from '@stdlib/misc';
 import { uiStore } from 'src/core/stores';
 import Button from 'src/shared/ui/button/Button.vue';
-import { multiModePath } from 'src/shared/utils/misc';
 import { RouterLink } from 'vue-router';
 </script>
 

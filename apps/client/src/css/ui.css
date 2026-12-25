@@ -1,212 +1,76 @@
 /*
- * One look for every Quasar component, driven only by the tokens. Quasar
- * itself switches between its light and dark variants (Dark.set in
- * src/code/theme), so this file only restyles what is shared by both: shape,
- * density, and the neutral colors. Per-screen CSS should not repeat any of it.
- *
- * Unlayered on purpose: it must win over Quasar's own unlayered rules.
+ * What several screens share and a component cannot hold. Unlayered: it wins
+ * over the utility classes.
  */
 
-/* Type scale: 14px body, 12px for captions and labels */
-body {
-  /* Scrolling only: no pinch or double-tap zoom of the page. Descendants that
-     need more (canvas, lightbox) set their own `touch-action: none`. */
-  touch-action: pan-x pan-y;
-  font-size: 14px;
-  line-height: 1.5;
+/* Everything that floats: menus, lists of choices, dialogs */
+.floating-surface {
+  box-shadow: var(--shadow-popover);
 }
 
-/* Icons: one size everywhere. Individual icons used to be tuned by hand
-   (11px to 30px) because the old glyphs had uneven padding; the current
-   set is drawn on one grid, so the same size looks the same. */
-.q-icon {
-  font-size: 18px;
+.floating-surface[data-state='open'] {
+  animation: surface-in 0.12s ease-out;
 }
-.q-btn--dense .q-icon,
-.q-btn .q-icon,
-.q-item__section--avatar .q-icon,
-.q-field__control .q-icon,
-.q-field__marginal .q-icon,
-.q-checkbox__icon {
-  font-size: 18px;
+.floating-surface[data-state='closed'] {
+  animation: surface-out 0.1s ease-in forwards;
 }
-.q-icon.icon-sm {
-  font-size: 16px;
+.dialog-overlay[data-state='open'] {
+  animation: fade-in 0.12s ease-out;
 }
-.q-icon.icon-lg {
-  font-size: 24px;
+.dialog-overlay[data-state='closed'] {
+  animation: fade-out 0.1s ease-in forwards;
 }
 
-/* Buttons */
-
-.q-btn {
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
-.q-btn:not(.q-btn--round) {
-  border-radius: var(--radius);
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
 }
-.q-btn.q-btn--flat:hover {
-  background-color: var(--hover);
+@keyframes surface-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
 }
-.q-btn--rectangle:not(.q-btn--dense) .q-btn__content {
-  padding-block: 1px;
-}
-
-/* Lists and menus */
-
-.q-menu,
-.q-dialog .q-card,
-.q-dialog__inner > .q-card,
-.q-notification {
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 2px);
-  background-color: var(--popover);
-  color: var(--popover-foreground);
-  box-shadow: var(--shadow-popover) !important;
-}
-.q-menu {
-  padding: 4px;
+@keyframes surface-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
 }
 
-/*
- * Toasts: Quasar fills them with the brand color of their type (!important),
- * which left the popover text on green or red, unreadable in one theme or the
- * other. They keep the popover surface (its text pair is contrast-checked) and
- * show their type as an accent edge instead.
- */
-.q-notification[class*='bg-'] {
-  background-color: var(--popover) !important;
-  color: var(--popover-foreground) !important;
-  border-left: 4px solid var(--toast-accent, var(--border));
-}
-.q-notification.bg-positive {
-  --toast-accent: var(--success);
-}
-.q-notification.bg-negative {
-  --toast-accent: var(--destructive);
-}
-.q-notification.bg-warning {
-  --toast-accent: var(--warning);
-}
-.q-notification.bg-info {
-  --toast-accent: var(--info);
-}
-.q-dialog__backdrop {
-  background: rgb(15 15 15 / 0.4);
-}
-.q-menu .q-list {
-  background: transparent;
+@media (prefers-reduced-motion: reduce) {
+  .floating-surface,
+  .dialog-overlay {
+    animation: none !important;
+  }
 }
 
-.q-item {
-  min-height: 32px;
-  padding: 4px 8px;
-  border-radius: calc(var(--radius) - 1px);
-  color: var(--foreground);
-  font-size: 14px;
-}
-.q-item:hover:not(.q-item--active):not(.disabled) {
-  background-color: var(--hover);
-}
-.q-item.bg-secondary,
-.q-item--active {
-  background-color: var(--hover-strong) !important;
-  color: var(--foreground);
-}
-.q-item__section--avatar {
-  min-width: 0;
-  padding-right: 8px;
-  color: var(--muted-foreground);
-}
-.q-item__section--side {
-  padding-left: 8px;
-}
-.q-item__label--caption {
-  color: var(--muted-foreground);
-  font-size: 12px;
-}
-.q-item .q-focus-helper {
-  display: none;
-}
+/* In dialogs and on the account pages the confirming action is the submit
+   button; the others are quiet, so there is one accent button */
+[data-slot='dialog'],
+[data-quiet-buttons] {
+  [data-slot='button'][data-color='primary']:not(
+      [type='submit'],
+      [data-flat]
+    ) {
+    border-color: var(--input);
+    background: transparent;
+    color: var(--foreground);
 
-.q-tooltip {
-  padding: 4px 8px;
-  border-radius: var(--radius);
-  background: var(--foreground);
-  color: var(--background);
-  font-size: 12px;
-  font-weight: 500;
-  box-shadow: none;
-}
-
-/* Fields: a quiet filled box, the accent only on focus */
-
-.q-field--filled .q-field__control {
-  border-radius: var(--radius);
-  background: var(--background);
-}
-.q-field--filled .q-field__control:before {
-  opacity: 1;
-  border: 1px solid var(--input);
-  border-radius: var(--radius);
-  background: transparent;
-}
-.q-field--filled .q-field__control:after {
-  display: none;
-}
-/* Quasar tints its dark fields with its own white wash */
-.q-field--filled.q-field--dark .q-field__control:before,
-.q-field--filled.q-field--dark:not(.q-field--readonly):hover
-  .q-field__control:before,
-.q-field--filled.q-field--dark.q-field--focused .q-field__control:before {
-  background: transparent;
-}
-.q-field--filled:not(.q-field--readonly):hover .q-field__control:before {
-  border-color: var(--muted-foreground);
-  background: transparent;
-}
-.q-field--filled.q-field--focused .q-field__control:before {
-  border-color: var(--ring);
-  box-shadow: 0 0 0 1px var(--ring) inset;
-  background: transparent;
-}
-.q-field--filled.q-field--readonly .q-field__control:before {
-  border-style: dashed;
-  border-color: var(--border);
-}
-.q-field--outlined .q-field__control {
-  border-radius: var(--radius);
-}
-.q-field--outlined .q-field__control:before {
-  border-color: var(--input);
-}
-.q-field--outlined.q-field--focused .q-field__control:after {
-  border-color: var(--ring);
-}
-.q-field--float .q-field__label,
-.q-field__label {
-  color: var(--muted-foreground);
-}
-.q-field--focused .q-field__label {
-  color: var(--foreground);
-}
-
-/* Focus: visible for the keyboard, never for the mouse */
-
-:where(a, button, [tabindex]):focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+    &:hover {
+      background: var(--hover);
+    }
+  }
 }
 
 /* Scrollbars: thin, no track */
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--input) transparent;
-}
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -289,21 +153,4 @@ body {
   border-radius: 4px;
   background: var(--secondary);
   font-size: 0.9em;
-}
-
-/* In dialogs the confirming action is the submit button; the others are
-   quiet, so each dialog has one accent button */
-.q-dialog .q-btn.bg-primary:not([type='submit']) {
-  border: 1px solid var(--input);
-  background-color: transparent !important;
-  color: var(--foreground) !important;
-}
-.q-dialog .q-btn.bg-primary:not([type='submit']):hover {
-  background-color: var(--hover) !important;
-}
-
-/* Blue as text or as a control's color (checks, toggles, links in Quasar
-   components): the button blue is too dark to read on a dark surface */
-.dark .text-primary {
-  color: var(--link) !important;
 }

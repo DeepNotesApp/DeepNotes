@@ -1,66 +1,48 @@
 <template>
-  <q-btn
-    type="a"
-    dense
-    flat
-    :round="false"
-    class="toolbar-btn"
-    :class="{ active }"
-    :aria-label="label"
-    :icon="icon"
+  <Tooltip
+    :text="tooltip"
+    side="bottom"
   >
-    <slot></slot>
-
-    <q-tooltip
-      v-if="tooltip != null"
-      anchor="bottom middle"
-      self="top middle"
-      :offset="[0, 6]"
-      style="text-align: center"
+    <button
+      v-bind="$attrs"
+      type="button"
+      data-slot="toolbar-button"
+      :class="
+        cn(
+          'relative grid size-8 flex-none cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 text-foreground hover:bg-hover disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent',
+          active && 'bg-hover-strong hover:bg-hover-strong',
+          $attrs.class as string,
+        )
+      "
+      :disabled="disable"
+      :aria-label="tooltip?.split('\n')[0]"
+      :aria-pressed="active"
     >
-      <div
-        v-for="(line, index) in tooltip.split('\n')"
-        :key="index"
-      >
-        {{ line }}
-      </div>
-    </q-tooltip>
-  </q-btn>
+      <AppIcon :name="icon" />
+
+      <slot></slot>
+    </button>
+  </Tooltip>
 </template>
 
 <script setup lang="ts">
-import type { QBtnProps } from 'quasar';
-import { computed } from 'vue';
+import AppIcon from 'src/shared/components/AppIcon.vue';
+import { Tooltip } from 'src/shared/ui/tooltip';
+import { cn } from 'src/shared/ui/utils';
 
-// The one icon button of the interface chrome: always 32px, icon 18px.
-// (`round` and `iconSize` are gone on purpose: sizes were tuned per icon
-// and that is what made some icons look bigger than others.)
-interface Props extends /* @vue-ignore */ QBtnProps {
-  icon: string;
-  tooltip?: string;
-  // Pressed look, for a toggle that is on
-  active?: boolean;
-}
+// The one icon button of the interface chrome: always 32px, icon 18px. Sizes
+// tuned per icon are what makes some icons look bigger than others.
+defineOptions({ inheritAttrs: false });
 
-const props = defineProps<Props>();
-
-const label = computed(() => props.tooltip?.split('\n')[0]);
+withDefaults(
+  defineProps<{
+    icon: string;
+    /** Its first line is also what the button is called */
+    tooltip?: string;
+    /** Pressed look, for a toggle; left out when it is not one */
+    active?: boolean;
+    disable?: boolean;
+  }>(),
+  { active: undefined },
+);
 </script>
-
-<style scoped>
-.toolbar-btn {
-  flex: none;
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  min-height: 32px;
-  padding: 0;
-  color: var(--foreground);
-}
-.toolbar-btn.active {
-  background-color: var(--hover-strong);
-}
-.toolbar-btn.disabled {
-  opacity: 0.35 !important;
-}
-</style>

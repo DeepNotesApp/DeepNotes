@@ -1,5 +1,5 @@
 <template>
-  <q-header class="top-bar">
+  <header class="top-bar">
     <div class="bar">
       <ToolbarBtn
         tooltip="Sidebar"
@@ -11,7 +11,7 @@
       <ToolbarBtn
         tooltip="Go backward"
         icon="mdi-arrow-left"
-        class="nav-btn"
+        class="max-[400px]:hidden"
         :disable="pages.react.pageId === pages.path.first"
         @click="pages.goBackward()"
       />
@@ -19,7 +19,7 @@
       <ToolbarBtn
         tooltip="Go forward"
         icon="mdi-arrow-right"
-        class="nav-btn"
+        class="max-[400px]:hidden"
         :disable="pages.react.pageId === pages.path.last"
         @click="pages.goForward()"
       />
@@ -28,21 +28,10 @@
 
       <NotificationsBtn />
 
-      <!-- The saved choice is only known in the browser -->
-      <q-no-ssr>
-        <ThemeToggle class="theme-btn" />
+      <!-- Little room: the account menu has the theme, the path gets the space -->
+      <ThemeToggle class="max-[600px]:hidden!" />
 
-        <template #placeholder>
-          <div class="theme-btn"></div>
-        </template>
-      </q-no-ssr>
-
-      <ToolbarBtn
-        tooltip="Account"
-        icon="mdi-account"
-      >
-        <AccountPopup />
-      </ToolbarBtn>
+      <AccountPopup />
 
       <ToolbarBtn
         tooltip="Properties"
@@ -51,7 +40,7 @@
         @click="uiStore().toggleRightSidebar()"
       />
     </div>
-  </q-header>
+  </header>
 </template>
 
 <script setup lang="ts">
@@ -72,9 +61,6 @@ const pages = usePages();
   background-color: var(--background);
   color: var(--foreground);
   border-bottom: 1px solid var(--border);
-  transition:
-    left 0.2s ease,
-    right 0.2s ease;
 }
 
 .bar {
@@ -83,22 +69,5 @@ const pages = usePages();
   gap: 2px;
   height: 44px;
   padding: 0 8px;
-}
-
-.theme-btn:empty {
-  width: 32px;
-  height: 32px;
-}
-
-/* Little room: the account menu has the theme, the path gets the space */
-@media (max-width: 600px) {
-  .theme-btn {
-    display: none;
-  }
-}
-@media (max-width: 400px) {
-  .nav-btn {
-    display: none;
-  }
 }
 </style>

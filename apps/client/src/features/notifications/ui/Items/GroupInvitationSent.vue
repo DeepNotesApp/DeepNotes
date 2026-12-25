@@ -46,7 +46,6 @@
 import type { DeepNotesNotification } from '@deeplib/misc';
 import { canManageRole } from '@deeplib/misc';
 import { createSmartComputed } from '@stdlib/vue';
-import type { QMenu } from 'quasar';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { openNotification } from 'src/core/notification-content';
 import type { RealtimeContext } from 'src/core/realtime/context';
@@ -62,8 +61,8 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
 import { router } from 'src/shared/utils/helpers';
+import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
-import type { Ref } from 'vue';
 import { computed, inject } from 'vue';
 
 import NotificationItem from '../NotificationItem.vue';
@@ -74,7 +73,7 @@ const props = defineProps<{
   notification: DeepNotesNotification;
 }>();
 
-const notificationsMenu = inject('notificationsMenu') as Ref<QMenu>;
+const closeNotifications = injectStrict<() => void>('closeNotifications');
 
 const realtimeCtx = inject('realtimeCtx') as RealtimeContext;
 
@@ -126,7 +125,7 @@ async function onClick() {
     });
   }
 
-  notificationsMenu.value.hide();
+  closeNotifications();
 }
 
 async function _cancelJoinInvitation() {
@@ -147,7 +146,7 @@ async function _cancelJoinInvitation() {
       patientId,
     });
 
-    notificationsMenu.value.hide();
+    closeNotifications();
   } catch (error) {
     handleError(error);
   }
@@ -164,7 +163,7 @@ async function _rejectJoinInvitation() {
       groupId: notificationContent.value.groupId,
     });
 
-    notificationsMenu.value.hide();
+    closeNotifications();
   } catch (error) {
     handleError(error);
   }
@@ -184,7 +183,7 @@ async function _acceptJoinInvitation() {
       await pages.goToPage(mainPageId, { fromParent: true });
     })
     .onDismiss(() => {
-      notificationsMenu.value.hide();
+      closeNotifications();
     });
 }
 </script>

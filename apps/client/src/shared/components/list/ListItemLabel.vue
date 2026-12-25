@@ -18,7 +18,7 @@
 import { cn } from 'src/shared/ui/utils';
 import { computed } from 'vue';
 
-// q-item-label: `caption` is the smaller line under the title, `lines` cuts
+// `caption` is the smaller line under the title, `lines` cuts
 // the text after that many lines
 const props = defineProps<{ caption?: boolean; lines?: number | string }>();
 

@@ -5,7 +5,11 @@
   >
     <template #header>
       <div class="relative px-5 py-3">
-        <div class="text-xl/8 font-medium">Password protection</div>
+        <DialogTitle
+          as="div"
+          class="text-xl/8 font-medium"
+          >Password protection</DialogTitle
+        >
       </div>
     </template>
 
@@ -52,6 +56,7 @@
 </template>
 
 <script setup lang="ts">
+import { DialogTitle } from 'reka-ui';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';

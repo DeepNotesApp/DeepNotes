@@ -1,5 +1,5 @@
 <template>
-  <q-page>
+  <div>
     <ResponsiveContainer>
       <div class="flex flex-wrap">
         <div class="w-1/4 max-lg:hidden">
@@ -56,7 +56,7 @@
         </div>
       </div>
     </ResponsiveContainer>
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -309,14 +309,12 @@ const html = marked(`
   height: 40px;
 }
 
-.q-page :deep() {
-  figcaption {
-    margin-top: 8px;
-    margin-bottom: 40px;
+:deep(figcaption) {
+  margin-top: 8px;
+  margin-bottom: 40px;
 
-    text-align: center;
-    font-size: 0.9em;
-    color: var(--muted-foreground);
-  }
+  text-align: center;
+  font-size: 0.9em;
+  color: var(--muted-foreground);
 }
 </style>

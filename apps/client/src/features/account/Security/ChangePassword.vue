@@ -1,5 +1,5 @@
 <template>
-  <q-form>
+  <form @submit.prevent>
     <!-- Lets password managers pair the new password with this account -->
     <input
       type="text"
@@ -51,11 +51,10 @@
       delay
       @click.prevent="_changePassword()"
     />
-  </q-form>
+  </form>
 </template>
 
 <script setup lang="ts">
-import { QForm } from 'quasar';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { authStore } from 'src/core/stores';
 import { changePassword } from 'src/features/account/api/change-password';

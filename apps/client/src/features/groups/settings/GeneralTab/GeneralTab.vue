@@ -1,26 +1,12 @@
 <template>
-  <div class="flex flex-col flex-nowrap!">
+  <div class="flex flex-col">
     <template
       v-if="authStore().loggedIn && groupId !== userSession.personalGroupId"
     >
       <div>
         Group name
 
-        <q-icon
-          name="mdi-information"
-          size="15px"
-          style="margin-top: -1px; opacity: 0.9"
-        >
-          <q-tooltip
-            anchor="top middle"
-            self="bottom middle"
-            transition-show="jump-up"
-            transition-hide="jump-down"
-            max-width="164px"
-          >
-            This value is encrypted, unreadable to the server.
-          </q-tooltip>
-        </q-icon>
+        <HelpIcon text="This value is encrypted, unreadable to the server." />
       </div>
 
       <Gap class="h-2" />
@@ -56,21 +42,7 @@
         <div>
           Your name in this group
 
-          <q-icon
-            name="mdi-information"
-            size="15px"
-            style="margin-top: -1px; opacity: 0.9"
-          >
-            <q-tooltip
-              anchor="top middle"
-              self="bottom middle"
-              transition-show="jump-up"
-              transition-hide="jump-down"
-              max-width="164px"
-            >
-              This value is encrypted, unreadable to the server.
-            </q-tooltip>
-          </q-icon>
+          <HelpIcon text="This value is encrypted, unreadable to the server." />
         </div>
 
         <Gap class="h-2" />
@@ -145,9 +117,9 @@
       style="max-width: 300px"
       color="primary"
       @click="
-        async (event) => {
+        async (event: MouseEvent) => {
           await pages.goToGroup(groupId, {
-            openInNewTab: isCtrlDown(event as MouseEvent),
+            openInNewTab: isCtrlDown(event),
           });
 
           dialog.onDialogOK();
@@ -176,7 +148,7 @@
 
       <Gap class="h-5" />
 
-      <div class="flex max-w-75 flex-col flex-nowrap!">
+      <div class="flex max-w-75 flex-col">
         <template v-if="groupId !== userSession.personalGroupId">
           <template
             v-if="
@@ -227,7 +199,7 @@
 
       <Gap class="h-5" />
 
-      <div class="flex max-w-75 flex-col flex-nowrap!">
+      <div class="flex max-w-75 flex-col">
         <AllowJoinRequestsCheckbox />
 
         <Gap class="h-4" />
@@ -263,7 +235,7 @@
 
       <Gap class="h-5" />
 
-      <div class="flex max-w-75 flex-col flex-nowrap!">
+      <div class="flex max-w-75 flex-col">
         <DeleteGroupBtn />
       </div>
     </template>
@@ -284,6 +256,7 @@ import { usePages } from 'src/features/pages/use-pages';
 import type CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import HelpIcon from 'src/shared/components/HelpIcon.vue';
 import TextField from 'src/shared/components/TextField.vue';
 import { Separator } from 'src/shared/ui/separator';
 import { injectStrict } from 'src/shared/utils/inject-strict';

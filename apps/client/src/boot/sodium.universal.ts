@@ -4,7 +4,7 @@ import {
   readySodium,
 } from 'src/boot/app-modules';
 
-import { defineBoot } from '#q-app/wrappers';
+import { defineBoot } from './define-boot';
 
 export default defineBoot(async () => {
   // The browser waits for it later, with the other app modules, when the

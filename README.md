@@ -36,11 +36,11 @@ git clone https://github.com/DeepNotesApp/DeepNotes && cd DeepNotes && corepack 
 - creates `.env` from `template.env`, and each Worker's `.dev.vars` from `.env` (a `.dev.vars` you edited by hand is left alone);
 - starts Postgres with Docker and waits for it (`--no-db` skips this, to use your own database set in `.env`);
 - builds the workspace packages and applies the database migrations;
-- runs the four Workers (`wrangler dev`, ports 3000, 3001, 3002 and 3004) and the frontend (`quasar dev -m spa`).
+- runs the four Workers (`wrangler dev`, ports 3000, 3001, 3002 and 3004) and the frontend (`vite`).
 
 Open `http://localhost:60379` (the `CLIENT_URL` in `.env`). Other URLs won't work: the Workers only allow that origin. Ctrl+C stops everything. To run only a part: `pnpm run workers:dev` or `pnpm run spa:dev`.
 
-Layout: `apps/client` (Vue 3 + Quasar), `apps/{app,realtime,collab,scheduler}-worker` (Cloudflare Workers), `apps/app-server` (the API code the Worker and client import), `apps/manager` (maintainer CLI), `packages/@deeplib/*` (domain), `packages/@stdlib/*` (generic). See [architecture](docs/ground-truth/architecture.md).
+Layout: `apps/client` (Vue 3 + Vite), `apps/{app,realtime,collab,scheduler}-worker` (Cloudflare Workers), `apps/app-server` (the API code the Worker and client import), `apps/manager` (maintainer CLI), `packages/@deeplib/*` (domain), `packages/@stdlib/*` (generic). See [architecture](docs/ground-truth/architecture.md).
 
 ## Test
 
@@ -117,7 +117,7 @@ pnpm --filter @deepnotes/client run build:static
 cd apps/client && pnpm dlx wrangler deploy
 ```
 
-`build:static` renders the public pages (home, pricing, whitepaper, articles) to HTML with the server-rendered build (`scripts/prerender.mjs`), so search engines and link previews see real content. `apps/client/wrangler.jsonc` serves `dist/static`: public pages from the files, unknown paths as a real 404, and routes that need a session (`/account`, `/pages/*`, `/groups/*`, `/login`...) through the tiny worker in `src-worker/`, which returns an empty page the browser fills in. The build fails if those two lists drift apart. `apps/client/public/_headers` sets security headers. The build reads the public variables listed in `PUBLIC_ENV` in `apps/client/quasar.config.js`; the `build:static` step of `e2e/run.sh` is a working example. Set `SEND_EMAILS` to match the Workers.
+`build:static` renders the public pages (home, pricing, whitepaper, articles) to HTML by running the app in Node (`scripts/prerender.mjs`), so search engines and link previews see real content. `apps/client/wrangler.jsonc` serves `dist/static`: public pages from the files, unknown paths as a real 404, and routes that need a session (`/account`, `/pages/*`, `/groups/*`, `/login`...) through the tiny worker in `src-worker/`, which returns an empty page the browser fills in. The build fails if those two lists drift apart. `apps/client/public/_headers` sets security headers. The build reads the public variables listed in `PUBLIC_ENV` in `apps/client/scripts/env.mjs`; the `build:static` step of `e2e/run.sh` is a working example. Set `SEND_EMAILS` to match the Workers.
 
 Limits: pages are rendered once at build time, logged out. Canonical links, `og:url` and the sitemap use `https://deepnotes.app`: change `SITE` in `apps/client/scripts/prerender.mjs` and `useMeta` for another domain.
 
@@ -147,4 +147,4 @@ Cost floor: a free Postgres, the static client at no cost, and the Workers' own 
 
 ## Thanks
 
-[Vue.js](https://vuejs.org/), [Quasar](https://quasar.dev/), [Yjs](https://docs.yjs.dev/), [Tiptap](https://tiptap.dev/), [libsodium](https://libsodium.gitbook.io/), [Cloudflare Workers](https://workers.cloudflare.com/), [PostgreSQL](https://www.postgresql.org/), and many more.
+[Vue.js](https://vuejs.org/), [Vite](https://vite.dev/), [Reka UI](https://reka-ui.com/), [Yjs](https://docs.yjs.dev/), [Tiptap](https://tiptap.dev/), [libsodium](https://libsodium.gitbook.io/), [Cloudflare Workers](https://workers.cloudflare.com/), [PostgreSQL](https://www.postgresql.org/), and many more.

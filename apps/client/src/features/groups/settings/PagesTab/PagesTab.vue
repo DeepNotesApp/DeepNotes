@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-nowrap!">
+  <div class="flex">
     <DeepBtn
       label="Select all"
       color="primary"
@@ -26,13 +26,10 @@
 
   <Gap class="h-4" />
 
-  <div class="flex h-0 flex-1 flex-nowrap!">
+  <div class="flex h-0 flex-1">
     <div class="flex-1">
       <Checklist
         :item-ids="finalPageIds"
-        :items-wrapper="CustomInfiniteScroll"
-        :wrapper-events="{ load: onLoad }"
-        :wrapper-props="{ disable: !hasMorePages }"
         :selected-item-ids="baseSelectedPageIds"
         @select="(pageId) => baseSelectedPageIds.add(pageId)"
         @unselect="(pageId) => baseSelectedPageIds.delete(pageId)"
@@ -61,12 +58,19 @@
             </ListItemLabel>
           </ListItemSection>
         </template>
+
+        <template #end>
+          <LoadMore
+            :load="loadMore"
+            :disable="!hasMorePages"
+          />
+        </template>
       </Checklist>
     </div>
 
     <Gap class="w-4" />
 
-    <div class="flex w-50 flex-none flex-col flex-nowrap!">
+    <div class="flex w-50 flex-none flex-col">
       <DeepBtn
         label="Go to page"
         color="primary"
@@ -146,11 +150,11 @@ import { usePages } from 'src/features/pages/use-pages';
 import Checkbox from 'src/shared/components/Checkbox.vue';
 import Checklist from 'src/shared/components/Checklist.vue';
 import type CustomDialog from 'src/shared/components/CustomDialog.vue';
-import CustomInfiniteScroll from 'src/shared/components/CustomInfiniteScroll.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import LoadMore from 'src/shared/components/LoadMore.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
@@ -198,7 +202,7 @@ function deselectAll() {
   }
 }
 
-async function onLoad(index: number, done: (stop?: boolean) => void) {
+async function loadMore() {
   try {
     const response = await trpcClient.groups.getPages.query({
       groupId,
@@ -213,8 +217,6 @@ async function onLoad(index: number, done: (stop?: boolean) => void) {
 
     hasMorePages.value = false;
   }
-
-  done(!hasMorePages.value);
 }
 
 async function goToPage(pageId: string) {

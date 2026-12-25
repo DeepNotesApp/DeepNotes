@@ -1,9 +1,9 @@
 <template>
   <div>
     <PanelSection title="Anchors">
-      <div class="flex flex-nowrap!">
+      <div class="flex">
         <div class="flex-1">
-          <q-select
+          <SelectField
             label="Source anchor"
             :disable="page.readOnly"
             :model-value="JSON.stringify(arrow.react.collab.sourceAnchor)"
@@ -19,17 +19,14 @@
                 selectedArrow.react.collab.sourceAnchor = JSON.parse(value);
               })
             "
-            filled
             dense
-            emit-value
-            map-options
           />
         </div>
 
         <Gap class="w-2" />
 
         <div class="flex-1">
-          <q-select
+          <SelectField
             label="Target anchor"
             :disable="page.readOnly"
             :model-value="JSON.stringify(arrow.react.collab.targetAnchor)"
@@ -45,19 +42,16 @@
                 selectedArrow.react.collab.targetAnchor = JSON.parse(value);
               })
             "
-            filled
             dense
-            emit-value
-            map-options
           />
         </div>
       </div>
     </PanelSection>
 
     <PanelSection title="Heads">
-      <div class="flex flex-nowrap!">
+      <div class="flex">
         <div class="flex-1">
-          <q-select
+          <SelectField
             label="Source head"
             :disable="page.readOnly"
             :model-value="arrow.react.collab.sourceHead"
@@ -70,17 +64,14 @@
                 selectedArrow.react.collab.sourceHead = value;
               })
             "
-            filled
             dense
-            emit-value
-            map-options
           />
         </div>
 
         <Gap class="w-2" />
 
         <div class="flex-1">
-          <q-select
+          <SelectField
             label="Target head"
             :disable="page.readOnly"
             :model-value="arrow.react.collab.targetHead"
@@ -93,10 +84,7 @@
                 selectedArrow.react.collab.targetHead = value;
               })
             "
-            filled
             dense
-            emit-value
-            map-options
           />
         </div>
       </div>
@@ -110,9 +98,9 @@
     </PanelSection>
 
     <PanelSection title="Body">
-      <div class="flex flex-nowrap!">
+      <div class="flex">
         <div class="flex-1">
-          <q-select
+          <SelectField
             label="Body type"
             :disable="page.readOnly"
             :model-value="arrow.react.collab.bodyType"
@@ -125,17 +113,14 @@
                 selectedArrow.react.collab.bodyType = value;
               })
             "
-            filled
             dense
-            emit-value
-            map-options
           />
         </div>
 
         <Gap class="w-2" />
 
         <div class="flex-1">
-          <q-select
+          <SelectField
             label="Body style"
             :disable="page.readOnly"
             :model-value="arrow.react.collab.bodyStyle"
@@ -148,10 +133,7 @@
                 selectedArrow.react.collab.bodyStyle = value;
               })
             "
-            filled
             dense
-            emit-value
-            map-options
           />
         </div>
       </div>
@@ -248,6 +230,7 @@ import { usePages } from 'src/features/pages/use-pages';
 import ColorPicker from 'src/shared/components/ColorPicker.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import SelectField from 'src/shared/components/SelectField.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { toColorName } from 'src/shared/utils/colors';
 import { injectStrict } from 'src/shared/utils/inject-strict';
