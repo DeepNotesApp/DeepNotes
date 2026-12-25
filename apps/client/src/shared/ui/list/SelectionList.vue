@@ -1,7 +1,7 @@
 <template>
   <div class="flex min-h-0 flex-1 flex-col gap-3">
     <div
-      class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pl-2"
+      class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-l border-transparent pl-3"
     >
       <Checkbox
         :model-value="numSelected > 0 && numSelected === itemIds.length"

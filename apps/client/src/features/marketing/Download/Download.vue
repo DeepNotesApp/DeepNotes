@@ -30,7 +30,6 @@
 
       <div class="mt-10 flex justify-center">
         <Button
-          variant="outline"
           href="/pages"
           size="lg"
         >

@@ -3,7 +3,7 @@
     :model-value="modelValue"
     :aria-label="label"
     orientation="horizontal"
-    class="inline-flex gap-0.5 rounded-md bg-secondary p-0.5"
+    class="inline-flex w-fit gap-0.5 rounded-md bg-secondary p-0.5"
     @update:model-value="$emit('update:modelValue', $event as T)"
   >
     <RadioGroupItem

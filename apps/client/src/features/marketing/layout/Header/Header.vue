@@ -47,17 +47,21 @@
 
       <!-- Center buttons -->
 
-      <template v-if="uiStore().width >= BREAKPOINT_LG_MIN">
+      <nav
+        v-if="uiStore().width >= BREAKPOINT_LG_MIN"
+        class="ml-6 flex items-center"
+        aria-label="Site"
+      >
         <router-link
           v-for="item in NAV"
           :key="item.name"
           :to="{ name: item.name }"
-          class="nav-link ml-6"
+          class="nav-link"
           :class="{ active: $route.name === item.name }"
         >
           {{ item.label }}
         </router-link>
-      </template>
+      </nav>
 
       <div class="grow!" />
 

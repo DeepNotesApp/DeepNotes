@@ -15,7 +15,7 @@
       :class="
         cn(
           fieldClasses,
-          'flex h-(--control) cursor-pointer items-center py-[calc((var(--control)-1.25rem)/2-1px)] file:mr-3 file:cursor-[inherit] file:border-0 file:bg-transparent file:p-0 file:font-medium file:text-link',
+          'flex h-(--control) cursor-pointer items-center py-[calc((var(--control)-1.25rem)/2-1px)] file:mr-3 file:cursor-[inherit] file:border-0 file:bg-transparent file:p-0 file:font-sans file:font-medium file:text-link',
         )
       "
       @change="onChange"

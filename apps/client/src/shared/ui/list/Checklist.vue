@@ -16,7 +16,7 @@
     >
       <ListItemSection
         avatar
-        class="pr-1"
+        class="pl-0"
       >
         <!-- Only shows it: the row is what is pressed -->
         <Checkbox
