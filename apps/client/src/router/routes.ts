@@ -64,6 +64,29 @@ const routes: RouteRecordRaw[] = [
     ],
   },
 
+  // For who cannot log in: the links in the mails lead to the other two
+  {
+    path: '/delete-account',
+    component: () => import('src/features/marketing/layout/HomeLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'delete-account',
+        component: () => import('src/features/auth/DeleteAccountRequest.vue'),
+      },
+      {
+        path: 'confirm',
+        name: 'delete-account/confirm',
+        component: () => import('src/features/auth/DeleteAccountLink.vue'),
+      },
+      {
+        path: 'keep',
+        name: 'delete-account/keep',
+        component: () => import('src/features/auth/DeleteAccountLink.vue'),
+      },
+    ],
+  },
+
   {
     path: '/pricing',
     component: () => import('src/features/marketing/layout/HomeLayout.vue'),

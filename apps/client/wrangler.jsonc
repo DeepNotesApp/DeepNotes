@@ -25,6 +25,8 @@
       "/register",
       "/finish-registration",
       "/verify-email/*",
+      "/delete-account",
+      "/delete-account/*",
       "/subscribed",
       "/account",
       "/account/*",
