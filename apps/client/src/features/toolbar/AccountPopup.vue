@@ -4,7 +4,7 @@
     class="min-w-60"
   >
     <template #trigger>
-      <ToolbarBtn
+      <IconButton
         tooltip="Account"
         icon="mdi-account"
       />
@@ -127,11 +127,11 @@ import { uiStore } from 'src/core/stores';
 import { logout } from 'src/features/auth/logout';
 import { openFeedbackDialog } from 'src/features/feedback/open-feedback-dialog';
 import AppIcon from 'src/shared/components/AppIcon.vue';
-import ListItem from 'src/shared/components/list/ListItem.vue';
-import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import ThemeSegments from 'src/shared/components/ThemeSegments.vue';
-import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
+import IconButton from 'src/shared/ui/button/IconButton.vue';
+import ListItem from 'src/shared/ui/list/ListItem.vue';
+import ListItemLabel from 'src/shared/ui/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/ui/list/ListItemSection.vue';
 import { Menu } from 'src/shared/ui/menu';
 import { Separator } from 'src/shared/ui/separator';
 </script>

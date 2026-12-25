@@ -1,7 +1,6 @@
 <template>
   <div
-    class="flex cursor-pointer overflow-hidden"
-    style="border-radius: 4px"
+    class="flex cursor-pointer overflow-hidden rounded-sm"
     :style="{
       'flex-direction': orientation === 'horizontal' ? 'column' : 'row',
     }"
@@ -19,7 +18,7 @@
         :key="cellIndex"
         :type="type"
         :color="colorNames()[(groupIndex - 1) * groupLength + cellIndex - 1]"
-        :disable="disable"
+        :disabled="disable"
         @select="$emit('select', $event)"
       />
     </div>

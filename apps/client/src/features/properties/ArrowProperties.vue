@@ -1,149 +1,126 @@
 <template>
   <div>
-    <PanelSection title="Anchors">
-      <div class="flex">
-        <div class="flex-1">
-          <SelectField
-            label="Source anchor"
-            :disable="page.readOnly"
-            :model-value="JSON.stringify(arrow.react.collab.sourceAnchor)"
-            :options="[
-              { label: 'Auto', value: 'null' },
-              { label: 'Left', value: JSON.stringify({ x: -1, y: 0 }) },
-              { label: 'Top', value: JSON.stringify({ x: 0, y: -1 }) },
-              { label: 'Right', value: JSON.stringify({ x: 1, y: 0 }) },
-              { label: 'Bottom', value: JSON.stringify({ x: 0, y: 1 }) },
-            ]"
-            @update:model-value="
-              changeProp($event, (selectedArrow, value) => {
-                selectedArrow.react.collab.sourceAnchor = JSON.parse(value);
-              })
-            "
-            dense
-          />
-        </div>
-
-        <Gap class="w-2" />
-
-        <div class="flex-1">
-          <SelectField
-            label="Target anchor"
-            :disable="page.readOnly"
-            :model-value="JSON.stringify(arrow.react.collab.targetAnchor)"
-            :options="[
-              { label: 'Auto', value: 'null' },
-              { label: 'Left', value: JSON.stringify({ x: -1, y: 0 }) },
-              { label: 'Top', value: JSON.stringify({ x: 0, y: -1 }) },
-              { label: 'Right', value: JSON.stringify({ x: 1, y: 0 }) },
-              { label: 'Bottom', value: JSON.stringify({ x: 0, y: 1 }) },
-            ]"
-            @update:model-value="
-              changeProp($event, (selectedArrow, value) => {
-                selectedArrow.react.collab.targetAnchor = JSON.parse(value);
-              })
-            "
-            dense
-          />
-        </div>
-      </div>
-    </PanelSection>
-
-    <PanelSection title="Heads">
-      <div class="flex">
-        <div class="flex-1">
-          <SelectField
-            label="Source head"
-            :disable="page.readOnly"
-            :model-value="arrow.react.collab.sourceHead"
-            :options="[
-              { label: 'None', value: 'none' },
-              { label: 'Open', value: 'open' },
-            ]"
-            @update:model-value="
-              changeProp($event, (selectedArrow, value) => {
-                selectedArrow.react.collab.sourceHead = value;
-              })
-            "
-            dense
-          />
-        </div>
-
-        <Gap class="w-2" />
-
-        <div class="flex-1">
-          <SelectField
-            label="Target head"
-            :disable="page.readOnly"
-            :model-value="arrow.react.collab.targetHead"
-            :options="[
-              { label: 'None', value: 'none' },
-              { label: 'Open', value: 'open' },
-            ]"
-            @update:model-value="
-              changeProp($event, (selectedArrow, value) => {
-                selectedArrow.react.collab.targetHead = value;
-              })
-            "
-            dense
-          />
-        </div>
-      </div>
-
-      <DeepBtn
-        label="Swap arrowheads"
-        icon="mdi-cached"
-        color="primary"
-        @click="swapArrowheads"
+    <PanelSection
+      title="Anchors"
+      columns
+    >
+      <SelectField
+        label="Source anchor"
+        :disabled="page.readOnly"
+        :model-value="JSON.stringify(arrow.react.collab.sourceAnchor)"
+        :options="[
+          { label: 'Auto', value: 'null' },
+          { label: 'Left', value: JSON.stringify({ x: -1, y: 0 }) },
+          { label: 'Top', value: JSON.stringify({ x: 0, y: -1 }) },
+          { label: 'Right', value: JSON.stringify({ x: 1, y: 0 }) },
+          { label: 'Bottom', value: JSON.stringify({ x: 0, y: 1 }) },
+        ]"
+        @update:model-value="
+          changeProp($event, (selectedArrow, value) => {
+            selectedArrow.react.collab.sourceAnchor = JSON.parse(value);
+          })
+        "
+      />
+      <SelectField
+        label="Target anchor"
+        :disabled="page.readOnly"
+        :model-value="JSON.stringify(arrow.react.collab.targetAnchor)"
+        :options="[
+          { label: 'Auto', value: 'null' },
+          { label: 'Left', value: JSON.stringify({ x: -1, y: 0 }) },
+          { label: 'Top', value: JSON.stringify({ x: 0, y: -1 }) },
+          { label: 'Right', value: JSON.stringify({ x: 1, y: 0 }) },
+          { label: 'Bottom', value: JSON.stringify({ x: 0, y: 1 }) },
+        ]"
+        @update:model-value="
+          changeProp($event, (selectedArrow, value) => {
+            selectedArrow.react.collab.targetAnchor = JSON.parse(value);
+          })
+        "
       />
     </PanelSection>
 
-    <PanelSection title="Body">
-      <div class="flex">
-        <div class="flex-1">
-          <SelectField
-            label="Body type"
-            :disable="page.readOnly"
-            :model-value="arrow.react.collab.bodyType"
-            :options="[
-              { label: 'Curve', value: 'curve' },
-              { label: 'Line', value: 'line' },
-            ]"
-            @update:model-value="
-              changeProp($event, (selectedArrow, value) => {
-                selectedArrow.react.collab.bodyType = value;
-              })
-            "
-            dense
-          />
-        </div>
-
-        <Gap class="w-2" />
-
-        <div class="flex-1">
-          <SelectField
-            label="Body style"
-            :disable="page.readOnly"
-            :model-value="arrow.react.collab.bodyStyle"
-            :options="[
-              { label: 'Solid', value: 'solid' },
-              { label: 'Dashed', value: 'dashed' },
-            ]"
-            @update:model-value="
-              changeProp($event, (selectedArrow, value) => {
-                selectedArrow.react.collab.bodyStyle = value;
-              })
-            "
-            dense
-          />
-        </div>
+    <PanelSection
+      title="Heads"
+      columns
+    >
+      <SelectField
+        label="Source head"
+        :disabled="page.readOnly"
+        :model-value="arrow.react.collab.sourceHead"
+        :options="[
+          { label: 'None', value: 'none' },
+          { label: 'Open', value: 'open' },
+        ]"
+        @update:model-value="
+          changeProp($event, (selectedArrow, value) => {
+            selectedArrow.react.collab.sourceHead = value;
+          })
+        "
+      />
+      <SelectField
+        label="Target head"
+        :disabled="page.readOnly"
+        :model-value="arrow.react.collab.targetHead"
+        :options="[
+          { label: 'None', value: 'none' },
+          { label: 'Open', value: 'open' },
+        ]"
+        @update:model-value="
+          changeProp($event, (selectedArrow, value) => {
+            selectedArrow.react.collab.targetHead = value;
+          })
+        "
+      />
+      <div class="col-span-2 grid">
+        <PanelButton
+          icon="mdi-cached"
+          @click="swapArrowheads"
+        >
+          Swap arrowheads
+        </PanelButton>
       </div>
+    </PanelSection>
+
+    <PanelSection
+      title="Body"
+      columns
+    >
+      <SelectField
+        label="Body type"
+        :disabled="page.readOnly"
+        :model-value="arrow.react.collab.bodyType"
+        :options="[
+          { label: 'Curve', value: 'curve' },
+          { label: 'Line', value: 'line' },
+        ]"
+        @update:model-value="
+          changeProp($event, (selectedArrow, value) => {
+            selectedArrow.react.collab.bodyType = value;
+          })
+        "
+      />
+      <SelectField
+        label="Body style"
+        :disabled="page.readOnly"
+        :model-value="arrow.react.collab.bodyStyle"
+        :options="[
+          { label: 'Solid', value: 'solid' },
+          { label: 'Dashed', value: 'dashed' },
+        ]"
+        @update:model-value="
+          changeProp($event, (selectedArrow, value) => {
+            selectedArrow.react.collab.bodyStyle = value;
+          })
+        "
+      />
     </PanelSection>
 
     <PanelSection title="Color">
       <ColorPicker
         type="arrows"
         :model-value="toColorName(arrow.react.collab.color)"
-        :disable="page.readOnly"
+        :disabled="page.readOnly"
         @select="
           changeProp($event, (arrow, value) => {
             arrow.react.collab.color = value;
@@ -152,11 +129,9 @@
       />
     </PanelSection>
 
-    <PanelSection>
-      <DeepBtn
-        label="Copy link to this arrow"
+    <PanelSection title="Arrow">
+      <PanelButton
         icon="mdi-content-copy"
-        color="primary"
         @click="
           async () => {
             await setClipboardText(
@@ -169,49 +144,30 @@
             });
           }
         "
-      />
-
-      <DeepBtn
-        label="Set as default arrow style"
+      >
+        Copy link
+      </PanelButton>
+      <PanelButton
         icon="mdi-content-save"
-        color="primary"
-        :disable="page.readOnly"
+        :disabled="page.readOnly"
         @click="setAsDefault()"
-      />
+      >
+        Set as default arrow style
+      </PanelButton>
     </PanelSection>
 
-    <template
-      v-if="
-        page.collab.store.arrows[arrow.id]?.createdAt != null ||
-        page.collab.store.arrows[arrow.id]?.editedAt != null
-      "
-    >
-      <PanelSection class="meta">
-        <div v-if="page.collab.store.arrows[arrow.id]?.createdAt != null">
-          <b>Created at: </b>
-          <span style="font-size: 13px">
-            {{
-              new Intl.DateTimeFormat('en', {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-              }).format(page.collab.store.arrows[arrow.id].createdAt!)
-            }}
-          </span>
-        </div>
-
-        <div v-if="page.collab.store.arrows[arrow.id]?.editedAt != null">
-          <b>Edited at: </b>
-          <span style="font-size: 13px">
-            {{
-              new Intl.DateTimeFormat('en', {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-              }).format(page.collab.store.arrows[arrow.id].editedAt!)
-            }}
-          </span>
-        </div>
-      </PanelSection>
-    </template>
+    <PanelDates
+      :dates="[
+        {
+          label: 'Created',
+          value: page.collab.store.arrows[arrow.id]?.createdAt,
+        },
+        {
+          label: 'Edited',
+          value: page.collab.store.arrows[arrow.id]?.editedAt,
+        },
+      ]"
+    />
   </div>
 </template>
 
@@ -228,9 +184,7 @@ import type { ISerialArrowInput } from 'src/features/canvas/serial-format';
 import { ISerialArrow } from 'src/features/canvas/serial-format';
 import { usePages } from 'src/features/pages/use-pages';
 import ColorPicker from 'src/shared/components/ColorPicker.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import SelectField from 'src/shared/components/SelectField.vue';
+import SelectField from 'src/shared/ui/form/SelectField.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { toColorName } from 'src/shared/utils/colors';
 import { injectStrict } from 'src/shared/utils/inject-strict';
@@ -239,6 +193,8 @@ import type { Ref } from 'vue';
 import { computed } from 'vue';
 import { yXmlFragmentToProsemirrorJSON } from 'y-prosemirror';
 
+import PanelButton from './PanelButton.vue';
+import PanelDates from './PanelDates.vue';
 import PanelSection from './PanelSection.vue';
 
 const pages = usePages();

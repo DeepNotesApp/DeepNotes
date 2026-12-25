@@ -1,58 +1,34 @@
 <template>
-  <CustomDialog
-    ref="dialogRef"
-    card-style="width: 350px"
+  <Dialog
+    ref="dialog"
+    :title="title"
+    submit="Continue"
+    @submit="dialog?.ok(value)"
   >
-    <template #body>
-      <div class="px-5 pt-4 pb-2">
-        <DialogTitle class="m-0 text-xl/8 font-medium">{{ title }}</DialogTitle>
+    <div
+      :id="messageId"
+      class="whitespace-pre-line text-muted-foreground"
+    >
+      {{ message }}
+    </div>
 
-        <div
-          :id="messageId"
-          class="mt-2 mb-3 whitespace-pre-line"
-        >
-          {{ message }}
-        </div>
-
-        <TextField
-          v-model="value"
-          autofocus
-          :aria-labelledby="messageId"
-          :type="type"
-          :autocomplete="autocomplete"
-          :inputmode="inputmode"
-          :maxlength="maxlength"
-        />
-      </div>
-    </template>
-
-    <template #footer>
-      <div class="flex justify-end gap-2 p-2">
-        <DeepBtn
-          flat
-          color="primary"
-          label="Cancel"
-          @click="dialogRef?.onDialogCancel()"
-        />
-
-        <DeepBtn
-          flat
-          type="submit"
-          color="primary"
-          label="OK"
-          @click.prevent="dialogRef?.onDialogOK(value)"
-        />
-      </div>
-    </template>
-  </CustomDialog>
+    <TextField
+      v-model="value"
+      autofocus
+      :aria-labelledby="messageId"
+      :type="type"
+      :autocomplete="autocomplete"
+      :inputmode="inputmode"
+      :maxlength="maxlength"
+    />
+  </Dialog>
 </template>
 
 <script setup lang="ts">
-import { DialogTitle } from 'reka-ui';
-import CustomDialog from 'src/shared/components/CustomDialog.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import TextField from 'src/shared/components/TextField.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { ref, useId } from 'vue';
+
+import Dialog from './Dialog.vue';
 
 defineProps<{
   title: string;
@@ -63,7 +39,7 @@ defineProps<{
   maxlength?: number;
 }>();
 
-const dialogRef = ref<InstanceType<typeof CustomDialog>>();
+const dialog = ref<InstanceType<typeof Dialog>>();
 const messageId = useId();
 
 const value = ref('');

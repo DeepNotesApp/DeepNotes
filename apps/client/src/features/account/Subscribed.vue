@@ -1,32 +1,21 @@
 <template>
-  <div>
-    <ResponsiveContainer class="flex max-w-175 flex-col items-center">
-      <Gap class="h-32" />
+  <ResponsiveContainer
+    class="flex max-w-175 flex-col items-center gap-6 py-32 text-center"
+  >
+    <h1 class="display-title">Thanks for choosing the Pro plan!</h1>
 
-      <div
-        class="max-w-112.5 text-center font-bold"
-        style="font-size: 40px"
-      >
-        Thanks for choosing the Pro Plan!
-      </div>
+    <div class="text-base text-muted-foreground">
+      Enjoy unlimited pages, collaborative groups and version history for your
+      notes.
+    </div>
 
-      <Gap class="h-12" />
-
-      Enjoy unlimited pages, collaborative groups, and version history for your
-      notes!<br />
-
-      <br />
-
-      You can close this page and go back to the app.
-
-      <Gap class="h-40" />
-    </ResponsiveContainer>
-  </div>
+    <Button href="/pages">Go to pages</Button>
+  </ResponsiveContainer>
 </template>
 
 <script setup lang="ts">
-import Gap from 'src/shared/components/Gap.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { useMeta } from 'src/shared/utils/use-meta';
 useMeta(() => ({
   title: 'Thanks for choosing the Pro Plan! - DeepNotes',

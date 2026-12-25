@@ -13,7 +13,7 @@ import { createSmartComputed } from '@stdlib/vue';
 import { openNotification } from 'src/core/notification-content';
 import { userSession } from 'src/core/user-session';
 import { getGroupInvitationCanceledNotificationInfo } from 'src/features/notifications/group-invitation-canceled';
-import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import ListItemLabel from 'src/shared/ui/list/ListItemLabel.vue';
 import { router } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { computed } from 'vue';

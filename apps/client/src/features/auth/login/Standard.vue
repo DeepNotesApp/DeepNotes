@@ -4,47 +4,37 @@
     novalidate
     @submit.prevent="submit()"
   >
-    <Field
+    <TextField
       id="email"
+      v-model="email"
       label="Email"
-    >
-      <Input
-        id="email"
-        v-model="email"
-        type="email"
-        name="email"
-        autocomplete="username"
-        :maxlength="maxEmailLength"
-      />
-    </Field>
+      type="email"
+      name="email"
+      autocomplete="username"
+      :maxlength="maxEmailLength"
+    />
 
-    <Field
+    <PasswordField
       id="password"
+      v-model="password"
       label="Password"
-    >
-      <PasswordInput
-        id="password"
-        v-model="password"
-        name="password"
-        autocomplete="current-password"
-      />
-    </Field>
+      name="password"
+      autocomplete="current-password"
+    />
 
     <div class="grid gap-3">
       <Checkbox
         id="remember-email"
         v-model="rememberEmail"
-      >
-        Remember email
-      </Checkbox>
+        label="Remember email"
+      />
 
       <Checkbox
         id="remember-session"
         v-model="rememberSession"
+        label="Remember session"
         hint="Stay logged in on this device. Convenient, but less secure."
-      >
-        Remember session
-      </Checkbox>
+      />
     </div>
 
     <Alert
@@ -55,7 +45,13 @@
       {{ error }}
     </Alert>
 
-    <SubmitButton :busy="busy">Log in</SubmitButton>
+    <Button
+      type="submit"
+      class="w-full"
+      :loading="busy"
+    >
+      Log in
+    </Button>
   </form>
 </template>
 
@@ -64,13 +60,12 @@ import { maxEmailLength, required, w3cEmailRegex } from '@stdlib/misc';
 import { useEventListener } from '@vueuse/core';
 import { appStorages } from 'src/core/app-storages';
 import { logInWithPassword } from 'src/features/auth/password-login';
-import SubmitButton from 'src/features/auth/ui/SubmitButton.vue';
 import { useSubmit } from 'src/features/auth/use-submit';
 import Alert from 'src/shared/ui/alert/Alert.vue';
-import Checkbox from 'src/shared/ui/checkbox/Checkbox.vue';
-import Field from 'src/shared/ui/field/Field.vue';
-import Input from 'src/shared/ui/input/Input.vue';
-import PasswordInput from 'src/shared/ui/input/PasswordInput.vue';
+import Button from 'src/shared/ui/button/Button.vue';
+import Checkbox from 'src/shared/ui/form/Checkbox.vue';
+import PasswordField from 'src/shared/ui/form/PasswordField.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { inject, onMounted, ref, watch } from 'vue';
 
 import { loginFormKey } from './login-form';

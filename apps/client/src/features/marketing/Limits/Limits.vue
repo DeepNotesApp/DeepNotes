@@ -1,11 +1,9 @@
 <template>
-  <div style="font-size: 16px; margin-top: 150px; margin-bottom: 150px">
+  <div class="pt-24 pb-32 text-base">
     <ResponsiveContainer class="max-w-250">
       <h1 class="display-title left">What DeepNotes can’t do</h1>
 
-      <Gap class="h-6" />
-
-      <div class="prose">
+      <div class="prose mt-6">
         <p>
           Every tool has limits, and some of DeepNotes’ come directly from its
           best feature: your notes are encrypted on your device, so the server
@@ -22,9 +20,7 @@
         </p>
       </div>
 
-      <Gap class="h-10" />
-
-      <ul class="grid gap-4 p-0">
+      <ul class="mt-10 grid gap-4 p-0">
         <Card
           v-for="limit in LIMITS"
           :key="limit.title"
@@ -39,9 +35,7 @@
         </Card>
       </ul>
 
-      <Gap class="h-10" />
-
-      <div class="prose">
+      <div class="prose mt-10">
         <p>
           Missing something that is not on this list? Write to
           <a href="mailto:contact@deepnotes.app">contact@deepnotes.app</a>. Read
@@ -56,7 +50,6 @@
 </template>
 
 <script setup lang="ts">
-import Gap from 'src/shared/components/Gap.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
 import Card from 'src/shared/ui/card/Card.vue';
 import { useMeta } from 'src/shared/utils/use-meta';
@@ -78,7 +71,7 @@ useMeta(() => ({
 <style scoped>
 .limit-title {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: var(--text-base);
   font-weight: 650;
 }
 

@@ -1,6 +1,7 @@
 <template>
   <header
     ref="headerRef"
+    data-density="compact"
     class="home-header absolute inset-x-0 top-0 z-(--z-toolbar) flex h-16 items-center border-0 border-b border-solid border-border"
   >
     <ResponsiveContainer class="flex items-center">
@@ -17,9 +18,10 @@
       >
         <Menu>
           <template #trigger>
-            <ToolbarBtn
+            <IconButton
               icon="mdi-menu"
               aria-label="Contents"
+              class="mr-2"
             />
           </template>
 
@@ -28,33 +30,28 @@
           <WhitepaperItems v-if="$route.name === 'whitepaper'" />
           <AccountItems v-if="$route.path.startsWith('/account/')" />
         </Menu>
-
-        <Gap class="w-2.5" />
       </template>
 
       <!-- App name and Logo -->
 
       <router-link
         :to="{ name: 'home' }"
-        style="display: flex; align-items: center"
+        class="flex items-center gap-2"
       >
         <BrandLogo :size="28" />
 
-        <div class="w-2"></div>
-
-        <div
-          class="relative font-semibold text-foreground"
-          style="font-size: 17px; letter-spacing: -0.01em"
-        >
+        <div class="text-lg font-semibold tracking-tight text-foreground">
           DeepNotes
         </div>
       </router-link>
 
       <!-- Center buttons -->
 
-      <template v-if="uiStore().width >= BREAKPOINT_LG_MIN">
-        <Gap class="w-6" />
-
+      <nav
+        v-if="uiStore().width >= BREAKPOINT_LG_MIN"
+        class="ml-6 flex items-center"
+        aria-label="Site"
+      >
         <router-link
           v-for="item in NAV"
           :key="item.name"
@@ -64,7 +61,7 @@
         >
           {{ item.label }}
         </router-link>
-      </template>
+      </nav>
 
       <div class="grow!" />
 
@@ -72,14 +69,12 @@
              it moves into the menu: the bar has no room for it. -->
       <template v-if="uiStore().width >= BREAKPOINT_MD_MIN">
         <ClientOnly>
-          <ThemeToggle />
+          <ThemeToggle class="mr-2" />
 
           <template #placeholder>
-            <div class="h-8 w-8"></div>
+            <div class="mr-2 size-8"></div>
           </template>
         </ClientOnly>
-
-        <Gap class="w-2" />
       </template>
 
       <RightButtons></RightButtons>
@@ -97,10 +92,9 @@ import TermsOfServiceItems from 'src/features/marketing/TermsOfService/TermsOfSe
 import WhitepaperItems from 'src/features/marketing/Whitepaper/WhitepaperItems.vue';
 import BrandLogo from 'src/shared/components/BrandLogo.vue';
 import ClientOnly from 'src/shared/components/ClientOnly.vue';
-import Gap from 'src/shared/components/Gap.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
 import ThemeToggle from 'src/shared/components/ThemeToggle.vue';
-import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
+import IconButton from 'src/shared/ui/button/IconButton.vue';
 import { Menu } from 'src/shared/ui/menu';
 import { useResizeObserver } from 'src/shared/utils/misc';
 import { ref } from 'vue';
@@ -129,7 +123,7 @@ useResizeObserver(
   padding: 6px 12px;
   border-radius: var(--radius);
   color: var(--muted-foreground);
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 500;
 }
 .nav-link:hover {

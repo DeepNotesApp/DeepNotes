@@ -1,60 +1,28 @@
 <template>
-  <CustomDialog
+  <Dialog
     ref="dialogRef"
-    card-style="width: 260px"
+    title="Change role"
+    submit="Change role"
+    @submit="changeRole()"
   >
-    <template #header>
-      <div class="relative px-5 py-3">
-        <DialogTitle
-          as="div"
-          class="text-xl/8 font-medium"
-          >Change user role</DialogTitle
-        >
-      </div>
-    </template>
-
-    <template #body>
-      <div class="relative p-5">
-        <SelectField
-          :options="manageableRoles"
-          placeholder="(Select a role)"
-          dense
-          v-model="role"
-        />
-      </div>
-    </template>
-
-    <template #footer>
-      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
-        <DeepBtn
-          flat
-          label="Cancel"
-          color="primary"
-          @click="dialogRef.onDialogCancel()"
-        />
-        <DeepBtn
-          label="Ok"
-          type="submit"
-          flat
-          color="primary"
-          @click.prevent="changeRole()"
-        />
-      </div>
-    </template>
-  </CustomDialog>
+    <SelectField
+      v-model="role"
+      label="Role"
+      :options="manageableRoles"
+      placeholder="Select a role"
+    />
+  </Dialog>
 </template>
 
 <script setup lang="ts">
 import type { GroupRoleID } from '@deeplib/misc';
 import { canManageRole } from '@deeplib/misc';
 import { roles } from '@deeplib/misc';
-import { DialogTitle } from 'reka-ui';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { changeUserRole } from 'src/features/groups/api/change-user-role';
-import CustomDialog from 'src/shared/components/CustomDialog.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import SelectField from 'src/shared/components/SelectField.vue';
+import Dialog from 'src/shared/ui/dialog/Dialog.vue';
+import SelectField from 'src/shared/ui/form/SelectField.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
 import { handleError } from 'src/shared/utils/misc';
@@ -90,7 +58,7 @@ const manageableRoles = computed(() => {
   return result;
 });
 
-const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
+const dialogRef = ref() as Ref<InstanceType<typeof Dialog>>;
 
 const role = ref<GroupRoleID | null>(null);
 
@@ -120,7 +88,7 @@ async function changeRole() {
       showToast,
     );
 
-    dialogRef.value.onDialogOK();
+    dialogRef.value.ok();
   } catch (error) {
     handleError(error);
   }

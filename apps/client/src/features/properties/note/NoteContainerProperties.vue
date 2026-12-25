@@ -1,10 +1,9 @@
 <template>
   <PanelSection title="Container">
-    <div class="check-row">
-      <Checkbox
-        label="Container"
-        class="container-checkbox"
-        :disable="page.readOnly"
+    <template #action>
+      <Switch
+        aria-label="Container"
+        :disabled="page.readOnly"
         :model-value="note.react.collab.container.enabled"
         @update:model-value="
           changeProp($event, (selectedNote, value) => {
@@ -14,7 +13,9 @@
           })
         "
       />
+    </template>
 
+    <template v-if="note.react.collab.container.enabled">
       <Checkbox
         label="Spatial"
         :model-value="note.react.collab.container.spatial"
@@ -23,11 +24,8 @@
             selectedNote.react.collab.container.spatial = value;
           })
         "
-        :disable="page.readOnly || !note.react.collab.container.enabled"
+        :disabled="page.readOnly"
       />
-    </div>
-
-    <div class="check-row">
       <Checkbox
         label="Horizontal"
         :model-value="note.react.collab.container.horizontal"
@@ -36,13 +34,8 @@
             selectedNote.react.collab.container.horizontal = value;
           })
         "
-        :disable="
-          page.readOnly ||
-          !note.react.collab.container.enabled ||
-          note.react.collab.container.spatial
-        "
+        :disabled="page.readOnly || note.react.collab.container.spatial"
       />
-
       <Checkbox
         label="Stretch children"
         :model-value="note.react.collab.container.stretchChildren"
@@ -51,92 +44,85 @@
             selectedNote.react.collab.container.stretchChildren = value;
           })
         "
-        :disable="
+        :disabled="
           page.readOnly ||
-          !note.react.collab.container.enabled ||
           note.react.collab.container.horizontal ||
           note.react.collab.container.spatial
         "
       />
-    </div>
+      <Checkbox
+        label="Wrap children"
+        :model-value="note.react.collab.container.wrapChildren"
+        @update:model-value="
+          changeProp($event, (selectedNote, value) => {
+            selectedNote.react.collab.container.wrapChildren = value;
+          })
+        "
+        :disabled="page.readOnly || note.react.collab.container.spatial"
+      />
+      <Checkbox
+        label="Force color inheritance"
+        :model-value="note.react.collab.container.forceColorInheritance"
+        @update:model-value="
+          changeProp($event, (selectedNote, value) => {
+            selectedNote.react.collab.container.forceColorInheritance = value;
+          })
+        "
+        :disabled="page.readOnly"
+      />
 
-    <Checkbox
-      label="Wrap children"
-      :model-value="note.react.collab.container.wrapChildren"
-      @update:model-value="
-        changeProp($event, (selectedNote, value) => {
-          selectedNote.react.collab.container.wrapChildren = value;
-        })
-      "
-      :disable="
-        page.readOnly ||
-        !note.react.collab.container.enabled ||
-        note.react.collab.container.spatial
-      "
-    />
+      <PanelButton
+        icon="mdi-swap-vertical"
+        :disabled="
+          page.readOnly ||
+          note.react.collab.container.spatial ||
+          note.react.notes.length < 2
+        "
+        @click="
+          changeProp($event, (selectedNote, value) => {
+            selectedNote.reverseChildren();
+          })
+        "
+      >
+        Reverse children
+      </PanelButton>
+    </template>
 
-    <Checkbox
-      label="Force color inheritance"
-      :model-value="note.react.collab.container.forceColorInheritance"
-      @update:model-value="
-        changeProp($event, (selectedNote, value) => {
-          selectedNote.react.collab.container.forceColorInheritance = value;
-        })
-      "
-      :disable="page.readOnly || !note.react.collab.container.enabled"
-    />
-
-    <Gap class="h-6" />
-
-    <DeepBtn
-      label="Reverse children"
-      icon="mdi-swap-vertical"
-      :disable="
-        page.readOnly ||
-        note.react.collab.container.spatial ||
-        note.react.notes.length < 2
-      "
-      color="primary"
-      @click="
-        changeProp($event, (selectedNote, value) => {
-          selectedNote.reverseChildren();
-        })
-      "
-    />
-
+    <!-- Never seen: the button below opens it -->
+    <!-- eslint-disable-next-line vue/no-restricted-html-elements -->
     <input
       ref="fileInput"
-      style="display: none"
+      class="hidden"
       type="file"
       accept=".txt, .md"
       multiple
       @change="onFileChange"
     />
 
-    <DeepBtn
-      label="Import children from files"
+    <PanelButton
       icon="mdi-import"
-      :disable="
+      :disabled="
         page.readOnly ||
         (note.react.collab.container.enabled && note.react.container.spatial)
       "
-      color="primary"
       @click="importChildrenFromFiles"
-    />
+    >
+      Import children from files
+    </PanelButton>
   </PanelSection>
 </template>
 
 <script setup lang="ts">
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Page } from 'src/features/canvas/page';
-import Checkbox from 'src/shared/components/Checkbox.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
+import Checkbox from 'src/shared/ui/form/Checkbox.vue';
+import Switch from 'src/shared/ui/form/Switch.vue';
 import { pickMarkdownFiles } from 'src/shared/utils/file-picker';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
 
+import PanelButton from '../PanelButton.vue';
 import PanelSection from '../PanelSection.vue';
 
 const page = injectStrict<Ref<Page>>('page');

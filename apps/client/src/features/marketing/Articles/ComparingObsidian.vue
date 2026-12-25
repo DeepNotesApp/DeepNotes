@@ -1,25 +1,11 @@
 <template>
-  <div style="font-size: 16px; margin-top: 150px; margin-bottom: 150px">
+  <div class="pt-24 pb-32 text-base">
     <ResponsiveContainer class="max-w-250">
       <h1 class="display-title left">Comparing Obsidian and DeepNotes</h1>
 
-      <Gap class="h-1" />
+      <div class="mt-1 text-sm text-muted-foreground">Dec 17, 2023</div>
 
-      <div
-        style="
-          color: color-mix(in srgb, var(--foreground) 70%, transparent);
-          font-size: 14px;
-        "
-      >
-        Dec 17, 2023
-      </div>
-
-      <Gap class="h-6" />
-
-      <p
-        class="rounded-md border border-border p-3"
-        style="font-size: 14px"
-      >
+      <p class="mt-6 rounded-md border border-border p-3 text-sm">
         This article is from December 2023 and has not been kept up to date. For
         a current comparison, with every statement about other products linked
         to their own pages, see
@@ -29,9 +15,7 @@
         >.
       </p>
 
-      <Gap class="h-8" />
-
-      <div class="prose">
+      <div class="prose mt-8">
         <p>
           <b>Obsidian</b> is a note-taking application first released by Shida
           Li and Erica Xu in 2020 that works with Markdown files. It is similar
@@ -46,16 +30,15 @@
         </p>
 
         <p>Here is a detailed comparison of their features:</p>
-
-        <Gap class="h-18" />
       </div>
 
-      ✅ Win <InlineGap class="w-1" /> ✴️ Neutral <InlineGap class="w-1" /> ❌
-      Loss
+      <div class="mt-18 flex gap-3">
+        <span>✅ Win</span>
+        <span>✴️ Neutral</span>
+        <span>❌ Loss</span>
+      </div>
 
-      <Gap class="h-3" />
-
-      <table>
+      <table class="mt-3">
         <tbody>
           <tr>
             <th class="w-50">Features</th>
@@ -214,13 +197,9 @@
         </tbody>
       </table>
 
-      <Gap class="h-12" />
+      <h2 class="mt-12">Conclusion</h2>
 
-      <h2>Conclusion</h2>
-
-      <Gap class="h-4" />
-
-      <div class="max-w-150">
+      <div class="mt-4 max-w-150">
         <p>
           Obsidian and DeepNotes are both great note-taking and personal
           knowledge management apps. Each is really good at what it does.
@@ -236,9 +215,7 @@
           workflow and note-taking style.
         </p>
 
-        <Gap class="h-10.5" />
-
-        <p>
+        <p class="mt-10.5">
           If you're interested in exploring DeepNotes, you can
           <router-link :to="{ name: 'register' }">try it for free</router-link>.
         </p>
@@ -248,8 +225,6 @@
 </template>
 
 <script setup lang="ts">
-import Gap from 'src/shared/components/Gap.vue';
-import InlineGap from 'src/shared/components/InlineGap.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
 import { jsonLdScript } from 'src/shared/utils/social-meta';
 import { useMeta } from 'src/shared/utils/use-meta';

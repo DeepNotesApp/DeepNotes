@@ -1,15 +1,12 @@
 <template>
   <PanelSection title="Backlinks">
-    <div
-      class="h-45 overflow-auto"
-      style="border: 1px solid var(--border); border-radius: var(--radius)"
-    >
+    <div class="max-h-45 overflow-y-auto rounded-md border border-border p-1">
       <ListItem
         v-if="backlinks.length === 0"
         class="text-muted-foreground"
       >
         <ListItemSection>
-          <ListItemLabel>No backlinks available</ListItemLabel>
+          <ListItemLabel>No backlinks</ListItemLabel>
         </ListItemSection>
       </ListItem>
 
@@ -55,16 +52,17 @@ import type { Page } from 'src/features/canvas/page';
 import PageItem from 'src/features/pages/ui/PageItem.vue';
 import PagePopupOptions from 'src/features/pages/ui/PagePopupOptions.vue';
 import { usePages } from 'src/features/pages/use-pages';
-import PanelSection from 'src/features/properties/PanelSection.vue';
 import AppIcon from 'src/shared/components/AppIcon.vue';
-import ListItem from 'src/shared/components/list/ListItem.vue';
-import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import ListItem from 'src/shared/ui/list/ListItem.vue';
+import ListItemLabel from 'src/shared/ui/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/ui/list/ListItemSection.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed } from 'vue';
+
+import PanelSection from '../PanelSection.vue';
 
 const pages = usePages();
 
@@ -91,27 +89,3 @@ async function deleteBacklink(backlinkPageId: string) {
   }
 }
 </script>
-
-<style scoped lang="scss">
-.group-name {
-  color: var(--link);
-}
-
-.backlink {
-  position: relative;
-
-  > .menu-btn {
-    position: absolute;
-
-    top: 50%;
-    right: -6px;
-
-    transform: translate(-50%, -50%);
-
-    min-width: 30px;
-    min-height: 30px;
-    width: 30px;
-    height: 30px;
-  }
-}
-</style>

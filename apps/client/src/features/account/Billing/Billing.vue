@@ -4,7 +4,8 @@
     description="Your plan and payments."
   >
     <div>
-      <DeepBtn
+      <Button
+        variant="outline"
         v-if="
           appRuntime.realtime.globalCtx.hget(
             'user',
@@ -12,18 +13,18 @@
             'plan',
           ) !== 'pro'
         "
-        label="See subscription plans"
-        color="primary"
         :to="{ name: 'pricing' }"
-      />
+      >
+        See subscription plans
+      </Button>
 
-      <DeepBtn
+      <Button
         v-else
-        label="Manage subscription"
-        color="secondary"
         type="submit"
         @click="manageSubscription()"
-      />
+      >
+        Manage subscription
+      </Button>
     </div>
   </SettingsSection>
 
@@ -35,8 +36,8 @@ import { watchUntilTrue } from '@stdlib/vue';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
+import Button from 'src/shared/ui/button/Button.vue';
+import LoadingOverlay from 'src/shared/ui/spinner/LoadingOverlay.vue';
 import { handleError } from 'src/shared/utils/misc';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { onMounted, ref } from 'vue';

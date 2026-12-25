@@ -1,31 +1,23 @@
 <template>
-  <div>This group has been deleted.</div>
-
-  <Gap class="h-0.5" />
-
-  <div>
+  <ScreenMessage title="This group has been deleted">
     It will be permanently deleted
-    <b style="color: red">{{ relativeTimeStr(relativeTime) }}</b
+    <b class="text-destructive">{{ relativeTimeStr(relativeTime) }}</b
     >.
-  </div>
 
-  <template v-if="canRestore">
-    <Gap style="height: 13px" />
+    <template
+      v-if="canRestore"
+      #actions
+    >
+      <Button @click="_restoreGroup"> Restore group </Button>
 
-    <DeepBtn
-      label="Restore group"
-      color="secondary"
-      @click="_restoreGroup"
-    />
-
-    <Gap class="h-4" />
-
-    <DeepBtn
-      label="Delete permanently"
-      color="negative"
-      @click="deletePermanently"
-    />
-  </template>
+      <Button
+        variant="destructive-outline"
+        @click="deletePermanently"
+      >
+        Delete permanently
+      </Button>
+    </template>
+  </ScreenMessage>
 </template>
 
 <script setup lang="ts">
@@ -36,12 +28,13 @@ import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { deleteGroupPermanently } from 'src/features/groups/api/deletion/delete-permanently';
 import { restoreGroup } from 'src/features/groups/api/deletion/restore';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { confirmDialog } from 'src/shared/ui/dialog';
 import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';
 import { computed, onMounted, ref } from 'vue';
+
+import ScreenMessage from './ScreenMessage.vue';
 
 const props = defineProps<{ groupId: string }>();
 
@@ -95,6 +88,8 @@ async function deletePermanently() {
     await confirmDialog({
       title: 'Delete group permanently',
       message: 'Are you sure you want to delete this group permanently?',
+      confirm: 'Delete permanently',
+      danger: true,
     });
 
     await deleteGroupPermanently({

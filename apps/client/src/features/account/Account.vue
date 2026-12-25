@@ -50,7 +50,7 @@ const TABS = [
 
 .display-title {
   text-align: left;
-  font-size: 2rem;
+  font-size: var(--text-3xl);
 }
 
 .tabs {
@@ -68,7 +68,7 @@ const TABS = [
   padding: 8px 12px;
   border-bottom: 2px solid transparent;
   color: var(--muted-foreground);
-  font-size: 14px;
+  font-size: var(--text-sm);
   font-weight: 500;
   text-decoration: none;
 

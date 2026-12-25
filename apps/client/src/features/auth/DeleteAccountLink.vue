@@ -18,8 +18,8 @@
         <!-- A button, never on load: mail programs open links by themselves -->
         <Button
           :variant="confirming ? 'destructive' : 'default'"
-          class="h-11 w-full"
-          :disabled="busy"
+          class="w-full"
+          :loading="busy"
           @click="submit()"
         >
           {{ texts.button }}

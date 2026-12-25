@@ -1,84 +1,43 @@
 <template>
-  These are the groups you participate in:
+  <SelectionList
+    :item-ids="memberGroupsIds"
+    :selected="baseSelectedGroupIds"
+    empty="You are in no group yet."
+  >
+    <template #item="{ itemId }">
+      <ListItemSection>
+        <ListItemLabel>{{ groupNames()(itemId).get().text }}</ListItemLabel>
+        <ListItemLabel caption>
+          {{
+            rolesMap()[
+              realtimeCtx.hget(
+                'group-member',
+                `${itemId}:${authStore().userId}`,
+                'role',
+              )
+            ]?.name
+          }}
+        </ListItemLabel>
+      </ListItemSection>
+    </template>
 
-  <Gap class="h-4" />
-
-  <div class="flex">
-    <DeepBtn
-      label="Select all"
-      color="primary"
-      :disable="finalSelectedGroupIds.length === memberGroupsIds.length"
-      @click="selectAll()"
-    />
-
-    <Gap class="w-4" />
-
-    <DeepBtn
-      label="Clear selection"
-      color="primary"
-      :disable="finalSelectedGroupIds.length === 0"
-      @click="deselectAll()"
-    />
-  </div>
-
-  <Gap class="h-4" />
-
-  <div class="flex h-0 flex-1">
-    <div class="flex-1">
-      <Checklist
-        :item-ids="memberGroupsIds"
-        :selected-item-ids="baseSelectedGroupIds"
-        @select="(pageId) => baseSelectedGroupIds.add(pageId)"
-        @unselect="(pageId) => baseSelectedGroupIds.delete(pageId)"
-        style="
-          border-radius: 10px;
-          padding: 0;
-          overflow-y: auto;
-          max-height: 100%;
-          background-color: var(--secondary);
-        "
+    <template #actions>
+      <Button
+        variant="outline"
+        :disabled="activeGroupId == null"
+        @click="goToMainPage"
       >
-        <template #item="{ itemId: groupId }">
-          <ListItemSection>
-            <ListItemLabel>
-              {{ groupNames()(groupId).get().text }}
-            </ListItemLabel>
-            <ListItemLabel caption>
-              {{
-                rolesMap()[
-                  realtimeCtx.hget(
-                    'group-member',
-                    `${groupId}:${authStore().userId}`,
-                    'role',
-                  )!
-                ]?.name
-              }}
-            </ListItemLabel>
-          </ListItemSection>
-        </template>
-      </Checklist>
-    </div>
-
-    <Gap class="w-4" />
-
-    <div class="flex w-50 flex-none flex-col">
-      <DeepBtn
-        label="Go to main page"
-        color="secondary"
-        :disable="activeGroupId == null"
-        @click="goToMainPage($event as MouseEvent)"
-      />
-
-      <Gap class="h-4" />
-
-      <DeepBtn
-        label="Leave"
-        color="negative"
-        :disable="finalSelectedGroupIds.length === 0"
+        Go to main page
+      </Button>
+      <Button
+        variant="destructive-outline"
+        :disabled="finalSelectedGroupIds.length === 0"
         @click="leaveSelectedGroups()"
-      />
-    </div>
-  </div>
+      >
+        Leave
+      </Button>
+    </template>
+  </SelectionList>
 </template>
 
 <script setup lang="ts">
@@ -88,13 +47,12 @@ import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { removeGroupUser } from 'src/features/groups/api/remove-user';
 import { usePages } from 'src/features/pages/use-pages';
-import Checklist from 'src/shared/components/Checklist.vue';
-import type CustomDialog from 'src/shared/components/CustomDialog.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { confirmDialog } from 'src/shared/ui/dialog';
+import type Dialog from 'src/shared/ui/dialog/Dialog.vue';
+import ListItemLabel from 'src/shared/ui/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/ui/list/ListItemSection.vue';
+import SelectionList from 'src/shared/ui/list/SelectionList.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
 import { injectStrict } from 'src/shared/utils/inject-strict';
@@ -104,7 +62,7 @@ import { computed, ref } from 'vue';
 
 const pages = usePages();
 
-const dialog = injectStrict<Ref<InstanceType<typeof CustomDialog>>>('dialog');
+const dialog = injectStrict<Ref<InstanceType<typeof Dialog>>>('dialog');
 
 const groupIds = injectStrict<Ref<string[]>>('groupIds');
 
@@ -138,22 +96,13 @@ const activeGroupId = computed(() => {
   return finalSelectedGroupIds.value[0];
 });
 
-function selectAll() {
-  for (const groupId of memberGroupsIds.value) {
-    baseSelectedGroupIds.value.add(groupId);
-  }
-}
-function deselectAll() {
-  for (const groupId of memberGroupsIds.value) {
-    baseSelectedGroupIds.value.delete(groupId);
-  }
-}
-
 async function leaveSelectedGroups() {
   try {
     await confirmDialog({
-      title: 'Leave group(s)',
+      title: 'Leave groups',
       message: 'Are you sure you want to leave the selected groups?',
+      confirm: 'Leave',
+      danger: true,
     });
 
     await runBulkAction(
@@ -190,6 +139,6 @@ async function goToMainPage(event: MouseEvent) {
     openInNewTab: isCtrlDown(event),
   });
 
-  dialog.value.onDialogOK();
+  dialog.value.ok();
 }
 </script>

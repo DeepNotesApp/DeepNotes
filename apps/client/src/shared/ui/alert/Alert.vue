@@ -2,7 +2,7 @@
   <div
     :class="
       cn(
-        'rounded-md border px-3 py-2.5 text-sm leading-snug',
+        'rounded-md border px-3 py-2.5 text-sm',
         variant === 'destructive'
           ? 'border-destructive/40 bg-destructive/10 text-destructive'
           : 'border-border bg-muted text-muted-foreground',

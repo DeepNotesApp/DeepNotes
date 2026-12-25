@@ -27,7 +27,7 @@
 import PageItem from 'src/features/pages/ui/PageItem.vue';
 import PagePopupOptions from 'src/features/pages/ui/PagePopupOptions.vue';
 import { usePages } from 'src/features/pages/use-pages';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import ListItemSection from 'src/shared/ui/list/ListItemSection.vue';
 
 const pages = usePages();
 
@@ -47,6 +47,6 @@ defineProps<{
 .empty {
   padding: 4px 8px;
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 </style>

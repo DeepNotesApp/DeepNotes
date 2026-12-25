@@ -7,35 +7,30 @@
 
     <ListItemLabel
       v-if="notificationContent.recipientType === 'agent' && canCancelRequest"
-      class="text-center"
+      class="mt-2 flex justify-end gap-2"
     >
-      <DeepBtn
-        label="Cancel request"
-        color="negative"
-        style="margin: 8px"
+      <Button
+        variant="destructive-outline"
         @click.stop="_cancelJoinRequest"
-      />
+      >
+        Cancel request
+      </Button>
     </ListItemLabel>
 
     <ListItemLabel
       v-if="
         notificationContent.recipientType === 'observer' && canAcceptRequest
       "
-      class="text-center"
+      class="mt-2 flex justify-end gap-2"
     >
-      <DeepBtn
-        label="Reject"
-        color="negative"
-        style="margin: 8px"
+      <Button
+        variant="destructive-outline"
         @click.stop="_rejectJoinRequest"
-      />
+      >
+        Reject
+      </Button>
 
-      <DeepBtn
-        label="Accept"
-        color="positive"
-        style="margin: 8px"
-        @click.stop="_acceptJoinRequest"
-      />
+      <Button @click.stop="_acceptJoinRequest"> Accept </Button>
     </ListItemLabel>
   </NotificationItem>
 </template>
@@ -54,9 +49,9 @@ import GroupSettingsDialog from 'src/features/groups/settings/GroupSettingsDialo
 import AcceptRequestDialog from 'src/features/groups/settings/RequestsTab/AcceptRequestDialog.vue';
 import { getGroupRequestSentNotificationInfo } from 'src/features/notifications/group-request-sent';
 import { usePages } from 'src/features/pages/use-pages';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
+import ListItemLabel from 'src/shared/ui/list/ListItemLabel.vue';
 import { router } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
@@ -129,6 +124,7 @@ async function _cancelJoinRequest() {
     await confirmDialog({
       title: 'Cancel join request',
       message: 'Are you sure you want to cancel the join request?',
+      confirm: 'Cancel request',
     });
 
     await cancelJoinRequest({
@@ -152,6 +148,7 @@ async function _rejectJoinRequest() {
     await confirmDialog({
       title: 'Reject join request',
       message: 'Are you sure you want to reject the join request?',
+      confirm: 'Reject',
     });
 
     await rejectJoinRequest({

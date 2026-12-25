@@ -1,26 +1,26 @@
 <template>
   <header class="top-bar">
     <div class="bar">
-      <ToolbarBtn
+      <IconButton
         tooltip="Sidebar"
         icon="mdi-page-layout-sidebar-left"
         :active="uiStore().leftSidebarExpanded"
         @click="uiStore().toggleLeftSidebar()"
       />
 
-      <ToolbarBtn
+      <IconButton
         tooltip="Go backward"
         icon="mdi-arrow-left"
         class="max-[400px]:hidden"
-        :disable="pages.react.pageId === pages.path.first"
+        :disabled="pages.react.pageId === pages.path.first"
         @click="pages.goBackward()"
       />
 
-      <ToolbarBtn
+      <IconButton
         tooltip="Go forward"
         icon="mdi-arrow-right"
         class="max-[400px]:hidden"
-        :disable="pages.react.pageId === pages.path.last"
+        :disabled="pages.react.pageId === pages.path.last"
         @click="pages.goForward()"
       />
 
@@ -33,7 +33,7 @@
 
       <AccountPopup />
 
-      <ToolbarBtn
+      <IconButton
         tooltip="Properties"
         icon="mdi-page-layout-sidebar-right"
         :active="uiStore().rightSidebarExpanded"
@@ -47,7 +47,7 @@
 import { uiStore } from 'src/core/stores';
 import { usePages } from 'src/features/pages/use-pages';
 import ThemeToggle from 'src/shared/components/ThemeToggle.vue';
-import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
+import IconButton from 'src/shared/ui/button/IconButton.vue';
 
 import NotificationsBtn from '../notifications/ui/NotificationsBtn.vue';
 import AccountPopup from './AccountPopup.vue';

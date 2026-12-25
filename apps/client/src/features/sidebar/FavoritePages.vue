@@ -7,7 +7,7 @@
       <SectionMenu label="Favorite pages options">
         <ListItem
           clickable
-          :disable="favoritePageIds.length === 0"
+          :disabled="favoritePageIds.length === 0"
           @click="clearFavoritePages"
         >
           <ListItemSection avatar>
@@ -32,9 +32,9 @@ import { uiStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { usePages } from 'src/features/pages/use-pages';
 import AppIcon from 'src/shared/components/AppIcon.vue';
-import ListItem from 'src/shared/components/list/ListItem.vue';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { confirmDialog } from 'src/shared/ui/dialog';
+import ListItem from 'src/shared/ui/list/ListItem.vue';
+import ListItemSection from 'src/shared/ui/list/ListItemSection.vue';
 import { handleError } from 'src/shared/utils/misc';
 import { computed } from 'vue';
 
@@ -57,6 +57,7 @@ async function clearFavoritePages() {
     await confirmDialog({
       title: 'Clear favorite pages',
       message: 'Are you sure you want to clear favorite pages?',
+      confirm: 'Clear',
     });
 
     await trpcClient.users.pages.clearFavoritePages.mutate();

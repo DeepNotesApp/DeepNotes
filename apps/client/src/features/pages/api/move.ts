@@ -82,6 +82,7 @@ export async function movePage(input: {
           title: 'Weak password',
           message:
             'Your password is relatively weak.\nAre you sure you want to continue?',
+          confirm: 'Use it anyway',
         });
       }
 

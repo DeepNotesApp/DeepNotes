@@ -6,6 +6,7 @@
 
     <PopoverPortal>
       <PopoverContent
+        data-density="compact"
         :side="side"
         :align="align"
         :side-offset="offset"

@@ -1,18 +1,19 @@
 <template>
   <div>
-    <DeepBtn
-      label="Rotate encryption keys"
-      color="primary"
+    <Button
+      variant="outline"
       delay
-      @click.prevent="_rotateKeys()"
-    />
+      @click="_rotateKeys()"
+    >
+      Rotate encryption keys
+    </Button>
   </div>
 </template>
 
 <script setup lang="ts">
 import { rotateUserKeys } from 'src/features/account/api/rotate-keys';
 import { logout } from 'src/features/auth/logout';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { confirmDialog, promptDialog } from 'src/shared/ui/dialog';
 import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';
@@ -22,6 +23,7 @@ async function _rotateKeys() {
     await confirmDialog({
       title: 'Rotate encryption keys',
       message: 'Are you sure you want to rotate encryption keys?',
+      confirm: 'Rotate keys',
     });
 
     const password = await promptDialog({

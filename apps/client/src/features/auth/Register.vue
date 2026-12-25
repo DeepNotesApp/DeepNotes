@@ -8,75 +8,52 @@
       novalidate
       @submit.prevent="submit()"
     >
-      <Field
+      <TextField
         id="email"
+        v-model="email"
         label="Email"
+        type="email"
+        name="email"
+        autocomplete="username"
+        :maxlength="maxEmailLength"
         hint="Used to log in and to contact you. Unlike your notes, the server can read it."
         :error="errorOf('email')"
-      >
-        <Input
-          id="email"
-          v-model="email"
-          type="email"
-          name="email"
-          autocomplete="username"
-          aria-describedby="email-error email-hint"
-          :aria-invalid="errorOf('email') != null"
-          :maxlength="maxEmailLength"
-        />
-      </Field>
+      />
 
-      <Field
+      <PasswordField
         id="password"
+        v-model="password"
         label="Password"
+        name="password"
+        autocomplete="new-password"
+        strength
         :error="errorOf('password')"
-      >
-        <PasswordInput
-          id="password"
-          v-model="password"
-          name="password"
-          autocomplete="new-password"
-          aria-describedby="password-error"
-          :aria-invalid="errorOf('password') != null"
-        />
+      />
 
-        <PasswordStrength :password="password" />
-      </Field>
-
-      <Field
+      <PasswordField
         id="repeat-password"
+        v-model="repeatPassword"
         label="Repeat password"
+        name="repeat-password"
+        autocomplete="new-password"
         :error="errorOf('repeat-password')"
-      >
-        <PasswordInput
-          id="repeat-password"
-          v-model="repeatPassword"
-          name="repeat-password"
-          autocomplete="new-password"
-          aria-describedby="repeat-password-error"
-          :aria-invalid="errorOf('repeat-password') != null"
-        />
-      </Field>
+      />
 
       <Alert>
         Keep your password safe. It cannot be reset or recovered: if you forget
         it, your notes cannot be read again.
       </Alert>
 
-      <Field
+      <SelectField
         id="heard-from"
+        v-model="heardFrom"
         label="How did you hear about DeepNotes? (optional)"
         hint="Stored with your account, to know where to spend time."
-      >
-        <Select
-          id="heard-from"
-          v-model="heardFrom"
-          name="heard-from"
-          aria-describedby="heard-from-hint"
-          :options="HEARD_FROM_CHOICES"
-          placeholder="Prefer not to say"
-        />
-      </Field>
+        :options="[
+          { value: NOT_SAID, label: 'Prefer not to say' },
+          ...HEARD_FROM_CHOICES,
+        ]"
+      />
 
       <Checkbox
         id="agree"
@@ -103,7 +80,7 @@
       <div
         v-if="errorOf('agree')"
         role="alert"
-        class="-mt-3 text-[0.8125rem] leading-snug text-destructive"
+        class="-mt-3 text-sm text-destructive"
       >
         {{ errorOf('agree') }}
       </div>
@@ -126,7 +103,13 @@
         {{ error }}
       </Alert>
 
-      <SubmitButton :busy="busy">Create account</SubmitButton>
+      <Button
+        type="submit"
+        class="w-full"
+        :loading="busy"
+      >
+        Create account
+      </Button>
     </form>
 
     <template #footer>
@@ -159,17 +142,15 @@ import {
   storedSignupRef,
 } from 'src/features/auth/signup-source';
 import AuthLayout from 'src/features/auth/ui/AuthLayout.vue';
-import SubmitButton from 'src/features/auth/ui/SubmitButton.vue';
 import { useSubmit } from 'src/features/auth/use-submit';
-import PasswordStrength from 'src/shared/components/PasswordStrength.vue';
 import TurnstileWidget from 'src/shared/components/TurnstileWidget.vue';
 import Alert from 'src/shared/ui/alert/Alert.vue';
-import Checkbox from 'src/shared/ui/checkbox/Checkbox.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { confirmDialog } from 'src/shared/ui/dialog';
-import Field from 'src/shared/ui/field/Field.vue';
-import Input from 'src/shared/ui/input/Input.vue';
-import PasswordInput from 'src/shared/ui/input/PasswordInput.vue';
-import Select from 'src/shared/ui/select/Select.vue';
+import Checkbox from 'src/shared/ui/form/Checkbox.vue';
+import PasswordField from 'src/shared/ui/form/PasswordField.vue';
+import SelectField from 'src/shared/ui/form/SelectField.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { route, router } from 'src/shared/utils/helpers';
 import { useMeta } from 'src/shared/utils/use-meta';
@@ -192,7 +173,8 @@ const password = ref('');
 const repeatPassword = ref('');
 
 const agreed = ref(false);
-const heardFrom = ref('');
+const NOT_SAID = 'not-said';
+const heardFrom = ref<string>(NOT_SAID);
 
 const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY ?? '';
 const turnstile = ref<{ reset: () => void }>();
@@ -251,6 +233,7 @@ async function register() {
       title: 'Weak password',
       message:
         'Your password is relatively weak.\nAre you sure you want to continue?',
+      confirm: 'Use it anyway',
     });
   }
 
@@ -272,7 +255,8 @@ async function register() {
 
       // Optional, and never a reason for the server to refuse: it keeps only allowed values
       signupRef: storedSignupRef(appStorages.local) ?? undefined,
-      signupHeardFrom: heardFrom.value || undefined,
+      signupHeardFrom:
+        heardFrom.value === NOT_SAID ? undefined : heardFrom.value,
 
       turnstileToken: turnstileToken.value ?? undefined,
     });

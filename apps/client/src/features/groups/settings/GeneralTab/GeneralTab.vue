@@ -1,155 +1,69 @@
 <template>
-  <div class="flex flex-col">
-    <template
-      v-if="authStore().loggedIn && groupId !== userSession.personalGroupId"
+  <div class="max-w-90">
+    <FormSection
+      v-if="authStore().loggedIn && !isPersonal"
+      title="Names"
     >
-      <div>
-        Group name
-
-        <HelpIcon text="This value is encrypted, unreadable to the server." />
-      </div>
-
-      <Gap class="h-2" />
-
       <TextField
+        label="Group name"
+        help="This value is encrypted, unreadable to the server."
         :model-value="groupNames()(groupId).get().text"
-        @update:model-value="groupNames()(groupId).set(String($event ?? ''))"
-        style="max-width: 300px"
-        dense
         :maxlength="maxGroupNameLength"
-        :readonly="
-          !rolesMap()[
-            realtimeCtx.hget(
-              'group-member',
-              `${groupId}:${authStore().userId}`,
-              'role',
-            )
-          ]?.permissions.editGroupSettings
-        "
+        :readonly="!canEditSettings"
+        @update:model-value="groupNames()(groupId).set($event)"
       />
 
-      <template
-        v-if="
-          realtimeCtx.hget(
-            'group-member',
-            `${groupId}:${authStore().userId}`,
-            'exists',
-          )
-        "
-      >
-        <Gap class="h-5" />
+      <TextField
+        v-if="isMember"
+        label="Your name in this group"
+        help="This value is encrypted, unreadable to the server."
+        :model-value="groupMemberNames()(memberKey).get().text"
+        :maxlength="maxNameLength"
+        @update:model-value="groupMemberNames()(memberKey).set($event)"
+      />
+    </FormSection>
 
-        <div>
-          Your name in this group
-
-          <HelpIcon text="This value is encrypted, unreadable to the server." />
-        </div>
-
-        <Gap class="h-2" />
-
-        <TextField
-          :model-value="
-            groupMemberNames()(`${groupId}:${authStore().userId}`).get().text
-          "
-          @update:model-value="
-            groupMemberNames()(`${groupId}:${authStore().userId}`).set(
-              String($event ?? ''),
-            )
-          "
-          style="max-width: 300px"
-          dense
-          :maxlength="maxNameLength"
-          :disable="
-            !realtimeCtx.hget(
-              'group-member',
-              `${groupId}:${authStore().userId}`,
-              'exists',
-            )
-          "
-        />
-      </template>
-
-      <Gap class="h-7" />
-
-      <Separator />
-
-      <Gap class="h-5" />
-    </template>
-
-    <b>Group infos</b>
-
-    <Gap class="h-5" />
-
-    <TextField
-      label="Group ID"
-      :model-value="groupId"
-      dense
-      style="max-width: 300px"
-      readonly
-      copy-btn
-    />
-
-    <template
-      v-if="
-        realtimeCtx.hget(
-          'group-member',
-          `${groupId}:${authStore().userId}`,
-          'exists',
-        )
-      "
-    >
-      <Gap class="h-4" />
+    <FormSection title="Group">
+      <TextField
+        label="Group ID"
+        :model-value="groupId"
+        readonly
+        copyable
+      />
 
       <TextField
+        v-if="isMember"
         label="Distributor's public key"
         :model-value="distributorsPublicKeyring"
-        dense
-        style="max-width: 300px"
         readonly
-        copy-btn
+        copyable
       />
-    </template>
 
-    <Gap class="h-4" />
+      <div>
+        <Button
+          variant="outline"
+          @click="goToMainPage"
+        >
+          Go to main page
+        </Button>
+      </div>
+    </FormSection>
 
-    <DeepBtn
-      label="Go to main page"
-      style="max-width: 300px"
-      color="primary"
-      @click="
-        async (event: MouseEvent) => {
-          await pages.goToGroup(groupId, {
-            openInNewTab: isCtrlDown(event),
-          });
-
-          dialog.onDialogOK();
-        }
-      "
-    />
-
-    <template
-      v-if="
-        rolesMap()[
-          realtimeCtx.hget(
-            'group-member',
-            `${groupId}:${authStore().userId}`,
-            'role',
-          )
-        ]?.permissions.editGroupSettings
-      "
+    <FormSection
+      v-if="canEditSettings && !isPersonal"
+      title="Privacy"
     >
-      <Gap class="h-7" />
+      <JoinRequestsSwitch />
 
-      <Separator />
+      <PublicSwitch />
+    </FormSection>
 
-      <Gap class="h-5" />
-
-      <b>Group security</b>
-
-      <Gap class="h-5" />
-
-      <div class="flex max-w-75 flex-col">
-        <template v-if="groupId !== userSession.personalGroupId">
+    <FormSection
+      v-if="canEditSettings"
+      title="Security"
+    >
+      <div class="flex flex-wrap gap-2">
+        <template v-if="!isPersonal">
           <template
             v-if="
               appRuntime.realtime.globalCtx.hget(
@@ -161,84 +75,29 @@
           >
             <ChangePasswordBtn />
 
-            <Gap class="h-4" />
-
             <DisablePasswordProtectionBtn />
           </template>
 
-          <template v-else>
-            <EnablePasswordProtectionBtn />
-          </template>
-
-          <Gap class="h-4" />
+          <EnablePasswordProtectionBtn v-else />
         </template>
 
         <RotateGroupKeys />
       </div>
-    </template>
+    </FormSection>
 
-    <template
-      v-if="
-        groupId !== userSession.personalGroupId &&
-        rolesMap()[
-          realtimeCtx.hget(
-            'group-member',
-            `${groupId}:${authStore().userId}`,
-            'role',
-          )
-        ]?.permissions.editGroupSettings
-      "
+    <FormSection
+      v-if="canEditSettings && !isPersonal"
+      title="Delete group"
+      danger
     >
-      <Gap class="h-7" />
-
-      <Separator />
-
-      <Gap class="h-5" />
-
-      <b>Group privacy</b>
-
-      <Gap class="h-5" />
-
-      <div class="flex max-w-75 flex-col">
-        <AllowJoinRequestsCheckbox />
-
-        <Gap class="h-4" />
-
-        <MakePrivateBtn
-          v-if="
-            appRuntime.realtime.globalCtx.hget('group', groupId, 'is-public')
-          "
-        />
-        <MakePublicBtn v-else />
+      <div class="text-sm text-muted-foreground">
+        Its pages go with it, for every member.
       </div>
-    </template>
 
-    <template
-      v-if="
-        groupId !== userSession.personalGroupId &&
-        rolesMap()[
-          realtimeCtx.hget(
-            'group-member',
-            `${groupId}:${authStore().userId}`,
-            'role',
-          )
-        ]?.permissions.editGroupSettings
-      "
-    >
-      <Gap class="h-7" />
-
-      <Separator />
-
-      <Gap class="h-5" />
-
-      <b>Danger zone</b>
-
-      <Gap class="h-5" />
-
-      <div class="flex max-w-75 flex-col">
+      <div>
         <DeleteGroupBtn />
       </div>
-    </template>
+    </FormSection>
   </div>
 </template>
 
@@ -253,21 +112,18 @@ import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { userSession } from 'src/core/user-session';
 import { usePages } from 'src/features/pages/use-pages';
-import type CustomDialog from 'src/shared/components/CustomDialog.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import HelpIcon from 'src/shared/components/HelpIcon.vue';
-import TextField from 'src/shared/components/TextField.vue';
-import { Separator } from 'src/shared/ui/separator';
+import Button from 'src/shared/ui/button/Button.vue';
+import type Dialog from 'src/shared/ui/dialog/Dialog.vue';
+import FormSection from 'src/shared/ui/form/FormSection.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { isCtrlDown } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed } from 'vue';
 
-import AllowJoinRequestsCheckbox from './AllowJoinRequestsCheckbox.vue';
 import DeleteGroupBtn from './DeleteGroupBtn.vue';
-import MakePrivateBtn from './Privacy/MakePrivateBtn.vue';
-import MakePublicBtn from './Privacy/MakePublicBtn.vue';
+import JoinRequestsSwitch from './Privacy/JoinRequestsSwitch.vue';
+import PublicSwitch from './Privacy/PublicSwitch.vue';
 import ChangePasswordBtn from './Protection/ChangePasswordBtn.vue';
 import DisablePasswordProtectionBtn from './Protection/DisablePasswordProtectionBtn.vue';
 import EnablePasswordProtectionBtn from './Protection/EnablePasswordProtectionBtn.vue';
@@ -275,7 +131,7 @@ import RotateGroupKeys from './RotateGroupKeys.vue';
 
 const pages = usePages();
 
-const dialog = injectStrict<Ref<InstanceType<typeof CustomDialog>>>('dialog');
+const dialog = injectStrict<Ref<InstanceType<typeof Dialog>>>('dialog');
 
 const groupId = injectStrict<string>('groupId');
 
@@ -298,4 +154,24 @@ const distributorsPublicKeyring = computed(() => {
 
   return bytesToBase64(encryptedAccessKeyring.content.slice(0, 32));
 });
+
+const memberKey = `${groupId}:${authStore().userId}`;
+
+const isPersonal = computed(() => groupId === userSession.personalGroupId);
+
+const isMember = computed(() =>
+  realtimeCtx.hget('group-member', memberKey, 'exists'),
+);
+
+const canEditSettings = computed(
+  () =>
+    rolesMap()[realtimeCtx.hget('group-member', memberKey, 'role')]?.permissions
+      .editGroupSettings,
+);
+
+async function goToMainPage(event: MouseEvent) {
+  await pages.goToGroup(groupId, { openInNewTab: isCtrlDown(event) });
+
+  dialog.value.ok();
+}
 </script>

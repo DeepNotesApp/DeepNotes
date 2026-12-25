@@ -18,7 +18,6 @@
           class="hero-actions"
         >
           <Button
-            :as="RouterLink"
             size="lg"
             :to="{ name: 'register' }"
           >
@@ -26,7 +25,6 @@
           </Button>
 
           <Button
-            :as="RouterLink"
             variant="ghost"
             size="lg"
             :to="{ name: 'compare' }"
@@ -159,7 +157,6 @@
         <h2 class="section-title">Start with one note</h2>
 
         <Button
-          :as="RouterLink"
           size="lg"
           :to="{ name: 'register' }"
         >
@@ -180,7 +177,6 @@ import Button from 'src/shared/ui/button/Button.vue';
 import Card from 'src/shared/ui/card/Card.vue';
 import { jsonLdScript, SITE_DESCRIPTION } from 'src/shared/utils/social-meta';
 import { useMeta } from 'src/shared/utils/use-meta';
-import { RouterLink } from 'vue-router';
 
 import { PLANS } from '../Pricing/plans';
 import { softwareApplication } from '../structured-data';
@@ -252,7 +248,7 @@ const FACTS = [
   margin: 20px 0 0;
   max-width: 560px;
   color: var(--muted-foreground);
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
   line-height: 1.6;
 }
 
@@ -267,7 +263,7 @@ const FACTS = [
 .hero-note {
   margin: 16px 0 0;
   color: var(--muted-foreground);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   text-wrap: balance;
 }
 
@@ -277,7 +273,7 @@ const FACTS = [
   width: 100%;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 4px);
+  border-radius: var(--radius-surface);
   background: var(--card);
   filter: drop-shadow(
     0 24px 48px color-mix(in srgb, var(--foreground) 10%, transparent)
@@ -325,7 +321,7 @@ const FACTS = [
   max-width: 520px;
   text-align: center;
   color: var(--muted-foreground);
-  font-size: 1.0625rem;
+  font-size: var(--text-lg);
   line-height: 1.6;
 
   &.left {
@@ -378,13 +374,13 @@ const FACTS = [
 }
 .use-case-title {
   margin: 0 0 4px;
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 600;
 }
 .use-case-text {
   margin: 0;
   color: var(--muted-foreground);
-  font-size: 0.9375rem;
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 

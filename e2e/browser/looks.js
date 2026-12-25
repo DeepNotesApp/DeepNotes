@@ -94,6 +94,16 @@ run('looks', async ({ openPage }) => {
     await page.context().close();
   }
 
+  // Every control, side by side
+
+  page = await openPage(undefined, {
+    colorScheme: 'light',
+    viewport: { width: 1600, height: 2000 },
+  });
+  prefix = 'kit-';
+  await look('controls', () => visit('/ui-kit.html'));
+  await page.context().close();
+
   // On a phone
 
   page = await openPage(undefined, {

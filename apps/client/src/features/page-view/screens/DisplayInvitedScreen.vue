@@ -1,37 +1,34 @@
 <template>
-  <div class="max-w-100">
-    You were invited to join the group
-    <b> {{ groupName.status === 'success' ? groupName.text : groupId }}</b
-    >.
-  </div>
+  <ScreenMessage title="You were invited to a group">
+    Join
+    <b class="text-foreground">{{
+      groupName.status === 'success' ? groupName.text : groupId
+    }}</b>
+    to see this page.
 
-  <Gap class="h-5" />
+    <template #actions>
+      <Button @click="_acceptJoinInvitation()"> Accept invitation </Button>
 
-  <DeepBtn
-    label="Accept invitation"
-    color="positive"
-    @click="_acceptJoinInvitation()"
-  />
-
-  <Gap class="h-4" />
-
-  <DeepBtn
-    label="Reject invitation"
-    color="negative"
-    @click="_rejectJoinInvitation()"
-  />
+      <Button
+        variant="outline"
+        @click="_rejectJoinInvitation()"
+      >
+        Reject invitation
+      </Button>
+    </template>
+  </ScreenMessage>
 </template>
 
 <script setup lang="ts">
 import { groupNames } from 'src/core/computed/graph';
 import { rejectJoinInvitation } from 'src/features/groups/api/join-invitations/reject';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
 import { handleError } from 'src/shared/utils/misc';
 import { computed } from 'vue';
 
 import AcceptInvitationDialog from '../../groups/my-groups/AcceptInvitationDialog.vue';
+import ScreenMessage from './ScreenMessage.vue';
 
 const props = defineProps<{ groupId: string }>();
 
@@ -48,6 +45,7 @@ async function _rejectJoinInvitation() {
     await confirmDialog({
       title: 'Reject invitation',
       message: 'Are you sure you want to reject the invitation?',
+      confirm: 'Reject',
     });
 
     await rejectJoinInvitation({

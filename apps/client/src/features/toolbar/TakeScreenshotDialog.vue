@@ -1,55 +1,24 @@
 <template>
-  <CustomDialog ref="dialogRef">
-    <template #header>
-      <div class="relative px-5 py-3">
-        <DialogTitle
-          as="div"
-          class="text-xl/8 font-medium"
-          >Take screenshot</DialogTitle
-        >
-      </div>
-    </template>
+  <Dialog
+    ref="dialogRef"
+    title="Take screenshot"
+    submit="Download"
+    @submit="takeScreenshot()"
+  >
+    <div class="grid grid-cols-2 gap-3">
+      <TextField
+        v-model="margin"
+        label="Margin (px)"
+        type="number"
+      />
 
-    <template #body>
-      <div class="relative flex flex-col p-5">
-        <TextField
-          label="Margin (px):"
-          type="number"
-          dense
-          v-model="margin"
-          style="width: 160px"
-        />
-
-        <Gap class="h-4" />
-
-        <TextField
-          label="Scale (%):"
-          type="number"
-          dense
-          v-model="scale"
-          style="width: 160px"
-        />
-      </div>
-    </template>
-
-    <template #footer>
-      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
-        <DeepBtn
-          flat
-          label="Cancel"
-          color="negative"
-          @click="dialogRef.onDialogCancel()"
-        />
-
-        <DeepBtn
-          flat
-          label="Ok"
-          color="primary"
-          @click="takeScreenshot()"
-        />
-      </div>
-    </template>
-  </CustomDialog>
+      <TextField
+        v-model="scale"
+        label="Scale (%)"
+        type="number"
+      />
+    </div>
+  </Dialog>
 </template>
 
 <script lang="ts">
@@ -61,21 +30,18 @@ const scale = ref<number | string>(100);
 <script setup lang="ts">
 import { saveAs } from 'file-saver';
 import html2canvas from 'html2canvas';
-import { DialogTitle } from 'reka-ui';
 import type { IRegionElemsOutput } from 'src/features/canvas/regions/region';
 import { usePages } from 'src/features/pages/use-pages';
 import { makeColorsReadable } from 'src/features/toolbar/screenshot-colors';
-import CustomDialog from 'src/shared/components/CustomDialog.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import TextField from 'src/shared/components/TextField.vue';
+import Dialog from 'src/shared/ui/dialog/Dialog.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { nextTick, ref } from 'vue';
 
 const pages = usePages();
 
-const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
+const dialogRef = ref() as Ref<InstanceType<typeof Dialog>>;
 
 async function takeScreenshot() {
   const page = pages.page;
@@ -144,6 +110,6 @@ async function takeScreenshot() {
 
   saveAs(dataUrl, 'DeepNotes-screenshot.png');
 
-  dialogRef.value.onDialogOK();
+  dialogRef.value.ok();
 }
 </script>

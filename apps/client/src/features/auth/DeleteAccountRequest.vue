@@ -34,19 +34,15 @@
         settings, under General.
       </Alert>
 
-      <Field
+      <TextField
         id="email"
+        v-model="email"
         label="Email of the account"
-      >
-        <Input
-          id="email"
-          v-model="email"
-          type="email"
-          name="email"
-          autocomplete="username"
-          :maxlength="maxEmailLength"
-        />
-      </Field>
+        type="email"
+        name="email"
+        autocomplete="username"
+        :maxlength="maxEmailLength"
+      />
 
       <!-- Keeps bots out: this mails the address given -->
       <TurnstileWidget
@@ -66,7 +62,13 @@
         {{ error }}
       </Alert>
 
-      <SubmitButton :busy="busy">Send me the link</SubmitButton>
+      <Button
+        type="submit"
+        class="w-full"
+        :loading="busy"
+      >
+        Send me the link
+      </Button>
     </form>
 
     <template #footer>
@@ -85,12 +87,11 @@ import { Mail } from '@lucide/vue';
 import { maxEmailLength, w3cEmailRegex } from '@stdlib/misc';
 import { trpcClient } from 'src/core/trpc';
 import AuthLayout from 'src/features/auth/ui/AuthLayout.vue';
-import SubmitButton from 'src/features/auth/ui/SubmitButton.vue';
 import { useSubmit } from 'src/features/auth/use-submit';
 import TurnstileWidget from 'src/shared/components/TurnstileWidget.vue';
 import Alert from 'src/shared/ui/alert/Alert.vue';
-import Field from 'src/shared/ui/field/Field.vue';
-import Input from 'src/shared/ui/input/Input.vue';
+import Button from 'src/shared/ui/button/Button.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { ref } from 'vue';
 

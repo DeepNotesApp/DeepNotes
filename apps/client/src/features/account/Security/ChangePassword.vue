@@ -1,56 +1,45 @@
 <template>
-  <form @submit.prevent>
-    <!-- Lets password managers pair the new password with this account -->
-    <input
-      type="text"
-      name="username"
-      autocomplete="username"
-      tabindex="-1"
-      aria-hidden="true"
-      readonly
+  <form
+    class="grid gap-4"
+    @submit.prevent
+  >
+    <HiddenUsername
       :value="
         appRuntime.realtime.globalCtx.hget('user', authStore().userId, 'email')
       "
-      class="absolute h-0 w-0 border-0 p-0 opacity-0"
     />
 
     <PasswordField
+      v-model="oldPassword"
       label="Old password"
       name="current-password"
-      dense
       autocomplete="current-password"
-      v-model="oldPassword"
     />
-
-    <Gap class="h-4" />
-
-    <EvaluatedPasswordField
-      label="New password"
-      name="new-password"
-      dense
-      autocomplete="new-password"
-      v-model="newPassword"
-    />
-
-    <Gap class="h-4" />
 
     <PasswordField
+      v-model="newPassword"
+      label="New password"
+      name="new-password"
+      autocomplete="new-password"
+      strength
+    />
+
+    <PasswordField
+      v-model="confirmNewPassword"
       label="Confirm new password"
       name="confirm-new-password"
-      dense
       autocomplete="new-password"
-      v-model="confirmNewPassword"
     />
 
-    <Gap class="h-4" />
-
-    <DeepBtn
-      label="Change password"
-      type="submit"
-      color="primary"
-      delay
-      @click.prevent="_changePassword()"
-    />
+    <div>
+      <Button
+        type="submit"
+        delay
+        @click="_changePassword()"
+      >
+        Change password
+      </Button>
+    </div>
   </form>
 </template>
 
@@ -59,11 +48,10 @@ import { appRuntime } from 'src/core/app-runtime-state';
 import { authStore } from 'src/core/stores';
 import { changePassword } from 'src/features/account/api/change-password';
 import { logout } from 'src/features/auth/logout';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import PasswordField from 'src/shared/components/PasswordField.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { confirmDialog } from 'src/shared/ui/dialog';
+import HiddenUsername from 'src/shared/ui/form/HiddenUsername.vue';
+import PasswordField from 'src/shared/ui/form/PasswordField.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';
@@ -103,6 +91,7 @@ async function _changePassword() {
         title: 'Weak password',
         message:
           'Your password is relatively weak.\nAre you sure you want to continue?',
+        confirm: 'Use it anyway',
       });
     }
 
@@ -110,6 +99,7 @@ async function _changePassword() {
       title: 'Change password',
       message:
         'Are you sure you want to change password?\n\nNote: This action will log you out of all devices.',
+      confirm: 'Change password',
     });
 
     await changePassword({

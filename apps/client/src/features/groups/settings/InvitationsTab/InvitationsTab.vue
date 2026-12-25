@@ -1,113 +1,68 @@
 <template>
-  <template v-if="invitationsUserIds.length === 0">
-    No group join invitations pending.
-  </template>
+  <SelectionList
+    :item-ids="invitationsUserIds"
+    :selected="baseSelectedUserIds"
+    empty="No pending invitations."
+  >
+    <template #filter>
+      <Button
+        icon="mdi-account-plus"
+        :disabled="
+          !rolesMap()[
+            realtimeCtx.hget(
+              'group-member',
+              `${groupId}:${authStore().userId}`,
+              'role',
+            )
+          ]?.permissions.manageLowerRanks
+        "
+        @click="openDialog(InviteUserDialog, { groupId })"
+      >
+        Invite member
+      </Button>
+    </template>
 
-  <template v-else>
-    <div class="flex">
-      <DeepBtn
-        label="Select all"
-        color="primary"
-        :disable="finalSelectedUserIds.length === invitationsUserIds.length"
-        @click="selectAll()"
-      />
+    <template #item="{ itemId }">
+      <ListItemSection>
+        <ListItemLabel>{{
+          groupInvitationNames()(`${groupId}:${itemId}`).get().text
+        }}</ListItemLabel>
+        <ListItemLabel caption>
+          {{
+            rolesMap()[
+              realtimeCtx.hget(
+                'group-join-invitation',
+                `${groupId}:${itemId}`,
+                'role',
+              )
+            ]?.name
+          }}
+        </ListItemLabel>
+      </ListItemSection>
+    </template>
 
-      <Gap class="w-4" />
-
-      <DeepBtn
-        label="Clear selection"
-        color="primary"
-        :disable="finalSelectedUserIds.length === 0"
-        @click="deselectAll()"
-      />
-    </div>
-
-    <Gap class="h-4" />
-
-    <div class="flex h-0 flex-1">
-      <div class="flex-1">
-        <Checklist
-          :item-ids="invitationsUserIds"
-          :selected-item-ids="baseSelectedUserIds"
-          @select="(pageId) => baseSelectedUserIds.add(pageId)"
-          @unselect="(pageId) => baseSelectedUserIds.delete(pageId)"
-          style="
-            border-radius: 10px;
-            padding: 0;
-            overflow-y: auto;
-            max-height: 100%;
-            background-color: var(--secondary);
-          "
-        >
-          <template #item="{ itemId: userId }">
-            <ListItemSection>
-              <ListItemLabel>
-                {{ groupInvitationNames()(`${groupId}:${userId}`).get().text }}
-              </ListItemLabel>
-              <ListItemLabel caption>
-                {{
-                  rolesMap()[
-                    realtimeCtx.hget(
-                      'group-join-invitation',
-                      `${groupId}:${userId}`,
-                      'role',
-                    )
-                  ]?.name
-                }}
-              </ListItemLabel>
-            </ListItemSection>
-          </template>
-        </Checklist>
-      </div>
-
-      <Gap class="w-4" />
-
-      <div class="flex w-50 flex-none flex-col">
-        <DeepBtn
-          label="Show user details"
-          color="primary"
-          :disable="finalSelectedUserIds.length !== 1"
-          @click="
-            openDialog(GroupMemberDetailsDialog, {
-              groupId: groupId,
-              userId: finalSelectedUserIds[0],
-            })
-          "
-        />
-
-        <Gap class="h-4" />
-
-        <DeepBtn
-          label="Cancel"
-          color="negative"
-          :disable="finalSelectedUserIds.length === 0"
-          @click="cancelSelectedInvitations()"
-        />
-      </div>
-    </div>
-  </template>
-
-  <Gap class="h-4" />
-
-  <DeepBtn
-    label="Invite new member"
-    color="primary"
-    style="width: 180px"
-    :disable="
-      !rolesMap()[
-        realtimeCtx.hget(
-          'group-member',
-          `${groupId}:${authStore().userId}`,
-          'role',
-        )
-      ]?.permissions.manageLowerRanks
-    "
-    @click="
-      openDialog(InviteUserDialog, {
-        groupId,
-      })
-    "
-  />
+    <template #actions>
+      <Button
+        variant="outline"
+        :disabled="finalSelectedUserIds.length !== 1"
+        @click="
+          openDialog(GroupMemberDetailsDialog, {
+            groupId,
+            userId: finalSelectedUserIds[0],
+          })
+        "
+      >
+        User details
+      </Button>
+      <Button
+        variant="destructive-outline"
+        :disabled="finalSelectedUserIds.length === 0"
+        @click="cancelSelectedInvitations()"
+      >
+        Cancel invitation
+      </Button>
+    </template>
+  </SelectionList>
 </template>
 
 <script setup lang="ts">
@@ -116,12 +71,11 @@ import { groupInvitationNames } from 'src/core/computed/graph';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore, pagesStore } from 'src/core/stores';
 import { cancelJoinInvitation } from 'src/features/groups/api/join-invitations/cancel';
-import Checklist from 'src/shared/components/Checklist.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
+import ListItemLabel from 'src/shared/ui/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/ui/list/ListItemSection.vue';
+import SelectionList from 'src/shared/ui/list/SelectionList.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
 import { injectStrict } from 'src/shared/utils/inject-strict';
@@ -155,22 +109,12 @@ const finalSelectedUserIds = computed(() =>
   ),
 );
 
-function selectAll() {
-  for (const userId of invitationsUserIds.value) {
-    baseSelectedUserIds.value.add(userId);
-  }
-}
-function deselectAll() {
-  for (const userId of invitationsUserIds.value) {
-    baseSelectedUserIds.value.delete(userId);
-  }
-}
-
 async function cancelSelectedInvitations() {
   try {
     await confirmDialog({
       title: 'Cancel invitation',
       message: 'Are you sure you want to cancel this invitation?',
+      confirm: 'Cancel invitation',
     });
 
     await runBulkAction(

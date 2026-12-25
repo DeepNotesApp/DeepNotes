@@ -1,67 +1,30 @@
 <template>
-  <CustomDialog ref="dialogRef">
-    <template #header>
-      <div class="relative px-5 py-3">
-        <DialogTitle
-          as="div"
-          class="text-xl/8 font-medium"
-          >Invite user</DialogTitle
-        >
-      </div>
-    </template>
+  <Dialog
+    ref="dialogRef"
+    title="Invite member"
+    submit="Send invitation"
+    @submit="inviteUser()"
+  >
+    <TextField
+      v-model="identity"
+      label="User ID or Email"
+      :maxlength="maxEmailLength"
+    />
 
-    <template #body>
-      <div class="relative p-5">
-        <TextField
-          label="User ID or Email"
-          dense
-          v-model="identity"
-          :maxlength="maxEmailLength"
-        />
+    <TextField
+      v-model="userName"
+      label="Display name"
+      :maxlength="maxNameLength"
+    />
 
-        <Gap class="h-4" />
-
-        <TextField
-          label="Display name"
-          dense
-          v-model="userName"
-          :maxlength="maxNameLength"
-        />
-
-        <Gap class="h-4" />
-
-        <SelectField
-          :options="manageableRoles"
-          placeholder="(Select a role)"
-          dense
-          v-model="role"
-        />
-
-        <div class="pt-3 text-[0.8125rem] leading-snug text-muted-foreground">
-          People on the free plan can read. Editing notes needs Pro.
-        </div>
-      </div>
-    </template>
-
-    <template #footer>
-      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
-        <DeepBtn
-          flat
-          label="Cancel"
-          color="primary"
-          @click="dialogRef.onDialogCancel()"
-        />
-
-        <DeepBtn
-          label="Ok"
-          type="submit"
-          flat
-          color="primary"
-          @click.prevent="inviteUser()"
-        />
-      </div>
-    </template>
-  </CustomDialog>
+    <SelectField
+      v-model="role"
+      label="Role"
+      :options="manageableRoles"
+      placeholder="Select a role"
+      hint="People on the free plan can read. Editing notes needs Pro."
+    />
+  </Dialog>
 </template>
 
 <script setup lang="ts">
@@ -69,16 +32,13 @@ import type { GroupRoleID } from '@deeplib/misc';
 import { canManageRole } from '@deeplib/misc';
 import { maxNameLength, roles } from '@deeplib/misc';
 import { isNanoID, maxEmailLength, w3cEmailRegex } from '@stdlib/misc';
-import { DialogTitle } from 'reka-ui';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore } from 'src/core/stores';
 import { sendJoinInvitation } from 'src/features/groups/api/join-invitations/send';
-import CustomDialog from 'src/shared/components/CustomDialog.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import SelectField from 'src/shared/components/SelectField.vue';
-import TextField from 'src/shared/components/TextField.vue';
+import Dialog from 'src/shared/ui/dialog/Dialog.vue';
+import SelectField from 'src/shared/ui/form/SelectField.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { handleError } from 'src/shared/utils/misc';
 import { z } from 'src/shared/utils/zod';
 import type { Ref } from 'vue';
@@ -112,7 +72,7 @@ const manageableRoles = computed(() => {
   return result;
 });
 
-const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
+const dialogRef = ref() as Ref<InstanceType<typeof Dialog>>;
 
 const identity = ref<string>('');
 const userName = ref<string>('');
@@ -161,7 +121,7 @@ async function inviteUser() {
       inviteeRole: role.value,
     });
 
-    dialogRef.value.onDialogOK();
+    dialogRef.value.ok();
   } catch (error) {
     handleError(error);
   }

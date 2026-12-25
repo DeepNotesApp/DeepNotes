@@ -1,61 +1,36 @@
 <template>
-  <CustomDialog ref="dialogRef">
-    <template #header>
-      <div class="relative px-5 py-3">
-        <DialogTitle
-          as="div"
-          class="text-xl/8 font-medium"
-          >Insert link</DialogTitle
-        >
-      </div>
+  <Dialog
+    ref="dialogRef"
+    title="Insert link"
+    submit="Insert"
+    @submit="insertLink()"
+  >
+    <LinkURL
+      ref="urlElem"
+      v-model="url"
+    />
+
+    <template #actions>
+      <Button
+        variant="ghost"
+        icon="mdi-note-plus"
+        class="-ml-3"
+        @click="createNewPage()"
+      >
+        New page
+      </Button>
     </template>
-
-    <template #body>
-      <div class="relative flex flex-col p-5">
-        <LinkURL
-          ref="urlElem"
-          v-model="url"
-        />
-      </div>
-    </template>
-
-    <template #footer>
-      <div class="flex flex-wrap items-center justify-end gap-2 px-5 py-3">
-        <DeepBtn
-          flat
-          label="Cancel"
-          color="primary"
-          @click="dialogRef.onDialogCancel()"
-        />
-
-        <DeepBtn
-          flat
-          label="New page"
-          color="primary"
-          @click="createNewPage()"
-        />
-
-        <DeepBtn
-          label="Ok"
-          type="submit"
-          flat
-          color="primary"
-          @click.prevent="insertLink()"
-        />
-      </div>
-    </template>
-  </CustomDialog>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
 import { sleep, splitStr } from '@stdlib/misc';
-import { DialogTitle } from 'reka-ui';
 import { createPageBacklink } from 'src/features/pages/api/backlinks/create';
 import LinkURL from 'src/features/pages/ui/LinkURL.vue';
 import { usePages } from 'src/features/pages/use-pages';
-import CustomDialog from 'src/shared/components/CustomDialog.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { openDialog } from 'src/shared/ui/dialog';
+import Dialog from 'src/shared/ui/dialog/Dialog.vue';
 import type { Ref } from 'vue';
 import { onMounted, ref } from 'vue';
 
@@ -63,7 +38,7 @@ import NewPageDialog from '../pages/ui/NewPageDialog.vue';
 
 const pages = usePages();
 
-const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
+const dialogRef = ref() as Ref<InstanceType<typeof Dialog>>;
 
 const url = ref('');
 const urlElem = ref<InstanceType<typeof LinkURL>>();
@@ -87,7 +62,7 @@ function insertLink() {
 
   page.editing.format((chain) => chain.setMark('link', { href: url.value }));
 
-  dialogRef.value.onDialogOK();
+  dialogRef.value.ok();
 
   void createPageBacklink({
     sourcePageId: page.id,
@@ -103,7 +78,7 @@ function createNewPage() {
     return;
   }
 
-  dialogRef.value.onDialogCancel();
+  dialogRef.value.cancel();
 
   openDialog(NewPageDialog, {
     initialPageTitle,

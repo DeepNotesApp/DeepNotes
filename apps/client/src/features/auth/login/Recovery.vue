@@ -4,21 +4,17 @@
     novalidate
     @submit.prevent="submit()"
   >
-    <Field
+    <TextField
       id="recovery-code"
+      ref="codeInput"
+      v-model="recoveryCode"
       label="Recovery code"
-    >
-      <Input
-        id="recovery-code"
-        ref="codeInput"
-        v-model="recoveryCode"
-        name="recovery-code"
-        autocomplete="off"
-        spellcheck="false"
-        class="font-mono"
-        :maxlength="32"
-      />
-    </Field>
+      name="recovery-code"
+      autocomplete="off"
+      spellcheck="false"
+      input-class="font-mono"
+      :maxlength="32"
+    />
 
     <Alert
       v-if="error"
@@ -29,11 +25,17 @@
     </Alert>
 
     <div class="grid gap-2">
-      <SubmitButton :busy="busy">Verify</SubmitButton>
+      <Button
+        type="submit"
+        class="w-full"
+        :loading="busy"
+      >
+        Verify
+      </Button>
 
       <Button
         variant="ghost"
-        class="h-11 w-full"
+        class="w-full"
         :disabled="busy"
         @click="step = 'authenticator'"
       >
@@ -46,12 +48,10 @@
 <script setup lang="ts">
 import { required } from '@stdlib/misc';
 import { logInWithPassword } from 'src/features/auth/password-login';
-import SubmitButton from 'src/features/auth/ui/SubmitButton.vue';
 import { useSubmit } from 'src/features/auth/use-submit';
 import Alert from 'src/shared/ui/alert/Alert.vue';
 import Button from 'src/shared/ui/button/Button.vue';
-import Field from 'src/shared/ui/field/Field.vue';
-import Input from 'src/shared/ui/input/Input.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { inject, onMounted, ref } from 'vue';
 
 import { loginFormKey } from './login-form';
@@ -63,7 +63,7 @@ const { step, email, password, rememberSession } = required(
 
 const recoveryCode = ref('');
 
-const codeInput = ref<InstanceType<typeof Input>>();
+const codeInput = ref<InstanceType<typeof TextField>>();
 
 onMounted(() => codeInput.value?.focus());
 

@@ -51,24 +51,6 @@
   }
 }
 
-/* In dialogs and on the account pages the confirming action is the submit
-   button; the others are quiet, so there is one accent button */
-[data-slot='dialog'],
-[data-quiet-buttons] {
-  [data-slot='button'][data-color='primary']:not(
-      [type='submit'],
-      [data-flat]
-    ) {
-    border-color: var(--input);
-    background: transparent;
-    color: var(--foreground);
-
-    &:hover {
-      background: var(--hover);
-    }
-  }
-}
-
 /* Scrollbars: thin, no track */
 
 ::-webkit-scrollbar {
@@ -105,7 +87,7 @@
 
 .prose {
   max-width: 680px;
-  font-size: 16px;
+  font-size: var(--text-base);
   line-height: 1.7;
 }
 .prose.full {
@@ -122,12 +104,12 @@
 }
 .prose h2 {
   margin: 2em 0 0.5em;
-  font-size: 1.5rem;
+  font-size: var(--text-2xl);
   font-weight: 650;
 }
 .prose h3 {
   margin: 1.6em 0 0.4em;
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
   font-weight: 600;
 }
 .prose p,
@@ -141,7 +123,7 @@
 .prose img {
   max-width: 100%;
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 2px);
+  border-radius: var(--radius-surface);
 }
 /* A link in running text must not rely on colour alone (WCAG 1.4.1) */
 .prose a {
@@ -150,7 +132,7 @@
 }
 .prose code {
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--radius-small);
   background: var(--secondary);
   font-size: 0.9em;
 }

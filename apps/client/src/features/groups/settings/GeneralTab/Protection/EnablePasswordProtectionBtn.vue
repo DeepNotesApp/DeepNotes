@@ -1,14 +1,15 @@
 <template>
-  <DeepBtn
-    label="Enable password protection"
-    color="primary"
+  <Button
+    variant="outline"
     @click="enablePasswordProtection()"
-  />
+  >
+    Enable password protection
+  </Button>
 </template>
 
 <script setup lang="ts">
 import { enableGroupPasswordProtection } from 'src/features/groups/api/password/enable';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { askDialog } from 'src/shared/ui/dialog';
 import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';

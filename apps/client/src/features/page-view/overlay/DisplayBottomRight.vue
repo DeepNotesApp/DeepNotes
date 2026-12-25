@@ -1,7 +1,6 @@
 <template>
   <div
-    class="pointer-events-none absolute right-4 bottom-15 text-right"
-    style="font-size: 12px; z-index: var(--z-toolbar)"
+    class="pointer-events-none absolute right-4 bottom-15 z-(--z-toolbar) text-right text-xs"
   >
     <div
       v-if="page.selection.elems.length > 0"
@@ -13,7 +12,7 @@
 
     <div
       v-if="page.status === 'success' && page.readOnly"
-      style="margin-top: 3px"
+      class="mt-1"
     >
       Read-only page<template v-if="needsPro"
         >: editing needs Pro.

@@ -2,7 +2,7 @@
   <span
     :class="
       cn(
-        'inline-flex items-center rounded-full border border-border bg-card px-3 py-1 text-[0.8125rem] text-muted-foreground',
+        'inline-flex items-center rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground',
         $attrs.class as string,
       )
     "

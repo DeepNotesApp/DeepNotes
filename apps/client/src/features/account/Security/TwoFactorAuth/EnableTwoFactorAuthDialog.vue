@@ -1,29 +1,18 @@
 <template>
-  <CustomDialog
+  <Dialog
     ref="dialogRef"
-    :maximized="maximized"
-    :card-style="{
-      width: maximized ? undefined : '500px',
-    }"
+    title="Two-factor authentication"
+    :loading="loading"
+    :submitting="verifying"
+    submit="Turn on"
+    @submit="verify()"
   >
-    <template #header>
-      <div class="relative px-5 py-3">
-        <DialogTitle
-          as="div"
-          class="text-xl/8 font-medium"
-          >Two-factor authentication</DialogTitle
-        >
-      </div>
-    </template>
+    <ol class="m-0 grid list-none gap-5 p-0">
+      <li class="grid gap-1.5">
+        <h3 class="step">1. Get an authenticator app</h3>
 
-    <template #body>
-      <div class="relative flex flex-1 flex-col p-5">
-        <div class="text-muted-foreground">1. Get an authenticator app:</div>
-
-        <Gap class="h-2" />
-
-        <div>
-          Android devices:
+        <div class="text-muted-foreground">
+          Android:
           <a
             href="https://play.google.com/store/apps/details?id=com.beemdevelopment.aegis"
             target="_blank"
@@ -40,8 +29,9 @@
             >Google Authenticator</a
           >.
         </div>
-        <div>
-          iOS devices:
+
+        <div class="text-muted-foreground">
+          iOS:
           <a
             href="https://apps.apple.com/app/raivo-otp/id1459042137"
             target="_blank"
@@ -58,109 +48,65 @@
             >Google Authenticator</a
           >.
         </div>
+      </li>
 
-        <Gap class="h-4" />
+      <li class="grid justify-items-start gap-3">
+        <h3 class="step">2. Scan this code with it</h3>
 
-        <div class="text-muted-foreground">2. Scan the QR code below:</div>
-
-        <Gap class="h-2" />
-
-        <div>
-          <canvas
-            ref="canvasElem"
-            width="175"
-            height="175"
-          ></canvas>
-        </div>
-
-        <Gap class="h-2" />
-
-        <div>Or use the following code:</div>
-
-        <Gap class="h-2" />
+        <canvas
+          ref="canvasElem"
+          width="175"
+          height="175"
+          class="rounded-md"
+        ></canvas>
 
         <TextField
+          label="Or enter this one by hand"
           :model-value="secret"
-          dense
-          style="max-width: 250px"
-          copy-btn
+          class="w-full"
+          copyable
           readonly
         />
+      </li>
 
-        <Gap class="h-4" />
+      <li class="grid gap-3">
+        <h3 class="step">3. Enter the code it shows</h3>
 
-        <div class="text-muted-foreground">
-          3. Enter the 6-digit verification code below:
-        </div>
-
-        <Gap class="h-2" />
-
-        <div>
-          <TextField
-            type="number"
-            placeholder="6-digit code"
-            style="max-width: 150px"
-            v-model="authenticatorToken"
-            :maxlength="6"
-          />
-        </div>
-
-        <LoadingOverlay v-if="loading" />
-      </div>
-    </template>
-
-    <template #footer>
-      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
-        <DeepBtn
-          flat
-          label="Cancel"
-          color="primary"
-          @click="dialogRef.onDialogCancel()"
+        <TextField
+          v-model="authenticatorToken"
+          aria-label="6-digit code"
+          placeholder="6-digit code"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          class="max-w-40"
+          :maxlength="6"
         />
-
-        <DeepBtn
-          ref="continueBtn"
-          label="Continue"
-          type="submit"
-          flat
-          color="positive"
-          :disable="loading"
-          @click.prevent="verify()"
-        />
-      </div>
-    </template>
-  </CustomDialog>
+      </li>
+    </ol>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
 import { sleep } from '@stdlib/misc';
-import { BREAKPOINT_MD_MIN } from '@stdlib/misc';
 import QRCode from 'qrcode';
-import { DialogTitle } from 'reka-ui';
-import { uiStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
-import CustomDialog from 'src/shared/components/CustomDialog.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
-import TextField from 'src/shared/components/TextField.vue';
 import { openDialog } from 'src/shared/ui/dialog';
+import Dialog from 'src/shared/ui/dialog/Dialog.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
-import { computed, onMounted, ref, watch } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 
 import RecoveryCodeDialog from './RecoveryCodeDialog.vue';
 
-const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
+const dialogRef = ref() as Ref<InstanceType<typeof Dialog>>;
 
 const props = defineProps<{
   loginHash: Uint8Array;
   secret: string;
   keyUri: string;
 }>();
-
-const maximized = computed(() => uiStore().width < BREAKPOINT_MD_MIN);
 
 const canvasElem = ref<HTMLElement>();
 
@@ -180,15 +126,22 @@ onMounted(async () => {
 
 const authenticatorToken = ref('');
 
-const continueBtn = ref<InstanceType<typeof DeepBtn>>();
-
 watch(authenticatorToken, (value) => {
   if (/^\d{6}$/.test(value)) {
-    continueBtn.value?.$el.click();
+    void verify();
   }
 });
 
+const verifying = ref(false);
+
+// Once the code is whole, and from the button
 async function verify() {
+  if (verifying.value) {
+    return;
+  }
+
+  verifying.value = true;
+
   try {
     if (!/^\d{6}$/.test(authenticatorToken.value)) {
       throw new Error('Please enter a valid 6-digit code.');
@@ -210,9 +163,19 @@ async function verify() {
       type: 'positive',
     });
 
-    dialogRef.value.onDialogOK();
+    dialogRef.value.ok();
   } catch (error) {
     handleError(error);
+  } finally {
+    verifying.value = false;
   }
 }
 </script>
+
+<style scoped>
+.step {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+</style>
