@@ -78,7 +78,11 @@ for piece in "${PIECES[@]}"; do
     client)
       (
         cd apps/client
-        SEND_EMAILS=false HOST=$ZONE CLIENT_PORT=443 \
+        # As the app Worker (workers-prepare.mjs): with false, whoever registers is
+        # sent to log in without a word about the mail they must open first
+        send_emails=false
+        [ "$ENVIRONMENT" = production ] && send_emails=true
+        SEND_EMAILS=$send_emails HOST=$ZONE CLIENT_PORT=443 \
           APP_SERVER_URL="https://$APP_HOST/trpc" \
           REALTIME_SERVER_URL="wss://$REALTIME_HOST" \
           COLLAB_SERVER_URL="wss://$COLLAB_HOST" \
