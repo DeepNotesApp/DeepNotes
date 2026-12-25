@@ -2,40 +2,45 @@
   <CustomDialog ref="dialogRef">
     <template #header>
       <div class="relative px-5 py-3">
-        <div class="text-xl/8 font-medium">Insert image</div>
+        <DialogTitle
+          as="div"
+          class="text-xl/8 font-medium"
+          >Insert image</DialogTitle
+        >
       </div>
     </template>
 
     <template #body>
-      <div class="relative flex flex-col flex-nowrap! p-5">
-        <q-radio
+      <div class="relative flex flex-col p-5">
+        <Radio
           label="Local image:"
-          val="local"
-          dense
+          name="image-source"
+          value="local"
           v-model="fileType"
         />
 
         <Gap class="h-3" />
 
-        <q-file
-          label="Click here to select"
-          filled
-          dense
+        <input
+          type="file"
           accept="image/*"
-          :disable="fileType !== 'local'"
-          v-model="localFile"
-        >
-          <template #prepend>
-            <AppIcon name="mdi-image" />
-          </template>
-        </q-file>
+          aria-label="Local image"
+          :disabled="fileType !== 'local'"
+          :class="
+            cn(
+              fieldClasses,
+              'h-9 cursor-pointer px-2.5 py-1.5 text-sm file:mr-3 file:cursor-pointer file:border-0 file:bg-transparent file:p-0 file:font-medium file:text-foreground',
+            )
+          "
+          @change="onFileChange"
+        />
 
         <Gap class="h-6" />
 
-        <q-radio
+        <Radio
           label="External image:"
-          val="external"
-          dense
+          name="image-source"
+          value="external"
           v-model="fileType"
         />
 
@@ -44,7 +49,6 @@
         <TextField
           label="Image URL"
           dense
-          accept="image/*"
           :disable="fileType !== 'external'"
           v-model="imageURL"
           :maxlength="maxUrlLength"
@@ -52,9 +56,8 @@
 
         <Gap class="h-3" />
 
-        <q-checkbox
+        <Checkbox
           label="Embed image"
-          dense
           v-model="embedImage"
         />
       </div>
@@ -82,18 +85,22 @@
 
 <script setup lang="ts">
 import { maxUrlLength } from '@stdlib/misc';
+import { DialogTitle } from 'reka-ui';
 import { usePages } from 'src/features/pages/use-pages';
 import {
   IMAGE_TOO_LARGE,
   MAX_IMAGE_BYTES,
   readAsDataUrl,
 } from 'src/features/text-editor/images';
-import AppIcon from 'src/shared/components/AppIcon.vue';
+import Checkbox from 'src/shared/components/Checkbox.vue';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import Radio from 'src/shared/components/Radio.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { fieldClasses } from 'src/shared/ui/input/classes';
 import { showToast } from 'src/shared/ui/toast';
+import { cn } from 'src/shared/ui/utils';
 import type { Ref } from 'vue';
 import { ref } from 'vue';
 
@@ -105,6 +112,10 @@ const fileType = ref('local');
 
 const localFile = ref<File>();
 const imageURL = ref('');
+
+function onFileChange(event: Event) {
+  localFile.value = (event.target as HTMLInputElement).files?.[0];
+}
 
 const embedImage = ref(false);
 

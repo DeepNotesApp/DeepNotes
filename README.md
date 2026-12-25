@@ -40,7 +40,7 @@ git clone https://github.com/DeepNotesApp/DeepNotes && cd DeepNotes && corepack 
 
 Open `http://localhost:60379` (the `CLIENT_URL` in `.env`). Other URLs won't work: the Workers only allow that origin. Ctrl+C stops everything. To run only a part: `pnpm run workers:dev` or `pnpm run spa:dev`.
 
-Layout: `apps/client` (Vue 3 + Quasar), `apps/{app,realtime,collab,scheduler}-worker` (Cloudflare Workers), `apps/app-server` (the API code the Worker and client import), `apps/manager` (maintainer CLI), `packages/@deeplib/*` (domain), `packages/@stdlib/*` (generic). See [architecture](docs/ground-truth/architecture.md).
+Layout: `apps/client` (Vue 3 + Vite), `apps/{app,realtime,collab,scheduler}-worker` (Cloudflare Workers), `apps/app-server` (the API code the Worker and client import), `apps/manager` (maintainer CLI), `packages/@deeplib/*` (domain), `packages/@stdlib/*` (generic). See [architecture](docs/ground-truth/architecture.md).
 
 ## Test
 
@@ -147,4 +147,4 @@ Cost floor: a free Postgres, the static client at no cost, and the Workers' own 
 
 ## Thanks
 
-[Vue.js](https://vuejs.org/), [Quasar](https://quasar.dev/), [Yjs](https://docs.yjs.dev/), [Tiptap](https://tiptap.dev/), [libsodium](https://libsodium.gitbook.io/), [Cloudflare Workers](https://workers.cloudflare.com/), [PostgreSQL](https://www.postgresql.org/), and many more.
+[Vue.js](https://vuejs.org/), [Vite](https://vite.dev/), [Reka UI](https://reka-ui.com/), [Yjs](https://docs.yjs.dev/), [Tiptap](https://tiptap.dev/), [libsodium](https://libsodium.gitbook.io/), [Cloudflare Workers](https://workers.cloudflare.com/), [PostgreSQL](https://www.postgresql.org/), and many more.

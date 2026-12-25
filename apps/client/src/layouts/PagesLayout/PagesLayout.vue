@@ -1,19 +1,18 @@
 <template>
-  <q-layout
-    class="pages-layout"
-    view="lHr lpR fFf"
-  >
-    <template v-if="!pagesStore().loading">
-      <TopBar />
+  <div class="pages-layout relative flex h-full overflow-hidden">
+    <LeftSidebar v-if="!pagesStore().loading" />
 
-      <LeftSidebar />
-      <RightSidebar />
-    </template>
+    <!-- Its layers stay below the sidebars, which cover it on a phone -->
+    <div class="relative isolate flex min-w-0 flex-1 flex-col">
+      <TopBar v-if="!pagesStore().loading" />
 
-    <MainContent />
+      <MainContent />
+    </div>
+
+    <RightSidebar v-if="!pagesStore().loading" />
 
     <router-view />
-  </q-layout>
+  </div>
 
   <TableContextMenu v-if="!pagesStore().loading" />
 
@@ -81,33 +80,5 @@ body {
   overflow: hidden;
 
   position: fixed;
-}
-</style>
-
-<style lang="scss" scoped>
-.pages-layout :deep() {
-  .q-drawer {
-    &.q-drawer--mini {
-      [data-slot='list-item'] {
-        justify-content: normal !important;
-        padding-left: 16px !important;
-      }
-
-      ::-webkit-scrollbar {
-        width: 8px;
-      }
-    }
-
-    [data-slot='list-item'] {
-      justify-content: normal !important;
-      padding-left: 16px !important;
-    }
-  }
-
-  .q-page-container {
-    transition:
-      padding-left 0.2s ease,
-      padding-right 0.2s ease;
-  }
 }
 </style>

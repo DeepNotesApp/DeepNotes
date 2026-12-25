@@ -1,43 +1,40 @@
 <template>
   <NodeViewWrapper>
-    <div
-      class="math-block"
-      contentEditable="false"
-      draggable="true"
-      data-drag-handle
-      v-html="renderedFormula"
-      :class="{
-        selected: editor.isEditable && selected,
-      }"
-    ></div>
-
-    <q-menu
-      v-model="showFormulaEditor"
-      anchor="bottom middle"
-      self="top middle"
-      :offset="[0, 8]"
-      :transition-duration="200"
+    <Menu
+      v-model:open="showFormulaEditor"
+      align="center"
+      :offset="8"
     >
-      <div class="bg-card p-2">
-        <q-input
-          :model-value="node.attrs.input"
-          @update:model-value="(value) => updateAttributes({ input: value })"
-          type="textarea"
-          filled
-          dense
-          input-style="resize: none"
-          autogrow
-          autofocus
-          placeholder="E = mc^2"
-        />
-      </div>
-    </q-menu>
+      <template #trigger>
+        <div
+          class="math-block"
+          contentEditable="false"
+          draggable="true"
+          data-drag-handle
+          v-html="renderedFormula"
+          :class="{
+            selected: editor.isEditable && selected,
+          }"
+        ></div>
+      </template>
+
+      <TextArea
+        :model-value="node.attrs.input"
+        autofocus
+        placeholder="E = mc^2"
+        aria-label="Formula"
+        class="w-60"
+        @update:model-value="(value) => updateAttributes({ input: value })"
+      />
+    </Menu>
   </NodeViewWrapper>
 </template>
 
 <script setup lang="ts">
 import type { NodeViewProps } from '@tiptap/vue-3';
 import { NodeViewWrapper } from '@tiptap/vue-3';
+import TextArea from 'src/shared/components/TextArea.vue';
+import { Menu } from 'src/shared/ui/menu';
 import { computed, ref, watch } from 'vue';
 
 import { renderMath } from '../render-math';

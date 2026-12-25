@@ -1,5 +1,5 @@
 <template>
-  <q-page>
+  <div>
     <ResponsiveContainer>
       <Gap class="h-37.5" />
 
@@ -35,7 +35,7 @@
 
       <Gap class="h-10" />
 
-      <div class="flex flex-nowrap! justify-center">
+      <div class="flex justify-center">
         <DeepBtn
           label="Open the web app"
           color="primary"
@@ -46,7 +46,7 @@
 
       <Gap class="h-45" />
     </ResponsiveContainer>
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">

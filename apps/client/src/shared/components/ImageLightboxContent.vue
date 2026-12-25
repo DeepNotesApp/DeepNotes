@@ -443,7 +443,7 @@ function onKeyDown(event: KeyboardEvent) {
 .lightbox {
   position: fixed;
   inset: 0;
-  z-index: var(--z-dialog);
+  z-index: var(--z-overlay);
   overflow: hidden;
   background: rgb(0 0 0 / 0.9);
   touch-action: none;

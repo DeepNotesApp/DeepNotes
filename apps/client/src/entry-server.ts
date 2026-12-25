@@ -9,7 +9,6 @@ import { renderToString } from 'vue/server-renderer';
 import { createDeepNotes } from './app';
 import appState from './boot/app-state.universal';
 import helpers from './boot/helpers.universal';
-import icons from './boot/icons.universal';
 import pages from './boot/pages.universal';
 import sodium from './boot/sodium.universal';
 import vue from './boot/vue.universal';
@@ -22,30 +21,19 @@ export interface RenderedPage {
   html: string;
   /** The data block that hydrating starts from */
   state: string;
-  bodyClass: string;
   /** The components drawn, as named in Vite's SSR manifest */
   modules: Set<string>;
 }
 
 export async function render(url: string): Promise<RenderedPage> {
-  const onRendered: (() => void)[] = [];
+  const context = { modules: new Set<string>() };
 
-  const context = {
-    modules: new Set<string>(),
-
-    // What Quasar reads from a server render, and writes to it
-    req: { url, headers: {} },
-    res: {},
-    _meta: { bodyClasses: '' },
-    onRendered: (callback: () => void) => onRendered.push(callback),
-  };
-
-  const { app, store, router } = createDeepNotes(createSSRApp, context);
+  const { app, store, router } = createDeepNotes(createSSRApp);
   const head = createHead({ disableDefaults: true });
 
   app.use(head);
 
-  for (const boot of [appState, helpers, sodium, vue, pages, icons]) {
+  for (const boot of [appState, helpers, sodium, vue, pages]) {
     await boot({ app, store });
   }
 
@@ -62,17 +50,12 @@ export async function render(url: string): Promise<RenderedPage> {
 
   const html = await renderToString(app, context);
 
-  for (const callback of onRendered) {
-    callback();
-  }
-
-  const { headTags } = await renderSSRHead(head);
+  const { headTags } = renderSSRHead(head);
 
   return {
     head: headTags,
     html,
     state: initialStateTag(store.state.value),
-    bodyClass: context._meta.bodyClasses,
     modules: context.modules,
   };
 }

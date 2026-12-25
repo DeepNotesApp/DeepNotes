@@ -5,9 +5,10 @@
     "
     class="flex-none"
   >
-    <q-btn
+    <button
+      type="button"
+      :aria-label="note.react.collapsing.collapsed ? 'Expand' : 'Collapse'"
       class="note-collapse-button"
-      flat
       :style="{
         height: note.react.numEnabledSections === 1 ? '36.45px' : '100%',
         'border-bottom-right-radius':
@@ -24,7 +25,7 @@
             : 'mdi-chevron-up'
         "
       />
-    </q-btn>
+    </button>
   </div>
 </template>
 
@@ -51,12 +52,20 @@ function onClick() {
 .note-collapse-button {
   color: var(--note-fg); /* Fix color on note links */
 
-  min-width: 0 !important;
+  display: grid;
+  place-items: center;
   width: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
 
   border-top-right-radius: 6px;
+}
+.note-collapse-button:hover {
+  background: var(--hover);
 }
 </style>

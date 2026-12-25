@@ -195,10 +195,6 @@ async function renderPage(path) {
   return fill([
     ['<title>DeepNotes</title>', page.head],
     ['</head>', `${fontTag}${preloadTags(page.modules)}</head>`],
-    [
-      '<body spellcheck="false">',
-      `<body spellcheck="false" class="${page.bodyClass}" data-server-rendered>`,
-    ],
     ['<div id="app"></div>', `<div id="app">${page.html}</div>${page.state}`],
   ]);
 }
@@ -224,7 +220,7 @@ function checkPage(path, html, notFoundHtml) {
   if (!html.includes('"auth":{"loggedIn":false,"userId":"","sessionId":""')) {
     problems.push('initial state is not a logged-out one');
   }
-  if (/<body[^>]*data-server-rendered/.test(html) === false) {
+  if (html.includes('<div id="app"></div>')) {
     problems.push('not server-rendered');
   }
   if (html.includes('data-page="not-found"') || html === notFoundHtml) {

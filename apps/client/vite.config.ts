@@ -1,7 +1,6 @@
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-import { quasar } from '@quasar/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
@@ -21,18 +20,7 @@ export default defineConfig(({ command, isSsrBuild }) => {
   return {
     define: defineEnv({ server, production }),
 
-    plugins: [
-      vue(),
-      quasar({
-        runMode: !production
-          ? 'web-client'
-          : server
-          ? 'ssr-server'
-          : 'ssr-client',
-        sassVariables: path('./src/css/quasar.variables.scss'),
-      }),
-      tailwindcss(),
-    ],
+    plugins: [vue(), tailwindcss()],
 
     resolve: {
       // One Vue, even when a workspace package resolves its own copy: a

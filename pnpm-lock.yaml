@@ -229,9 +229,6 @@ importers:
       '@lucide/vue':
         specifier: ^1.87.0
         version: 1.87.0(vue@3.5.47(typescript@5.9.3))
-      '@quasar/extras':
-        specifier: ^1.17.0
-        version: 1.18.0
       '@stdlib/base64':
         specifier: workspace:*
         version: link:../../packages/@stdlib/base64
@@ -400,9 +397,6 @@ importers:
       qrcode:
         specifier: ^1.5.3
         version: 1.5.3
-      quasar:
-        specifier: ^2.36.0
-        version: 2.36.0
       reka-ui:
         specifier: ^2.12.0
         version: 2.12.0(vue@3.5.47(typescript@5.9.3))
@@ -440,9 +434,6 @@ importers:
       '@deepnotes/app-server':
         specifier: workspace:*
         version: link:../app-server
-      '@quasar/vite-plugin':
-        specifier: ^1.12.0
-        version: 1.12.0(@vitejs/plugin-vue@5.2.4(vite@6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.19.2))(vue@3.5.47(typescript@5.9.3)))(quasar@2.36.0)(vite@6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.19.2))(vue@3.5.47(typescript@5.9.3))
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.19.2))
@@ -2243,18 +2234,6 @@ packages:
   '@poppinss/exception@1.2.3':
     resolution: {integrity: sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw==}
 
-  '@quasar/extras@1.18.0':
-    resolution: {integrity: sha512-hIqqw56sKGujWA3sTIT1ItlVglD+eA3hAWDVxY4qjA4/BSgYJDHk6ymJCbsDPIJFT7DJsG/F3A67vELXbBAIvA==}
-
-  '@quasar/vite-plugin@1.12.0':
-    resolution: {integrity: sha512-EME6h0bhsHJgpRGeJA2BvC7R5rtZGg/FWCeWAH34c0wcV77n5iIRC3jsp9Ju6gW557sOiczJXxChmhYikTrWEw==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      '@vitejs/plugin-vue': ^2.0.0 || ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.5
-      quasar: ^2.16.0
-      vite: ^2.0.0 || ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
-      vue: ^3.0.0
-
   '@reactivedata/reactive@0.2.2':
     resolution: {integrity: sha512-KnINM/Sng25QAv6sHkJO9q/XyslLegCF5jTsTSVu+AouY3uZDVf4Am99xNCqsfqFZFvnTBBDvCsHNdvTVGvPEA==}
 
@@ -2355,9 +2334,6 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
-
-  '@rolldown/pluginutils@1.1.1':
-    resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
@@ -5301,10 +5277,6 @@ packages:
     resolution: {integrity: sha512-jd3COkaKVgGUW+ZHyEHCG9bH7RoaaiWuMgzsIBjUMVjLAaWGWpoUAVwljVvBHxRu/2qEHnadLGZrkutYUBPQJA==}
     engines: {node: '>=0.6'}
 
-  quasar@2.36.0:
-    resolution: {integrity: sha512-7wWVBvM9TI06HXxJrQ5n2ZajWp0WVYq+UfscbsgxOzziemhU1y0JFlVtCctXBFl79jbamNNUM55piSkYSUM2ww==}
-    engines: {node: '>= 22.0.0'}
-
   queue-lit@1.5.2:
     resolution: {integrity: sha512-tLc36IOPeMAubu8BkW8YDBV+WyIgKlYU7zUNs0J5Vk9skSZ4JfGlPOqplP0aHdfv7HL0B2Pg6nwiq60Qc6M2Hw==}
     engines: {node: '>=12'}
@@ -7341,15 +7313,6 @@ snapshots:
 
   '@poppinss/exception@1.2.3': {}
 
-  '@quasar/extras@1.18.0': {}
-
-  '@quasar/vite-plugin@1.12.0(@vitejs/plugin-vue@5.2.4(vite@6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.19.2))(vue@3.5.47(typescript@5.9.3)))(quasar@2.36.0)(vite@6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.19.2))(vue@3.5.47(typescript@5.9.3))':
-    dependencies:
-      '@vitejs/plugin-vue': 5.2.4(vite@6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.19.2))(vue@3.5.47(typescript@5.9.3))
-      quasar: 2.36.0
-      vite: 6.4.6(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.19.2)
-      vue: 3.5.47(typescript@5.9.3)
-
   '@reactivedata/reactive@0.2.2': {}
 
   '@remirror/core-constants@3.0.0': {}
@@ -7402,9 +7365,6 @@ snapshots:
     optional: true
 
   '@rolldown/binding-win32-x64-msvc@1.3.4':
-    optional: true
-
-  '@rolldown/pluginutils@1.1.1':
     optional: true
 
   '@rolldown/pluginutils@1.1.2': {}
@@ -10374,8 +10334,6 @@ snapshots:
       es-define-property: 1.0.1
       side-channel: 1.1.1
 
-  quasar@2.36.0: {}
-
   queue-lit@1.5.2: {}
 
   queue-microtask@1.2.3: {}
@@ -10496,7 +10454,7 @@ snapshots:
   rolldown@1.3.4:
     dependencies:
       '@oxc-project/types': 0.160.0
-      '@rolldown/pluginutils': 1.1.1
+      '@rolldown/pluginutils': 1.1.2
     optionalDependencies:
       '@rolldown/binding-android-arm-eabi': 1.3.4
       '@rolldown/binding-android-arm64': 1.3.4

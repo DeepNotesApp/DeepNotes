@@ -1,31 +1,36 @@
 <template>
-  <q-checkbox
-    class="checkbox"
-    :model-value="modelValue"
-    @update:model-value="$emit('update:model-value', $event)"
+  <label
+    class="inline-flex items-center gap-2 leading-snug select-none"
+    :class="disable ? 'opacity-60' : 'cursor-pointer'"
   >
-    <slot></slot>
-  </q-checkbox>
+    <input
+      type="checkbox"
+      class="m-0 size-4 flex-none cursor-[inherit] accent-primary"
+      :checked="!!modelValue"
+      :disabled="disable"
+      @change="onChange"
+    />
+
+    <span v-if="label">{{ label }}</span>
+  </label>
 </template>
 
 <script setup lang="ts">
-import type { QCheckboxProps } from 'quasar';
+const props = defineProps<{
+  modelValue: boolean | null | undefined;
+  label?: string;
+  disable?: boolean;
+}>();
 
-interface Props extends /* @vue-ignore */ QCheckboxProps {
-  modelValue: unknown;
+const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>();
+
+function onChange(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const value = input.checked;
+
+  // It shows the value it is given: whoever owns it may refuse the change
+  input.checked = !!props.modelValue;
+
+  emit('update:modelValue', value);
 }
-
-defineProps<Props>();
-
-defineEmits<{ 'update:model-value': [value: boolean] }>();
 </script>
-
-<style scoped>
-.checkbox {
-  flex: 1;
-
-  margin-left: -10px;
-  margin-top: -10px;
-  margin-bottom: -10px;
-}
-</style>

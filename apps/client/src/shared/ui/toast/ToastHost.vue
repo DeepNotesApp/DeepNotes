@@ -3,7 +3,7 @@
        page from assistive technology -->
   <div
     aria-live="polite"
-    class="toast-host pointer-events-none fixed inset-x-0 bottom-0 flex flex-col flex-nowrap! items-center gap-2 p-3"
+    class="toast-host pointer-events-none fixed inset-x-0 bottom-0 flex flex-col items-center gap-2 p-3"
   >
     <TransitionGroup
       enter-active-class="transition duration-200 ease-out"
@@ -15,7 +15,7 @@
         v-for="toast in toasts.items"
         :key="toast.id"
         role="alert"
-        class="toast pointer-events-auto relative flex max-w-[min(95vw,36rem)] flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-l-4 border-border bg-popover px-4 py-2.5 text-sm text-popover-foreground"
+        class="floating-surface pointer-events-auto relative flex max-w-[min(95vw,36rem)] flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-l-4 border-border bg-popover px-4 py-2.5 text-sm text-popover-foreground"
         :class="toast.type != null && ACCENTS[toast.type]"
         @mouseenter="toasts.hold(toast.id)"
         @mouseleave="toasts.release(toast.id)"
@@ -88,8 +88,5 @@ function act(id: number, action: ToastAction) {
 /* Above everything, the loading overlay and the dialogs included */
 .toast-host {
   z-index: 2147483647;
-}
-.toast {
-  box-shadow: var(--shadow-popover) !important;
 }
 </style>

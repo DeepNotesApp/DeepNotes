@@ -2,12 +2,16 @@
   <CustomDialog ref="dialogRef">
     <template #header>
       <div class="relative px-5 py-3">
-        <div class="text-xl/8 font-medium">Insert link</div>
+        <DialogTitle
+          as="div"
+          class="text-xl/8 font-medium"
+          >Insert link</DialogTitle
+        >
       </div>
     </template>
 
     <template #body>
-      <div class="relative flex flex-col flex-nowrap! p-5">
+      <div class="relative flex flex-col p-5">
         <LinkURL
           ref="urlElem"
           v-model="url"
@@ -45,13 +49,14 @@
 
 <script setup lang="ts">
 import { sleep, splitStr } from '@stdlib/misc';
+import { DialogTitle } from 'reka-ui';
 import { createPageBacklink } from 'src/features/pages/api/backlinks/create';
 import LinkURL from 'src/features/pages/ui/LinkURL.vue';
 import { usePages } from 'src/features/pages/use-pages';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { openDialog } from 'src/shared/ui/dialog';
-import type { ComponentPublicInstance, Ref } from 'vue';
+import type { Ref } from 'vue';
 import { onMounted, ref } from 'vue';
 
 import NewPageDialog from '../pages/ui/NewPageDialog.vue';
@@ -61,7 +66,7 @@ const pages = usePages();
 const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
 
 const url = ref('');
-const urlElem = ref<ComponentPublicInstance>();
+const urlElem = ref<InstanceType<typeof LinkURL>>();
 
 let initialPageTitle = '';
 
@@ -70,7 +75,7 @@ onMounted(async () => {
 
   await sleep();
 
-  urlElem.value?.$el.focus();
+  urlElem.value?.focus();
 });
 
 function insertLink() {
@@ -98,7 +103,7 @@ function createNewPage() {
     return;
   }
 
-  dialogRef.value.onDialogHide();
+  dialogRef.value.onDialogCancel();
 
   openDialog(NewPageDialog, {
     initialPageTitle,

@@ -32,19 +32,12 @@
 
         {{ feature.text }}
 
-        <q-icon
+        <HelpIcon
           v-if="feature.tooltip != null"
-          name="mdi-help-circle"
-          class="help icon-sm"
-        >
-          <q-tooltip
-            anchor="top middle"
-            self="bottom middle"
-            :max-width="'220px'"
-          >
-            {{ feature.tooltip }}
-          </q-tooltip>
-        </q-icon>
+          :text="feature.tooltip"
+          icon="mdi-help-circle"
+          class="help"
+        />
       </li>
     </ul>
   </Card>
@@ -53,6 +46,7 @@
 <script setup lang="ts">
 import { type Currency, CURRENCY_SYMBOLS } from '@deeplib/misc';
 import AppIcon from 'src/shared/components/AppIcon.vue';
+import HelpIcon from 'src/shared/components/HelpIcon.vue';
 import Card from 'src/shared/ui/card/Card.vue';
 import { computed } from 'vue';
 
@@ -144,7 +138,6 @@ const formatPrice = (value: number) =>
   align-items: center;
   gap: 10px;
 }
-.features .q-icon,
 .features .app-icon {
   color: var(--muted-foreground);
 }

@@ -1,45 +1,44 @@
 <template>
-  <button
-    type="button"
-    class="color-picker"
-    :disabled="disable"
-  >
-    <span
-      class="swatch"
-      :style="{
-        'background-color':
-          type === 'notes'
-            ? `var(--note-${modelValue ?? 'grey'})`
-            : colorMap()['ui'][modelValue ?? 'grey'],
-      }"
-    ></span>
+  <Menu>
+    <template #trigger>
+      <button
+        type="button"
+        class="color-picker"
+        :disabled="disable"
+      >
+        <span
+          class="swatch"
+          :style="{
+            'background-color':
+              type === 'notes'
+                ? `var(--note-${modelValue ?? 'grey'})`
+                : colorMap()['ui'][modelValue ?? 'grey'],
+          }"
+        ></span>
 
-    {{ label }}
+        {{ label }}
 
-    <AppIcon
-      name="mdi-chevron-down"
-      class="chevron"
-    />
-
-    <q-menu
-      anchor="bottom left"
-      self="top left"
-      :offset="[0, 4]"
-    >
-      <div class="palette">
-        <ColorPalette
-          :type="type"
-          orientation="horizontal"
-          :split="2"
-          @select="$emit('select', $event)"
+        <AppIcon
+          name="mdi-chevron-down"
+          class="chevron"
         />
-      </div>
-    </q-menu>
-  </button>
+      </button>
+    </template>
+
+    <div class="palette">
+      <ColorPalette
+        :type="type"
+        orientation="horizontal"
+        :split="2"
+        @select="$emit('select', $event)"
+      />
+    </div>
+  </Menu>
 </template>
 
 <script setup lang="ts">
 import AppIcon from 'src/shared/components/AppIcon.vue';
+import { Menu } from 'src/shared/ui/menu';
 import type { ColorName } from 'src/shared/utils/colors';
 import { colorMap } from 'src/shared/utils/colors';
 

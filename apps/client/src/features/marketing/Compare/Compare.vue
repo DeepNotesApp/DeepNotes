@@ -1,5 +1,5 @@
 <template>
-  <q-page style="font-size: 16px; margin-top: 150px; margin-bottom: 150px">
+  <div style="font-size: 16px; margin-top: 150px; margin-bottom: 150px">
     <ResponsiveContainer class="max-w-300">
       <h1 class="display-title left">
         DeepNotes compared with Obsidian, Heptabase, Milanote and Anytype
@@ -164,7 +164,7 @@
         </p>
       </div>
     </ResponsiveContainer>
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">

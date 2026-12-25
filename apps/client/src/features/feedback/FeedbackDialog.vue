@@ -5,7 +5,11 @@
   >
     <template #header>
       <div class="relative px-5 py-3">
-        <div class="text-xl/8 font-medium">Give feedback</div>
+        <DialogTitle
+          as="div"
+          class="text-xl/8 font-medium"
+          >Give feedback</DialogTitle
+        >
       </div>
     </template>
 
@@ -16,34 +20,36 @@
           every message.
         </div>
 
-        <q-input
+        <TextArea
           v-model="message"
-          type="textarea"
-          filled
           autofocus
           placeholder="Your feedback"
+          aria-label="Your feedback"
           :maxlength="maxFeedbackLength"
           counter
-          :disable="sending"
-          :input-style="{ minHeight: '240px', maxHeight: '50vh' }"
+          :disabled="sending"
+          class="max-h-[50vh] min-h-60 overflow-y-auto"
           @keydown.ctrl.enter.prevent="send()"
           @keydown.meta.enter.prevent="send()"
         />
 
-        <q-input
+        <TextField
           v-if="!uiStore().loggedIn"
           v-model="replyEmail"
           type="email"
-          filled
           dense
-          style="margin-top: 12px"
+          class="mt-3"
           label="Your email (optional, for a reply)"
           :disable="sending"
-          :error="replyEmail.trim() !== '' && !isEmailValid"
-          error-message="Enter a valid email address"
+          :error="
+            replyEmail.trim() !== '' && !isEmailValid
+              ? 'Enter a valid email address'
+              : undefined
+          "
         />
 
-        <q-checkbox
+        <Checkbox
+          class="mt-2"
           v-if="uiStore().loggedIn"
           v-model="anonymous"
           label="Send anonymously (not linked to your account)"
@@ -60,9 +66,8 @@
         />
 
         <div
-          class="mt-2"
           v-if="checkUnavailable"
-          style="color: var(--q-negative)"
+          class="mt-2 text-destructive"
         >
           The check could not load. If you use a blocker, allow
           challenges.cloudflare.com, or sign in to send feedback.
@@ -103,10 +108,14 @@
 
 <script setup lang="ts">
 import { maxFeedbackLength } from '@deeplib/misc';
+import { DialogTitle } from 'reka-ui';
 import { uiStore } from 'src/core/stores';
 import { sendFeedback } from 'src/features/feedback/api/send';
+import Checkbox from 'src/shared/components/Checkbox.vue';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
+import TextArea from 'src/shared/components/TextArea.vue';
+import TextField from 'src/shared/components/TextField.vue';
 import TurnstileWidget from 'src/shared/components/TurnstileWidget.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';

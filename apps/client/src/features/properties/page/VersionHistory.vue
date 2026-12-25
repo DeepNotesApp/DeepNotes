@@ -49,7 +49,7 @@
 
               <ListItemLabel
                 caption
-                class="flex flex-nowrap!"
+                class="flex"
               >
                 <div class="flex-1">
                   {{

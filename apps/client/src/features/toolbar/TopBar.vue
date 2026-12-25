@@ -1,5 +1,5 @@
 <template>
-  <q-header class="top-bar">
+  <header class="top-bar">
     <div class="bar">
       <ToolbarBtn
         tooltip="Sidebar"
@@ -27,22 +27,9 @@
       <PagePath />
 
       <NotificationsBtn />
+      <ThemeToggle class="theme-btn" />
 
-      <!-- The saved choice is only known in the browser -->
-      <q-no-ssr>
-        <ThemeToggle class="theme-btn" />
-
-        <template #placeholder>
-          <div class="theme-btn"></div>
-        </template>
-      </q-no-ssr>
-
-      <ToolbarBtn
-        tooltip="Account"
-        icon="mdi-account"
-      >
-        <AccountPopup />
-      </ToolbarBtn>
+      <AccountPopup />
 
       <ToolbarBtn
         tooltip="Properties"
@@ -51,7 +38,7 @@
         @click="uiStore().toggleRightSidebar()"
       />
     </div>
-  </q-header>
+  </header>
 </template>
 
 <script setup lang="ts">
@@ -72,9 +59,6 @@ const pages = usePages();
   background-color: var(--background);
   color: var(--foreground);
   border-bottom: 1px solid var(--border);
-  transition:
-    left 0.2s ease,
-    right 0.2s ease;
 }
 
 .bar {
@@ -83,11 +67,6 @@ const pages = usePages();
   gap: 2px;
   height: 44px;
   padding: 0 8px;
-}
-
-.theme-btn:empty {
-  width: 32px;
-  height: 32px;
 }
 
 /* Little room: the account menu has the theme, the path gets the space */

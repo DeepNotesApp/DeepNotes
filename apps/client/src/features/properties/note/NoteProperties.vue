@@ -26,21 +26,18 @@
         :disable="page.readOnly"
         :action="createNewPageQuick"
       >
-        <div>
-          <ListItem
-            clickable
-            v-close-popup
-            @click="showNewPageDialog()"
-          >
-            <ListItemSection avatar>
-              <AppIcon name="mdi-note-plus" />
-            </ListItemSection>
+        <ListItem
+          clickable
+          @click="showNewPageDialog()"
+        >
+          <ListItemSection avatar>
+            <AppIcon name="mdi-note-plus" />
+          </ListItemSection>
 
-            <ListItemSection>
-              <ListItemLabel>Create with options</ListItemLabel>
-            </ListItemSection>
-          </ListItem>
-        </div>
+          <ListItemSection>
+            <ListItemLabel>Create with options</ListItemLabel>
+          </ListItemSection>
+        </ListItem>
       </SplitButton>
     </PanelSection>
 
@@ -77,7 +74,7 @@
         />
       </div>
 
-      <div class="flex flex-nowrap!">
+      <div class="flex">
         <DeepBtn
           label="Swap head and body"
           icon="mdi-cached"
@@ -182,7 +179,7 @@
     <!-- Anchor -->
 
     <PanelSection title="Position">
-      <div class="display: flex">
+      <div class="flex">
         <div class="flex-1">
           <TextField
             label="X position"
@@ -216,9 +213,9 @@
         </div>
       </div>
 
-      <div class="display: flex">
+      <div class="flex">
         <div class="flex-1">
-          <q-select
+          <SelectField
             label="X anchor"
             :disable="page.readOnly"
             :model-value="note.react.collab.anchor.x"
@@ -235,17 +232,14 @@
               { label: 'Center', value: 0.5 },
               { label: 'Right', value: 1 },
             ]"
-            filled
             dense
-            emit-value
-            map-options
           />
         </div>
 
         <Gap class="w-2" />
 
         <div class="flex-1">
-          <q-select
+          <SelectField
             label="Y anchor"
             :disable="page.readOnly"
             :model-value="note.react.collab.anchor.y"
@@ -262,25 +256,20 @@
               { label: 'Center', value: 0.5 },
               { label: 'Bottom', value: 1 },
             ]"
-            filled
             dense
-            emit-value
-            map-options
           />
         </div>
       </div>
     </PanelSection>
 
     <PanelSection title="Size">
-      <div class="flex flex-nowrap!">
+      <div class="flex">
         <Combobox
           label="Width"
           :disable="page.readOnly"
           :options="[
-            { label: 'Auto', value: 'Auto' },
-            ...(note.react.collapsing.collapsed
-              ? [{ label: 'Minimum', value: 'Minimum' }]
-              : []),
+            { value: 'Auto' },
+            ...(note.react.collapsing.collapsed ? [{ value: 'Minimum' }] : []),
           ]"
           :model-value="note.react.collab.width[note.react.sizeProp]"
           @update:model-value="
@@ -288,7 +277,7 @@
               selectedNote.react.collab.width[note.react.sizeProp] = value;
             })
           "
-          style="flex: 1; min-width: 0"
+          class="min-w-0 flex-1"
         />
 
         <Gap class="w-2" />
@@ -296,7 +285,7 @@
         <Combobox
           label="Head height"
           :disable="page.readOnly"
-          :options="[{ label: 'Auto', value: 'Auto' }]"
+          :options="[{ value: 'Auto' }]"
           :model-value="note.react.collab.head.height[note.react.sizeProp]"
           @update:model-value="
             changeProp($event, (selectedNote, value) => {
@@ -304,15 +293,15 @@
                 value;
             })
           "
-          style="flex: 1; min-width: 0"
+          class="min-w-0 flex-1"
         />
       </div>
 
-      <div class="flex flex-nowrap!">
+      <div class="flex">
         <Combobox
           label="Body height"
           :disable="page.readOnly"
-          :options="[{ label: 'Auto', value: 'Auto' }]"
+          :options="[{ value: 'Auto' }]"
           :model-value="note.react.collab.body.height[note.react.sizeProp]"
           @update:model-value="
             changeProp($event, (selectedNote, value) => {
@@ -320,7 +309,7 @@
                 value;
             })
           "
-          style="flex: 1; min-width: 0"
+          class="min-w-0 flex-1"
         />
 
         <Gap class="w-2" />
@@ -328,7 +317,7 @@
         <Combobox
           label="Container height"
           :disable="page.readOnly"
-          :options="[{ label: 'Auto', value: 'Auto' }]"
+          :options="[{ value: 'Auto' }]"
           :model-value="note.react.collab.container.height[note.react.sizeProp]"
           @update:model-value="
             changeProp($event, (selectedNote, value) => {
@@ -336,7 +325,7 @@
                 value;
             })
           "
-          style="flex: 1; min-width: 0"
+          class="min-w-0 flex-1"
         />
       </div>
     </PanelSection>
@@ -508,6 +497,7 @@ import Gap from 'src/shared/components/Gap.vue';
 import ListItem from 'src/shared/components/list/ListItem.vue';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import SelectField from 'src/shared/components/SelectField.vue';
 import SplitButton from 'src/shared/components/SplitButton.vue';
 import TextField from 'src/shared/components/TextField.vue';
 import { showToast } from 'src/shared/ui/toast';

@@ -33,7 +33,7 @@
   <template v-if="!uiStore().loggedIn">
     <Gap class="h-5" />
 
-    <div class="flex flex-nowrap!">
+    <div class="flex">
       <DeepBtn
         label="Login"
         color="primary"

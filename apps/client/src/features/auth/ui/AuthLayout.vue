@@ -1,5 +1,5 @@
 <template>
-  <q-page>
+  <div>
     <div class="mx-auto w-full max-w-[26rem] px-4 py-12 sm:py-20">
       <div class="mb-8 text-center">
         <h1 class="auth-title">{{ title }}</h1>
@@ -23,7 +23,7 @@
         <slot name="footer"></slot>
       </div>
     </div>
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">

@@ -9,7 +9,6 @@ import appState from './boot/app-state.universal';
 import auth from './boot/auth.client';
 import errors from './boot/errors.client';
 import helpers from './boot/helpers.universal';
-import icons from './boot/icons.universal';
 import pages from './boot/pages.universal';
 import pwa from './boot/pwa.client';
 import signupSource from './boot/signup-source.client';
@@ -45,7 +44,6 @@ async function start() {
     sodium,
     vue,
     pages,
-    icons,
     auth,
     signupSource,
     theme,

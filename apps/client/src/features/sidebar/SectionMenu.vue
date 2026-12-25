@@ -1,26 +1,26 @@
 <template>
-  <button
-    type="button"
-    class="section-menu"
-    :aria-label="label"
-    @click.stop
+  <Menu
+    align="end"
+    class="min-w-50"
   >
-    <AppIcon name="mdi-dots-horizontal" />
+    <template #trigger>
+      <button
+        type="button"
+        class="section-menu"
+        :aria-label="label"
+        @click.stop
+      >
+        <AppIcon name="mdi-dots-horizontal" />
+      </button>
+    </template>
 
-    <q-menu
-      auto-close
-      anchor="bottom right"
-      self="top right"
-    >
-      <div class="min-w-50">
-        <slot></slot>
-      </div>
-    </q-menu>
-  </button>
+    <slot></slot>
+  </Menu>
 </template>
 
 <script setup lang="ts">
 import AppIcon from 'src/shared/components/AppIcon.vue';
+import { Menu } from 'src/shared/ui/menu';
 defineProps<{ label: string }>();
 </script>
 

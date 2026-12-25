@@ -63,7 +63,7 @@ defineProps<{
 }
 
 /* Fields and buttons of every section share one width */
-.body :deep(.q-form) {
+.body :deep(form) {
   max-width: 360px;
 }
 </style>

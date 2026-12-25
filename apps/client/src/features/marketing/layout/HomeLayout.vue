@@ -1,16 +1,13 @@
 <template>
-  <q-layout
-    class="home-layout"
-    view="hHh Lpr fff"
-  >
+  <div class="home-layout relative flex min-h-full flex-col">
     <Header></Header>
 
-    <q-page-container>
+    <main class="isolate flex-1 pt-16">
       <router-view />
-    </q-page-container>
+    </main>
 
     <Footer></Footer>
-  </q-layout>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -18,14 +15,8 @@ import Footer from './Footer.vue';
 import Header from './Header/Header.vue';
 </script>
 
-<style>
-body {
-  background-color: var(--background) !important;
-}
-</style>
-
 <style lang="scss">
-.home-header.q-header {
+.home-header {
   background: color-mix(in srgb, var(--background) 86%, transparent);
   color: var(--foreground);
   backdrop-filter: blur(12px);

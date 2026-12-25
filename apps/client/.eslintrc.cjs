@@ -232,26 +232,6 @@ module.exports = {
 
     'vue/multi-word-component-names': 'off',
 
-    // Quasar's CSS is global and unlayered, so these names do not mean what
-    // Tailwind's do (docs/ground-truth/client-styling.md, "Collisions")
-    'better-tailwindcss/no-restricted-classes': [
-      'error',
-      {
-        restrict: [
-          {
-            pattern: '^(hidden|invisible)$',
-            message:
-              'Quasar redefines this class (`hidden` is !important, `invisible` hides descendants): use `max-md:hidden`, `md:hidden`, `opacity-0` or v-show.',
-          },
-          {
-            pattern:
-              '^(row|column|no-wrap|full-width|full-height|col(-[a-z0-9]+)*|q-[pm][atrblxy]?-[a-z]+|text-h[1-6]|d-[a-z-]+)$',
-            message:
-              'Quasar-only layout class: use Tailwind (`flex`, `flex-col`, `w-*`, `p-*`, `text-xl/8`, `max-lg:hidden`...).',
-          },
-        ],
-      },
-    ],
     // Class order, fixed by `pnpm run fix` (Prettier's Tailwind plugin crashes
     // on .vue files with the Prettier version used here)
     'better-tailwindcss/enforce-consistent-class-order': 'error',

@@ -1,13 +1,9 @@
 <template>
-  <q-drawer
-    :model-value="uiStore().leftSidebarExpanded"
+  <Drawer
+    v-model:open="uiStore().leftSidebarExpanded"
     side="left"
-    no-swipe-open
-    no-swipe-close
-    no-swipe-backdrop
-    :behavior="isNarrow ? 'mobile' : 'desktop'"
-    @update:model-value="uiStore().leftSidebarExpanded = $event"
     :width="uiStore().leftSidebarWidth"
+    :narrow="isNarrow"
   >
     <div class="sidebar">
       <div
@@ -49,7 +45,7 @@
         </ListItem>
       </footer>
     </div>
-  </q-drawer>
+  </Drawer>
 </template>
 
 <script setup lang="ts">
@@ -61,6 +57,7 @@ import BrandLogo from 'src/shared/components/BrandLogo.vue';
 import ListItem from 'src/shared/components/list/ListItem.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import { openDialog } from 'src/shared/ui/dialog';
+import { Drawer } from 'src/shared/ui/drawer';
 import { useIsNarrow } from 'src/shared/utils/breakpoints';
 
 import FavoritePages from './FavoritePages.vue';

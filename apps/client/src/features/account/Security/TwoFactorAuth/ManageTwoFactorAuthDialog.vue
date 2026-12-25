@@ -11,13 +11,17 @@
   >
     <template #header>
       <div class="relative px-5 py-3">
-        <div class="text-xl/8 font-medium">Two-factor authentication</div>
+        <DialogTitle
+          as="div"
+          class="text-xl/8 font-medium"
+          >Two-factor authentication</DialogTitle
+        >
       </div>
     </template>
 
     <template #body>
-      <div class="relative flex flex-1 flex-col flex-nowrap!">
-        <div class="relative flex flex-col flex-nowrap! p-5">
+      <div class="relative flex flex-1 flex-col">
+        <div class="relative flex flex-col p-5">
           <template v-if="secret == null">
             <DeepBtn
               label="Add another authenticator"
@@ -64,7 +68,7 @@
 
         <Separator />
 
-        <div class="relative flex flex-1 flex-col flex-nowrap! p-5">
+        <div class="relative flex flex-1 flex-col p-5">
           <div>
             If you lose access to your authenticator app, your recovery codes
             will be the only way to regain access to your account:
@@ -81,7 +85,7 @@
 
         <Separator />
 
-        <div class="relative flex flex-col flex-nowrap! p-5">
+        <div class="relative flex flex-col p-5">
           <DeepBtn
             label="Disable two-factor authentication"
             color="negative"
@@ -97,7 +101,7 @@
           flat
           label="Close"
           color="primary"
-          v-close-popup
+          @click="dialogRef.onDialogCancel()"
         />
       </div>
     </template>
@@ -107,6 +111,7 @@
 <script setup lang="ts">
 import { BREAKPOINT_SM_MIN } from '@stdlib/misc';
 import QRCode from 'qrcode';
+import { DialogTitle } from 'reka-ui';
 import { uiStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';

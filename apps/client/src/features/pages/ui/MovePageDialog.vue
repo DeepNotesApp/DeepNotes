@@ -1,26 +1,25 @@
 <template>
   <CustomDialog ref="dialogRef">
     <template #header>
-      <div class="relative px-5 py-3 text-xl/8 font-medium">Move page</div>
+      <DialogTitle
+        as="div"
+        class="relative px-5 py-3 text-xl/8 font-medium"
+        >Move page</DialogTitle
+      >
     </template>
 
     <template #body>
       <div class="relative p-0">
         <div
-          class="flex flex-nowrap!"
+          class="flex"
           :style="{
             'flex-direction': horizontal ? 'row' : 'column',
           }"
         >
           <div class="w-65 p-5">
-            <q-select
+            <SelectField
               label="Destination group"
               :options="groupOptions"
-              option-label="name"
-              option-value="id"
-              filled
-              emit-value
-              map-options
               v-model="destGroupId"
             />
 
@@ -118,6 +117,7 @@
 <script setup lang="ts">
 import { maxGroupNameLength, maxNameLength, rolesMap } from '@deeplib/misc';
 import { BREAKPOINT_MD_MIN } from '@stdlib/misc';
+import { DialogTitle } from 'reka-ui';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { groupNames } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
@@ -129,9 +129,10 @@ import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import SelectField from 'src/shared/components/SelectField.vue';
 import TextField from 'src/shared/components/TextField.vue';
 import { Separator } from 'src/shared/ui/separator';
-import type { ComponentPublicInstance, Ref } from 'vue';
+import type { Ref } from 'vue';
 import { computed, onMounted, ref } from 'vue';
 
 const props = defineProps<{
@@ -151,7 +152,7 @@ const setAsMainPage = ref(false);
 // Group creation
 
 const groupName = ref('');
-const groupNameElem = ref<ComponentPublicInstance>();
+const groupNameElem = ref<InstanceType<typeof TextField>>();
 
 const groupIsPublic = ref(false);
 
@@ -163,7 +164,7 @@ const groupMemberName = ref('');
 const realtimeCtx = useRealtimeContext();
 
 const groupOptions = computed(() => [
-  { id: 'new', name: '(New group)' },
+  { value: 'new', label: '(New group)' },
   ...groupIds.value
     .map((groupId, groupIndex) => {
       if (
@@ -183,7 +184,7 @@ const groupOptions = computed(() => [
       const groupName = groupNames()(groupId).get();
 
       if (groupName.status === 'success') {
-        return { id: groupId, name: groupName.text };
+        return { value: groupId, label: groupName.text };
       }
     })
     .filter((item) => item != null),

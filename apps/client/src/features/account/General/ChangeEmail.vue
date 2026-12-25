@@ -1,5 +1,5 @@
 <template>
-  <q-form>
+  <form @submit.prevent>
     <TextField
       label="Current email"
       dense
@@ -26,7 +26,7 @@
       color="primary"
       @click.prevent="_changeEmail()"
     />
-  </q-form>
+  </form>
 </template>
 
 <script setup lang="ts">

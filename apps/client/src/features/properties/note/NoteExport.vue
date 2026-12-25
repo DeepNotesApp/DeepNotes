@@ -1,76 +1,74 @@
 <template>
   <PanelSection>
-    <DeepBtn
-      label="Export"
-      icon="mdi-export"
-      color="primary"
+    <Menu
+      side="top"
+      align="center"
+      style="width: 244px"
     >
-      <q-menu
-        anchor="top middle"
-        self="bottom middle"
-        :offset="[0, 2]"
-        style="width: 244px"
-        auto-close
+      <template #trigger>
+        <DeepBtn
+          label="Export"
+          icon="mdi-export"
+          color="primary"
+        />
+      </template>
+
+      <ListItem
+        clickable
+        @click="copyAsMarkdown({ includeDescendants: false })"
       >
-        <div>
-          <ListItem
-            clickable
-            @click="copyAsMarkdown({ includeDescendants: false })"
-          >
-            <ListItemSection avatar>
-              <AppIcon name="mdi-content-copy" />
-            </ListItemSection>
+        <ListItemSection avatar>
+          <AppIcon name="mdi-content-copy" />
+        </ListItemSection>
 
-            <ListItemSection>
-              <ListItemLabel>Copy as markdown</ListItemLabel>
-            </ListItemSection>
-          </ListItem>
+        <ListItemSection>
+          <ListItemLabel>Copy as markdown</ListItemLabel>
+        </ListItemSection>
+      </ListItem>
 
-          <ListItem
-            clickable
-            @click="copyAsMarkdown({ includeDescendants: true })"
-          >
-            <ListItemSection avatar>
-              <AppIcon name="mdi-content-copy" />
-            </ListItemSection>
+      <ListItem
+        clickable
+        @click="copyAsMarkdown({ includeDescendants: true })"
+      >
+        <ListItemSection avatar>
+          <AppIcon name="mdi-content-copy" />
+        </ListItemSection>
 
-            <ListItemSection>
-              <ListItemLabel>
-                Copy as markdown (include descendants)
-              </ListItemLabel>
-            </ListItemSection>
-          </ListItem>
+        <ListItemSection>
+          <ListItemLabel>
+            Copy as markdown (include descendants)
+          </ListItemLabel>
+        </ListItemSection>
+      </ListItem>
 
-          <ListItem
-            clickable
-            @click="downloadAsMarkdown({ includeDescendants: false })"
-          >
-            <ListItemSection avatar>
-              <AppIcon name="mdi-download" />
-            </ListItemSection>
+      <ListItem
+        clickable
+        @click="downloadAsMarkdown({ includeDescendants: false })"
+      >
+        <ListItemSection avatar>
+          <AppIcon name="mdi-download" />
+        </ListItemSection>
 
-            <ListItemSection>
-              <ListItemLabel>Download as markdown</ListItemLabel>
-            </ListItemSection>
-          </ListItem>
+        <ListItemSection>
+          <ListItemLabel>Download as markdown</ListItemLabel>
+        </ListItemSection>
+      </ListItem>
 
-          <ListItem
-            clickable
-            @click="downloadAsMarkdown({ includeDescendants: true })"
-          >
-            <ListItemSection avatar>
-              <AppIcon name="mdi-download" />
-            </ListItemSection>
+      <ListItem
+        clickable
+        @click="downloadAsMarkdown({ includeDescendants: true })"
+      >
+        <ListItemSection avatar>
+          <AppIcon name="mdi-download" />
+        </ListItemSection>
 
-            <ListItemSection>
-              <ListItemLabel>
-                Download as markdown (include descendants)
-              </ListItemLabel>
-            </ListItemSection>
-          </ListItem>
-        </div>
-      </q-menu>
-    </DeepBtn>
+        <ListItemSection>
+          <ListItemLabel>
+            Download as markdown (include descendants)
+          </ListItemLabel>
+        </ListItemSection>
+      </ListItem>
+    </Menu>
   </PanelSection>
 </template>
 
@@ -84,6 +82,7 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import ListItem from 'src/shared/components/list/ListItem.vue';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import { Menu } from 'src/shared/ui/menu';
 import { showToast } from 'src/shared/ui/toast';
 import { saveMarkdownFile } from 'src/shared/utils/file-picker';
 import { injectStrict } from 'src/shared/utils/inject-strict';

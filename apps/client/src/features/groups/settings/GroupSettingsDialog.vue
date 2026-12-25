@@ -9,8 +9,12 @@
     }"
   >
     <template #header>
-      <div class="relative flex flex-nowrap! p-4">
-        <div class="text-2xl/8">Group Settings</div>
+      <div class="relative flex p-4">
+        <DialogTitle
+          as="div"
+          class="text-2xl/8"
+          >Group Settings</DialogTitle
+        >
 
         <div class="grow!" />
 
@@ -27,154 +31,21 @@
       <template v-if="maximized">
         <Separator />
 
-        <q-tabs
+        <TabList
           v-model="tab"
-          inline-label
-          outside-arrows
-          mobile-arrows
-        >
-          <q-tab
-            name="General"
-            icon="mdi-account-group"
-            label="General"
-          />
-
-          <q-tab
-            v-if="
-              (realtimeCtx.hget(
-                'group-member',
-                `${groupId}:${authStore().userId}`,
-                'exists',
-              ) ||
-                realtimeCtx.hget('group', groupId, 'is-public')) &&
-              !loading
-            "
-            name="Pages"
-            icon="mdi-account-group"
-            label="Pages"
-          />
-
-          <template
-            v-if="
-              groupId !== userSession.personalGroupId &&
-              rolesMap()[
-                realtimeCtx.hget(
-                  'group-member',
-                  `${groupId}:${authStore().userId}`,
-                  'role',
-                )
-              ]?.permissions.viewGroupPages &&
-              !loading
-            "
-          >
-            <q-tab
-              name="Members"
-              icon="mdi-wallet-membership"
-              label="Members"
-            />
-
-            <template
-              v-if="
-                rolesMap()[
-                  realtimeCtx.hget(
-                    'group-member',
-                    `${groupId}:${authStore().userId}`,
-                    'role',
-                  )
-                ]?.permissions.manageLowerRanks
-              "
-            >
-              <q-tab
-                name="Join invitations"
-                icon="mdi-calendar"
-                label="Join invitations"
-              />
-
-              <q-tab
-                name="Join requests"
-                icon="mdi-account-multiple-plus"
-                label="Join requests"
-              />
-            </template>
-          </template>
-        </q-tabs>
+          :tabs="tabs"
+          horizontal
+        />
       </template>
     </template>
 
     <template #body>
-      <div class="relative flex h-0 flex-1 flex-nowrap! p-0">
+      <div class="relative flex h-0 flex-1 p-0">
         <template v-if="!maximized">
-          <div class="w-50 flex-none">
-            <TabBtn
-              name="General"
-              icon="mdi-account-group"
-              :current-tab="tab"
-              @set-tab="(targetTab: string) => (tab = targetTab)"
-            />
-
-            <TabBtn
-              v-if="
-                (realtimeCtx.hget(
-                  'group-member',
-                  `${groupId}:${authStore().userId}`,
-                  'exists',
-                ) ||
-                  realtimeCtx.hget('group', groupId, 'is-public')) &&
-                !loading
-              "
-              name="Pages"
-              icon="mdi-note"
-              :current-tab="tab"
-              @set-tab="(targetTab: string) => (tab = targetTab)"
-            />
-
-            <template
-              v-if="
-                groupId !== userSession.personalGroupId &&
-                rolesMap()[
-                  realtimeCtx.hget(
-                    'group-member',
-                    `${groupId}:${authStore().userId}`,
-                    'role',
-                  )
-                ]?.permissions.viewGroupPages &&
-                !loading
-              "
-            >
-              <TabBtn
-                name="Members"
-                icon="mdi-wallet-membership"
-                :current-tab="tab"
-                @set-tab="(targetTab: string) => (tab = targetTab)"
-              />
-
-              <template
-                v-if="
-                  rolesMap()[
-                    realtimeCtx.hget(
-                      'group-member',
-                      `${groupId}:${authStore().userId}`,
-                      'role',
-                    )
-                  ]?.permissions.manageLowerRanks
-                "
-              >
-                <TabBtn
-                  name="Join invitations"
-                  icon="mdi-calendar"
-                  :current-tab="tab"
-                  @set-tab="(targetTab: string) => (tab = targetTab)"
-                />
-
-                <TabBtn
-                  name="Join requests"
-                  icon="mdi-account-multiple-plus"
-                  :current-tab="tab"
-                  @set-tab="(targetTab: string) => (tab = targetTab)"
-                />
-              </template>
-            </template>
-          </div>
+          <TabList
+            v-model="tab"
+            :tabs="tabs"
+          />
 
           <Separator
             orientation="vertical"
@@ -182,9 +53,7 @@
           />
         </template>
 
-        <div
-          class="relative flex flex-1 flex-col flex-nowrap! overflow-auto p-8"
-        >
+        <div class="relative flex flex-1 flex-col overflow-auto p-8">
           <GeneralTab v-if="tab === 'General'" />
           <PagesTab v-if="tab === 'Pages'" />
           <MembersTab v-if="tab === 'Members'" />
@@ -213,6 +82,7 @@
 import { rolesMap } from '@deeplib/misc';
 import { sleep } from '@stdlib/misc';
 import { watchUntilTrue } from '@stdlib/vue';
+import { DialogTitle } from 'reka-ui';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { authStore, pagesStore, uiStore } from 'src/core/stores';
@@ -221,7 +91,7 @@ import { userSession } from 'src/core/user-session';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
-import TabBtn from 'src/shared/components/TabBtn.vue';
+import TabList from 'src/shared/components/TabList.vue';
 import { Separator } from 'src/shared/ui/separator';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
@@ -258,6 +128,43 @@ const realtimeCtx = useRealtimeContext();
 provide('realtimeCtx', realtimeCtx);
 
 const loading = ref(true);
+
+const tabs = computed(() => {
+  const result = [{ name: 'General', icon: 'mdi-account-group' }];
+
+  if (loading.value) {
+    return result;
+  }
+
+  const memberKey = `${props.groupId}:${authStore().userId}`;
+
+  if (
+    realtimeCtx.hget('group-member', memberKey, 'exists') ||
+    realtimeCtx.hget('group', props.groupId, 'is-public')
+  ) {
+    result.push({ name: 'Pages', icon: 'mdi-note' });
+  }
+
+  const permissions =
+    rolesMap()[realtimeCtx.hget('group-member', memberKey, 'role')]
+      ?.permissions;
+
+  if (
+    props.groupId !== userSession.personalGroupId &&
+    permissions?.viewGroupPages
+  ) {
+    result.push({ name: 'Members', icon: 'mdi-wallet-membership' });
+
+    if (permissions.manageLowerRanks) {
+      result.push(
+        { name: 'Join invitations', icon: 'mdi-calendar' },
+        { name: 'Join requests', icon: 'mdi-account-multiple-plus' },
+      );
+    }
+  }
+
+  return result;
+});
 
 onMounted(async () => {
   try {

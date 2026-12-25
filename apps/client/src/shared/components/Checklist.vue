@@ -1,73 +1,60 @@
 <template>
   <div>
-    <PassthroughComponent
-      :is="itemsWrapper"
-      v-bind="wrapperProps"
-      v-on="wrapperEvents ?? {}"
+    <slot
+      v-if="itemIds.length === 0"
+      name="empty"
+    ></slot>
+
+    <ListItem
+      v-for="(itemId, itemIndex) of itemIds"
+      :key="itemId"
+      clickable
+      :active="selectedItemIds.has(itemId)"
+      :aria-pressed="selectedItemIds.has(itemId)"
+      v-bind="itemProps?.(itemId, itemIndex)"
+      @click="(event: MouseEvent) => selectItem(itemId, event)"
     >
-      <slot
-        v-if="itemIds.length === 0"
-        name="empty"
-      ></slot>
-
-      <q-item
-        v-for="(itemId, itemIndex) of itemIds"
-        :key="itemId"
-        clickable
-        v-ripple
-        :style="{
-          'background-color': selectedItemIds.has(itemId) ? 'var(--input)' : '',
-        }"
-        @click="(event) => selectItem(itemId, event)"
-        v-bind="props.itemProps?.(itemId, itemIndex)"
+      <ListItemSection
+        avatar
+        class="pr-1"
       >
-        <ListItemSection
-          avatar
-          class="pr-1"
-        >
-          <Checkbox
-            :model-value="selectedItemIds.has(itemId)"
-            style="pointer-events: none; max-height: 100%"
-          />
-        </ListItemSection>
+        <!-- Only shows it: the row is what is pressed -->
+        <Checkbox
+          :model-value="selectedItemIds.has(itemId)"
+          class="pointer-events-none"
+          inert
+        />
+      </ListItemSection>
 
-        <slot
-          name="item"
-          :item-id="itemId"
-          :item-index="itemIndex"
-        ></slot>
-      </q-item>
-    </PassthroughComponent>
+      <slot
+        name="item"
+        :item-id="itemId"
+        :item-index="itemIndex"
+      ></slot>
+    </ListItem>
+
+    <!-- After the items: what loads more of them -->
+    <slot name="end"></slot>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { QItemProps, QListProps } from 'quasar';
 import Checkbox from 'src/shared/components/Checkbox.vue';
+import ListItem from 'src/shared/components/list/ListItem.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
-import PassthroughComponent from 'src/shared/components/PassthroughComponent.vue';
-import type { Component } from 'vue';
 
 const emit = defineEmits<{
   select: [itemId: string];
   unselect: [itemId: string];
 }>();
 
-interface Props extends /* @vue-ignore */ QListProps {
+const props = defineProps<{
   itemIds: string[];
   selectedItemIds: Set<string>;
 
-  itemProps?: (
-    itemId: string,
-    itemIndex: number,
-  ) => QItemProps & Record<string, unknown>;
-
-  itemsWrapper?: string | Component | object;
-  wrapperProps?: Record<string, unknown>;
-  wrapperEvents?: Record<string, unknown>;
-}
-
-const props = defineProps<Props>();
+  /** More attributes for the row of an item */
+  itemProps?: (itemId: string, itemIndex: number) => Record<string, unknown>;
+}>();
 
 let lastSelectedItemId: string;
 

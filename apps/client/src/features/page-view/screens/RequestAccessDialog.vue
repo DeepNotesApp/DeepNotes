@@ -5,12 +5,16 @@
   >
     <template #header>
       <div class="relative px-5 py-3">
-        <div class="text-xl/8 font-medium">Request access</div>
+        <DialogTitle
+          as="div"
+          class="text-xl/8 font-medium"
+          >Request access</DialogTitle
+        >
       </div>
     </template>
 
     <template #body>
-      <div class="relative flex flex-col flex-nowrap! p-5">
+      <div class="relative flex flex-col p-5">
         <TextField
           label="Your display name in this group"
           v-model="userName"
@@ -47,6 +51,7 @@
 
 <script setup lang="ts">
 import { maxNameLength } from '@deeplib/misc';
+import { DialogTitle } from 'reka-ui';
 import { prefillUserName } from 'src/core/self-user-name';
 import { sendJoinRequest } from 'src/features/groups/api/join-requests/send';
 import FreePlanNote from 'src/features/groups/FreePlanNote.vue';
