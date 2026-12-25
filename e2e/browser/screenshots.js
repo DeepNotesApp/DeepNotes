@@ -107,7 +107,7 @@ async function setTheme(page, theme) {
 // The panel's toggle in the top bar shows whether it is open
 async function setRightPanel(page, open) {
   const toggle = page.getByLabel('Properties');
-  const isOpen = await toggle.evaluate((el) => el.classList.contains('active'));
+  const isOpen = (await toggle.getAttribute('aria-pressed')) === 'true';
 
   if (isOpen !== open) {
     await toggle.click();

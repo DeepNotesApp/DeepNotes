@@ -73,6 +73,11 @@ if (process.env.CLIENT) {
 * {
   user-select: none;
 }
+/* Safari does not even let one type in a field without it */
+input,
+textarea {
+  user-select: text;
+}
 
 body {
   overscroll-behavior-y: contain; /* Prevent pull-to-refresh */

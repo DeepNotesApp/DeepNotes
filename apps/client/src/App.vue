@@ -2,6 +2,7 @@
   <TooltipProvider
     :delay-duration="300"
     disable-hoverable-content
+    ignore-non-keyboard-focus
   >
     <router-view></router-view>
 

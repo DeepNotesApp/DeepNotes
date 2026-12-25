@@ -281,7 +281,7 @@ run('looks', async ({ openPage }) => {
   );
   await look('math', async () => {
     await world.getByText('Second note').first().dblclick();
-    await page.keyboard.press('Alt+Shift+KeyM');
+    await page.keyboard.press('Control+KeyM');
     await page.waitForTimeout(500);
     await page.getByText('[Enter formula]').first().click();
   });

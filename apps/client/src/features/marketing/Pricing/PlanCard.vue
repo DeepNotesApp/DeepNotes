@@ -36,7 +36,7 @@
           v-if="feature.tooltip != null"
           :text="feature.tooltip"
           icon="mdi-help-circle"
-          class="help"
+          class="help -ml-1"
         />
       </li>
     </ul>
@@ -140,8 +140,5 @@ const formatPrice = (value: number) =>
 }
 .features .app-icon {
   color: var(--muted-foreground);
-}
-.features .help {
-  margin-left: -4px;
 }
 </style>

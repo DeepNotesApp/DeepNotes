@@ -1,7 +1,7 @@
 <template>
   <CustomDialog
     ref="dialogRef"
-    card-style="max-width: 350px"
+    card-style="width: 350px"
   >
     <template #body>
       <div class="px-5 pt-4 pb-2">

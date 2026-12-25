@@ -11,7 +11,7 @@
       <ToolbarBtn
         tooltip="Go backward"
         icon="mdi-arrow-left"
-        class="nav-btn"
+        class="max-[400px]:hidden"
         :disable="pages.react.pageId === pages.path.first"
         @click="pages.goBackward()"
       />
@@ -19,7 +19,7 @@
       <ToolbarBtn
         tooltip="Go forward"
         icon="mdi-arrow-right"
-        class="nav-btn"
+        class="max-[400px]:hidden"
         :disable="pages.react.pageId === pages.path.last"
         @click="pages.goForward()"
       />
@@ -27,7 +27,9 @@
       <PagePath />
 
       <NotificationsBtn />
-      <ThemeToggle class="theme-btn" />
+
+      <!-- Little room: the account menu has the theme, the path gets the space -->
+      <ThemeToggle class="max-[600px]:hidden!" />
 
       <AccountPopup />
 
@@ -67,17 +69,5 @@ const pages = usePages();
   gap: 2px;
   height: 44px;
   padding: 0 8px;
-}
-
-/* Little room: the account menu has the theme, the path gets the space */
-@media (max-width: 600px) {
-  .theme-btn {
-    display: none;
-  }
-}
-@media (max-width: 400px) {
-  .nav-btn {
-    display: none;
-  }
 }
 </style>
