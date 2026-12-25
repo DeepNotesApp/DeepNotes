@@ -1,13 +1,17 @@
 import type { AppDataAbstraction } from '@deeplib/data';
 import { PageLinkModel } from '@deeplib/db';
 import { once } from 'lodash';
-import { contentBytes, valueBytes } from 'src/utils/zod-bytes';
+import {
+  contentBytes,
+  lockedKeyringBytes,
+  valueBytes,
+} from 'src/utils/zod-bytes';
 import { recordOf } from 'src/utils/zod-collections';
 import { z } from 'zod';
 
 export const pageCreationSchema = once(() =>
   z.object({
-    pageEncryptedSymmetricKeyring: valueBytes(),
+    pageEncryptedSymmetricKeyring: lockedKeyringBytes(),
     pageEncryptedRelativeTitle: valueBytes(),
     pageEncryptedAbsoluteTitle: valueBytes(),
   }),
