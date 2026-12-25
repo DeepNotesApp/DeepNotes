@@ -8,6 +8,7 @@ import {
   UserPageModel,
 } from '@deeplib/db';
 import { assertLocksHeld } from '@stdlib/locks';
+import type { TransactionOrKnex } from 'objection';
 import { raw } from 'objection';
 
 import { decryptUserEmail } from './emails';
@@ -21,6 +22,59 @@ export class DeleteUserError extends Error {
   ) {
     super(message);
   }
+}
+
+interface Membership {
+  group_id: string;
+  role: string;
+  member_count: number;
+  owner_count: number;
+}
+
+/** The groups of a user, with how many members and owners each has */
+async function getMemberships(userId: string, trx?: TransactionOrKnex) {
+  return await GroupMemberModel.query(trx)
+    .where('group_members.user_id', userId)
+    .leftJoin(
+      GroupMemberModel.query(trx)
+        .groupBy('group_id')
+        .select('group_id')
+        .count('* as member_count')
+        .as('member_counts'),
+      'group_members.group_id',
+      'member_counts.group_id',
+    )
+    .leftJoin(
+      GroupMemberModel.query(trx)
+        .where('role', 'owner')
+        .groupBy('group_id')
+        .select('group_id')
+        .count('* as owner_count')
+        .as('owner_counts'),
+      'group_members.group_id',
+      'owner_counts.group_id',
+    )
+    .select(
+      'group_members.group_id',
+      'group_members.role',
+      raw('COALESCE(member_counts.member_count, 0)::int as member_count'),
+      raw('COALESCE(owner_counts.owner_count, 0)::int as owner_count'),
+    )
+    .castTo<Membership[]>();
+}
+
+/** Only the only owner of a group with others in it leaves it ownerless */
+const isOnlyOwnerOfOthers = (membership: Membership) =>
+  membership.role === 'owner' &&
+  membership.owner_count <= 1 &&
+  membership.member_count > 1;
+
+/** Whether deleting this user is refused, as it would leave a group ownerless */
+export async function wouldLeaveGroupOwnerless(
+  userId: string,
+  trx?: TransactionOrKnex,
+) {
+  return (await getMemberships(userId, trx)).some(isOnlyOwnerOfOthers);
 }
 
 /**
@@ -49,53 +103,9 @@ export async function deleteUser(
       userId,
     ]);
 
-    // Check if any group has more than one member
+    const memberships = await getMemberships(userId, dtrx.trx);
 
-    const memberships = await GroupMemberModel.query(dtrx.trx)
-      .where('group_members.user_id', userId)
-      .leftJoin(
-        GroupMemberModel.query(dtrx.trx)
-          .groupBy('group_id')
-          .select('group_id')
-          .count('* as member_count')
-          .as('member_counts'),
-        'group_members.group_id',
-        'member_counts.group_id',
-      )
-      .leftJoin(
-        GroupMemberModel.query(dtrx.trx)
-          .where('role', 'owner')
-          .groupBy('group_id')
-          .select('group_id')
-          .count('* as owner_count')
-          .as('owner_counts'),
-        'group_members.group_id',
-        'owner_counts.group_id',
-      )
-      .select(
-        'group_members.group_id',
-        'group_members.role',
-        raw('COALESCE(member_counts.member_count, 0)::int as member_count'),
-        raw('COALESCE(owner_counts.owner_count, 0)::int as owner_count'),
-      )
-      .castTo<
-        {
-          group_id: string;
-          role: string;
-          member_count: number;
-          owner_count: number;
-        }[]
-      >();
-
-    if (
-      // Only the only owner of a group with others in it leaves it ownerless
-      memberships.some(
-        (membership) =>
-          membership.role === 'owner' &&
-          membership.owner_count <= 1 &&
-          membership.member_count > 1,
-      )
-    ) {
+    if (memberships.some(isOnlyOwnerOfOthers)) {
       throw new DeleteUserError(
         'Some groups would be left without an owner. Transfer ownership before deleting your account.',
         'BAD_REQUEST',

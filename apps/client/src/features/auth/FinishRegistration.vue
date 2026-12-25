@@ -66,7 +66,7 @@ import AuthLayout from 'src/features/auth/ui/AuthLayout.vue';
 import { useSubmit } from 'src/features/auth/use-submit';
 import Alert from 'src/shared/ui/alert/Alert.vue';
 import Button from 'src/shared/ui/button/Button.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { onMounted, ref } from 'vue';
 
@@ -92,7 +92,7 @@ const { busy, error, submit } = useSubmit(async () => {
     email: required(registeredEmail.value, 'the registered email'),
   });
 
-  $quasar().notify({
+  showToast({
     message: 'Verification email resent.',
     type: 'positive',
   });

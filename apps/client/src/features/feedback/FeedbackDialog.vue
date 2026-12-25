@@ -108,7 +108,7 @@ import { sendFeedback } from 'src/features/feedback/api/send';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import TurnstileWidget from 'src/shared/components/TurnstileWidget.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
@@ -179,7 +179,7 @@ async function send() {
         : undefined,
     });
 
-    $quasar().notify({
+    showToast({
       message: 'Thank you for your feedback!',
       type: 'positive',
     });

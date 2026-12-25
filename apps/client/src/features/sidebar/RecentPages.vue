@@ -34,7 +34,8 @@ import { usePages } from 'src/features/pages/use-pages';
 import AppIcon from 'src/shared/components/AppIcon.vue';
 import ListItem from 'src/shared/components/list/ListItem.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { confirmDialog } from 'src/shared/ui/dialog';
+import { handleError } from 'src/shared/utils/misc';
 import { computed } from 'vue';
 
 import PageList from './PageList.vue';
@@ -53,14 +54,9 @@ const recentPageIds = computed(() =>
 
 async function clearRecentPages() {
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Clear recent pages',
       message: 'Are you sure you want to clear recent pages?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     await trpcClient.users.pages.clearRecentPages.mutate();

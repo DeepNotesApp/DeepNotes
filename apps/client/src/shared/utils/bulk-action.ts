@@ -1,5 +1,5 @@
 import { pluralS } from '@stdlib/misc';
-import type { QNotifyUpdateOptions } from 'quasar';
+import type { ToastOptions, UpdateToast } from 'src/shared/ui/toast';
 
 export interface BulkLabels {
   /** One item, "page". */
@@ -18,7 +18,7 @@ export function bulkResultMessage(
   labels: BulkLabels,
   numSuccess: number,
   numFailed: number,
-): QNotifyUpdateOptions {
+): Pick<ToastOptions, 'message' | 'type'> {
   const { noun, verb, past } = labels;
 
   if (numFailed === 0) {
@@ -26,18 +26,17 @@ export function bulkResultMessage(
       message: `${noun[0].toUpperCase()}${noun.slice(1)}${pluralS(
         numSuccess,
       )} ${past} successfully.`,
-      color: 'positive',
+      type: 'positive',
     };
   }
 
   return {
     message: `${numSuccess > 0 ? numSuccess : 'No'} ${noun}${
       numSuccess === 1 ? ' was' : 's were'
-    } ${past} successfully.<br/>Failed to ${verb} ${numFailed} ${noun}${pluralS(
+    } ${past} successfully.\nFailed to ${verb} ${numFailed} ${noun}${pluralS(
       numFailed,
     )}.`,
-    color: 'negative',
-    html: true,
+    type: 'negative',
   };
 }
 
@@ -49,9 +48,7 @@ export async function runBulkAction<T>(
   items: T[],
   action: (item: T) => Promise<unknown>,
   labels: BulkLabels & { progress: string },
-  notify: (
-    options: Record<string, unknown>,
-  ) => (update: QNotifyUpdateOptions) => void,
+  notify: (options: ToastOptions) => UpdateToast,
 ) {
   const notif = notify({
     group: false,

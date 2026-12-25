@@ -1,9 +1,7 @@
-import type { Cookies } from 'quasar';
 import { mainLogger } from 'src/shared/utils/logger';
 import type { AuthStore } from 'src/stores/auth';
 import type { RouteLocationNormalized, Router } from 'vue-router';
 
-import { getRequestConfig } from '../shared/utils/misc';
 import { trpcClient } from './trpc';
 
 const moduleLogger = mainLogger.sub('core/routing.ts');
@@ -12,12 +10,10 @@ export async function redirectIfNecessary(input: {
   router: Router;
   route: RouteLocationNormalized;
   auth: AuthStore;
-  cookies?: typeof Cookies;
 }) {
   const redirectDest = await getRedirectDest({
     route: input.route,
     auth: input.auth,
-    cookies: input.cookies,
   });
 
   if (redirectDest != null) {
@@ -33,7 +29,6 @@ export async function redirectIfNecessary(input: {
 export async function getRedirectDest(input: {
   route: RouteLocationNormalized;
   auth: AuthStore;
-  cookies?: typeof Cookies;
 }) {
   // Page requires auth
 
@@ -58,9 +53,7 @@ export async function getRedirectDest(input: {
   if (input.auth.loggedIn && input.route.name === 'pages') {
     try {
       const startingPageId =
-        await trpcClient.users.pages.getStartingPageId.query(undefined, {
-          context: getRequestConfig(input.cookies),
-        });
+        await trpcClient.users.pages.getStartingPageId.query();
 
       return { name: 'page', params: { pageId: startingPageId } };
     } catch (error) {

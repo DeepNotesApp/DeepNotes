@@ -24,8 +24,8 @@ import {
 } from 'src/core/self-user-name';
 import { clientServices } from 'src/core/services';
 import { createPageDoc } from 'src/features/canvas/page-doc';
+import { confirmDialog, promptDialog } from 'src/shared/ui/dialog';
 import { mainLogger } from 'src/shared/utils/logger';
-import { asyncDialog } from 'src/shared/utils/misc';
 import { createWebsocketRequest } from 'src/shared/utils/websocket-requests';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';
 
@@ -78,17 +78,10 @@ export async function movePage(input: {
         input.groupCreation.groupPassword != null &&
         (await zxcvbn(input.groupCreation.groupPassword)).score <= 2
       ) {
-        await asyncDialog({
+        await confirmDialog({
           title: 'Weak password',
-          html: true,
           message:
-            'Your password is relatively weak.<br/>Are you sure you want to continue?',
-          style: { width: 'max-content', padding: '4px 8px' },
-
-          focus: 'cancel',
-
-          cancel: { label: 'No', flat: true, color: 'primary' },
-          ok: { label: 'Yes', flat: true, color: 'negative' },
+            'Your password is relatively weak.\nAre you sure you want to continue?',
         });
       }
 
@@ -155,19 +148,10 @@ export async function movePage(input: {
         await groupContentKeyrings()(destGroupId).getAsync();
 
       if (destGroupContentKeyring?.topLayer === DataLayer.Symmetric) {
-        const destGroupPassword = await asyncDialog<string>({
+        const destGroupPassword = await promptDialog({
           title: 'Destination group password',
           message: 'Enter the destination group password:',
-          color: 'primary',
-          prompt: {
-            type: 'password',
-            model: '',
-            filled: true,
-          },
-          style: {
-            maxWidth: '350px',
-          },
-          cancel: true,
+          type: 'password',
         });
 
         destGroupContentKeyring = await unlockGroupContentKeyring(

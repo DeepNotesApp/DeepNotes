@@ -64,8 +64,9 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import PasswordField from 'src/shared/components/PasswordField.vue';
-import { $quasar } from 'src/shared/utils/helpers';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { confirmDialog } from 'src/shared/ui/dialog';
+import { showToast } from 'src/shared/ui/toast';
+import { handleError } from 'src/shared/utils/misc';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';
 import { ref } from 'vue';
 
@@ -90,9 +91,8 @@ async function _changePassword() {
     const zxcvbnResult = await zxcvbn(newPassword.value);
 
     if (zxcvbnResult.score <= 1) {
-      $quasar().notify({
-        html: true,
-        message: 'Password is too weak.<br/>Please use a stronger password.',
+      showToast({
+        message: 'Password is too weak.\nPlease use a stronger password.',
         type: 'negative',
       });
 
@@ -100,32 +100,17 @@ async function _changePassword() {
     }
 
     if (zxcvbnResult.score <= 2) {
-      await asyncDialog({
+      await confirmDialog({
         title: 'Weak password',
-        html: true,
         message:
-          'Your password is relatively weak.<br/>Are you sure you want to continue?',
-        style: { width: 'max-content', padding: '4px 8px' },
-
-        focus: 'cancel',
-
-        cancel: { label: 'No', flat: true, color: 'primary' },
-        ok: { label: 'Yes', flat: true, color: 'negative' },
+          'Your password is relatively weak.\nAre you sure you want to continue?',
       });
     }
 
-    await asyncDialog({
-      html: true,
+    await confirmDialog({
       title: 'Change password',
-      message: `Are you sure you want to change password?<br/>
-      <span style="color: var(--muted-foreground)">
-        <span style="color: red">Note</span>: This action will log you out of all devices.
-      </span>`,
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
+      message:
+        'Are you sure you want to change password?\n\nNote: This action will log you out of all devices.',
     });
 
     await changePassword({
@@ -133,7 +118,7 @@ async function _changePassword() {
       newPassword: newPassword.value,
     });
 
-    $quasar().notify({
+    showToast({
       message: 'Password changed successfully.',
       type: 'positive',
     });

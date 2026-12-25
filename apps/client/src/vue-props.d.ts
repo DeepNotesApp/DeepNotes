@@ -1,6 +1,6 @@
 import 'vue';
 
-import type { appStore, authStore, pagesStore, uiStore } from 'src/code/stores';
+import type { appStore, authStore, pagesStore, uiStore } from 'src/core/stores';
 
 declare module 'vue' {
   interface ComponentCustomProperties {

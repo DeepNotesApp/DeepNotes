@@ -16,7 +16,8 @@ import { userSession } from 'src/core/user-session';
 import GroupSettingsDialog from 'src/features/groups/settings/GroupSettingsDialog.vue';
 import { getGroupInvitationAcceptedNotificationInfo } from 'src/features/notifications/group-invitation-accepted';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
-import { $quasar, router } from 'src/shared/utils/helpers';
+import { openDialog } from 'src/shared/ui/dialog';
+import { router } from 'src/shared/utils/helpers';
 import type { Ref } from 'vue';
 import { computed, inject } from 'vue';
 
@@ -42,13 +43,9 @@ const notificationsMenu = inject('notificationsMenu') as Ref<QMenu>;
 async function onClick() {
   await router().push(`/groups/${notificationContent.value.groupId}`);
 
-  $quasar().dialog({
-    component: GroupSettingsDialog,
-
-    componentProps: {
-      groupId: notificationContent.value.groupId,
-      initialTab: 'Members',
-    },
+  openDialog(GroupSettingsDialog, {
+    groupId: notificationContent.value.groupId,
+    initialTab: 'Members',
   });
 
   notificationsMenu.value.hide();

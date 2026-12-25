@@ -13,7 +13,7 @@ import {
 } from 'src/core/self-user-name';
 import { clientServices } from 'src/core/services';
 import { trpcClient } from 'src/core/trpc';
-import { asyncDialog } from 'src/shared/utils/misc';
+import { confirmDialog, promptDialog } from 'src/shared/ui/dialog';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';
 
 const services = clientServices();
@@ -53,17 +53,10 @@ export async function createPage(input: {
       input.createGroup.groupPassword != null &&
       (await zxcvbn(input.createGroup.groupPassword)).score <= 2
     ) {
-      await asyncDialog({
+      await confirmDialog({
         title: 'Weak password',
-        html: true,
         message:
-          'Your password is relatively weak.<br/>Are you sure you want to continue?',
-        style: { width: 'max-content', padding: '4px 8px' },
-
-        focus: 'cancel',
-
-        cancel: { label: 'No', flat: true, color: 'primary' },
-        ok: { label: 'Yes', flat: true, color: 'negative' },
+          'Your password is relatively weak.\nAre you sure you want to continue?',
       });
     }
 
@@ -118,19 +111,10 @@ export async function createPage(input: {
     groupContentKeyring = await groupContentKeyrings()(groupId).getAsync();
 
     if (groupContentKeyring?.topLayer === DataLayer.Symmetric) {
-      const destGroupPassword = await asyncDialog<string>({
+      const destGroupPassword = await promptDialog({
         title: 'Destination group password',
         message: 'Enter the destination group password:',
-        color: 'primary',
-        prompt: {
-          type: 'password',
-          model: '',
-          filled: true,
-        },
-        style: {
-          maxWidth: '350px',
-        },
-        cancel: true,
+        type: 'password',
       });
 
       groupContentKeyring = await unlockGroupContentKeyring(

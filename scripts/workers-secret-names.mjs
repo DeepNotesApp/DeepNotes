@@ -50,6 +50,8 @@ export const secretNamesByPiece = {
     'SES_REGION',
     'SES_ACCESS_KEY_ID',
     'SES_SECRET_ACCESS_KEY',
+    // Deleting an account ends its subscription
+    'STRIPE_SECRET_KEY',
     'POSTGRES_HOST',
     'POSTGRES_PORT',
     'POSTGRES_USER',

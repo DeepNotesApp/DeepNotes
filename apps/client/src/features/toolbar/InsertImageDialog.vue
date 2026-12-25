@@ -93,7 +93,7 @@ import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
 import type { Ref } from 'vue';
 import { ref } from 'vue';
 
@@ -134,17 +134,17 @@ async function insertImage() {
       try {
         imageBlob = await (await fetch(imageURL.value)).blob();
       } catch {
-        $quasar().notify({
+        showToast({
           message:
             'This image cannot be read from here. Insert it without embedding it, or download it first.',
-          color: 'negative',
+          type: 'negative',
         });
         return;
       }
     }
 
     if (imageBlob.size > MAX_IMAGE_BYTES) {
-      $quasar().notify({ message: IMAGE_TOO_LARGE, color: 'negative' });
+      showToast({ message: IMAGE_TOO_LARGE, type: 'negative' });
       return;
     }
 

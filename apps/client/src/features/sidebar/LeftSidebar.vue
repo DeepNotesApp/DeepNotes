@@ -5,7 +5,7 @@
     no-swipe-open
     no-swipe-close
     no-swipe-backdrop
-    :behavior="$q.screen.lt.md ? 'mobile' : 'desktop'"
+    :behavior="isNarrow ? 'mobile' : 'desktop'"
     @update:model-value="uiStore().leftSidebarExpanded = $event"
     :width="uiStore().leftSidebarWidth"
   >
@@ -39,7 +39,7 @@
         <ListItem
           clickable
           :disable="!uiStore().loggedIn"
-          @click="$q.dialog({ component: PagesSettingsDialog })"
+          @click="openDialog(PagesSettingsDialog)"
         >
           <ListItemSection avatar>
             <AppIcon name="mdi-cog" />
@@ -60,11 +60,15 @@ import AppIcon from 'src/shared/components/AppIcon.vue';
 import BrandLogo from 'src/shared/components/BrandLogo.vue';
 import ListItem from 'src/shared/components/list/ListItem.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import { openDialog } from 'src/shared/ui/dialog';
+import { useIsNarrow } from 'src/shared/utils/breakpoints';
 import { multiModePath } from 'src/shared/utils/misc';
 
 import FavoritePages from './FavoritePages.vue';
 import RecentPages from './RecentPages.vue';
 import SelectedPages from './SelectedPages.vue';
+
+const isNarrow = useIsNarrow();
 
 function resizeLeftSidebar(event: PointerEvent) {
   listenPointerEvents(event, {

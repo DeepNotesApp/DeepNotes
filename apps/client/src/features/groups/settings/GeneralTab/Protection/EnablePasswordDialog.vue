@@ -57,7 +57,8 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import PasswordField from 'src/shared/components/PasswordField.vue';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { confirmDialog } from 'src/shared/ui/dialog';
+import { handleError } from 'src/shared/utils/misc';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';
 import type { Ref } from 'vue';
 import { ref } from 'vue';
@@ -74,17 +75,10 @@ async function enablePasswordProtection() {
     }
 
     if ((await zxcvbn(password.value)).score <= 2) {
-      await asyncDialog({
+      await confirmDialog({
         title: 'Weak password',
-        html: true,
         message:
-          'Your password is relatively weak.<br/>Are you sure you want to continue?',
-        style: { width: 'max-content', padding: '4px 8px' },
-
-        focus: 'cancel',
-
-        cancel: { label: 'No', flat: true, color: 'primary' },
-        ok: { label: 'Yes', flat: true, color: 'negative' },
+          'Your password is relatively weak.\nAre you sure you want to continue?',
       });
     }
 

@@ -1,6 +1,7 @@
 import { trpc } from 'src/trpc/server';
 
 import { deleteProcedure } from './delete';
+import { deletionByMailRouter } from './deletion-by-mail';
 import { emailChangeRouter } from './email-change';
 import { registerProcedure } from './register';
 import { resendVerificationEmailProcedure } from './resend-verification-email';
@@ -19,4 +20,5 @@ export const accountRouter = trpc.router({
   stripe: stripeRouter,
 
   delete: deleteProcedure(),
+  deletionByMail: deletionByMailRouter,
 });

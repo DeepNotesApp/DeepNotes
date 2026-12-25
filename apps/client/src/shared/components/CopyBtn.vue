@@ -8,7 +8,7 @@
       async () => {
         await setClipboardText(text);
 
-        $q.notify({
+        showToast({
           message: 'Copied to clipboard.',
           type: 'positive',
         });
@@ -29,6 +29,7 @@
 <script setup lang="ts">
 import { setClipboardText } from '@stdlib/misc';
 import type { QIconProps } from 'quasar';
+import { showToast } from 'src/shared/ui/toast';
 
 interface Props extends /* @vue-ignore */ QIconProps {
   text: string;

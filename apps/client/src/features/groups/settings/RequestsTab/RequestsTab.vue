@@ -57,13 +57,9 @@
           color="primary"
           :disable="finalSelectedUserIds.length !== 1"
           @click="
-            $q.dialog({
-              component: GroupMemberDetailsDialog,
-
-              componentProps: {
-                groupId: groupId,
-                userId: finalSelectedUserIds[0],
-              },
+            openDialog(GroupMemberDetailsDialog, {
+              groupId: groupId,
+              userId: finalSelectedUserIds[0],
             })
           "
         />
@@ -76,13 +72,9 @@
           :disable="!canManageSelected"
           @click="
             () => {
-              $q.dialog({
-                component: AcceptRequestDialog,
-
-                componentProps: {
-                  groupId,
-                  userIds: finalSelectedUserIds,
-                },
+              openDialog(AcceptRequestDialog, {
+                groupId,
+                userIds: finalSelectedUserIds,
               });
             }
           "
@@ -112,10 +104,11 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
+import { showToast } from 'src/shared/ui/toast';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
-import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { handleError } from 'src/shared/utils/misc';
 import { computed, ref } from 'vue';
 
 import GroupMemberDetailsDialog from '../GroupMemberDetailsDialog.vue';
@@ -171,14 +164,9 @@ function deselectAll() {
 
 async function rejectSelectedRequests() {
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Reject request(s)',
       message: 'Are you sure you want to reject the selected join requests?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     await runBulkAction(
@@ -195,7 +183,7 @@ async function rejectSelectedRequests() {
         past: 'rejected',
         progress: 'Rejecting join requests...',
       },
-      $quasar().notify,
+      showToast,
     );
 
     baseSelectedUserIds.value.clear();

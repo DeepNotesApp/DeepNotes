@@ -1,4 +1,6 @@
 import {
+  type AccountDeletionOutcome,
+  cleanAccountDeletions,
   cleanDeletedObjects,
   cleanUnverifiedUsers,
   createPubSub,
@@ -9,6 +11,8 @@ import {
   type WithUserLock,
 } from '@deeplib/data';
 import {
+  accountDeletedMail,
+  accountKeptMail,
   feedbackDigestMail,
   MAIL_FROM,
   sendMail,
@@ -23,8 +27,9 @@ import type { Knex } from 'knex';
 import sodium from 'libsodium-wrappers-sumo';
 
 import { withHeartbeat } from './heartbeat';
+import { deleteStripeCustomer } from './stripe';
 
-// Unverified sign-ups and expired rows hourly; deleted objects, the feedback digest
+// Accounts whose deletion is due, unverified sign-ups and expired rows hourly; deleted objects, the feedback digest
 // and the sign-up alert daily
 const DAILY_CRON = '0 3 * * *';
 
@@ -83,6 +88,22 @@ async function mailFeedbackDigest(knex: Knex) {
   }
 }
 
+async function mailDeletionOutcome(
+  email: string,
+  outcome: AccountDeletionOutcome,
+) {
+  if (process.env.SEND_EMAILS === 'false') {
+    return;
+  }
+
+  await sendMail({
+    ...(outcome === 'deleted'
+      ? accountDeletedMail()
+      : accountKeptMail(outcome)),
+    to: [email],
+  });
+}
+
 async function run(jobs: 'all' | 'deleted' | 'hourly' = 'all') {
   startSodium();
   await sodium.ready;
@@ -106,6 +127,13 @@ async function run(jobs: 'all' | 'deleted' | 'hourly' = 'all') {
         results.push(await cleanDeletedObjects(dataAbstraction, withUserLock));
       }
       if (jobs !== 'deleted') {
+        // Before the expired sessions go: they tell whether the account was used
+        results.push(
+          await cleanAccountDeletions(dataAbstraction, withUserLock, {
+            deleteCustomer: deleteStripeCustomer,
+            notify: mailDeletionOutcome,
+          }),
+        );
         results.push(await cleanUnverifiedUsers(dataAbstraction));
         results.push(await purgeExpiredRows(sql));
       }

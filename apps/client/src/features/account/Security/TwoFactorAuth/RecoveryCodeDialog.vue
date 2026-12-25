@@ -41,7 +41,7 @@
                 async () => {
                   await setClipboardText(recoveryCodes.join('\n'));
 
-                  $q.notify({
+                  showToast({
                     message: 'Copied to clipboard.',
                     type: 'positive',
                   });
@@ -143,6 +143,7 @@ import { uiStore } from 'src/core/stores';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import { showToast } from 'src/shared/ui/toast';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
 

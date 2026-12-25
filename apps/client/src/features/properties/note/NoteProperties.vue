@@ -161,7 +161,7 @@
               `https://deepnotes.app/pages/${page.id}?elem=${note.id}`,
             );
 
-            $q.notify({
+            showToast({
               message: 'Copied to clipboard.',
               type: 'positive',
             });
@@ -510,6 +510,7 @@ import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
 import SplitButton from 'src/shared/components/SplitButton.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { showToast } from 'src/shared/ui/toast';
 import { toColorName } from 'src/shared/utils/colors';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import type { Ref } from 'vue';

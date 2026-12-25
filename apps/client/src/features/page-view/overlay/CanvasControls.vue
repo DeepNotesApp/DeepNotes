@@ -32,7 +32,7 @@
     <ToolbarBtn
       tooltip="Take screenshot"
       icon="mdi-camera-outline"
-      @click="$q.dialog({ component: TakeScreenshotDialog })"
+      @click="openDialog(TakeScreenshotDialog)"
     />
 
     <Separator
@@ -68,6 +68,7 @@
 import type { Page } from 'src/features/canvas/page';
 import TakeScreenshotDialog from 'src/features/toolbar/TakeScreenshotDialog.vue';
 import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
+import { openDialog } from 'src/shared/ui/dialog';
 import { Separator } from 'src/shared/ui/separator';
 
 const props = defineProps<{ page: Page }>();

@@ -140,7 +140,8 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
 import TextField from 'src/shared/components/TextField.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { openDialog } from 'src/shared/ui/dialog';
+import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -196,15 +197,11 @@ async function verify() {
       })
     ).recoveryCodes;
 
-    $quasar().dialog({
-      component: RecoveryCodeDialog,
-
-      componentProps: {
-        recoveryCodes,
-      },
+    openDialog(RecoveryCodeDialog, {
+      recoveryCodes,
     });
 
-    $quasar().notify({
+    showToast({
       message: 'Two-factor authentication enabled successfully.',
       type: 'positive',
     });

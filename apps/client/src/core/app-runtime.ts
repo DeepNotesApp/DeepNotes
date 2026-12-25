@@ -8,7 +8,8 @@ import { userSession } from 'src/core/user-session';
 import { isSessionReady } from 'src/features/auth/session-ready';
 import { browserPendingEdits } from 'src/features/canvas/collab/pending-edits';
 import { browserDom } from 'src/features/canvas/dom';
-import { $quasar, route } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
+import { route } from 'src/shared/utils/helpers';
 
 /** What every socket waits for before it connects. */
 export function sessionReady() {
@@ -46,7 +47,7 @@ export async function initAppRuntime() {
             addGroupUser: (groupId, userId) =>
               pagesStore().groups[groupId]?.userIds.add(userId),
             pages: () => appRuntime.pages,
-            show: (info) => $quasar().notify(info),
+            show: (info) => showToast(info),
           }),
         sessionReady,
         async () => {
@@ -62,7 +63,7 @@ export async function initAppRuntime() {
           }
         },
         () =>
-          $quasar().notify({
+          showToast({
             message:
               'A change could not be saved. You may no longer have access.',
             type: 'negative',
@@ -81,8 +82,7 @@ export async function initAppRuntime() {
 
           return name.status === 'success' ? name.text : undefined;
         },
-        notifyError: (message) =>
-          $quasar().notify({ message, type: 'negative' }),
+        notifyError: (message) => showToast({ message, type: 'negative' }),
         tiptap: () => appRuntime.tiptap(),
         createPageWebsocket: (collab) =>
           new (PageWebsocket())({
@@ -90,8 +90,7 @@ export async function initAppRuntime() {
             pendingEdits: browserPendingEdits(),
             userId: authStore().userId,
             beforeConnect: sessionReady,
-            notifyError: (message) =>
-              $quasar().notify({ message, type: 'negative' }),
+            notifyError: (message) => showToast({ message, type: 'negative' }),
           }),
         createRealtimeContext: () => new (RealtimeContext())(),
         pageGroupId: (pageId) => pageGroupIds()(pageId).get(),

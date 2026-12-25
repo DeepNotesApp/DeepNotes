@@ -9,44 +9,27 @@
 <script setup lang="ts">
 import { changeGroupPasswordProtection } from 'src/features/groups/api/password/change';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { promptDialog } from 'src/shared/ui/dialog';
+import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { handleError } from 'src/shared/utils/misc';
 
 const groupId = injectStrict<string>('groupId');
 
 async function changeGroupPassword() {
   try {
-    const currentGroupPassword = await asyncDialog<string>({
+    const currentGroupPassword = await promptDialog({
       title: 'Change group password',
       message: 'Enter the current group password:',
-      color: 'primary',
-      prompt: {
-        type: 'password',
-        model: '',
-        filled: true,
-        autocomplete: 'off',
-      },
-      style: {
-        maxWidth: '350px',
-      },
-      cancel: true,
+      type: 'password',
+      autocomplete: 'off',
     });
 
-    const newGroupPassword = await asyncDialog<string>({
+    const newGroupPassword = await promptDialog({
       title: 'Change group password',
       message: 'Enter the new group password:',
-      color: 'primary',
-      prompt: {
-        type: 'password',
-        model: '',
-        filled: true,
-        autocomplete: 'new-password',
-      },
-      style: {
-        maxWidth: '350px',
-      },
-      cancel: true,
+      type: 'password',
+      autocomplete: 'new-password',
     });
 
     await changeGroupPasswordProtection({
@@ -55,9 +38,9 @@ async function changeGroupPassword() {
       newGroupPassword,
     });
 
-    $quasar().notify({
+    showToast({
       message: 'Group password changed successfully.',
-      color: 'positive',
+      type: 'positive',
     });
   } catch (error) {
     handleError(error);

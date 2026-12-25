@@ -17,10 +17,13 @@ Access token 30 min; refresh token 1 hour, or 7 days with "remember me". Refresh
 Change email (verified by code), change password (re-encrypts keys), rotate keys, manage 2FA and trusted devices, open billing portal, delete account (permanently deletes data and the Stripe customer). Feedback form (rate limited; signed-in senders may send anonymously; visitors who are not signed in pass Cloudflare Turnstile when `TURNSTILE_SECRET_KEY` is set) stores the message (route, browser, and a visitor's optional reply email; signed-in senders are answered at their account email) in `feedback`. The scheduler Worker's daily run (03:00 UTC) mails the maintainer (`FEEDBACK_DIGEST_TO`, else the sender address) every feedback with a null `notified_at` in one digest (up to 50, oldest first, the rest the next day; nothing on days without any), and marks only those; a failed mail fails the run and is retried the next day. The manager commands `feedback-list` and `feedback-review` mark it read and mail the sender once (reply email, else the account email unless anonymous). Deleting the account deletes its feedback.
 
 ## Forgotten password
-No recovery, by design. The only option is a new account; support can delete the old one.
+No recovery, by design. The only option is a new account, after deleting the old one by mail.
+
+## Deleting an account by mail
+For who cannot log in (`/delete-account`, linked from the login page). The address gets a link valid for an hour, and the answer is the same whether or not it has an account; the request is limited per IP and per address and passes Turnstile where it is on. The link opens a page with a button (mail programs open links by themselves) and carries its code after the `#`, so no server log has it; the database holds only its hash. Confirming starts a wait of 7 days and mails a link that cancels. Any session made or refreshed during the wait cancels it too, and says so by mail: that takes the password, which someone who only reads the mailbox does not have. The scheduler's hourly run deletes what is due with the shared `deleteUser`; the Stripe customer goes first, and if Stripe cannot be asked the account is kept and tried again. The only owner of a group with other members is refused at the confirmation. State: `account_deletions` (`packages/@deeplib/data/src/account-deletion.ts`).
 
 ## Email
-Amazon SES is the only provider. Mails: registration, email change, feedback digest, feedback read, sign-up alert, test.
+Amazon SES is the only provider. Mails: registration, email change, account deletion (confirm, scheduled, done, cancelled), feedback digest, feedback read, sign-up alert, test.
 
 ## Source
 `apps/app-server/src/trpc/api/{sessions,users}/**`, `packages/@deeplib/misc/src/signup-source.ts`, `apps/client/src/features/auth/signup-source.ts`, `websocket/users/**`, `packages/@deeplib/misc/src/tokens.ts`, `packages/@deeplib/mail/src/**`, `apps/client/src/features/{auth,account}/**`

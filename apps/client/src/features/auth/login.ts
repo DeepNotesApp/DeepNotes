@@ -4,7 +4,8 @@ import type { SymmetricKey } from '@stdlib/crypto';
 import { createPrivateKeyring } from '@stdlib/crypto';
 import { createSymmetricKeyring, wrapSymmetricKey } from '@stdlib/crypto';
 import { appStorages } from 'src/core/app-storages';
-import { $quasar, route } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
+import { route } from 'src/shared/utils/helpers';
 import { multiModePath } from 'src/shared/utils/misc';
 
 import { pathAfterLogin } from './after-login';
@@ -87,7 +88,7 @@ export async function login(input: {
 
   storeClientTokenExpirations();
 
-  $quasar().notify({
+  showToast({
     message: 'Logged in successfully.',
     type: 'positive',
   });

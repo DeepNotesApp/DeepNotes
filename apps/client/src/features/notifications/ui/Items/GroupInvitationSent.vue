@@ -60,8 +60,9 @@ import { getGroupInvitationSentNotificationInfo } from 'src/features/notificatio
 import { usePages } from 'src/features/pages/use-pages';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
-import { $quasar, router } from 'src/shared/utils/helpers';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
+import { router } from 'src/shared/utils/helpers';
+import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, inject } from 'vue';
 
@@ -119,13 +120,9 @@ async function onClick() {
   await router().push(`/groups/${notificationContent.value.groupId}`);
 
   if (notificationContent.value.recipientType !== 'target') {
-    $quasar().dialog({
-      component: GroupSettingsDialog,
-
-      componentProps: {
-        groupId: notificationContent.value.groupId,
-        initialTab: 'Join invitations',
-      },
+    openDialog(GroupSettingsDialog, {
+      groupId: notificationContent.value.groupId,
+      initialTab: 'Join invitations',
     });
   }
 
@@ -140,14 +137,9 @@ async function _cancelJoinInvitation() {
   }
 
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Cancel join invitation',
       message: 'Are you sure you want to cancel the join invitation?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     await cancelJoinInvitation({
@@ -163,14 +155,9 @@ async function _cancelJoinInvitation() {
 
 async function _rejectJoinInvitation() {
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Reject join invitation',
       message: 'Are you sure you want to reject the join invitation?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     await rejectJoinInvitation({
@@ -184,14 +171,9 @@ async function _rejectJoinInvitation() {
 }
 
 async function _acceptJoinInvitation() {
-  $quasar()
-    .dialog({
-      component: AcceptInvitationDialog,
-
-      componentProps: {
-        groupIds: [notificationContent.value.groupId],
-      },
-    })
+  openDialog(AcceptInvitationDialog, {
+    groupIds: [notificationContent.value.groupId],
+  })
     .onOk(async () => {
       const mainPageId = await appRuntime.realtime.hget(
         'group',

@@ -9,29 +9,25 @@
 <script setup lang="ts">
 import { makeGroupPrivate } from 'src/features/groups/api/privacy/make-private';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { confirmDialog } from 'src/shared/ui/dialog';
+import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { handleError } from 'src/shared/utils/misc';
 
 const groupId = injectStrict<string>('groupId');
 
 async function makePrivate() {
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Make group private',
       message: 'Are you sure you want to make this group private?',
-
-      focus: 'cancel',
-
-      ok: { label: 'Yes', flat: true, color: 'negative' },
-      cancel: { label: 'No', flat: true, color: 'primary' },
     });
 
     await makeGroupPrivate({ groupId });
 
-    $quasar().notify({
+    showToast({
       message: 'Group is now private.',
-      color: 'positive',
+      type: 'positive',
     });
   } catch (error) {
     handleError(error);
