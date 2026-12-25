@@ -16,7 +16,7 @@
 import { appRuntime } from 'src/core/app-runtime-state';
 import { trpcClient } from 'src/core/trpc';
 import Checkbox from 'src/shared/components/Checkbox.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
 
@@ -31,12 +31,12 @@ async function setJoinRequestsAllowed(value: boolean) {
     });
 
     if (value) {
-      $quasar().notify({
+      showToast({
         message: 'Join requests are now enabled in this group.',
         type: 'positive',
       });
     } else {
-      $quasar().notify({
+      showToast({
         message: 'Join requests are now disabled in this group.',
         type: 'positive',
       });

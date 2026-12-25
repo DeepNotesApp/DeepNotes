@@ -37,7 +37,7 @@
           async () => {
             await setClipboardText(`https://deepnotes.app/pages/${page.id}`);
 
-            $q.notify({
+            showToast({
               message: 'Copied to clipboard.',
               type: 'positive',
             });
@@ -126,9 +126,10 @@ import PanelSection from 'src/features/properties/PanelSection.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import DeletionDialog from 'src/shared/components/DeletionDialog.vue';
 import TextField from 'src/shared/components/TextField.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { askDialog, openDialog } from 'src/shared/ui/dialog';
+import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 
 import MovePageDialog from '../../pages/ui/MovePageDialog.vue';
@@ -147,11 +148,7 @@ function _openGroupSettings() {
     return;
   }
 
-  $quasar().dialog({
-    component: GroupSettingsDialog,
-
-    componentProps: { groupId },
-  });
+  openDialog(GroupSettingsDialog, { groupId });
 }
 
 async function _movePage() {
@@ -162,11 +159,10 @@ async function _movePage() {
   }
 
   try {
-    const movePageParams: Parameters<typeof movePage>[0] = await asyncDialog({
-      component: MovePageDialog,
-
-      componentProps: { groupId },
-    });
+    const movePageParams: Parameters<typeof movePage>[0] = await askDialog(
+      MovePageDialog,
+      { groupId },
+    );
 
     await movePage({
       ...movePageParams,
@@ -174,9 +170,9 @@ async function _movePage() {
       pageId: page.value.id,
     });
 
-    $quasar().notify({
+    showToast({
       message: 'Page moved successfully.',
-      color: 'positive',
+      type: 'positive',
     });
   } catch (error) {
     handleError(error);
@@ -185,9 +181,10 @@ async function _movePage() {
 
 async function _deletePage() {
   try {
-    const { deletePermanently } = await asyncDialog({
-      component: DeletionDialog,
-      componentProps: { subject: 'page' },
+    const { deletePermanently } = await askDialog<{
+      deletePermanently: boolean;
+    }>(DeletionDialog, {
+      subject: 'page',
     });
 
     if (deletePermanently) {
@@ -196,9 +193,9 @@ async function _deletePage() {
       await deletePage(page.value.id);
     }
 
-    $quasar().notify({
+    showToast({
       message: 'Page deleted successfully.',
-      color: 'positive',
+      type: 'positive',
     });
   } catch (error) {
     handleError(error);

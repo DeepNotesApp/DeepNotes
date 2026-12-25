@@ -2,8 +2,8 @@ import type { NotificationContent } from 'src/core/notification-content';
 import { rejectJoinInvitation } from 'src/features/groups/api/join-invitations/reject';
 import AcceptInvitationDialog from 'src/features/groups/my-groups/AcceptInvitationDialog.vue';
 import type { Pages } from 'src/features/pages/pages';
-import { $quasar } from 'src/shared/utils/helpers';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
+import { handleError } from 'src/shared/utils/misc';
 
 import type { NotificationInfo } from './notifications';
 
@@ -32,26 +32,19 @@ export async function getGroupInvitationSentNotificationInfo(
         {
           label: 'Go to group',
 
-          color: 'primary',
-
           handler: () => pages.goToGroup(groupId),
         },
 
         {
           label: 'Reject',
 
-          color: 'red',
+          tone: 'negative',
 
           handler: async () => {
             try {
-              await asyncDialog({
+              await confirmDialog({
                 title: 'Reject join invitation',
                 message: 'Are you sure you want to reject the join invitation?',
-
-                focus: 'cancel',
-
-                cancel: { label: 'No', flat: true, color: 'primary' },
-                ok: { label: 'Yes', flat: true, color: 'negative' },
               });
 
               await rejectJoinInvitation({ groupId });
@@ -64,28 +57,22 @@ export async function getGroupInvitationSentNotificationInfo(
         {
           label: 'Accept',
 
-          color: 'green',
+          tone: 'positive',
 
           handler: () =>
-            $quasar()
-              .dialog({
-                component: AcceptInvitationDialog,
+            openDialog(AcceptInvitationDialog, {
+              groupIds: [groupId],
+            }).onOk(async () => {
+              const mainPageId = await pages.env.services.realtime.hget(
+                'group',
+                groupId,
+                'main-page-id',
+              );
 
-                componentProps: {
-                  groupIds: [groupId],
-                },
-              })
-              .onOk(async () => {
-                const mainPageId = await pages.env.services.realtime.hget(
-                  'group',
-                  groupId,
-                  'main-page-id',
-                );
-
-                await pages.goToPage(mainPageId, {
-                  fromParent: true,
-                });
-              }),
+              await pages.goToPage(mainPageId, {
+                fromParent: true,
+              });
+            }),
         },
       ],
     };

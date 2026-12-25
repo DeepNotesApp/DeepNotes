@@ -106,10 +106,11 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
+import { showToast } from 'src/shared/ui/toast';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
-import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { asyncDialog, handleError, isCtrlDown } from 'src/shared/utils/misc';
+import { handleError, isCtrlDown } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
 
@@ -161,24 +162,15 @@ function deselectAll() {
 }
 
 async function acceptSelectedInvitations() {
-  $quasar().dialog({
-    component: AcceptInvitationDialog,
-
-    componentProps: {
-      groupIds: groupIds.value,
-    },
+  openDialog(AcceptInvitationDialog, {
+    groupIds: groupIds.value,
   });
 }
 async function rejectSelectedInvitations() {
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Reject invitation(s)',
       message: 'Are you sure you want to reject the selected join invitations?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     await runBulkAction(
@@ -192,7 +184,7 @@ async function rejectSelectedInvitations() {
         past: 'rejected',
         progress: 'Rejecting join invitations...',
       },
-      $quasar().notify,
+      showToast,
     );
 
     baseSelectedGroupIds.value.clear();

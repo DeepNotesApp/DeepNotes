@@ -117,9 +117,10 @@ import Gap from 'src/shared/components/Gap.vue';
 import ListItem from 'src/shared/components/list/ListItem.vue';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { confirmDialog } from 'src/shared/ui/dialog';
+import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { asyncDialog, handleError, multiModePath } from 'src/shared/utils/misc';
+import { handleError, multiModePath } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
 
@@ -151,14 +152,9 @@ const finalSelectedSnapshotIds = computed(() =>
 
 async function restoreSnapshot(snapshotId: string) {
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Restore version',
       message: 'Are you sure you want to restore this version?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     await restorePageSnapshot({
@@ -168,9 +164,9 @@ async function restoreSnapshot(snapshotId: string) {
       doc: page.value.collab.doc,
     });
 
-    $quasar().notify({
+    showToast({
       message: 'Version restored successfully.',
-      color: 'positive',
+      type: 'positive',
     });
   } catch (error) {
     handleError(error);
@@ -185,9 +181,9 @@ async function saveCurrentSnapshot() {
       doc: page.value.collab.doc,
     });
 
-    $quasar().notify({
+    showToast({
       message: 'Version saved successfully.',
-      color: 'positive',
+      type: 'positive',
     });
   } catch (error) {
     handleError(error);
@@ -198,29 +194,20 @@ async function deleteSelectedSnapshots() {
   try {
     const multiple = finalSelectedSnapshotIds.value.length > 1;
 
-    await asyncDialog({
+    await confirmDialog({
       title: `Delete page version${multiple ? 's' : ''}`,
       message: `Are you sure you want to delete the selected page version${
         multiple ? 's' : ''
       }?`,
-
-      style: {
-        maxWidth: '300px',
-      },
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     for (const selectedSnapshotId of finalSelectedSnapshotIds.value) {
       await deletePageSnapshot(page.value.id, selectedSnapshotId);
     }
 
-    $quasar().notify({
+    showToast({
       message: `Page version${multiple ? 's' : ''} deleted successfully.`,
-      color: 'positive',
+      type: 'positive',
     });
   } catch (error) {
     handleError(error);

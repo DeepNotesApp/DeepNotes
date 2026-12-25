@@ -41,8 +41,9 @@ import { logout } from 'src/features/auth/logout';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
-import { $quasar } from 'src/shared/utils/helpers';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { promptDialog } from 'src/shared/ui/dialog';
+import { showToast } from 'src/shared/ui/toast';
+import { handleError } from 'src/shared/utils/misc';
 import { ref } from 'vue';
 
 const newEmail = ref('');
@@ -64,21 +65,11 @@ async function _changeEmail() {
       throw new Error('New email address is the same as the current one.');
     }
 
-    const password = await asyncDialog<string>({
+    const password = await promptDialog({
       title: 'Change email',
       message: 'Enter your password:',
-
-      color: 'primary',
-      prompt: {
-        type: 'password',
-        model: '',
-        filled: true,
-        autocomplete: 'current-password',
-      },
-      style: {
-        maxWidth: '350px',
-      },
-      cancel: true,
+      type: 'password',
+      autocomplete: 'current-password',
     });
 
     // Request email change
@@ -95,9 +86,9 @@ async function _changeEmail() {
     });
 
     if (response?.emailVerificationCode == null) {
-      $quasar().notify({
+      showToast({
         message: 'A verification code has been sent to the new email address.',
-        color: 'positive',
+        type: 'positive',
       });
     }
 
@@ -105,23 +96,10 @@ async function _changeEmail() {
 
     const emailVerificationCode =
       response?.emailVerificationCode ??
-      (await asyncDialog<string>({
-        html: true,
+      (await promptDialog({
         title: 'Verify the new email',
-        message: `Enter the verification code sent to the new email:<br/>
-        <span style="color: var(--muted-foreground)">
-          <span style="color: red">Note</span>: This action will log you out of all devices.
-        </span>`,
-
-        color: 'primary',
-        prompt: {
-          model: '',
-          filled: true,
-        },
-        style: {
-          maxWidth: '350px',
-        },
-        cancel: true,
+        message:
+          'Enter the verification code sent to the new email:\n\nNote: This action will log you out of all devices.',
       }));
 
     await changeEmail({
@@ -135,7 +113,7 @@ async function _changeEmail() {
       appStorages.local.setItem('email', newEmail.value);
     }
 
-    $quasar().notify({
+    showToast({
       message: 'Email changed successfully.',
       type: 'positive',
     });

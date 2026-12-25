@@ -6,7 +6,7 @@ import {
   pastedImageFiles,
   readAsDataUrl,
 } from 'src/features/text-editor/images';
-import { $quasar } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
 import { mainLogger } from 'src/shared/utils/logger';
 
 export function useImagePasting(pages: Pages) {
@@ -33,7 +33,7 @@ export function useImagePasting(pages: Pages) {
       // One after the other, to keep their order
       for (const file of files) {
         if (file.size > MAX_IMAGE_BYTES) {
-          $quasar().notify({ message: IMAGE_TOO_LARGE, color: 'negative' });
+          showToast({ message: IMAGE_TOO_LARGE, type: 'negative' });
           continue;
         }
 

@@ -28,27 +28,18 @@ import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import { deriveDeviceUserValues } from 'src/features/auth/derive-user-values';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import { $quasar } from 'src/shared/utils/helpers';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { openDialog, promptDialog } from 'src/shared/ui/dialog';
+import { handleError } from 'src/shared/utils/misc';
 
 import EnableTwoFactorAuthDialog from './EnableTwoFactorAuthDialog.vue';
 import ManageTwoFactorAuthDialog from './ManageTwoFactorAuthDialog.vue';
 
 async function enableTwoFactorAuth() {
   try {
-    const password = await asyncDialog<string>({
+    const password = await promptDialog({
       title: 'Enable two-factor authentication',
       message: 'Enter your password:',
-      color: 'primary',
-      prompt: {
-        type: 'password',
-        model: '',
-        filled: true,
-      },
-      style: {
-        maxWidth: '350px',
-      },
-      cancel: true,
+      type: 'password',
     });
 
     const email = await appRuntime.realtime.hget(
@@ -65,14 +56,10 @@ async function enableTwoFactorAuth() {
         loginHash,
       });
 
-    $quasar().dialog({
-      component: EnableTwoFactorAuthDialog,
+    openDialog(EnableTwoFactorAuthDialog, {
+      loginHash,
 
-      componentProps: {
-        loginHash,
-
-        ...response,
-      },
+      ...response,
     });
   } catch (error) {
     handleError(error);
@@ -83,19 +70,10 @@ async function manageTwoFactorAuth() {
   try {
     // Use password to load two-factor authentication data
 
-    const password = await asyncDialog<string>({
+    const password = await promptDialog({
       title: 'Manage two-factor authentication',
       message: 'Enter your password:',
-      color: 'primary',
-      prompt: {
-        type: 'password',
-        model: '',
-        filled: true,
-      },
-      style: {
-        maxWidth: '350px',
-      },
-      cancel: true,
+      type: 'password',
     });
 
     const email = await appRuntime.realtime.hget(
@@ -110,12 +88,8 @@ async function manageTwoFactorAuth() {
     // Checks the password before the dialog opens
     await trpcClient.users.account.twoFactorAuth.load.mutate({ loginHash });
 
-    $quasar().dialog({
-      component: ManageTwoFactorAuthDialog,
-
-      componentProps: {
-        loginHash,
-      },
+    openDialog(ManageTwoFactorAuthDialog, {
+      loginHash,
     });
   } catch (error) {
     handleError(error);

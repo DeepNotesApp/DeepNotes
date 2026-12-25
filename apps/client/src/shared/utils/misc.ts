@@ -8,26 +8,11 @@ import {
 } from '@stdlib/misc';
 import { pull } from 'lodash';
 import { nanoid } from 'nanoid';
-import type { Cookies } from 'quasar';
-import type { QDialogOptions } from 'quasar';
+import { showToast } from 'src/shared/ui/toast';
 import { errorMessage } from 'src/shared/utils/error-message';
-import { $quasar } from 'src/shared/utils/helpers';
 import { mainLogger } from 'src/shared/utils/logger';
+import { isApple } from 'src/shared/utils/platform';
 import { nextTick, onBeforeUnmount, onMounted } from 'vue';
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the library or the caller decides the type
-export async function asyncDialog<T = any>(opts: QDialogOptions): Promise<T> {
-  return new Promise((resolve, reject) => {
-    $quasar()
-      .dialog(opts)
-      .onOk(async (output: T) => {
-        resolve(output);
-      })
-      .onCancel(() => {
-        reject();
-      });
-  });
-}
 
 const needsBetterPlan = (message: string) =>
   message === PRO_REQUIRED_MESSAGE || message === FREE_PAGES_USED_MESSAGE;
@@ -39,7 +24,7 @@ export function handleError(error: unknown, logger = mainLogger) {
 
   const message = errorMessage(error);
 
-  $quasar().notify({
+  showToast({
     message,
     type: 'negative',
     ...(needsBetterPlan(message) && {
@@ -47,7 +32,6 @@ export function handleError(error: unknown, logger = mainLogger) {
       actions: [
         {
           label: 'See plans',
-          color: 'white',
           handler: () => window.open(multiModePath('/pricing'), '_blank'),
         },
       ],
@@ -70,7 +54,7 @@ export function modsMatch(
   event: KeyboardEvent | MouseEvent,
   modifiers: (typeof _modifiers)[number][],
 ) {
-  if (modifiers.includes('Control') && $quasar().platform.is.mac) {
+  if (modifiers.includes('Control') && isApple()) {
     // A copy: the caller's array (a key map is shared) stays as it was
     modifiers = [...pull([...modifiers], 'Control'), 'Meta'];
   }
@@ -84,10 +68,10 @@ export function modsMatch(
   return true;
 }
 export function getCtrlKeyName() {
-  return $quasar().platform.is.mac ? 'Cmd' : 'Ctrl';
+  return isApple() ? 'Cmd' : 'Ctrl';
 }
 export function getAltKeyName() {
-  return $quasar().platform.is.mac ? 'Option' : 'Alt';
+  return isApple() ? 'Option' : 'Alt';
 }
 
 export function sizeToCSS(size: string): string {
@@ -144,18 +128,6 @@ export function useResizeObserver(
       unobserveResize(elem, listener);
     }
   });
-}
-
-export function getRequestConfig(cookies: Cookies | undefined) {
-  return process.env.SERVER
-    ? {
-        headers: {
-          cookie: Object.entries(cookies?.getAll())
-            .map(([name, value]) => `${name}=${value}`)
-            .join(';'),
-        },
-      }
-    : undefined;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the library or the caller decides the type

@@ -113,9 +113,10 @@ import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
+import { confirmDialog, openDialog, promptDialog } from 'src/shared/ui/dialog';
 import { Separator } from 'src/shared/ui/separator';
-import { $quasar } from 'src/shared/utils/helpers';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { showToast } from 'src/shared/ui/toast';
+import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, nextTick, ref } from 'vue';
 
@@ -134,22 +135,13 @@ const secret = ref<string>();
 
 async function showSecret() {
   try {
-    const authenticatorToken = await asyncDialog<string>({
+    const authenticatorToken = await promptDialog({
       title: 'Add another authenticator',
       message: 'Enter the current code of your authenticator app:',
-      color: 'primary',
-      prompt: {
-        type: 'text',
-        model: '',
-        filled: true,
-        inputmode: 'numeric',
-        maxlength: 6,
-        autocomplete: 'one-time-code',
-      },
-      style: {
-        maxWidth: '350px',
-      },
-      cancel: true,
+      type: 'text',
+      inputmode: 'numeric',
+      maxlength: 6,
+      autocomplete: 'one-time-code',
     });
 
     const response = await trpcClient.users.account.twoFactorAuth.load.mutate({
@@ -176,22 +168,17 @@ async function showSecret() {
 
 async function forgetTrustedDevices() {
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Forget trusted devices',
       message:
         'Are you sure you want to forget trusted devices in regard to two-factor authentication?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     await trpcClient.users.account.twoFactorAuth.forgetTrustedDevices.mutate({
       loginHash: props.loginHash,
     });
 
-    $quasar().notify({
+    showToast({
       message: 'All trusted devices have been forgotten.',
       type: 'positive',
     });
@@ -202,14 +189,9 @@ async function forgetTrustedDevices() {
 
 async function regenerateRecoveryCodes() {
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Regenerate recovery codes',
       message: 'Are you sure you want to regenerate the recovery codes?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     const recoveryCodes =
@@ -217,12 +199,8 @@ async function regenerateRecoveryCodes() {
         { loginHash: props.loginHash },
       );
 
-    $quasar().dialog({
-      component: RecoveryCodeDialog,
-
-      componentProps: {
-        recoveryCodes,
-      },
+    openDialog(RecoveryCodeDialog, {
+      recoveryCodes,
     });
   } catch (error) {
     handleError(error);
@@ -231,21 +209,16 @@ async function regenerateRecoveryCodes() {
 
 async function disableTwoFactorAuth() {
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Disable two-factor authentication',
       message: 'Are you sure you want to disable two-factor authentication?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     await trpcClient.users.account.twoFactorAuth.disable.mutate({
       loginHash: props.loginHash,
     });
 
-    $quasar().notify({
+    showToast({
       message: 'Two-factor authentication has been disabled.',
       type: 'positive',
     });

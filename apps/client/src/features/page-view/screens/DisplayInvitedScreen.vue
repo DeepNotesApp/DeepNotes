@@ -27,8 +27,8 @@ import { groupNames } from 'src/core/computed/graph';
 import { rejectJoinInvitation } from 'src/features/groups/api/join-invitations/reject';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
-import { $quasar } from 'src/shared/utils/helpers';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
+import { handleError } from 'src/shared/utils/misc';
 import { computed } from 'vue';
 
 import AcceptInvitationDialog from '../../groups/my-groups/AcceptInvitationDialog.vue';
@@ -38,25 +38,16 @@ const props = defineProps<{ groupId: string }>();
 const groupName = computed(() => groupNames()(props.groupId).get());
 
 async function _acceptJoinInvitation() {
-  $quasar().dialog({
-    component: AcceptInvitationDialog,
-
-    componentProps: {
-      groupIds: [props.groupId],
-    },
+  openDialog(AcceptInvitationDialog, {
+    groupIds: [props.groupId],
   });
 }
 
 async function _rejectJoinInvitation() {
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Reject invitation',
       message: 'Are you sure you want to reject the invitation?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     await rejectJoinInvitation({

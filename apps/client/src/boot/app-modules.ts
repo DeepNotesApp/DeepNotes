@@ -1,9 +1,9 @@
 import { ClientSocket } from '@stdlib/misc';
-import { Cookies } from 'quasar';
 import { initAppRuntime, sessionReady } from 'src/core/app-runtime';
 import { appRuntime } from 'src/core/app-runtime-state';
 import { appStorages } from 'src/core/app-storages';
 import { watchResume } from 'src/core/resume';
+import { getCookie } from 'src/shared/utils/cookies';
 import { mainLogger } from 'src/shared/utils/logger';
 
 // The editor stack (tiptap, prosemirror, syncedstore: about 0.6 MB gzipped) and
@@ -46,7 +46,7 @@ export function needsAppModules(path: string, loggedIn: boolean): boolean {
 // ran, so it only reads storage.
 export function isLoggedInHint(): boolean {
   return (
-    Cookies.get('loggedIn') === 'true' ||
+    getCookie('loggedIn') === 'true' ||
     appStorages.current.getItem('loggedIn') === 'true'
   );
 }

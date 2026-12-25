@@ -4,9 +4,10 @@ import { deletePagePermanently } from 'src/features/pages/api/deletion/delete-pe
 import { movePage } from 'src/features/pages/api/move';
 import type { Pages } from 'src/features/pages/pages';
 import DeletionDialog from 'src/shared/components/DeletionDialog.vue';
+import { askDialog } from 'src/shared/ui/dialog';
+import { showToast } from 'src/shared/ui/toast';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
-import { $quasar } from 'src/shared/utils/helpers';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { handleError } from 'src/shared/utils/misc';
 
 import MovePageDialog from './ui/MovePageDialog.vue';
 
@@ -23,11 +24,10 @@ export async function movePages(
       return;
     }
 
-    const movePageParams: Parameters<typeof movePage>[0] = await asyncDialog({
-      component: MovePageDialog,
-
-      componentProps: { groupId },
-    });
+    const movePageParams: Parameters<typeof movePage>[0] = await askDialog(
+      MovePageDialog,
+      { groupId },
+    );
 
     await runBulkAction(
       selectedPageIds.slice(),
@@ -38,7 +38,7 @@ export async function movePages(
         past: 'moved',
         progress: 'Moving pages...',
       },
-      $quasar().notify,
+      showToast,
     );
   } catch (error) {
     handleError(error);
@@ -47,9 +47,10 @@ export async function movePages(
 
 export async function deletePages(selectedPageIds: string[]) {
   try {
-    const { deletePermanently } = await asyncDialog({
-      component: DeletionDialog,
-      componentProps: { subject: 'pages' },
+    const { deletePermanently } = await askDialog<{
+      deletePermanently: boolean;
+    }>(DeletionDialog, {
+      subject: 'pages',
     });
 
     await runBulkAction(
@@ -62,7 +63,7 @@ export async function deletePages(selectedPageIds: string[]) {
         past: 'deleted',
         progress: 'Deleting pages...',
       },
-      $quasar().notify,
+      showToast,
     );
   } catch (error) {
     handleError(error);

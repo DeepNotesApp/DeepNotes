@@ -38,8 +38,9 @@ import { deleteGroupPermanently } from 'src/features/groups/api/deletion/delete-
 import { restoreGroup } from 'src/features/groups/api/deletion/restore';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
-import { $quasar } from 'src/shared/utils/helpers';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { confirmDialog } from 'src/shared/ui/dialog';
+import { showToast } from 'src/shared/ui/toast';
+import { handleError } from 'src/shared/utils/misc';
 import { computed, onMounted, ref } from 'vue';
 
 const props = defineProps<{ groupId: string }>();
@@ -80,9 +81,9 @@ async function _restoreGroup() {
       groupId: props.groupId,
     });
 
-    $quasar().notify({
+    showToast({
       message: 'Group restored successfully.',
-      color: 'positive',
+      type: 'positive',
     });
   } catch (error) {
     handleError(error);
@@ -91,23 +92,18 @@ async function _restoreGroup() {
 
 async function deletePermanently() {
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Delete group permanently',
       message: 'Are you sure you want to delete this group permanently?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     await deleteGroupPermanently({
       groupId: props.groupId,
     });
 
-    $quasar().notify({
+    showToast({
       message: 'Group deleted permanently.',
-      color: 'positive',
+      type: 'positive',
     });
   } catch (error) {
     handleError(error);

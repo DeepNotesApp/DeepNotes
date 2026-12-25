@@ -4,8 +4,8 @@ import { rejectJoinRequest } from 'src/features/groups/api/join-requests/reject'
 import GroupSettingsDialog from 'src/features/groups/settings/GroupSettingsDialog.vue';
 import AcceptRequestDialog from 'src/features/groups/settings/RequestsTab/AcceptRequestDialog.vue';
 import type { Pages } from 'src/features/pages/pages';
-import { $quasar } from 'src/shared/utils/helpers';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
+import { handleError } from 'src/shared/utils/misc';
 
 import type { NotificationInfo } from './notifications';
 
@@ -35,18 +35,12 @@ export async function getGroupRequestSentNotificationInfo(
         {
           label: 'Go to settings',
 
-          color: 'primary',
-
           handler: async () => {
             await pages.goToGroup(groupId);
 
-            $quasar().dialog({
-              component: GroupSettingsDialog,
-
-              componentProps: {
-                groupId,
-                initialTab: 'Join requests',
-              },
+            openDialog(GroupSettingsDialog, {
+              groupId,
+              initialTab: 'Join requests',
             });
           },
         },
@@ -58,19 +52,14 @@ export async function getGroupRequestSentNotificationInfo(
               {
                 label: 'Reject',
 
-                color: 'red',
+                tone: 'negative' as const,
 
                 handler: async () => {
                   try {
-                    await asyncDialog({
+                    await confirmDialog({
                       title: 'Reject join request',
                       message:
                         'Are you sure you want to reject the join request?',
-
-                      focus: 'cancel',
-
-                      cancel: { label: 'No', flat: true, color: 'primary' },
-                      ok: { label: 'Yes', flat: true, color: 'negative' },
                     });
 
                     await rejectJoinRequest({
@@ -86,16 +75,12 @@ export async function getGroupRequestSentNotificationInfo(
               {
                 label: 'Accept',
 
-                color: 'green',
+                tone: 'positive' as const,
 
                 handler: () =>
-                  $quasar().dialog({
-                    component: AcceptRequestDialog,
-
-                    componentProps: {
-                      groupId,
-                      userIds: [agentId],
-                    },
+                  openDialog(AcceptRequestDialog, {
+                    groupId,
+                    userIds: [agentId],
                   }),
               },
             ]),

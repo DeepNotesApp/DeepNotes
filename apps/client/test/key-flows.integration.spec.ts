@@ -48,9 +48,11 @@ vi.mock('../src/core/stores', () => ({
   authStore: () => ({ userId: session.services.userId }),
   pagesStore: () => ({ dict: {} }),
 }));
-vi.mock('../src/shared/utils/misc', () => ({
-  asyncDialog: () => Promise.reject(new Error('No dialog was expected.')),
+vi.mock('../src/shared/ui/dialog', () => ({
+  confirmDialog: () => Promise.reject(new Error('No dialog was expected.')),
+  promptDialog: () => Promise.reject(new Error('No dialog was expected.')),
 }));
+vi.mock('../src/shared/utils/misc', () => ({}));
 vi.mock('../src/core/self-user-name', () => ({
   assertGroupDisplayName: () => undefined,
   rememberSelfUserName: () => undefined,

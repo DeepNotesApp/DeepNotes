@@ -1,7 +1,7 @@
 import type { DeepNotesNotification } from '@deeplib/misc';
-import type { QNotifyCreateOptions } from 'quasar';
 import type { NotificationContent } from 'src/core/notification-content';
 import type { Pages } from 'src/features/pages/pages';
+import type { ToastOptions } from 'src/shared/ui/toast';
 
 import { getGroupInvitationAcceptedNotificationInfo } from './group-invitation-accepted';
 import { getGroupInvitationCanceledNotificationInfo } from './group-invitation-canceled';
@@ -14,7 +14,7 @@ import { getGroupRequestCanceledNotificationInfo } from './group-request-cancele
 import { getGroupRequestRejectedNotificationInfo } from './group-request-rejected';
 import { getGroupRequestSentNotificationInfo } from './group-request-sent';
 
-export type NotificationInfo = QNotifyCreateOptions;
+export type NotificationInfo = ToastOptions;
 
 export async function getNotificationInfo(
   notifObj: DeepNotesNotification,

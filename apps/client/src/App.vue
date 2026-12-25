@@ -2,12 +2,15 @@
   <router-view></router-view>
 
   <LoadingOverlay v-if="appStore().loading" />
+
+  <ToastHost />
 </template>
 
 <script setup lang="ts">
 import { useEventListener } from '@vueuse/core';
 import { appStore, authStore, uiStore } from 'src/core/stores';
 import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
+import ToastHost from 'src/shared/ui/toast/ToastHost.vue';
 import { SITE_DESCRIPTION, SITE_TITLE } from 'src/shared/utils/social-meta';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { onMounted, watchPostEffect } from 'vue';

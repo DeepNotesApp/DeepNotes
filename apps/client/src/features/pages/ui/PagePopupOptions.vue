@@ -99,7 +99,7 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import ListItem from 'src/shared/components/list/ListItem.vue';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import { ref } from 'vue';
 
@@ -124,9 +124,9 @@ function beforeShow() {
 function selectPage() {
   pageSelectionStore().selectedPages.add(props.pageId);
 
-  $quasar().notify({
+  showToast({
     message: 'Page added to selection.',
-    color: 'positive',
+    type: 'positive',
     timeout: 1000,
   });
 }
@@ -134,9 +134,9 @@ function selectPage() {
 function deselectPage() {
   pageSelectionStore().selectedPages.delete(props.pageId);
 
-  $quasar().notify({
+  showToast({
     message: 'Page removed from selection.',
-    color: 'negative',
+    type: 'negative',
     timeout: 1000,
   });
 }
