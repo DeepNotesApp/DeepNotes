@@ -283,7 +283,7 @@ run('looks', async ({ openPage }) => {
     await world.getByText('Second note').first().dblclick();
     await page.keyboard.press('Control+KeyM');
     await page.waitForTimeout(500);
-    await page.getByText('[Enter formula]').first().click();
+    await page.locator('.inline-math').first().click();
   });
   await look('narrow', async () => {
     await page.setViewportSize({ width: 900, height: 700 });
