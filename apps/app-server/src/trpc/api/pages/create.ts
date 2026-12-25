@@ -5,7 +5,7 @@ import { once } from 'lodash';
 import type { InferProcedureOpts } from 'src/trpc/helpers';
 import { authProcedure } from 'src/trpc/helpers';
 import { createGroup, groupCreationSchema } from 'src/utils/groups';
-import { valueBytes } from 'src/utils/zod-bytes';
+import { lockedKeyringBytes, valueBytes } from 'src/utils/zod-bytes';
 import { z } from 'zod';
 
 const baseProcedure = authProcedure.input(
@@ -14,7 +14,7 @@ const baseProcedure = authProcedure.input(
     groupId: z.string().refine(isNanoID),
     pageId: z.string().refine(isNanoID),
 
-    pageEncryptedSymmetricKeyring: valueBytes(),
+    pageEncryptedSymmetricKeyring: lockedKeyringBytes(),
     pageEncryptedRelativeTitle: valueBytes(),
     pageEncryptedAbsoluteTitle: valueBytes(),
 

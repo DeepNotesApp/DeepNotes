@@ -10,6 +10,7 @@ import {
   isProSubscription,
   readUsage,
   reviewFeedback,
+  sealReadablePageKeyrings,
 } from '@deeplib/data';
 import { UserModel } from '@deeplib/db';
 import {
@@ -18,6 +19,7 @@ import {
   sendSesMail,
   testMail,
 } from '@deeplib/mail';
+import { isNanoID } from '@stdlib/misc';
 import { mkdirSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
 import readline from 'readline';
@@ -57,6 +59,7 @@ function showHelp() {
   console.log('- feedback-review <id> [answer]');
   console.log('- send-ses-test-mail <from> <to>');
   console.log('- rotate-email-key [apply]');
+  console.log('- seal-page-keyrings [apply <page id | how many | all>]');
   console.log('- web-only-notice [test <to> | send [limit]]');
   console.log('- usage-report [folder]');
   console.log('- mark-canary <email>');
@@ -117,6 +120,9 @@ async function handleCommand(command: string) {
         break;
       case 'rotate-email-key':
         await rotateEmailKey(args[0]);
+        break;
+      case 'seal-page-keyrings':
+        await sealPageKeyrings(args[0], args[1]);
         break;
       case 'web-only-notice':
         await webOnlyNoticeCommand(args[0], args[1]);
@@ -209,6 +215,64 @@ async function rotateEmailKey(mode?: string) {
   }
 
   console.log('Verified: every address is readable with the new key.');
+}
+
+/** Locks page keyrings that are stored readable. Reports only, without `apply` */
+async function sealPageKeyrings(mode?: string, which?: string) {
+  const usage =
+    'Use `seal-page-keyrings` or `seal-page-keyrings apply <page id | how many | all>`.';
+
+  // `apply` alone would change every page: that has to be asked for
+  if (mode != null && (mode !== 'apply' || !which)) {
+    throw new Error(usage);
+  }
+
+  const isCount = which != null && /^[1-9]\d{0,8}$/.test(which);
+
+  if (which != null && which !== 'all' && !isCount && !isNanoID(which)) {
+    throw new Error(usage);
+  }
+
+  const knex = UserModel.knex() as any;
+
+  // `.env` wins over `.env.prod`, so it is easy to look at the wrong one
+  const { rows } = await knex.raw(
+    'select current_database() as name, (select count(*) from public.users) as users',
+  );
+  console.log(
+    `Database: ${rows[0].name} at ${
+      process.env.POSTGRES_URL
+        ? new URL(process.env.POSTGRES_URL).hostname
+        : process.env.POSTGRES_HOST
+    }, ${rows[0].users} users`,
+  );
+
+  const report = await sealReadablePageKeyrings({
+    knex,
+    apply: mode === 'apply',
+    limit: isCount ? Number(which) : undefined,
+    pageId: which != null && which !== 'all' && !isCount ? which : undefined,
+  });
+
+  console.log(`${report.pages} pages checked.`);
+  console.log(`Readable by the server: ${report.readable}`);
+  console.log(`  in public groups, left alone: ${report.inPublicGroups}`);
+  console.log(
+    `  ${mode === 'apply' ? 'sealed' : 'that would be sealed'}: ${
+      report.sealed
+    }`,
+  );
+  console.log(`  changed meanwhile, run again: ${report.changed}`);
+  console.log(`  failed, left alone: ${report.failed.length}`);
+  report.failed.forEach(({ pageId, reason }) =>
+    console.log(`    page ${pageId}: ${reason}`),
+  );
+
+  if (mode !== 'apply') {
+    console.log(
+      'Nothing was changed. Apply only once every open client can open a sealed page (README).',
+    );
+  }
 }
 
 async function webOnlyNoticeCommand(mode?: string, argument?: string) {

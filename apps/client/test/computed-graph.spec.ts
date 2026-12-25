@@ -1,4 +1,11 @@
-import { createSymmetricKeyring, DataLayer } from '@stdlib/crypto';
+import {
+  createKeyring,
+  createPrivateKeyring,
+  createSymmetricKeyring,
+  DataLayer,
+  sealKeyring,
+  wrapKeyPair,
+} from '@stdlib/crypto';
 import { textToBytes } from '@stdlib/misc';
 import sodium from 'libsodium-wrappers-sumo';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -97,6 +104,87 @@ describe('the computed graph over a fake realtime client', () => {
 
     expect(result?.topLayer).toBe(DataLayer.Raw);
     expect(result?.value).toEqual(pageKeyring.value);
+  });
+
+  describe('a page keyring that the server sealed to the group', () => {
+    const newKeyPair = () => {
+      const pair = sodium.crypto_box_keypair();
+
+      return wrapKeyPair(
+        createKeyring(pair.publicKey),
+        createPrivateKeyring(pair.privateKey),
+      );
+    };
+
+    async function setup() {
+      const groupId = 'g1';
+      const pageId = 'p1';
+      const user = newKeyPair();
+      const pair = sodium.crypto_box_keypair();
+      const access = createSymmetricKeyring();
+      const internal = createSymmetricKeyring();
+      const pageKeyring = createSymmetricKeyring();
+
+      const tables = {
+        group: {
+          [groupId]: {
+            'encrypted-content-keyring': createSymmetricKeyring().wrapSymmetric(
+              access,
+              { associatedData: { context: 'GroupContentKeyring', groupId } },
+            ).wrappedValue,
+            'encrypted-private-keyring': createPrivateKeyring(
+              pair.privateKey,
+            ).wrapSymmetric(internal, {
+              associatedData: { context: 'GroupPrivateKeyring', groupId },
+            }).wrappedValue,
+          },
+        },
+        'group-member': {
+          [`${groupId}:user-1`]: {
+            'encrypted-access-keyring': access.wrapAsymmetric(
+              user,
+              user.publicKey,
+            ).wrappedValue,
+            'encrypted-internal-keyring': internal.wrapAsymmetric(
+              user,
+              user.publicKey,
+            ).wrappedValue,
+          },
+        },
+        page: {
+          [pageId]: {
+            'encrypted-symmetric-keyring': await sealKeyring(
+              pageKeyring.wrappedValue,
+              createKeyring(pair.publicKey).wrappedValue,
+            ),
+          },
+        },
+      };
+
+      const open = (keyPair: typeof user) =>
+        createComputedGraph({
+          ...services(tables),
+          keyPair,
+        } as ClientServices)
+          .pageKeyrings(`${groupId}:${pageId}`)
+          .getAsync();
+
+      return { user, pageKeyring, open };
+    }
+
+    it('is opened by a member', async () => {
+      const { user, pageKeyring, open } = await setup();
+      const result = await open(user);
+
+      expect(result?.topLayer).toBe(DataLayer.Raw);
+      expect(result?.value).toEqual(pageKeyring.value);
+    });
+
+    it('stays locked for anyone else', async () => {
+      const { open } = await setup();
+
+      expect((await open(newKeyPair()))?.topLayer).toBe(DataLayer.Asymmetric);
+    });
   });
 
   it('gives no keyring for a missing group or page', async () => {

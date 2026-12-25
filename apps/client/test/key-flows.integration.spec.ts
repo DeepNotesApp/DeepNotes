@@ -309,40 +309,107 @@ describe.skipIf(!enabled)('operations that re-encrypt keys', () => {
     expect(await read(after, user.pageId)).toEqual(before);
   });
 
-  it('rotating the group keys wraps a page keyring that was stored unwrapped', async () => {
-    const user = await newUser();
-    const services = await signIn(user.email, user.password);
-    const before = await read(services, user.pageId);
-    const row = () =>
-      server
-        .knex('pages')
-        .where('id', user.pageId)
-        .first('encrypted_symmetric_keyring');
-    const layer = async () =>
+  describe('a page keyring that was stored unwrapped', () => {
+    const storedLayer = async (pageId: string) =>
       createSymmetricKeyring(
-        new Uint8Array((await row()).encrypted_symmetric_keyring),
+        new Uint8Array(
+          (
+            await server
+              .knex('pages')
+              .where('id', pageId)
+              .first('encrypted_symmetric_keyring')
+          ).encrypted_symmetric_keyring,
+        ),
       ).topLayer;
 
-    // As accounts made by an older version have it
-    const keyring = await createComputedGraph(services)
-      .pageKeyrings(`${user.groupId}:${user.pageId}`)
-      .getAsync();
-    await server
-      .knex('pages')
-      .where('id', user.pageId)
-      .update({
-        encrypted_symmetric_keyring: Buffer.from(keyring!.wrappedValue),
+    /** A user whose first page is as accounts made by an older version have it */
+    async function oldUser() {
+      const user = await newUser();
+      const services = await signIn(user.email, user.password);
+      const before = await read(services, user.pageId);
+      const keyring = await createComputedGraph(services)
+        .pageKeyrings(`${user.groupId}:${user.pageId}`)
+        .getAsync();
+
+      await server
+        .knex('pages')
+        .where('id', user.pageId)
+        .update({
+          encrypted_symmetric_keyring: Buffer.from(keyring!.wrappedValue),
+        });
+      expect(await storedLayer(user.pageId)).toBe(DataLayer.Raw);
+
+      return { user, services, before };
+    }
+
+    async function seal(pageId: string) {
+      const { sealReadablePageKeyrings } = await import('@deeplib/data');
+
+      expect(
+        await sealReadablePageKeyrings({
+          knex: server.knex,
+          apply: true,
+          pageId,
+        }),
+      ).toMatchObject({ readable: 1, sealed: 1, failed: [] });
+      expect(await storedLayer(pageId)).toBe(DataLayer.Asymmetric);
+    }
+
+    const rotateGroup = async (groupId: string) =>
+      (await import('../src/features/groups/api/key-rotation')).rotateGroupKeys(
+        { groupId },
+      );
+
+    it('is wrapped when the group keys are rotated', async () => {
+      const { user, services, before } = await oldUser();
+
+      await rotateGroup(user.groupId);
+
+      expect(await storedLayer(user.pageId)).toBe(DataLayer.Symmetric);
+      expect(await read(services, user.pageId)).toEqual(before);
+    });
+
+    it('is still opened by its owner once the server sealed it', async () => {
+      const { user, services, before } = await oldUser();
+
+      await seal(user.pageId);
+
+      expect(await read(services, user.pageId)).toEqual(before);
+    });
+
+    it('is wrapped, once sealed, when the group keys are rotated', async () => {
+      const { user, services, before } = await oldUser();
+
+      await seal(user.pageId);
+      await rotateGroup(user.groupId);
+
+      expect(await storedLayer(user.pageId)).toBe(DataLayer.Symmetric);
+      expect(await read(services, user.pageId)).toEqual(before);
+    });
+
+    it('is still opened, once sealed, after the account changes its password and keys', async () => {
+      const { user, before } = await oldUser();
+
+      await seal(user.pageId);
+
+      const { changePassword } = await import(
+        '../src/features/account/api/change-password'
+      );
+      const { rotateUserKeys } = await import(
+        '../src/features/account/api/rotate-keys'
+      );
+
+      await changePassword({
+        oldPassword: user.password,
+        newPassword: 'second password',
       });
-    expect(await layer()).toBe(DataLayer.Raw);
+      await signIn(user.email, 'second password');
+      await rotateUserKeys({ password: 'second password' });
 
-    const { rotateGroupKeys } = await import(
-      '../src/features/groups/api/key-rotation'
-    );
-
-    await rotateGroupKeys({ groupId: user.groupId });
-
-    expect(await layer()).toBe(DataLayer.Symmetric);
-    expect(await read(services, user.pageId)).toEqual(before);
+      expect(
+        await read(await signIn(user.email, 'second password'), user.pageId),
+      ).toEqual(before);
+    });
   });
 
   it('rotating the group keys keeps its pages readable', async () => {
