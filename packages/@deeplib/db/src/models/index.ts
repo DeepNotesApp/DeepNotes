@@ -1,3 +1,4 @@
+export * from './account-deletion';
 export * from './device';
 export * from './group';
 export * from './group-join-invitation';

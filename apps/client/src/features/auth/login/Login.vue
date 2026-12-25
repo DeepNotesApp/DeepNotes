@@ -18,6 +18,17 @@
       >
         Sign up
       </router-link>
+
+      <div class="mt-3">
+        Forgot your password? It can't be reset, but you can
+        <router-link
+          :to="{ name: 'delete-account' }"
+          class="font-medium"
+        >
+          delete your account
+        </router-link>
+        and start again.
+      </div>
     </template>
   </AuthLayout>
 </template>

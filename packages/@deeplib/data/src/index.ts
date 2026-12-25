@@ -1,5 +1,6 @@
 import 'objection'; // Necessary for type inference
 
+export * from './account-deletion';
 export * from './billing';
 export * from './data-hashes';
 export * from './data-key';

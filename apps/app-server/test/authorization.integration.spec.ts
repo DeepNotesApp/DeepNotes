@@ -94,6 +94,10 @@ const HTTP: Record<string, Refusal[] | NoForeignId> = {
   'users.account.resendVerificationEmail':
     'takes an email address: the mail goes to its owner',
   'users.account.verifyEmail': 'takes the secret code of the mail',
+  'users.account.deletionByMail.request':
+    'takes an email address: the mail goes to its owner',
+  'users.account.deletionByMail.confirm': 'takes the secret code of the mail',
+  'users.account.deletionByMail.cancel': 'takes the secret code of the mail',
   'users.account.emailChange.request': OWN,
   'users.account.delete': OWN,
   'users.account.stripe.createCheckoutSession': OWN,

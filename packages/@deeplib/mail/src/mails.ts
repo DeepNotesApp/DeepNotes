@@ -60,6 +60,142 @@ export function emailChangeMail(code: string): Content {
   };
 }
 
+/** `2 January 2027 at 14:00 UTC`: the reader's time zone is not known */
+function formatMoment(date: Date) {
+  const day = date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
+  return `${day} at ${date.toISOString().slice(11, 16)} UTC`;
+}
+
+/** `days` is how long the account is kept after the link is used */
+export function confirmDeletionMail(link: string, days: number): Content {
+  const title = 'Confirm the deletion of your account';
+
+  return {
+    from: MAIL_FROM,
+    subject: title,
+    ...renderMail({
+      title,
+      preheader: 'Nothing is deleted unless you confirm.',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: 'Someone asked to delete the DeepNotes account of this email address. If it was you, continue here:',
+        },
+        { type: 'button', label: 'Continue', href: link },
+        {
+          type: 'paragraph',
+          text: `After you confirm, the account is kept for ${days} days, in case you change your mind. Then it is deleted for good, with all its notes and any subscription.`,
+        },
+        {
+          type: 'note',
+          text: 'The link expires in 1 hour. If the button does not work, copy this address into your browser:',
+          link: { label: link, href: link },
+        },
+      ],
+      reason:
+        "You're receiving this because someone entered this address on the page to delete a DeepNotes account. If that wasn't you, you can ignore this mail: nothing will be deleted.",
+    }),
+  };
+}
+
+export function deletionScheduledMail(deleteAt: Date, link: string): Content {
+  const title = 'Your account will be deleted';
+  const moment = formatMoment(deleteAt);
+
+  return {
+    from: MAIL_FROM,
+    subject: title,
+    ...renderMail({
+      title,
+      preheader: `On ${moment}, unless you cancel.`,
+      blocks: [
+        {
+          type: 'paragraph',
+          text: `Your DeepNotes account and all its notes will be deleted on ${moment}. This cannot be undone afterwards.`,
+        },
+        {
+          type: 'paragraph',
+          text: 'Changed your mind, or was this not you? Keep the account with this button:',
+        },
+        { type: 'button', label: 'Keep my account', href: link },
+        {
+          type: 'callout',
+          text: 'Using the account also cancels the deletion. If you still want it deleted, close DeepNotes on every device where you are logged in.',
+        },
+        {
+          type: 'note',
+          text: 'If the button does not work, copy this address into your browser:',
+          link: { label: link, href: link },
+        },
+      ],
+      reason:
+        "You're receiving this because the deletion of your DeepNotes account was confirmed from a link sent to this address.",
+    }),
+  };
+}
+
+export function accountDeletedMail(): Content {
+  const title = 'Your account was deleted';
+
+  return {
+    from: MAIL_FROM,
+    subject: title,
+    ...renderMail({
+      title,
+      preheader: 'There is nothing else you need to do.',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: 'Your DeepNotes account and everything in it were deleted, as you asked. There is nothing else you need to do.',
+        },
+        {
+          type: 'paragraph',
+          text: 'You can create a new account with this address at any time.',
+        },
+      ],
+      reason:
+        "You're receiving this because this was the address of the account. It is the last mail about it.",
+    }),
+  };
+}
+
+export function accountKeptMail(why: 'used' | 'only-owner'): Content {
+  const title = 'Your account was not deleted';
+
+  return {
+    from: MAIL_FROM,
+    subject: title,
+    ...renderMail({
+      title,
+      preheader: 'The deletion you asked for was cancelled.',
+      blocks: [
+        {
+          type: 'paragraph',
+          text:
+            why === 'used'
+              ? 'Your DeepNotes account was used after you confirmed its deletion, so the deletion was cancelled and the account stays as it is.'
+              : 'Your DeepNotes account is the only owner of a group with other members, who would be left without an owner. The deletion was cancelled and the account stays as it is.',
+        },
+        {
+          type: 'callout',
+          text:
+            why === 'used'
+              ? 'If you still want it deleted, close DeepNotes on every device where you are logged in, then ask again.'
+              : 'If you still want it deleted, reply to this mail and we will sort it out.',
+        },
+      ],
+      reason:
+        "You're receiving this because the deletion of your DeepNotes account was confirmed from a link sent to this address.",
+    }),
+  };
+}
+
 export function testMail(): Content {
   const title = 'Amazon SES test mail';
 
