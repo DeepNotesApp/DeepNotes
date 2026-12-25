@@ -1,0 +1,128 @@
+/*
+ * What the plain elements look like, before any class: the browser's defaults
+ * evened out, and the app's type. It is in Tailwind's `base` layer, so a
+ * utility class or a component's own style always wins over it.
+ *
+ * Tailwind's reset (preflight) is not used: it strips lists, headings and
+ * tables bare, which the notes' text and the long-form pages rely on.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+* {
+  font-family: var(--font-sans);
+  scrollbar-width: thin;
+  scrollbar-color: var(--input) transparent;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Type scale: 14px body, 12px for captions and labels */
+body {
+  min-width: 100px;
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 1.5;
+
+  /* Scrolling only: no pinch or double-tap zoom of the page. Descendants that
+     need more (canvas, lightbox) set their own `touch-action: none`. */
+  touch-action: pan-x pan-y;
+}
+
+#app {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: bold;
+}
+h1 {
+  font-size: 2.5em;
+}
+h2 {
+  font-size: 1.75em;
+}
+h3 {
+  font-size: 1.25em;
+}
+
+p {
+  margin: 0 0 16px;
+}
+
+/* Links are the accent color unless something says otherwise */
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+small {
+  font-size: 80%;
+}
+
+code,
+kbd,
+pre,
+samp,
+:is(code, kbd, pre, samp) * {
+  font-family: var(--font-mono);
+}
+code,
+kbd,
+pre,
+samp {
+  font-size: 1em;
+}
+
+summary {
+  display: block;
+}
+
+hr {
+  height: 0;
+}
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  margin: 0;
+  font: inherit;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+/* Focus: visible for the keyboard, never for the mouse */
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* What the shadcn-vue components assume from a reset */
+[data-slot] {
+  border-color: var(--border);
+}

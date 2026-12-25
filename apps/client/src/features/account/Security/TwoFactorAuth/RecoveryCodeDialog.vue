@@ -8,12 +8,16 @@
   >
     <template #header>
       <div class="relative px-5 py-3">
-        <div class="text-xl/8 font-medium">Save your Recovery Codes</div>
+        <DialogTitle
+          as="div"
+          class="text-xl/8 font-medium"
+          >Save your Recovery Codes</DialogTitle
+        >
       </div>
     </template>
 
     <template #body>
-      <div class="relative flex flex-1 flex-col flex-nowrap! p-5">
+      <div class="relative flex flex-1 flex-col p-5">
         <div>
           These are one-time use recovery codes that can be used to access your
           account in case you lose access to your authenticator app:
@@ -21,7 +25,7 @@
 
         <Gap class="h-6" />
 
-        <div class="flex flex-nowrap!">
+        <div class="flex">
           <div class="recovery-codes flex-1 font-bold">
             <div
               v-for="recoveryCode in recoveryCodes"
@@ -33,91 +37,51 @@
 
           <Gap class="w-4" />
 
-          <div class="flex flex-none flex-col flex-nowrap!">
-            <q-btn
-              color="primary"
-              style="width: 38px"
-              @click="
-                async () => {
-                  await setClipboardText(recoveryCodes.join('\n'));
-
-                  showToast({
-                    message: 'Copied to clipboard.',
-                    type: 'positive',
-                  });
-                }
-              "
+          <div class="flex flex-none flex-col gap-4">
+            <Tooltip
+              text="Copy"
+              side="left"
             >
-              <q-icon
-                name="mdi-content-copy"
-                size="23px"
-                class="cursor-pointer"
-                style="margin-right: -3px"
-              >
-                <q-tooltip
-                  anchor="top middle"
-                  self="bottom middle"
-                  transition-show="jump-up"
-                  transition-hide="jump-down"
-                >
-                  Copy
-                </q-tooltip>
-              </q-icon>
-            </q-btn>
+              <DeepBtn
+                icon="mdi-content-copy"
+                color="primary"
+                class="w-9.5 px-0"
+                aria-label="Copy"
+                @click="copyRecoveryCodes()"
+              />
+            </Tooltip>
 
-            <Gap class="h-4" />
-
-            <q-btn
-              color="primary"
-              style="width: 38px"
-              @click="downloadRecoveryCodes()"
+            <Tooltip
+              text="Download"
+              side="left"
             >
-              <q-icon
-                name="mdi-download"
-                size="23px"
-                class="cursor-pointer"
-                style="margin-right: -3px"
-              >
-                <q-tooltip
-                  anchor="top middle"
-                  self="bottom middle"
-                  transition-show="jump-up"
-                  transition-hide="jump-down"
-                >
-                  Download
-                </q-tooltip>
-              </q-icon>
-            </q-btn>
+              <DeepBtn
+                icon="mdi-download"
+                color="primary"
+                class="w-9.5 px-0"
+                aria-label="Download"
+                @click="downloadRecoveryCodes()"
+              />
+            </Tooltip>
 
-            <Gap class="h-4" />
-
-            <q-btn
-              color="primary"
-              style="width: 38px"
-              @click="printRecoveryCodes"
+            <Tooltip
+              text="Print"
+              side="left"
             >
-              <q-icon
-                name="mdi-printer"
-                size="23px"
-                class="cursor-pointer"
-                style="margin-right: -3px"
-              >
-                <q-tooltip
-                  anchor="top middle"
-                  self="bottom middle"
-                  transition-show="jump-up"
-                  transition-hide="jump-down"
-                >
-                  Print
-                </q-tooltip>
-              </q-icon>
-            </q-btn>
+              <DeepBtn
+                icon="mdi-printer"
+                color="primary"
+                class="w-9.5 px-0"
+                aria-label="Print"
+                @click="printRecoveryCodes()"
+              />
+            </Tooltip>
           </div>
         </div>
 
         <Gap class="h-6" />
 
-        <div style="color: red">These won't be displayed again.</div>
+        <div class="text-destructive">These won't be displayed again.</div>
         <div>Make sure to store them in a safe and accessible place.</div>
       </div>
     </template>
@@ -139,11 +103,13 @@
 import { BREAKPOINT_SM_MIN } from '@stdlib/misc';
 import { setClipboardText } from '@stdlib/misc';
 import { saveAs } from 'file-saver';
+import { DialogTitle } from 'reka-ui';
 import { uiStore } from 'src/core/stores';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import { showToast } from 'src/shared/ui/toast';
+import { Tooltip } from 'src/shared/ui/tooltip';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
 
@@ -156,6 +122,12 @@ const props = defineProps<{
 const maximized = computed(() => uiStore().width < BREAKPOINT_SM_MIN);
 
 const recoveryCodes = ref(props.recoveryCodes);
+
+async function copyRecoveryCodes() {
+  await setClipboardText(recoveryCodes.value.join('\n'));
+
+  showToast({ message: 'Copied to clipboard.', type: 'positive' });
+}
 
 function printRecoveryCodes() {
   // Create a new window with the recovery codes

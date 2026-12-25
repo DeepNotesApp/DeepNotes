@@ -1,7 +1,18 @@
 // What a link preview (Open Graph, Twitter/X), a search engine and a crawler
 // read from a page's <head>. Pure functions of the route and the page's own
 // options, so a spec can check them; `use-meta.ts` is the thin Vue wrapper.
-import type { MetaOptions } from 'quasar/dist/types/meta';
+
+type MetaTag =
+  | { name: string; property?: undefined; content: string }
+  | { property: string; name?: undefined; content: string };
+
+/** What a page puts in the <head>. The keys only tell the tags apart. */
+export interface PageHead {
+  title?: string;
+  meta?: Record<string, MetaTag>;
+  link?: Record<string, { rel: 'canonical'; href: string }>;
+  script?: Record<string, { type: 'application/ld+json'; innerHTML: string }>;
+}
 
 export const SITE_URL = 'https://deepnotes.app';
 export const SITE_NAME = 'DeepNotes';
@@ -24,8 +35,6 @@ export function canonicalUrl(path: string): string {
   return `${SITE_URL}${path.replace(/(.)\/+$/, '$1')}`;
 }
 
-type MetaTag = NonNullable<MetaOptions['meta']>[string];
-
 // Open Graph tags are named by `property` (the protocol, and what Facebook and
 // LinkedIn read); Twitter/X and the rest are named by `name`
 const og = (property: string, content: string): MetaTag => ({
@@ -47,17 +56,17 @@ export interface SocialMetaInput {
  * title/description copies.
  */
 export function withSocialMeta(
-  options: MetaOptions,
+  options: PageHead,
   { path, type = 'website' }: SocialMetaInput,
-): MetaOptions {
+): PageHead {
   const url = canonicalUrl(path);
 
-  const meta: NonNullable<MetaOptions['meta']> = { ...options.meta };
+  const meta: NonNullable<PageHead['meta']> = { ...options.meta };
 
   // Search engines index this URL, not the ones with query strings
   const link = {
     ...options.link,
-    canonical: { rel: 'canonical', href: url },
+    canonical: { rel: 'canonical' as const, href: url },
   };
 
   meta['og:type'] = og('og:type', type);
@@ -91,12 +100,12 @@ export function withSocialMeta(
 
 /**
  * A block of structured data for search engines (schema.org, JSON-LD), as a
- * Quasar `script` entry. The Content-Security-Policy ignores data blocks.
+ * `script` entry of a page's head. The Content-Security-Policy ignores data blocks.
  */
 export function jsonLdScript(
   id: string,
   data: Record<string, unknown>,
-): NonNullable<MetaOptions['script']> {
+): NonNullable<PageHead['script']> {
   return {
     [id]: {
       type: 'application/ld+json',

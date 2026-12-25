@@ -1,4 +1,3 @@
-import { Dark } from 'quasar';
 import { computed, ref } from 'vue';
 
 import {
@@ -19,7 +18,6 @@ let currentStorage: Storage | undefined;
 function apply() {
   applyTheme(resolveTheme(preference.value, systemPrefersDark.value), {
     root: document.documentElement,
-    quasarDark: Dark,
   });
 }
 

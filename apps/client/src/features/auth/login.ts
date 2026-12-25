@@ -6,7 +6,6 @@ import { createSymmetricKeyring, wrapSymmetricKey } from '@stdlib/crypto';
 import { appStorages } from 'src/core/app-storages';
 import { showToast } from 'src/shared/ui/toast';
 import { route } from 'src/shared/utils/helpers';
-import { multiModePath } from 'src/shared/utils/misc';
 
 import { pathAfterLogin } from './after-login';
 import { storeClientTokenExpirations } from './tokens';
@@ -93,11 +92,9 @@ export async function login(input: {
     type: 'positive',
   });
 
-  location.href = multiModePath(
-    pathAfterLogin({
-      redirect: route().value.query.redirect,
-      local: appStorages.local,
-      origin: location.origin,
-    }),
-  );
+  location.href = pathAfterLogin({
+    redirect: route().value.query.redirect,
+    local: appStorages.local,
+    origin: location.origin,
+  });
 }

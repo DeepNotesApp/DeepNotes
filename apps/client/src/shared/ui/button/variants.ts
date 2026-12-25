@@ -1,18 +1,15 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 
-// Quasar's `.bg-primary` and `.bg-secondary` are !important and unlayered, so
-// they beat a plain `hover:bg-*` on the same element: those two hovers carry
-// `!` (layered !important beats unlayered !important) until Quasar is gone.
-// Tailwind runs without its reset here (Quasar owns the base styles), so the
-// base classes also undo what the browser gives a <button> or <a>.
+// Tailwind runs without its reset here (src/css/base.css has the element
+// styles), so the base classes also undo what the browser gives a <button> or <a>
 export const buttonVariants = cva(
   'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent font-medium whitespace-nowrap no-underline transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90!',
+        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
         secondary:
-          'bg-secondary text-secondary-foreground hover:bg-secondary/80!',
+          'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         outline:
           'border-input bg-background text-foreground hover:bg-secondary',
         ghost: 'bg-transparent text-foreground hover:bg-secondary',

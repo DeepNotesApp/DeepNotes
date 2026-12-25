@@ -5,7 +5,7 @@
     data-slot="list-item"
     :class="
       cn(
-        'relative flex min-h-8 flex-nowrap items-center rounded-md px-2 py-1 text-sm/normal text-foreground no-underline outline-none select-none',
+        'relative flex min-h-8 flex-nowrap items-center rounded-md px-2 py-1 text-sm/normal text-foreground no-underline select-none',
         clickable && !disable && 'cursor-pointer hover:bg-hover',
         isActive && cn('bg-hover-strong hover:bg-hover-strong', activeClass),
         disable && 'cursor-not-allowed opacity-60',
@@ -27,9 +27,9 @@ import { cn } from 'src/shared/ui/utils';
 import { computed, useAttrs } from 'vue';
 import { type RouteLocationRaw, RouterLink } from 'vue-router';
 
-// What Quasar's q-item does: a row with sections; `clickable` makes it a
+// A row with sections; `clickable` makes it a
 // button, `to` a router link and `href` a link; `disable` keeps it from
-// reacting. The look is the one src/css/ui.css gave q-item.
+// reacting.
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(
@@ -59,7 +59,7 @@ const linkProps = computed(() => {
       ? {}
       : {
           to: props.to,
-          activeClass: props.active === undefined ? 'text-primary' : '',
+          activeClass: props.active === undefined ? 'text-link' : '',
         }),
     ...(props.href == null ? {} : { href: props.href }),
   };
@@ -87,7 +87,7 @@ function onClick(event: Event) {
 }
 
 function onEnter(event: KeyboardEvent) {
-  // Like q-item: Enter acts as a click on what is not a link already
+  // Enter acts as a click on what is not a link already
   if (props.clickable && props.to == null && props.href == null) {
     onClick(event);
   }

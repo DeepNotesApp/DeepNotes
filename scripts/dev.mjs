@@ -11,7 +11,7 @@
 //   5. builds the workspace packages (incremental)
 //   6. runs the database migrations (pnpm db:migrate)
 //   7. refuses to start if a port is already taken
-//   8. runs the Workers (turbo) and the client (Quasar, SPA mode)
+//   8. runs the Workers (turbo) and the client (Vite)
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';

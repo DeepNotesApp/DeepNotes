@@ -1,3 +1,4 @@
+import type { Pinia } from 'pinia';
 import {
   loadAppModules,
   loadStripeNear,
@@ -10,44 +11,20 @@ import { mainLogger } from 'src/shared/utils/logger';
 import {
   createMemoryHistory,
   createRouter,
-  createWebHashHistory,
   createWebHistory,
 } from 'vue-router';
-
-import { defineRouter } from '#q-app/wrappers';
 
 import routes from './routes';
 
 const moduleLogger = mainLogger.sub('router/index.ts');
 
-moduleLogger.info('Running module');
-
-/*
- * If not building with SSR mode, you can
- * directly export the Router instantiation;
- *
- * The function below can be async too; either use
- * async/await or return a Promise which resolves
- * with the Router instance.
- */
-
-export default defineRouter(async function ({ store }) {
-  const createHistory = process.env.SERVER
-    ? createMemoryHistory
-    : process.env.VUE_ROUTER_MODE === 'history'
-    ? createWebHistory
-    : createWebHashHistory;
-
+export function createAppRouter(store: Pinia) {
   const Router = router(
     createRouter({
       scrollBehavior: (to) =>
         to.hash ? { el: to.hash, behavior: 'smooth' } : { left: 0, top: 0 },
       routes,
-
-      // Leave this as is and make changes in quasar.conf.js instead!
-      // quasar.conf.js -> build -> vueRouterMode
-      // quasar.conf.js -> build -> publicPath
-      history: createHistory(process.env.VUE_ROUTER_BASE),
+      history: process.env.SERVER ? createMemoryHistory() : createWebHistory(),
     }),
   );
 
@@ -83,4 +60,4 @@ export default defineRouter(async function ({ store }) {
   });
 
   return Router;
-});
+}

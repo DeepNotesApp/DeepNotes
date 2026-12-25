@@ -4,7 +4,7 @@
   </div>
 
   <template v-else>
-    <div class="flex flex-nowrap!">
+    <div class="flex">
       <DeepBtn
         label="Select all"
         color="primary"
@@ -24,7 +24,7 @@
 
     <Gap class="h-4" />
 
-    <div class="flex h-0 flex-1 flex-nowrap!">
+    <div class="flex h-0 flex-1">
       <div class="flex-1">
         <Checklist
           :item-ids="groupIds"
@@ -62,7 +62,7 @@
 
       <Gap class="w-4" />
 
-      <div class="flex w-50 flex-none flex-col flex-nowrap!">
+      <div class="flex w-50 flex-none flex-col">
         <DeepBtn
           label="Go to main page"
           color="primary"

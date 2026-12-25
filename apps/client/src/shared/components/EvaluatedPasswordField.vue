@@ -3,9 +3,8 @@
     v-bind="$attrs"
     :model-value="modelValue"
     :autocomplete="autocomplete"
-    @update:model-value="$emit('update:modelValue', String($event ?? ''))"
-  >
-  </PasswordField>
+    @update:model-value="$emit('update:modelValue', $event)"
+  />
 
   <PasswordStrength
     :password="modelValue"
@@ -17,16 +16,12 @@
 import PasswordField from 'src/shared/components/PasswordField.vue';
 import PasswordStrength from 'src/shared/components/PasswordStrength.vue';
 
-import type { PasswordFieldProps } from './PasswordField.vue';
-
 defineOptions({ inheritAttrs: false });
 
-interface Props extends /* @vue-ignore */ PasswordFieldProps {
+defineProps<{
   modelValue: string;
   autocomplete: 'current-password' | 'new-password';
-}
-
-defineProps<Props>();
+}>();
 
 defineEmits<{ 'update:modelValue': [value: string] }>();
 </script>

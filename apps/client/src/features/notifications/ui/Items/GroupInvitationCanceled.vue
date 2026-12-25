@@ -10,14 +10,13 @@
 <script setup lang="ts">
 import type { DeepNotesNotification } from '@deeplib/misc';
 import { createSmartComputed } from '@stdlib/vue';
-import type { QMenu } from 'quasar';
 import { openNotification } from 'src/core/notification-content';
 import { userSession } from 'src/core/user-session';
 import { getGroupInvitationCanceledNotificationInfo } from 'src/features/notifications/group-invitation-canceled';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import { router } from 'src/shared/utils/helpers';
-import type { Ref } from 'vue';
-import { computed, inject } from 'vue';
+import { injectStrict } from 'src/shared/utils/inject-strict';
+import { computed } from 'vue';
 
 import NotificationItem from '../NotificationItem.vue';
 
@@ -36,11 +35,11 @@ const notificationInfo = createSmartComputed({
     getGroupInvitationCanceledNotificationInfo(notificationContent.value),
 });
 
-const notificationsMenu = inject('notificationsMenu') as Ref<QMenu>;
+const closeNotifications = injectStrict<() => void>('closeNotifications');
 
 async function onClick() {
   await router().push(`/groups/${notificationContent.value.groupId}`);
 
-  notificationsMenu.value.hide();
+  closeNotifications();
 }
 </script>

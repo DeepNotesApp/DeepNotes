@@ -1,4 +1,4 @@
-# Cloudflare static assets: the headers the server-rendered site set in src/boot/http-headers.
+# Cloudflare static assets: the headers of every page and file.
 # Without a Cache-Control here, Workers assets sends max-age=0, must-revalidate
 # (with an ETag): browsers and crawlers revalidate pages on every visit, so a
 # deploy shows up at once, while unchanged files cost a 304.

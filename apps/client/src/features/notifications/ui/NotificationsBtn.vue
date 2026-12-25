@@ -1,13 +1,15 @@
 <template>
-  <ToolbarBtn
-    tooltip="Notifications"
-    icon="mdi-bell"
-    :disable="!uiStore().loggedIn"
-  >
-    <NotificationsPopup />
-
-    <NotificationsBadge />
-  </ToolbarBtn>
+  <NotificationsPopup>
+    <template #trigger>
+      <ToolbarBtn
+        tooltip="Notifications"
+        icon="mdi-bell"
+        :disable="!uiStore().loggedIn"
+      >
+        <NotificationsBadge />
+      </ToolbarBtn>
+    </template>
+  </NotificationsPopup>
 </template>
 
 <script setup lang="ts">

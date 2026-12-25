@@ -53,40 +53,30 @@ provide('page', toRef(props, 'page'));
 }
 </style>
 
-<style lang="scss">
-// Actions of the panel read as a quiet list: icon and label, a hover tint.
-// One accent button per view ("Create new page") keeps the primary color.
-.right-sidebar {
-  .q-btn.bg-primary:not(.new-page-button),
-  .q-btn.bg-secondary,
-  .q-btn.bg-negative {
-    width: 100%;
-    min-height: 32px;
-    padding: 0 8px;
-    border: 0 !important;
-    background-color: transparent !important;
-    color: var(--foreground) !important;
+<style>
+/* Actions of the panel read as a quiet list: icon and label, a hover tint.
+   One accent button per view ("Create new page") keeps the primary color. */
+.right-sidebar
+  [data-slot='button']:not(.new-page-button, .page-options, [data-flat]) {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 8px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--foreground);
 
-    .q-btn__content {
-      flex-wrap: nowrap;
-      justify-content: flex-start;
-    }
-    .q-icon {
-      margin-right: 8px;
-      color: var(--muted-foreground);
-    }
-
-    &:hover {
-      background-color: var(--hover) !important;
-    }
+  .app-icon {
+    color: var(--muted-foreground);
   }
 
-  .q-btn.bg-negative {
-    color: var(--destructive) !important;
+  &:hover {
+    background: var(--hover);
+  }
 
-    .q-icon {
-      color: inherit;
-    }
+  &[data-color='negative'],
+  &[data-color='negative'] .app-icon {
+    color: var(--destructive);
   }
 }
 </style>

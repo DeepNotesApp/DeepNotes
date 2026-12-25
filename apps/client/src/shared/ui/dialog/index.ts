@@ -1,7 +1,2 @@
-export {
-  askDialog,
-  confirmDialog,
-  type DialogHandle,
-  openDialog,
-  promptDialog,
-} from './dialogs';
+export { askDialog, confirmDialog, openDialog, promptDialog } from './dialogs';
+export type { DialogHandle } from './stack';

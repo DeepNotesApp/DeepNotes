@@ -1,30 +1,29 @@
 <template>
-  <button
-    type="button"
-    class="theme-toggle"
-    :aria-label="`Theme: ${current.label}. Click to change.`"
-    @click="theme.setPreference(next.value)"
+  <Tooltip
+    :text="`Theme: ${current.label}`"
+    side="bottom"
   >
-    <component
-      :is="current.icon"
-      :size="18"
-      :stroke-width="1.75"
-    />
-
-    <q-tooltip
-      anchor="bottom middle"
-      self="top middle"
-      :offset="[0, 6]"
+    <button
+      v-bind="$attrs"
+      type="button"
+      class="theme-toggle"
+      :aria-label="`Theme: ${current.label}. Click to change.`"
+      @click="theme.setPreference(next.value)"
     >
-      Theme: {{ current.label }}
-    </q-tooltip>
-  </button>
+      <component
+        :is="current.icon"
+        :size="18"
+        :stroke-width="1.75"
+      />
+    </button>
+  </Tooltip>
 </template>
 
 <script setup lang="ts">
 import { Monitor, Moon, Sun } from '@lucide/vue';
 import type { ThemePreference } from 'src/shared/theme/theme';
 import { useTheme } from 'src/shared/theme/use-theme';
+import { Tooltip } from 'src/shared/ui/tooltip';
 import { computed } from 'vue';
 
 // One button that goes through the three choices on each click. The icon is
@@ -34,6 +33,8 @@ const ORDER: { value: ThemePreference; label: string; icon: unknown }[] = [
   { value: 'dark', label: 'Dark', icon: Moon },
   { value: 'system', label: 'System', icon: Monitor },
 ];
+
+defineOptions({ inheritAttrs: false });
 
 const theme = useTheme();
 

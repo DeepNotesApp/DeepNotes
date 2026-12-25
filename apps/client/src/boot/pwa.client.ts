@@ -1,6 +1,6 @@
 import { mainLogger } from 'src/shared/utils/logger';
 
-import { defineBoot } from '#q-app/wrappers';
+import { defineBoot } from './define-boot';
 
 // Registers the service worker (public/sw.js) in production builds only: in dev
 // a worker would get in the way of hot reloading and cached navigations.

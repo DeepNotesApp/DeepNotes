@@ -2,7 +2,7 @@ import { initAppRuntime } from 'src/core/app-runtime';
 import { createSessionSync } from 'src/core/session-sync';
 import { shouldRememberSession } from 'src/shared/utils/misc';
 
-import { defineBoot } from '#q-app/wrappers';
+import { defineBoot } from './define-boot';
 
 const moduleLogger = mainLogger.sub('boot/app-state.universal.ts');
 

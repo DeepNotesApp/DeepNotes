@@ -27,7 +27,7 @@
           <ListItemSection side>
             <PagePopupOptions
               :page-id="backlinkPageId"
-              :menu-props="{ anchor: 'bottom right', self: 'top right' }"
+              align="end"
             >
               <ListItem
                 clickable

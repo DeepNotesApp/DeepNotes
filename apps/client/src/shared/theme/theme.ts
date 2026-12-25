@@ -30,12 +30,10 @@ export function resolveTheme(
 // What applying a theme touches, as small interfaces so tests can fake them
 export interface ThemeTargets {
   root: { classList: { toggle(name: string, force: boolean): unknown } };
-  quasarDark?: { set(value: boolean): unknown };
 }
 
 export function applyTheme(theme: ResolvedTheme, targets: ThemeTargets) {
   targets.root.classList.toggle('dark', theme === 'dark');
-  targets.quasarDark?.set(theme === 'dark');
 }
 
 export function readStoredPreference(

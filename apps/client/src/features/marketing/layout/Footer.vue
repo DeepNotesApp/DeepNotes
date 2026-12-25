@@ -1,5 +1,5 @@
 <template>
-  <q-footer class="footer">
+  <footer class="footer">
     <ResponsiveContainer>
       <div class="grid">
         <div class="brand">
@@ -51,7 +51,7 @@
         </nav>
       </div>
     </ResponsiveContainer>
-  </q-footer>
+  </footer>
 </template>
 
 <script setup lang="ts">

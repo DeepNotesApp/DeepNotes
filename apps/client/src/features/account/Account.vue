@@ -1,5 +1,5 @@
 <template>
-  <q-page>
+  <div>
     <ResponsiveContainer>
       <div class="account">
         <h1 class="display-title">Account</h1>
@@ -20,12 +20,15 @@
           </router-link>
         </nav>
 
-        <div class="content">
+        <div
+          class="content"
+          data-quiet-buttons
+        >
           <router-view />
         </div>
       </div>
     </ResponsiveContainer>
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -81,18 +84,5 @@ const TABS = [
 .content {
   position: relative;
   margin-top: 32px;
-}
-
-// One accent button per section: the form's submit. The others are quiet.
-.content :deep() {
-  .q-btn.bg-primary:not([type='submit']) {
-    border: 1px solid var(--input);
-    background-color: transparent !important;
-    color: var(--foreground) !important;
-
-    &:hover {
-      background-color: var(--hover) !important;
-    }
-  }
 }
 </style>

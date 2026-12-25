@@ -17,10 +17,7 @@ export function useTableContextMenu() {
         event.preventDefault();
 
         uiStore().tableContextMenu = true;
-        uiStore().tableContextMenuPos = {
-          x: Math.min(event.clientX, document.body.clientWidth - 400),
-          y: Math.min(event.clientY, document.body.clientHeight - 192),
-        };
+        uiStore().tableContextMenuPos = { x: event.clientX, y: event.clientY };
 
         return;
       }

@@ -2,13 +2,10 @@
   "$schema": "https://json.schemastore.org/tsconfig",
 
   "compilerOptions": {
-    // The options of the former Quasar preset. They live here, and not in the
-    // `.quasar/tsconfig.json` that Quasar 2 generates, because that file does
-    // not exist on a fresh checkout and every tool that reads this one fails.
     "allowJs": true,
     "esModuleInterop": true,
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "noEmit": true,
     "resolveJsonModule": true,
     "forceConsistentCasingInFileNames": true,
@@ -28,9 +25,8 @@
       // `src` comes first, the server's is the fallback
       "src/*": ["src/*", "../app-server/src/*"],
 
-      "#q-app/wrappers": [
-        "node_modules/@quasar/app-vite/types/app-wrappers.d.ts"
-      ],
+      // Its package.json does not say where its types are
+      "unilogr": ["../../packages/@stdlib/misc/node_modules/unilogr/dist"],
 
       "@deepnotes/app-server": ["../app-server/src"],
       "@deepnotes/app-server/*": ["../app-server/*"],
@@ -45,7 +41,7 @@
 
   "include": ["*.ts", "*.js", "src/**/*.ts", "src/**/*.d.ts", "src/**/*.vue"],
 
-  "exclude": ["dist", ".quasar", "node_modules"],
+  "exclude": ["dist", "node_modules"],
 
   "tsc-alias": {
     "replacers": {

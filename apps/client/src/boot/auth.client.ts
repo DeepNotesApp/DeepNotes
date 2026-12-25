@@ -3,7 +3,7 @@ import { appStorages } from 'src/core/app-storages';
 import { authStore } from 'src/core/stores';
 import { mainLogger } from 'src/shared/utils/logger';
 
-import { defineBoot } from '#q-app/wrappers';
+import { defineBoot } from './define-boot';
 
 const _moduleLogger = mainLogger.sub('boot/auth.client.ts');
 

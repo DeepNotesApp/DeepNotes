@@ -1,7 +1,11 @@
 <!doctype html>
-<html>
+<html
+  lang="en"
+  dir="ltr"
+>
   <head>
     <meta charset="utf-8" />
+    <title>DeepNotes</title>
     <meta
       name="format-detection"
       content="telephone=no"
@@ -25,39 +29,34 @@
       name="robots"
       content="index, follow"
     />
-    <meta
-      http-equiv="Content-Type"
-      content="text/html; charset=UTF-8"
-      data-qmeta="equiv"
-    />
     <link
       rel="icon"
       type="image/png"
       sizes="128x128"
-      href="icons/favicon-128x128.png"
+      href="/icons/favicon-128x128.png"
     />
     <link
       rel="icon"
       type="image/png"
       sizes="96x96"
-      href="icons/favicon-96x96.png"
+      href="/icons/favicon-96x96.png"
     />
     <link
       rel="icon"
       type="image/png"
       sizes="32x32"
-      href="icons/favicon-32x32.png"
+      href="/icons/favicon-32x32.png"
     />
     <link
       rel="icon"
       type="image/png"
       sizes="16x16"
-      href="icons/favicon-16x16.png"
+      href="/icons/favicon-16x16.png"
     />
     <link
       rel="icon"
       type="image/ico"
-      href="favicon.ico"
+      href="/favicon.ico"
     />
 
     <!-- PWA: absolute paths, since pages are served from any depth -->
@@ -92,7 +91,7 @@
 
     <!--
       Sets the theme before the page paints, so there is no flash. Same logic
-      as src/code/theme/theme.ts (test/theme-init.spec.ts checks they agree).
+      as src/shared/theme/theme.ts (test/theme-init.spec.ts checks they agree).
     -->
     <script>
       (function () {
@@ -117,7 +116,7 @@
         document.documentElement.classList.toggle('dark', theme === 'dark');
       })();
     </script>
-      <!-- The home page's main picture depends on the theme, which only the
+    <!-- The home page's main picture depends on the theme, which only the
          script above knows: start fetching the right one right away -->
     <script>
       if (location.pathname === '/') {
@@ -135,6 +134,10 @@
     </script>
   </head>
   <body spellcheck="false">
-    <!-- quasar:entry-point -->
+    <div id="app"></div>
+    <script
+      type="module"
+      src="/src/entry-client.ts"
+    ></script>
   </body>
 </html>

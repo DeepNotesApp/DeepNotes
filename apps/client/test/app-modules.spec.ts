@@ -75,13 +75,4 @@ it('keeps the editor stack out of static imports', () => {
   );
 
   expect(offenders).toEqual([]);
-
-  const config = readFileSync(
-    path.resolve(__dirname, '../quasar.config.js'),
-    'utf8',
-  );
-
-  expect(config).not.toMatch(
-    /path: '(tiptap|syncedstore|prosemirror)\.client'/,
-  );
 });

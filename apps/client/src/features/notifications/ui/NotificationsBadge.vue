@@ -1,12 +1,11 @@
 <template>
-  <q-badge
+  <span
     v-if="numUnreadNotifications > 0"
-    color="red"
-    floating
-    rounded
+    class="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-destructive px-1 text-center text-[0.625rem]/4 font-semibold text-destructive-foreground"
   >
+    0" color="red" floating rounded >
     {{ numUnreadNotifications }}
-  </q-badge>
+  </span>
 </template>
 
 <script setup lang="ts">

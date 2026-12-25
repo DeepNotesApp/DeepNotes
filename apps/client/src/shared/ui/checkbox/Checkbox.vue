@@ -1,5 +1,4 @@
 <template>
-  <!-- A grid: Quasar's own `.flex` class wraps, whatever Tailwind says -->
   <div class="grid grid-cols-[auto_1fr] items-start gap-2.5">
     <input
       :id="id"

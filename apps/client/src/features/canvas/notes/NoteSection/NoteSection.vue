@@ -14,7 +14,7 @@
   >
     <div
       :class="`note-${section}-section`"
-      class="flex flex-nowrap!"
+      class="flex"
       :style="{
         height: note.style.heightCSS(section),
         'min-height':

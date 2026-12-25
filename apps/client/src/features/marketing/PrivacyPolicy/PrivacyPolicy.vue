@@ -1,5 +1,5 @@
 <template>
-  <q-page>
+  <div>
     <ResponsiveContainer>
       <div class="flex flex-wrap">
         <div class="w-1/4 max-lg:hidden">
@@ -37,7 +37,7 @@
         </div>
       </div>
     </ResponsiveContainer>
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">

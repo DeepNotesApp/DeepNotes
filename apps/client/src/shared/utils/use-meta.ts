@@ -1,19 +1,36 @@
-import { useMeta as _useMeta } from 'quasar';
-import type { MetaOptions } from 'quasar/dist/types/meta';
+import { useHead, type UseHeadInput } from '@unhead/vue';
 import { useRoute } from 'vue-router';
 
-import type { SocialMetaInput } from './social-meta';
+import type { PageHead, SocialMetaInput } from './social-meta';
 import { withSocialMeta } from './social-meta';
 
+/**
+ * The page's title and tags, for as long as the component lives. The page's own
+ * win over the ones of App.vue.
+ */
 export function useMeta(
-  options: MetaOptions | (() => MetaOptions),
+  options: PageHead | (() => PageHead),
   social: Omit<SocialMetaInput, 'path'> = {},
 ) {
-  const optionsFunc = typeof options === 'function' ? options : () => options;
-
   const route = useRoute();
 
-  _useMeta(() =>
-    withSocialMeta(optionsFunc(), { path: route.path, ...social }),
-  );
+  useHead(() => {
+    const { title, meta, link, script } = withSocialMeta(
+      typeof options === 'function' ? options() : options,
+      { path: route.path, ...social },
+    );
+
+    const head = {
+      title,
+      meta: Object.values(meta ?? {}),
+      link: Object.values(link ?? {}),
+      script: Object.entries(script ?? {}).map(([key, tag]) => ({
+        key,
+        ...tag,
+      })),
+    };
+
+    // Its type names every known tag; ours are built from the route's data
+    return head as Extract<UseHeadInput, { title?: unknown }>;
+  });
 }

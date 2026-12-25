@@ -1,5 +1,5 @@
 <template>
-  <q-page>
+  <div>
     <ResponsiveContainer>
       <!-- Hero -->
       <section class="hero">
@@ -167,7 +167,7 @@
         </Button>
       </section>
     </ResponsiveContainer>
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -291,7 +291,7 @@ const FACTS = [
 /* A whole desktop window is unreadable at the width of a phone: show the canvas
    in the middle of the picture, without the sidebars. Pressing the picture still
    opens all of it. */
-@media (max-width: $breakpoint-sm-max) {
+@media (max-width: 767.98px) {
   .window :deep(img) {
     aspect-ratio: 14 / 15;
     object-fit: cover;
@@ -339,7 +339,7 @@ const FACTS = [
   gap: 40px;
   align-items: center;
 
-  @media (min-width: $breakpoint-lg-min) {
+  @media (min-width: 992px) {
     grid-template-columns: 340px 1fr;
     gap: 56px;
   }
@@ -350,7 +350,7 @@ const FACTS = [
 
   // The picture first, then the text
   &.reverse {
-    @media (min-width: $breakpoint-lg-min) {
+    @media (min-width: 992px) {
       grid-template-columns: 1fr 340px;
 
       .showcase-text {

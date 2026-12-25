@@ -19,6 +19,6 @@
 <script setup lang="ts">
 import { cn } from 'src/shared/ui/utils';
 
-// q-item-section: `avatar` is the icon before the text, `side` what comes after
+// `avatar` is the icon before the text, `side` what comes after
 defineProps<{ avatar?: boolean; side?: boolean }>();
 </script>

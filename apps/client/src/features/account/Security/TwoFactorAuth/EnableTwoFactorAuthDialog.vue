@@ -8,12 +8,16 @@
   >
     <template #header>
       <div class="relative px-5 py-3">
-        <div class="text-xl/8 font-medium">Two-factor authentication</div>
+        <DialogTitle
+          as="div"
+          class="text-xl/8 font-medium"
+          >Two-factor authentication</DialogTitle
+        >
       </div>
     </template>
 
     <template #body>
-      <div class="relative flex flex-1 flex-col flex-nowrap! p-5">
+      <div class="relative flex flex-1 flex-col p-5">
         <div class="text-muted-foreground">1. Get an authenticator app:</div>
 
         <Gap class="h-2" />
@@ -95,7 +99,6 @@
           <TextField
             type="number"
             placeholder="6-digit code"
-            filled
             style="max-width: 150px"
             v-model="authenticatorToken"
             :maxlength="6"
@@ -133,6 +136,7 @@
 import { sleep } from '@stdlib/misc';
 import { BREAKPOINT_MD_MIN } from '@stdlib/misc';
 import QRCode from 'qrcode';
+import { DialogTitle } from 'reka-ui';
 import { uiStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import CustomDialog from 'src/shared/components/CustomDialog.vue';
@@ -212,19 +216,3 @@ async function verify() {
   }
 }
 </script>
-
-<style scoped lang="scss">
-.q-dialog :deep() {
-  a:not(.q-hoverable) {
-    text-decoration: none;
-
-    color: var(--link);
-
-    cursor: pointer;
-
-    &:hover {
-      color: var(--link);
-    }
-  }
-}
-</style>

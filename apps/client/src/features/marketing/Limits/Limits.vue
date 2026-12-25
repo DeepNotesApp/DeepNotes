@@ -1,5 +1,5 @@
 <template>
-  <q-page style="font-size: 16px; margin-top: 150px; margin-bottom: 150px">
+  <div style="font-size: 16px; margin-top: 150px; margin-bottom: 150px">
     <ResponsiveContainer class="max-w-250">
       <h1 class="display-title left">What DeepNotes can’t do</h1>
 
@@ -52,7 +52,7 @@
         </p>
       </div>
     </ResponsiveContainer>
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">

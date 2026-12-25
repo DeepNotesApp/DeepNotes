@@ -35,7 +35,7 @@
       </span>
     </button>
 
-    <!-- Not a Quasar dialog: its scroll lock jumps the page to the top -->
+    <!-- Not one of our dialogs: it zooms and pans by itself -->
     <Teleport
       v-if="mounted"
       to="body"

@@ -19,33 +19,30 @@
       <slot name="label"></slot>
     </button>
 
-    <button
-      type="button"
-      class="part arrow"
-      aria-label="More options"
-      aria-haspopup="menu"
-      :disabled="disable"
-    >
-      <AppIcon name="mdi-chevron-down" />
+    <Menu align="end">
+      <template #trigger>
+        <button
+          type="button"
+          class="part arrow"
+          aria-label="More options"
+          :disabled="disable"
+        >
+          <AppIcon name="mdi-chevron-down" />
+        </button>
+      </template>
 
-      <q-menu
-        anchor="bottom right"
-        self="top right"
-        :offset="[0, 4]"
-      >
-        <slot></slot>
-      </q-menu>
-    </button>
+      <slot></slot>
+    </Menu>
   </div>
 </template>
 
 <script setup lang="ts">
 import AppIcon from 'src/shared/components/AppIcon.vue';
+import { Menu } from 'src/shared/ui/menu';
 import { handleError } from 'src/shared/utils/misc';
 import { ref } from 'vue';
 // The accent button with a small second half that opens more choices. One
-// rounded shape and one divider: nothing of Quasar's own split button, whose
-// two halves are separate buttons that each keep their own corners.
+// rounded shape and one divider.
 const props = defineProps<{
   label: string;
   icon?: string;

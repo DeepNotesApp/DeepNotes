@@ -1,5 +1,5 @@
 <template>
-  <q-page>
+  <div>
     <ResponsiveContainer>
       <Gap class="h-37.5" />
 
@@ -35,25 +35,24 @@
 
       <Gap class="h-10" />
 
-      <div class="flex flex-nowrap! justify-center">
+      <div class="flex justify-center">
         <DeepBtn
           label="Open the web app"
           color="primary"
-          :href="multiModePath('/pages')"
+          href="/pages"
           style="padding: 10px 20px; font-size: 15px"
         />
       </div>
 
       <Gap class="h-45" />
     </ResponsiveContainer>
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
-import { multiModePath } from 'src/shared/utils/misc';
 import { useMeta } from 'src/shared/utils/use-meta';
 
 useMeta(() => ({

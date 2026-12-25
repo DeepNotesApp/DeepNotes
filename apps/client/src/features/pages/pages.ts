@@ -8,7 +8,6 @@ import { scrollIntoView } from 'src/features/canvas/camera/scroll-into-view';
 import { bumpPage } from 'src/features/pages/api/bump';
 import { router } from 'src/shared/utils/helpers';
 import { mainLogger } from 'src/shared/utils/logger';
-import { multiModePath } from 'src/shared/utils/misc';
 import type { ComputedRef, ShallowRef, UnwrapNestedRefs } from 'vue';
 import { computed, nextTick, reactive, shallowRef } from 'vue';
 
@@ -225,9 +224,7 @@ export class Pages {
 
     if (params?.openInNewTab) {
       window.open(
-        multiModePath(
-          `/pages/${pageId}${params?.elemId ? `?elem=${params?.elemId}` : ''}`,
-        ),
+        `/pages/${pageId}${params?.elemId ? `?elem=${params?.elemId}` : ''}`,
         '_blank',
       );
       return;
@@ -279,7 +276,7 @@ export class Pages {
     mainLogger.sub('Pages.goToGroup').info('groupId: %s', groupId);
 
     if (params?.openInNewTab) {
-      window.open(multiModePath(`/groups/${groupId}`), '_blank');
+      window.open(`/groups/${groupId}`, '_blank');
     } else {
       if (params?.fromParent) {
         this.parentPageId = this.react.pageId;
