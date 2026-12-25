@@ -159,7 +159,7 @@ import EvaluatedPasswordField from 'src/shared/components/EvaluatedPasswordField
 import Gap from 'src/shared/components/Gap.vue';
 import TextField from 'src/shared/components/TextField.vue';
 import { Separator } from 'src/shared/ui/separator';
-import { $quasar } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';
 import type { ComponentPublicInstance, Ref } from 'vue';
 import { computed, onMounted, ref } from 'vue';
@@ -305,7 +305,7 @@ async function _createPage() {
 
     await pages.goToPage(response.pageId, { fromParent: true });
 
-    $quasar().notify({
+    showToast({
       message: pageCreatedMessage(response.numFreePages),
       type: 'positive',
     });

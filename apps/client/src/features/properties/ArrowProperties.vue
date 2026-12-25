@@ -181,7 +181,7 @@
               `https://deepnotes.app/pages/${page.id}?elem=${arrow.id}`,
             );
 
-            $q.notify({
+            showToast({
               message: 'Copied to clipboard.',
               type: 'positive',
             });
@@ -248,8 +248,8 @@ import { usePages } from 'src/features/pages/use-pages';
 import ColorPicker from 'src/shared/components/ColorPicker.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
+import { showToast } from 'src/shared/ui/toast';
 import { toColorName } from 'src/shared/utils/colors';
-import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
@@ -294,7 +294,7 @@ async function setAsDefault() {
       }),
     );
 
-    $quasar().notify({
+    showToast({
       message: 'Default arrow updated.',
       type: 'positive',
     });

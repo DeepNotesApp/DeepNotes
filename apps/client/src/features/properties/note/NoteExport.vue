@@ -84,8 +84,8 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import ListItem from 'src/shared/components/list/ListItem.vue';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import { showToast } from 'src/shared/ui/toast';
 import { saveMarkdownFile } from 'src/shared/utils/file-picker';
-import { $quasar } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
 import TurndownService from 'turndown';
@@ -208,7 +208,7 @@ async function copyAsMarkdown(params: { includeDescendants: boolean }) {
     }),
   );
 
-  $quasar().notify({
+  showToast({
     message: 'Copied as markdown.',
     type: 'positive',
   });
@@ -229,7 +229,7 @@ async function downloadAsMarkdown(params: { includeDescendants: boolean }) {
 
     await saveMarkdownFile(blob, 'DeepNotes-note.md');
 
-    $quasar().notify({
+    showToast({
       message: 'Downloaded as markdown.',
       type: 'positive',
     });

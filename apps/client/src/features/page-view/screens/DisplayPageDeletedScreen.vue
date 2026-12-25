@@ -39,9 +39,10 @@ import { deletePagePermanently } from 'src/features/pages/api/deletion/delete-pe
 import { restorePageDeletion } from 'src/features/pages/api/deletion/restore';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { confirmDialog } from 'src/shared/ui/dialog';
+import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { handleError } from 'src/shared/utils/misc';
 import { computed, onMounted, ref } from 'vue';
 
 const props = defineProps<{ groupId: string }>();
@@ -82,9 +83,9 @@ async function _restorePage() {
   try {
     await restorePageDeletion(page.id);
 
-    $quasar().notify({
+    showToast({
       message: 'Page restored successfully.',
-      color: 'positive',
+      type: 'positive',
     });
   } catch (error) {
     handleError(error);
@@ -93,21 +94,16 @@ async function _restorePage() {
 
 async function deletePermanently() {
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Delete page permanently',
       message: 'Are you sure you want to delete this page permanently?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     await deletePagePermanently(page.id);
 
-    $quasar().notify({
+    showToast({
       message: 'Page deleted permanently.',
-      color: 'positive',
+      type: 'positive',
     });
   } catch (error) {
     handleError(error);

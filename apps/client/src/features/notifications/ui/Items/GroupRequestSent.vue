@@ -57,8 +57,9 @@ import { getGroupRequestSentNotificationInfo } from 'src/features/notifications/
 import { usePages } from 'src/features/pages/use-pages';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
-import { $quasar, router } from 'src/shared/utils/helpers';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
+import { router } from 'src/shared/utils/helpers';
+import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 import { computed, inject } from 'vue';
 
@@ -116,13 +117,9 @@ const notificationInfo = createSmartComputed({
 async function onClick() {
   await router().push(`/groups/${notificationContent.value.groupId}`);
 
-  $quasar().dialog({
-    component: GroupSettingsDialog,
-
-    componentProps: {
-      groupId: notificationContent.value.groupId,
-      initialTab: 'Join requests',
-    },
+  openDialog(GroupSettingsDialog, {
+    groupId: notificationContent.value.groupId,
+    initialTab: 'Join requests',
   });
 
   notificationsMenu.value.hide();
@@ -130,14 +127,9 @@ async function onClick() {
 
 async function _cancelJoinRequest() {
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Cancel join request',
       message: 'Are you sure you want to cancel the join request?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     await cancelJoinRequest({
@@ -158,14 +150,9 @@ async function _rejectJoinRequest() {
   }
 
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Reject join request',
       message: 'Are you sure you want to reject the join request?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     await rejectJoinRequest({
@@ -180,17 +167,11 @@ async function _rejectJoinRequest() {
 }
 
 async function _acceptJoinRequest() {
-  $quasar()
-    .dialog({
-      component: AcceptRequestDialog,
-
-      componentProps: {
-        groupId: notificationContent.value.groupId,
-        userIds: [notificationContent.value.agentId],
-      },
-    })
-    .onDismiss(() => {
-      notificationsMenu.value.hide();
-    });
+  openDialog(AcceptRequestDialog, {
+    groupId: notificationContent.value.groupId,
+    userIds: [notificationContent.value.agentId],
+  }).onDismiss(() => {
+    notificationsMenu.value.hide();
+  });
 }
 </script>

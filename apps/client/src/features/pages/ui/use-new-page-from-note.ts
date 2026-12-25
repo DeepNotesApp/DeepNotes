@@ -4,7 +4,8 @@ import type { Page } from 'src/features/canvas/page';
 import { createPage } from 'src/features/pages/api/create';
 import { pageCreatedMessage } from 'src/features/pages/created-message';
 import { usePages } from 'src/features/pages/use-pages';
-import { $quasar } from 'src/shared/utils/helpers';
+import { openDialog } from 'src/shared/ui/dialog';
+import { showToast } from 'src/shared/ui/toast';
 import type { Ref } from 'vue';
 
 import NewPageDialog from './NewPageDialog.vue';
@@ -46,11 +47,10 @@ export function useNewPageFromNote(
     const initialPageTitle = getInitialPageTitle();
 
     if (initialPageTitle === '') {
-      $quasar().notify({
-        html: true,
+      showToast({
         message:
-          'Cannot create a page from an empty note.<br/>Please write something in it first.',
-        color: 'negative',
+          'Cannot create a page from an empty note.\nPlease write something in it first.',
+        type: 'negative',
       });
       return;
     }
@@ -74,7 +74,7 @@ export function useNewPageFromNote(
 
     await pages.goToPage(response.pageId, { fromParent: true });
 
-    $quasar().notify({
+    showToast({
       message: pageCreatedMessage(response.numFreePages),
       type: 'positive',
     });
@@ -87,20 +87,14 @@ export function useNewPageFromNote(
       return;
     }
 
-    $quasar()
-      .dialog({
-        component: NewPageDialog,
-
-        componentProps: {
-          initialPageTitle: getInitialPageTitle(),
-          groupId,
-        },
-      })
-      .onOk((url) => {
-        changeProp(url, (selectedNote, url) => {
-          selectedNote.react.collab.link = url;
-        });
+    openDialog(NewPageDialog, {
+      initialPageTitle: getInitialPageTitle(),
+      groupId,
+    }).onOk((url) => {
+      changeProp(url, (selectedNote, url) => {
+        selectedNote.react.collab.link = url;
       });
+    });
   }
 
   return { createNewPageQuick, showNewPageDialog };

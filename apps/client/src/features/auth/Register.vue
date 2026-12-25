@@ -165,12 +165,13 @@ import PasswordStrength from 'src/shared/components/PasswordStrength.vue';
 import TurnstileWidget from 'src/shared/components/TurnstileWidget.vue';
 import Alert from 'src/shared/ui/alert/Alert.vue';
 import Checkbox from 'src/shared/ui/checkbox/Checkbox.vue';
+import { confirmDialog } from 'src/shared/ui/dialog';
 import Field from 'src/shared/ui/field/Field.vue';
 import Input from 'src/shared/ui/input/Input.vue';
 import PasswordInput from 'src/shared/ui/input/PasswordInput.vue';
 import Select from 'src/shared/ui/select/Select.vue';
-import { $quasar, route, router } from 'src/shared/utils/helpers';
-import { asyncDialog } from 'src/shared/utils/misc';
+import { showToast } from 'src/shared/ui/toast';
+import { route, router } from 'src/shared/utils/helpers';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { zxcvbn } from 'src/shared/utils/zxcvbn';
 import { ref, watch } from 'vue';
@@ -246,17 +247,10 @@ async function register() {
   }
 
   if (score <= 2) {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Weak password',
-      html: true,
       message:
-        'Your password is relatively weak.<br/>Are you sure you want to continue?',
-      style: { width: 'max-content', padding: '4px 8px' },
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
+        'Your password is relatively weak.\nAre you sure you want to continue?',
     });
   }
 
@@ -296,7 +290,7 @@ async function register() {
   rememberPlanChoice(route().value.query.plan, appStorages.local);
 
   if (process.env.SEND_EMAILS !== 'false') {
-    $quasar().notify({
+    showToast({
       message: 'Verification email sent.',
       type: 'positive',
     });
@@ -306,7 +300,7 @@ async function register() {
       query: route().value.query,
     });
   } else {
-    $quasar().notify({
+    showToast({
       message: 'User registered successfully.',
       type: 'positive',
     });

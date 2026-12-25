@@ -11,9 +11,8 @@ import {
 
 const mac = vi.hoisted(() => ({ is: false }));
 
-vi.mock('src/shared/utils/helpers', () => ({
-  $quasar: () => ({ platform: { is: { mac: mac.is } } }),
-}));
+vi.mock('src/shared/utils/platform', () => ({ isApple: () => mac.is }));
+vi.mock('src/shared/utils/helpers', () => ({}));
 
 import { modsMatch } from '../src/shared/utils/misc';
 

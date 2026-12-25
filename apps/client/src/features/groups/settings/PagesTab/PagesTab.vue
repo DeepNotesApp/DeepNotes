@@ -151,7 +151,7 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
 import { pageSelectionStore } from 'src/stores/page-selection';
@@ -236,9 +236,9 @@ function addToSelection() {
     pageSelectionStore().selectedPages.add(selectedPageId);
   }
 
-  $quasar().notify({
+  showToast({
     message: 'Pages added to selection.',
-    color: 'positive',
+    type: 'positive',
   });
 }
 </script>

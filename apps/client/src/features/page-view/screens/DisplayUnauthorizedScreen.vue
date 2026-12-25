@@ -16,12 +16,8 @@
       label="Request access"
       color="primary"
       @click="
-        $q.dialog({
-          component: RequestAccessDialog,
-
-          componentProps: {
-            groupId: groupId,
-          },
+        openDialog(RequestAccessDialog, {
+          groupId: groupId,
         })
       "
     />
@@ -69,7 +65,8 @@ import { authStore, uiStore } from 'src/core/stores';
 import { cancelJoinRequest } from 'src/features/groups/api/join-requests/cancel';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
+import { handleError } from 'src/shared/utils/misc';
 import { multiModePath } from 'src/shared/utils/misc';
 import { computed } from 'vue';
 
@@ -89,14 +86,9 @@ const groupJoinRequestRejected = computed(() =>
 
 async function _cancelJoinRequest() {
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Cancel join request',
       message: 'Are you sure you want to cancel your join request?',
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
     await cancelJoinRequest({

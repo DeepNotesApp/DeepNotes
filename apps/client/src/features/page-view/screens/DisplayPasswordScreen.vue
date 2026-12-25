@@ -52,7 +52,7 @@ import { unlockGroupContentKeyring } from 'src/core/group-unlock';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import PasswordField from 'src/shared/components/PasswordField.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
 import { mainLogger } from 'src/shared/utils/logger';
 import { ref } from 'vue';
 
@@ -64,7 +64,7 @@ async function onEnterPassword() {
   try {
     await unlockGroupContentKeyring(props.groupId, password.value);
   } catch (error) {
-    $quasar().notify({
+    showToast({
       message: 'Incorrect password.',
       type: 'negative',
     });

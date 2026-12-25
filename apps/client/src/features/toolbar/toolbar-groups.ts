@@ -1,9 +1,10 @@
 import { appRuntime } from 'src/core/app-runtime-state';
 import type { Page } from 'src/features/canvas/page';
 import { unsetNode } from 'src/features/text-editor/utils';
-import { $quasar } from 'src/shared/utils/helpers';
+import { openDialog } from 'src/shared/ui/dialog';
 import { getAltKeyName, getCtrlKeyName } from 'src/shared/utils/misc';
 
+import { insertYoutubeVideo } from './insert-youtube-video';
 import InsertImageDialog from './InsertImageDialog.vue';
 import InsertLinkDialog from './InsertLinkDialog.vue';
 
@@ -163,8 +164,7 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
           tooltip: `Insert link\n(${getCtrlKeyName()} + K)`,
           icon: 'mdi-link',
           disable: (page: Page) => page.readOnly || !page.activeElem.exists,
-          click: (_page: Page) =>
-            $quasar().dialog({ component: InsertLinkDialog }),
+          click: (_page: Page) => openDialog(InsertLinkDialog),
         },
         {
           tooltip: `Remove link\n(${getCtrlKeyName()} + Shift + K)`,
@@ -281,37 +281,13 @@ export const toolbarGroups: ToolbarButtonGroup[] = [
           tooltip: `Image\n(${getAltKeyName()} + Shift + I)`,
           icon: 'mdi-image',
           disable: (page: Page) => page.readOnly || !page.editing.active,
-          click: (_page: Page) =>
-            $quasar().dialog({ component: InsertImageDialog }),
+          click: (_page: Page) => openDialog(InsertImageDialog),
         },
         {
           tooltip: `YouTube video\n(${getAltKeyName()} + Shift + Y)`,
           icon: 'mdi-youtube',
           disable: (page: Page) => page.readOnly || !page.editing.active,
-          click: (page: Page) =>
-            $quasar()
-              .dialog({
-                title: 'Insert YouTube video',
-                message: 'Enter the video URL:',
-
-                prompt: {
-                  type: 'url',
-                  model: '',
-                  filled: true,
-                },
-                color: 'primary',
-
-                cancel: { flat: true, color: 'negative' },
-
-                focus: 'cancel',
-              })
-              .onOk((url: string) =>
-                page.editing.format((chain) =>
-                  chain.setYoutubeVideo({
-                    src: url,
-                  }),
-                ),
-              ),
+          click: (page: Page) => insertYoutubeVideo(page),
         },
       ],
       [

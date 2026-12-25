@@ -20,7 +20,7 @@ import sodium from 'libsodium-wrappers-sumo';
 import { computeGroupPasswordValues } from 'src/core/crypto';
 import { rewrapPageKeyring } from 'src/core/page-crypto';
 import { clientServices } from 'src/core/services';
-import { asyncDialog } from 'src/shared/utils/misc';
+import { promptDialog } from 'src/shared/ui/dialog';
 import { createWebsocketRequest } from 'src/shared/utils/websocket-requests';
 
 const services = clientServices();
@@ -102,19 +102,10 @@ export async function processGroupKeyRotationValues(
     | undefined;
 
   if (oldGroupContentKeyring.hasLayer(DataLayer.Symmetric)) {
-    const groupPassword = await asyncDialog<string>({
+    const groupPassword = await promptDialog({
       title: 'Password protection',
       message: 'Enter the group password:',
-      color: 'primary',
-      prompt: {
-        type: 'password',
-        model: '',
-        filled: true,
-      },
-      style: {
-        maxWidth: '350px',
-      },
-      cancel: true,
+      type: 'password',
     });
 
     groupPasswordValues = await computeGroupPasswordValues(

@@ -12,9 +12,10 @@ import { deleteGroupPermanently } from 'src/features/groups/api/deletion/delete-
 import type CustomDialog from 'src/shared/components/CustomDialog.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import DeletionDialog from 'src/shared/components/DeletionDialog.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { askDialog } from 'src/shared/ui/dialog';
+import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
 
 const groupId = injectStrict<string>('groupId');
@@ -23,9 +24,10 @@ const dialog = injectStrict<Ref<InstanceType<typeof CustomDialog>>>('dialog');
 
 async function _deleteGroup() {
   try {
-    const { deletePermanently } = await asyncDialog({
-      component: DeletionDialog,
-      componentProps: { subject: 'group' },
+    const { deletePermanently } = await askDialog<{
+      deletePermanently: boolean;
+    }>(DeletionDialog, {
+      subject: 'group',
     });
 
     if (deletePermanently) {
@@ -34,9 +36,9 @@ async function _deleteGroup() {
       await deleteGroup({ groupId });
     }
 
-    $quasar().notify({
+    showToast({
       message: 'Group deleted successfully.',
-      color: 'positive',
+      type: 'positive',
     });
 
     dialog.value.onDialogOK();

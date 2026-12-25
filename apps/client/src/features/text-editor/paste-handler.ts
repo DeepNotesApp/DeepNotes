@@ -1,7 +1,7 @@
 import type { Fragment, Slice } from 'prosemirror-model';
 import { Plugin } from 'prosemirror-state';
 import type { EditorView } from 'prosemirror-view';
-import { $quasar } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
 import { mainLogger } from 'src/shared/utils/logger';
 
 import {
@@ -77,7 +77,7 @@ export const ProsemirrorPasteHandlerPlugin = new Plugin({
       const sources = imageSources(slice.content);
 
       if (sources.some(isOversizeDataUrl)) {
-        $quasar().notify({ message: IMAGE_TOO_LARGE, color: 'negative' });
+        showToast({ message: IMAGE_TOO_LARGE, type: 'negative' });
 
         return true;
       }

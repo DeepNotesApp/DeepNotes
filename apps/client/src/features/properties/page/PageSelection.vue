@@ -28,7 +28,7 @@
 import type { Page } from 'src/features/canvas/page';
 import PanelSection from 'src/features/properties/PanelSection.vue';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import type { Ref } from 'vue';
@@ -38,9 +38,9 @@ const page = injectStrict<Ref<Page>>('page');
 function selectPage() {
   pageSelectionStore().selectedPages.add(page.value.id);
 
-  $quasar().notify({
+  showToast({
     message: 'Page added to selection.',
-    color: 'positive',
+    type: 'positive',
     timeout: 1000,
   });
 }
@@ -48,9 +48,9 @@ function selectPage() {
 function deselectPage() {
   pageSelectionStore().selectedPages.delete(page.value.id);
 
-  $quasar().notify({
+  showToast({
     message: 'Page removed from selection.',
-    color: 'negative',
+    type: 'negative',
     timeout: 1000,
   });
 }
@@ -80,9 +80,9 @@ function selectLinkedPages() {
     }
   }
 
-  $quasar().notify({
+  showToast({
     message: 'Linked pages added to selection.',
-    color: 'positive',
+    type: 'positive',
     timeout: 1000,
   });
 }

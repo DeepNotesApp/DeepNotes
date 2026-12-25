@@ -1,6 +1,6 @@
 import { pluralS } from '@stdlib/misc';
 import { trpcClient } from 'src/core/trpc';
-import { $quasar } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';
 
 export async function removeFavoritePages(pageIds: string[]) {
@@ -9,9 +9,9 @@ export async function removeFavoritePages(pageIds: string[]) {
       pageIds: pageIds,
     });
 
-    $quasar().notify({
+    showToast({
       message: `Page${pluralS(pageIds.length)} removed from favorites.`,
-      color: 'negative',
+      type: 'negative',
     });
   } catch (error) {
     handleError(error);

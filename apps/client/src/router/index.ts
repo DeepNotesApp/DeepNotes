@@ -1,4 +1,3 @@
-import { Cookies } from 'quasar';
 import {
   loadAppModules,
   loadStripeNear,
@@ -8,7 +7,6 @@ import { getRedirectDest } from 'src/core/routing';
 import { authStore } from 'src/core/stores';
 import { router } from 'src/shared/utils/helpers';
 import { mainLogger } from 'src/shared/utils/logger';
-import type { RouteLocationRaw } from 'vue-router';
 import {
   createMemoryHistory,
   createRouter,
@@ -33,7 +31,7 @@ moduleLogger.info('Running module');
  * with the Router instance.
  */
 
-export default defineRouter(async function ({ store, ssrContext }) {
+export default defineRouter(async function ({ store }) {
   const createHistory = process.env.SERVER
     ? createMemoryHistory
     : process.env.VUE_ROUTER_MODE === 'history'
@@ -55,9 +53,7 @@ export default defineRouter(async function ({ store, ssrContext }) {
 
   const auth = authStore(store);
 
-  const cookies = process.env.SERVER ? Cookies.parseSSR(ssrContext) : Cookies;
-
-  Router.beforeEach(async (to, from, next) => {
+  Router.beforeEach(async (to, from) => {
     moduleLogger.info(
       'beforeEach (from: %s, to: %s)',
       from.fullPath,
@@ -74,36 +70,15 @@ export default defineRouter(async function ({ store, ssrContext }) {
       }
     }
 
-    // Compute redirect
-
-    let redirectDest: RouteLocationRaw | undefined = undefined;
-
-    if (process.env.CLIENT && auth.redirect) {
-      redirectDest = JSON.parse(auth.redirect);
-
-      auth.redirect = '';
-    } else {
-      redirectDest = await getRedirectDest({
-        route: to,
-        auth,
-        cookies,
-      });
-    }
+    const redirectDest = await getRedirectDest({ route: to, auth });
 
     if (redirectDest != null) {
-      // Redirect
+      moduleLogger.info(
+        'beforeEach redirect: %s',
+        JSON.stringify(redirectDest),
+      );
 
-      const redirectJSON = JSON.stringify(redirectDest);
-
-      if (process.env.SERVER) {
-        auth.redirect = redirectJSON;
-      }
-
-      moduleLogger.info('beforeEach redirect: %s', redirectJSON);
-
-      next(redirectDest);
-    } else {
-      next();
+      return redirectDest;
     }
   });
 

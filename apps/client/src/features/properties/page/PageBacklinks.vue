@@ -60,7 +60,7 @@ import AppIcon from 'src/shared/components/AppIcon.vue';
 import ListItem from 'src/shared/components/list/ListItem.vue';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
 import type { Ref } from 'vue';
@@ -82,9 +82,9 @@ async function deleteBacklink(backlinkPageId: string) {
       targetPageId: page.value.id,
     });
 
-    $quasar().notify({
+    showToast({
       message: 'Backlink deleted successfully.',
-      color: 'positive',
+      type: 'positive',
     });
   } catch (error) {
     handleError(error);

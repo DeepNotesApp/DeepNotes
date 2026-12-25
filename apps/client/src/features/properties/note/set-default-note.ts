@@ -5,7 +5,7 @@ import { authStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
 import type { PageNote } from 'src/features/canvas/notes/note';
 import type { Pages } from 'src/features/pages/pages';
-import { $quasar } from 'src/shared/utils/helpers';
+import { showToast } from 'src/shared/ui/toast';
 import { handleError } from 'src/shared/utils/misc';
 
 // Saves the active note as the user's default style for new notes
@@ -37,7 +37,7 @@ export async function setAsDefault(
       }),
     );
 
-    $quasar().notify({
+    showToast({
       message: 'Default note updated.',
       type: 'positive',
     });

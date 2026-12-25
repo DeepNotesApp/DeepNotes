@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { reactive, ref, toRefs } from 'vue';
+import { reactive, toRefs } from 'vue';
 
 export const useAuthStore = defineStore('auth', () => {
   const state = reactive({
@@ -10,8 +10,6 @@ export const useAuthStore = defineStore('auth', () => {
 
     oldSessionKey: '',
     newSessionKey: '',
-
-    redirect: ref(''),
   });
 
   return {

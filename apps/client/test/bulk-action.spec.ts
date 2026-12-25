@@ -11,7 +11,7 @@ describe('bulkResultMessage', () => {
   it('is one positive line when everything worked', () => {
     expect(bulkResultMessage(labels, 1, 0)).toEqual({
       message: 'Page moved successfully.',
-      color: 'positive',
+      type: 'positive',
     });
     expect(bulkResultMessage(labels, 3, 0).message).toBe(
       'Pages moved successfully.',
@@ -20,15 +20,14 @@ describe('bulkResultMessage', () => {
 
   it('counts both sides when something failed', () => {
     expect(bulkResultMessage(labels, 2, 1)).toEqual({
-      message: '2 pages were moved successfully.<br/>Failed to move 1 page.',
-      color: 'negative',
-      html: true,
+      message: '2 pages were moved successfully.\nFailed to move 1 page.',
+      type: 'negative',
     });
     expect(bulkResultMessage(labels, 1, 2).message).toBe(
-      '1 page was moved successfully.<br/>Failed to move 2 pages.',
+      '1 page was moved successfully.\nFailed to move 2 pages.',
     );
     expect(bulkResultMessage(labels, 0, 1).message).toBe(
-      'No pages were moved successfully.<br/>Failed to move 1 page.',
+      'No pages were moved successfully.\nFailed to move 1 page.',
     );
   });
 
@@ -40,7 +39,7 @@ describe('bulkResultMessage', () => {
         2,
       ).message,
     ).toBe(
-      'No join requests were rejected successfully.<br/>Failed to reject 2 join requests.',
+      'No join requests were rejected successfully.\nFailed to reject 2 join requests.',
     );
   });
 });
@@ -73,7 +72,7 @@ describe('runBulkAction', () => {
       { caption: '2 of 3' },
     ]);
     expect(updates[3]).toMatchObject({
-      color: 'negative',
+      type: 'negative',
       timeout: undefined,
       caption: undefined,
     });

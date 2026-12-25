@@ -8,9 +8,11 @@ import InsertLinkDialog from 'src/features/toolbar/InsertLinkDialog.vue';
 import type { Scope, ShortcutId } from 'src/features/toolbar/shortcuts';
 import { matching } from 'src/features/toolbar/shortcuts';
 import TakeScreenshotDialog from 'src/features/toolbar/TakeScreenshotDialog.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { openDialog } from 'src/shared/ui/dialog';
 import { mainLogger } from 'src/shared/utils/logger';
 import { modsMatch } from 'src/shared/utils/misc';
+
+import { insertYoutubeVideo } from './insert-youtube-video';
 
 /** What a shortcut works with. */
 interface Context {
@@ -64,7 +66,7 @@ const handlers: { [S in Scope]: Handlers<S> } = {
     },
 
     insertLink: () => {
-      $quasar().dialog({ component: InsertLinkDialog });
+      openDialog(InsertLinkDialog);
       return true;
     },
     removeLink: ({ page }) => {
@@ -94,33 +96,11 @@ const handlers: { [S in Scope]: Handlers<S> } = {
       return true;
     },
     image: () => {
-      $quasar().dialog({ component: InsertImageDialog });
+      openDialog(InsertImageDialog);
       return true;
     },
     youtube: ({ page }) => {
-      $quasar()
-        .dialog({
-          title: 'Insert YouTube video',
-          message: 'Enter the video URL:',
-
-          prompt: {
-            type: 'url',
-            model: '',
-            filled: true,
-          },
-          color: 'primary',
-
-          cancel: { flat: true, color: 'negative' },
-
-          focus: 'cancel',
-        })
-        .onOk((url: string) =>
-          page.editing.format((chain) =>
-            chain.setYoutubeVideo({
-              src: url,
-            }),
-          ),
-        );
+      void insertYoutubeVideo(page);
       return true;
     },
     table: ({ page }) => {
@@ -218,7 +198,7 @@ const handlers: { [S in Scope]: Handlers<S> } = {
     },
 
     screenshot: () => {
-      $quasar().dialog({ component: TakeScreenshotDialog });
+      openDialog(TakeScreenshotDialog);
       return true;
     },
 
@@ -273,7 +253,7 @@ const handlers: { [S in Scope]: Handlers<S> } = {
       return true;
     },
     insertLink: () => {
-      $quasar().dialog({ component: InsertLinkDialog });
+      openDialog(InsertLinkDialog);
       return true;
     },
     removeLink: ({ page }) => {

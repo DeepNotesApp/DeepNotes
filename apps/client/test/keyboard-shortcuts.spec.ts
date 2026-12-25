@@ -4,8 +4,10 @@ vi.mock('@vueuse/core', () => ({ useEventListener: vi.fn() }));
 vi.mock('src/shared/utils/logger', () => ({
   mainLogger: { info: vi.fn(), sub: () => ({ info: vi.fn() }) },
 }));
-vi.mock('src/shared/utils/helpers', () => ({
-  $quasar: () => ({ platform: { is: { mac: false } }, dialog: vi.fn() }),
+vi.mock('src/shared/utils/platform', () => ({ isApple: () => false }));
+vi.mock('src/shared/ui/dialog', () => ({
+  openDialog: vi.fn(),
+  promptDialog: vi.fn(async () => ''),
 }));
 vi.mock('src/features/toolbar/InsertImageDialog.vue', () => ({ default: {} }));
 vi.mock('src/features/toolbar/InsertLinkDialog.vue', () => ({ default: {} }));

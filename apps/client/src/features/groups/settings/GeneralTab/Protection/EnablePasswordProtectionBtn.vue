@@ -9,9 +9,10 @@
 <script setup lang="ts">
 import { enableGroupPasswordProtection } from 'src/features/groups/api/password/enable';
 import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { askDialog } from 'src/shared/ui/dialog';
+import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { handleError } from 'src/shared/utils/misc';
 
 import EnablePasswordDialog from './EnablePasswordDialog.vue';
 
@@ -19,18 +20,16 @@ const groupId = injectStrict<string>('groupId');
 
 async function enablePasswordProtection() {
   try {
-    const groupPassword = await asyncDialog<string>({
-      component: EnablePasswordDialog,
-    });
+    const groupPassword = await askDialog<string>(EnablePasswordDialog);
 
     await enableGroupPasswordProtection({
       groupId,
       groupPassword,
     });
 
-    $quasar().notify({
+    showToast({
       message: 'Group password protection enabled successfully.',
-      color: 'positive',
+      type: 'positive',
     });
   } catch (error) {
     handleError(error);

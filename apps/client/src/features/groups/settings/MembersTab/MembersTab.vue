@@ -69,13 +69,9 @@
         color="primary"
         :disable="finalSelectedUserIds.length !== 1"
         @click="
-          $q.dialog({
-            component: GroupMemberDetailsDialog,
-
-            componentProps: {
-              groupId: groupId,
-              userId: finalSelectedUserIds[0],
-            },
+          openDialog(GroupMemberDetailsDialog, {
+            groupId: groupId,
+            userId: finalSelectedUserIds[0],
           })
         "
       />
@@ -87,13 +83,9 @@
         color="secondary"
         :disable="!canManageSelected"
         @click="
-          $q.dialog({
-            component: ChangeRoleDialog,
-
-            componentProps: {
-              groupId,
-              userIds: finalSelectedUserIds,
-            },
+          openDialog(ChangeRoleDialog, {
+            groupId,
+            userIds: finalSelectedUserIds,
           })
         "
       />
@@ -115,7 +107,6 @@
 <script setup lang="ts">
 import { canManageRole, rolesMap } from '@deeplib/misc';
 import { pluralS } from '@stdlib/misc';
-import type { QNotifyUpdateOptions } from 'quasar';
 import { groupMemberNames } from 'src/core/computed/graph';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore, pagesStore } from 'src/core/stores';
@@ -126,9 +117,11 @@ import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import Gap from 'src/shared/components/Gap.vue';
 import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
 import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
-import { $quasar } from 'src/shared/utils/helpers';
+import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
+import type { ToastOptions, UpdateToast } from 'src/shared/ui/toast';
+import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
-import { asyncDialog, handleError } from 'src/shared/utils/misc';
+import { handleError } from 'src/shared/utils/misc';
 import { computed, ref } from 'vue';
 
 import GroupMemberDetailsDialog from '../GroupMemberDetailsDialog.vue';
@@ -212,22 +205,17 @@ function deselectAll() {
 }
 
 async function removeSelectedUsers() {
-  let notif: ReturnType<ReturnType<typeof $quasar>['notify']> | undefined;
+  let notif: UpdateToast | undefined;
 
   try {
-    await asyncDialog({
+    await confirmDialog({
       title: 'Remove users',
       message: `Are you sure you want to remove ${
         finalSelectedUserIds.value.length
       } user${pluralS(finalSelectedUserIds.value.length)} from the group?`,
-
-      focus: 'cancel',
-
-      cancel: { label: 'No', flat: true, color: 'primary' },
-      ok: { label: 'Yes', flat: true, color: 'negative' },
     });
 
-    notif = $quasar().notify({
+    notif = showToast({
       group: false,
       timeout: 0,
       message: 'Removing users...',
@@ -282,7 +270,7 @@ async function removeSelectedUsers() {
 
     baseSelectedUserIds.value.clear();
 
-    let notifUpdateOptions: QNotifyUpdateOptions = {
+    let notifUpdateOptions: Partial<ToastOptions> = {
       timeout: undefined,
       caption: undefined,
     };
@@ -292,28 +280,26 @@ async function removeSelectedUsers() {
         ...notifUpdateOptions,
         message: `${numSuccess > 0 ? numSuccess : 'No'} user${
           numSuccess === 1 ? ' was' : 's were'
-        } removed, but the group keys were NOT rotated, so the removed users can still read what they could before.<br/>Retry with General &gt; Rotate encryption keys.`,
-        color: 'warning',
-        html: true,
+        } removed, but the group keys were NOT rotated, so the removed users can still read what they could before.\nRetry with General > Rotate encryption keys.`,
+        type: 'warning',
         timeout: 0,
-        actions: [{ label: 'Dismiss', color: 'white' }],
+        actions: [{ label: 'Dismiss' }],
       };
     } else if (numFailed === 0) {
       notifUpdateOptions = {
         ...notifUpdateOptions,
         message: `User${pluralS(numSuccess)} removed successfully.`,
-        color: 'positive',
+        type: 'positive',
       };
     } else {
       notifUpdateOptions = {
         ...notifUpdateOptions,
         message: `${numSuccess > 0 ? numSuccess : 'No'} user${
           numSuccess === 1 ? ' was' : 's were'
-        } removed successfully.<br/>Failed to remove ${numFailed} user${pluralS(
+        } removed successfully.\nFailed to remove ${numFailed} user${pluralS(
           numFailed,
         )}.`,
-        color: 'negative',
-        html: true,
+        type: 'negative',
       };
     }
 
