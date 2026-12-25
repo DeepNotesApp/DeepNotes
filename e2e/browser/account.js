@@ -86,6 +86,12 @@ run('account', async ({ openPage, check }) => {
     await anonymous.getByRole('button', { name: 'Delete my account' }).click();
     await anonymous.getByText('This link is not valid any more').waitFor();
     if (calls === 0) throw new Error('The button asked nothing');
+
+    await anonymous.goto(BASE + '/delete-account/keep#abcdefghijklmnopqrstu', {
+      waitUntil: 'networkidle',
+    });
+    await anonymous.getByRole('button', { name: 'Keep my account' }).click();
+    await anonymous.getByText('This link is not valid any more').waitFor();
     await anonymous.context().close();
   });
 
