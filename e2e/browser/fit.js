@@ -56,7 +56,7 @@ async function screenshotMargins(page, name) {
   await page.getByLabel('Take screenshot').click();
 
   const download = page.waitForEvent('download', { timeout: 60000 });
-  await page.getByRole('button', { name: /^ok$/i }).click();
+  await page.getByRole('button', { name: 'Download', exact: true }).click();
 
   const file = `${process.env.E2E_OUTPUT_DIR ?? '/output'}/${name}.png`;
   await (await download).saveAs(file);

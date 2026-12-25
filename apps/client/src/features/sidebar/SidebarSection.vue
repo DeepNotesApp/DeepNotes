@@ -60,7 +60,7 @@ const open = defineModel<boolean>('open', { default: true });
   border-radius: var(--radius);
   background: none;
   color: var(--muted-foreground);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   text-align: left;
   cursor: pointer;

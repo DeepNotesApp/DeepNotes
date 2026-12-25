@@ -86,6 +86,7 @@ if [ -z "${E2E_NO_BUILD:-}" ]; then
       APP_SERVER_URL=http://localhost:3000/trpc \
       REALTIME_SERVER_URL=ws://localhost:3001 \
       COLLAB_SERVER_URL=ws://localhost:3002 \
+      UI_KIT="${E2E_LOOKS:-}" \
       pnpm --filter @deepnotes/client run build:static
   )
 

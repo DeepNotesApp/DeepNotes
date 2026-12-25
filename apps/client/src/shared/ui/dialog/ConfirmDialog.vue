@@ -1,44 +1,34 @@
 <template>
-  <CustomDialog
-    ref="dialogRef"
-    card-style="max-width: 400px"
+  <Dialog
+    ref="dialog"
+    :title="title"
+    :submit="confirm"
+    :dismiss="dismiss"
+    :danger="danger"
+    @submit="dialog?.ok()"
   >
-    <template #body>
-      <div class="px-5 pt-4 pb-2">
-        <DialogTitle class="m-0 text-xl/8 font-medium">{{ title }}</DialogTitle>
-
-        <div class="mt-2 whitespace-pre-line">{{ message }}</div>
-      </div>
-    </template>
-
-    <template #footer>
-      <div class="flex justify-end gap-2 p-2">
-        <DeepBtn
-          flat
-          autofocus
-          color="primary"
-          label="No"
-          @click="dialogRef?.onDialogCancel()"
-        />
-
-        <DeepBtn
-          flat
-          color="negative"
-          label="Yes"
-          @click="dialogRef?.onDialogOK()"
-        />
-      </div>
-    </template>
-  </CustomDialog>
+    <div class="whitespace-pre-line text-muted-foreground">{{ message }}</div>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
-import { DialogTitle } from 'reka-ui';
-import CustomDialog from 'src/shared/components/CustomDialog.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
-defineProps<{ title: string; message: string }>();
+import Dialog from './Dialog.vue';
 
-const dialogRef = ref<InstanceType<typeof CustomDialog>>();
+const props = defineProps<{
+  title: string;
+  message: string;
+  confirm: string;
+  danger?: boolean;
+}>();
+
+// "Cancel" beside "Cancel invitation" does not say which one does it
+const dismiss = computed(() =>
+  props.confirm.startsWith('Cancel ')
+    ? props.confirm.replace('Cancel', 'Keep')
+    : 'Cancel',
+);
+
+const dialog = ref<InstanceType<typeof Dialog>>();
 </script>

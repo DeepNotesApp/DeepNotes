@@ -9,35 +9,30 @@
       v-if="
         notificationContent.recipientType === 'agent' && canCancelInvitation
       "
-      class="text-center"
+      class="mt-2 flex justify-end gap-2"
     >
-      <DeepBtn
-        label="Cancel invitation"
-        color="negative"
-        style="margin: 8px"
+      <Button
+        variant="destructive-outline"
         @click.stop="_cancelJoinInvitation"
-      />
+      >
+        Cancel invitation
+      </Button>
     </ListItemLabel>
 
     <ListItemLabel
       v-if="
         notificationContent.recipientType === 'target' && canAcceptInvitation
       "
-      class="text-center"
+      class="mt-2 flex justify-end gap-2"
     >
-      <DeepBtn
-        label="Reject"
-        color="negative"
-        style="margin: 8px"
+      <Button
+        variant="destructive-outline"
         @click.stop="_rejectJoinInvitation"
-      />
+      >
+        Reject
+      </Button>
 
-      <DeepBtn
-        label="Accept"
-        color="positive"
-        style="margin: 8px"
-        @click.stop="_acceptJoinInvitation"
-      />
+      <Button @click.stop="_acceptJoinInvitation"> Accept </Button>
     </ListItemLabel>
   </NotificationItem>
 </template>
@@ -57,9 +52,9 @@ import AcceptInvitationDialog from 'src/features/groups/my-groups/AcceptInvitati
 import GroupSettingsDialog from 'src/features/groups/settings/GroupSettingsDialog.vue';
 import { getGroupInvitationSentNotificationInfo } from 'src/features/notifications/group-invitation-sent';
 import { usePages } from 'src/features/pages/use-pages';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
+import ListItemLabel from 'src/shared/ui/list/ListItemLabel.vue';
 import { router } from 'src/shared/utils/helpers';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { handleError } from 'src/shared/utils/misc';
@@ -139,6 +134,7 @@ async function _cancelJoinInvitation() {
     await confirmDialog({
       title: 'Cancel join invitation',
       message: 'Are you sure you want to cancel the join invitation?',
+      confirm: 'Cancel invitation',
     });
 
     await cancelJoinInvitation({
@@ -157,6 +153,7 @@ async function _rejectJoinInvitation() {
     await confirmDialog({
       title: 'Reject join invitation',
       message: 'Are you sure you want to reject the join invitation?',
+      confirm: 'Reject',
     });
 
     await rejectJoinInvitation({

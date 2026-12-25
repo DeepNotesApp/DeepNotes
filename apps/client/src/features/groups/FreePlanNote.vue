@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="onFreePlan"
-    class="pt-3 text-[0.8125rem] leading-snug text-muted-foreground"
+    class="text-sm text-muted-foreground"
   >
     On the free plan you can read the notes of a group. Editing them needs Pro.
     <a

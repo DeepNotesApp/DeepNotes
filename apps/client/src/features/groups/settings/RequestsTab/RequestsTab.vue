@@ -1,96 +1,50 @@
 <template>
-  <template v-if="requestsUserIds.length === 0">
-    No group join requests available.
-  </template>
+  <SelectionList
+    :item-ids="requestsUserIds"
+    :selected="baseSelectedUserIds"
+    empty="No pending requests."
+  >
+    <template #item="{ itemId }">
+      <ListItemSection>
+        <ListItemLabel>{{
+          groupRequestNames()(`${groupId}:${itemId}`).get().text
+        }}</ListItemLabel>
+      </ListItemSection>
+    </template>
 
-  <template v-else>
-    <div class="flex">
-      <DeepBtn
-        label="Select all"
-        color="primary"
-        :disable="finalSelectedUserIds.length === requestsUserIds.length"
-        @click="selectAll()"
-      />
-
-      <Gap class="w-4" />
-
-      <DeepBtn
-        label="Clear selection"
-        color="primary"
-        :disable="finalSelectedUserIds.length === 0"
-        @click="deselectAll()"
-      />
-    </div>
-
-    <Gap class="h-4" />
-
-    <div class="flex h-0 flex-1">
-      <div class="flex-1">
-        <Checklist
-          :item-ids="requestsUserIds"
-          :selected-item-ids="baseSelectedUserIds"
-          @select="(pageId) => baseSelectedUserIds.add(pageId)"
-          @unselect="(pageId) => baseSelectedUserIds.delete(pageId)"
-          style="
-            border-radius: 10px;
-            padding: 0;
-            overflow-y: auto;
-            max-height: 100%;
-            background-color: var(--secondary);
-          "
-        >
-          <template #item="{ itemId: userId }">
-            <ListItemSection>
-              <ListItemLabel>
-                {{ groupRequestNames()(`${groupId}:${userId}`).get().text }}
-              </ListItemLabel>
-            </ListItemSection>
-          </template>
-        </Checklist>
-      </div>
-
-      <Gap class="w-4" />
-
-      <div class="flex w-50 flex-none flex-col">
-        <DeepBtn
-          label="Show user details"
-          color="primary"
-          :disable="finalSelectedUserIds.length !== 1"
-          @click="
-            openDialog(GroupMemberDetailsDialog, {
-              groupId: groupId,
-              userId: finalSelectedUserIds[0],
-            })
-          "
-        />
-
-        <Gap class="h-4" />
-
-        <DeepBtn
-          label="Accept"
-          color="positive"
-          :disable="!canManageSelected"
-          @click="
-            () => {
-              openDialog(AcceptRequestDialog, {
-                groupId,
-                userIds: finalSelectedUserIds,
-              });
-            }
-          "
-        />
-
-        <Gap class="h-4" />
-
-        <DeepBtn
-          label="Reject"
-          color="negative"
-          :disable="!canManageSelected"
-          @click="rejectSelectedRequests()"
-        />
-      </div>
-    </div>
-  </template>
+    <template #actions>
+      <Button
+        :disabled="!canManageSelected"
+        @click="
+          openDialog(AcceptRequestDialog, {
+            groupId,
+            userIds: finalSelectedUserIds,
+          })
+        "
+      >
+        Accept
+      </Button>
+      <Button
+        variant="outline"
+        :disabled="!canManageSelected"
+        @click="rejectSelectedRequests()"
+      >
+        Reject
+      </Button>
+      <Button
+        variant="ghost"
+        :disabled="finalSelectedUserIds.length !== 1"
+        @click="
+          openDialog(GroupMemberDetailsDialog, {
+            groupId,
+            userId: finalSelectedUserIds[0],
+          })
+        "
+      >
+        User details
+      </Button>
+    </template>
+  </SelectionList>
 </template>
 
 <script setup lang="ts">
@@ -99,12 +53,11 @@ import { groupRequestNames } from 'src/core/computed/graph';
 import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore, pagesStore } from 'src/core/stores';
 import { rejectJoinRequest } from 'src/features/groups/api/join-requests/reject';
-import Checklist from 'src/shared/components/Checklist.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
+import ListItemLabel from 'src/shared/ui/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/ui/list/ListItemSection.vue';
+import SelectionList from 'src/shared/ui/list/SelectionList.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { runBulkAction } from 'src/shared/utils/bulk-action';
 import { injectStrict } from 'src/shared/utils/inject-strict';
@@ -151,22 +104,12 @@ const finalSelectedUserIds = computed(() =>
   ),
 );
 
-function selectAll() {
-  for (const userId of requestsUserIds.value) {
-    baseSelectedUserIds.value.add(userId);
-  }
-}
-function deselectAll() {
-  for (const userId of requestsUserIds.value) {
-    baseSelectedUserIds.value.delete(userId);
-  }
-}
-
 async function rejectSelectedRequests() {
   try {
     await confirmDialog({
-      title: 'Reject request(s)',
+      title: 'Reject requests',
       message: 'Are you sure you want to reject the selected join requests?',
+      confirm: 'Reject',
     });
 
     await runBulkAction(

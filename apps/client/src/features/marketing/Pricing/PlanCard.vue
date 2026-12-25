@@ -46,8 +46,8 @@
 <script setup lang="ts">
 import { type Currency, CURRENCY_SYMBOLS } from '@deeplib/misc';
 import AppIcon from 'src/shared/components/AppIcon.vue';
-import HelpIcon from 'src/shared/components/HelpIcon.vue';
 import Card from 'src/shared/ui/card/Card.vue';
+import HelpIcon from 'src/shared/ui/tooltip/HelpIcon.vue';
 import { computed } from 'vue';
 
 import type { Plan } from './plans';
@@ -88,7 +88,7 @@ const formatPrice = (value: number) =>
 
 .title {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
   font-weight: 600;
 }
 
@@ -96,7 +96,7 @@ const formatPrice = (value: number) =>
   margin-top: 16px;
 }
 .amount {
-  font-size: 2.5rem;
+  font-size: var(--text-4xl);
   font-weight: 650;
   letter-spacing: -0.03em;
 }
@@ -114,7 +114,7 @@ const formatPrice = (value: number) =>
 .billing {
   margin: 4px 0 24px;
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .includes {
@@ -122,7 +122,7 @@ const formatPrice = (value: number) =>
   padding-top: 20px;
   border-top: 1px solid var(--border);
   color: var(--muted-foreground);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .features {

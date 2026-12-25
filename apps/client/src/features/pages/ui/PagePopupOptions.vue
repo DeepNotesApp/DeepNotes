@@ -4,10 +4,9 @@
     @update:open="(open) => open && beforeShow()"
   >
     <template #trigger>
-      <DeepBtn
+      <Button
+        variant="ghost"
         icon="mdi-dots-horizontal"
-        dense
-        flat
         class="page-options size-6 min-h-0 p-0"
         aria-label="Page options"
         @click.stop
@@ -92,10 +91,10 @@ import { removeFavoritePages } from 'src/features/pages/api/remove-favorite-page
 import { removeRecentPages } from 'src/features/pages/api/remove-recent-pages';
 import { usePages } from 'src/features/pages/use-pages';
 import AppIcon from 'src/shared/components/AppIcon.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import ListItem from 'src/shared/components/list/ListItem.vue';
-import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import Button from 'src/shared/ui/button/Button.vue';
+import ListItem from 'src/shared/ui/list/ListItem.vue';
+import ListItemLabel from 'src/shared/ui/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/ui/list/ListItemSection.vue';
 import { Menu } from 'src/shared/ui/menu';
 import { showToast } from 'src/shared/ui/toast';
 import { pageSelectionStore } from 'src/stores/page-selection';

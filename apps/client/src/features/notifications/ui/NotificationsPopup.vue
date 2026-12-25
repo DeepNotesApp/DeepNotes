@@ -2,7 +2,7 @@
   <Menu
     v-model:open="open"
     align="center"
-    style="width: 250px"
+    class="w-72"
     @update:open="(open) => open && onBeforeShow()"
   >
     <template #trigger>
@@ -66,7 +66,7 @@
 
       <LoadMore
         :load="loadMore"
-        :disable="!pagesStore().notifications.hasMore"
+        :disabled="!pagesStore().notifications.hasMore"
       />
     </template>
   </Menu>
@@ -76,7 +76,7 @@
 import { useRealtimeContext } from 'src/core/realtime/context';
 import { pagesStore } from 'src/core/stores';
 import { trpcClient } from 'src/core/trpc';
-import LoadMore from 'src/shared/components/LoadMore.vue';
+import LoadMore from 'src/shared/ui/list/LoadMore.vue';
 import { Menu } from 'src/shared/ui/menu';
 import { handleError } from 'src/shared/utils/misc';
 import { provide, ref } from 'vue';

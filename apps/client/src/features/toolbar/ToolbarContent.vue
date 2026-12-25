@@ -34,10 +34,10 @@
             ]"
             :key="buttonIndex"
           >
-            <ToolbarBtn
+            <IconButton
               :tooltip="button.tooltip"
               :icon="button.icon"
-              :disable="button.disable?.(page)"
+              :disabled="button.disable?.(page)"
               @click="button.click?.(page)"
             />
           </template>
@@ -58,7 +58,7 @@
             class="flex items-center"
           >
             <template #trigger>
-              <ToolbarBtn
+              <IconButton
                 :tooltip="toolbarGroups[groupIndex].tooltip"
                 :icon="toolbarGroups[groupIndex].icon"
               />
@@ -80,10 +80,10 @@
                   .subgroups[numSubgroups + subgroupIndex - 1]"
                 :key="buttonIndex"
               >
-                <ToolbarBtn
+                <IconButton
                   :tooltip="button.tooltip"
                   :icon="button.icon"
-                  :disable="button.disable?.(page)"
+                  :disabled="button.disable?.(page)"
                   @click="button.click?.(page)"
                 />
               </template>
@@ -97,7 +97,7 @@
 
 <script setup lang="ts">
 import type { Page } from 'src/features/canvas/page';
-import ToolbarBtn from 'src/shared/components/ToolbarBtn.vue';
+import IconButton from 'src/shared/ui/button/IconButton.vue';
 import { Menu } from 'src/shared/ui/menu';
 import { Separator } from 'src/shared/ui/separator';
 import { useResizeObserver } from 'src/shared/utils/misc';
@@ -140,7 +140,7 @@ const toolbarStructure = computed(() =>
   align-items: center;
   padding: 3px 4px;
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 4px);
+  border-radius: var(--radius-surface);
   background-color: var(--card);
   pointer-events: auto;
 }

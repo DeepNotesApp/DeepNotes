@@ -1,20 +1,24 @@
 <template>
-  <div>{{ page.errorMessage }}</div>
+  <ScreenMessage title="This page could not be opened">
+    {{ page.errorMessage }}
 
-  <Gap class="h-3" />
-
-  <DeepBtn
-    label="Reload"
-    color="primary"
-    @click="reload"
-  />
+    <template #actions>
+      <Button
+        variant="outline"
+        @click="reload"
+      >
+        Reload
+      </Button>
+    </template>
+  </ScreenMessage>
 </template>
 
 <script setup lang="ts">
 import type { Page } from 'src/features/canvas/page';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { injectStrict } from 'src/shared/utils/inject-strict';
+
+import ScreenMessage from './ScreenMessage.vue';
 
 const page = injectStrict<Page>('page');
 

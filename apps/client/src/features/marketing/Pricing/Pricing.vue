@@ -26,7 +26,6 @@
             <template v-if="plan.id === 'basic'">
               <Button
                 v-if="!authStore().loggedIn"
-                :as="RouterLink"
                 variant="outline"
                 :to="{ name: 'register' }"
               >
@@ -45,7 +44,6 @@
             <template v-else>
               <Button
                 v-if="!authStore().loggedIn"
-                :as="RouterLink"
                 :to="{ name: 'register', query: { plan: 'pro' } }"
               >
                 Choose Pro
@@ -147,7 +145,6 @@ import Button from 'src/shared/ui/button/Button.vue';
 import { handleError } from 'src/shared/utils/misc';
 import { useMeta } from 'src/shared/utils/use-meta';
 import { computed, onMounted, ref } from 'vue';
-import { RouterLink } from 'vue-router';
 
 import { createCurrencyChoice } from './currency-choice';
 import CurrencySwitch from './CurrencySwitch.vue';
@@ -223,7 +220,7 @@ async function createPortalSession() {
 .page-subtitle {
   margin: 12px 0 32px;
   color: var(--muted-foreground);
-  font-size: 1.0625rem;
+  font-size: var(--text-lg);
 }
 
 .toggle {
@@ -241,19 +238,19 @@ async function createPortalSession() {
 }
 .block-title {
   margin: 0 0 24px;
-  font-size: 1.5rem;
+  font-size: var(--text-2xl);
   font-weight: 650;
   letter-spacing: -0.02em;
 }
 .table-wrap {
   overflow-x: auto;
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 2px);
+  border-radius: var(--radius-surface);
 }
 .compare {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--text-sm);
   th,
   td {
     padding: 12px 16px;

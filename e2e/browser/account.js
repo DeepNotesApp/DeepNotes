@@ -104,7 +104,10 @@ run('account', async ({ openPage, check }) => {
     await newPasswords.nth(0).fill(newPassword);
     await newPasswords.nth(1).fill(newPassword);
     await page.getByRole('button', { name: 'Change password' }).click();
-    await page.getByRole('button', { name: 'Yes' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Change password' })
+      .click();
     await page
       .getByText('Password changed successfully.')
       .waitFor({ timeout: 60000 });
@@ -118,7 +121,7 @@ run('account', async ({ openPage, check }) => {
     await page.getByRole('textbox', { name: 'New email' }).fill(newEmail);
     await page.getByRole('button', { name: 'Change email' }).click();
     await page.getByRole('dialog').getByRole('textbox').fill(account.password);
-    await page.getByRole('button', { name: 'OK' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
     // The test servers return the verification code instead of emailing it
     await page
       .getByText('Email changed successfully.')

@@ -1,37 +1,38 @@
 <template>
   <PanelSection title="Selection">
-    <DeepBtn
+    <PanelButton
+      icon="mdi-selection-multiple"
       v-if="pageSelectionStore().selectedPages.has(page.id)"
-      label="Deselect this page"
-      icon="mdi-selection-multiple"
-      color="negative"
       @click="deselectPage"
-    />
-    <DeepBtn
+    >
+      Deselect this page
+    </PanelButton>
+    <PanelButton
+      icon="mdi-selection-multiple"
       v-else
-      label="Select this page"
-      icon="mdi-selection-multiple"
-      color="primary"
       @click="selectPage"
-    />
+    >
+      Select this page
+    </PanelButton>
 
-    <DeepBtn
-      label="Select linked pages"
+    <PanelButton
       icon="mdi-selection-multiple"
-      color="primary"
       @click="selectLinkedPages"
-    />
+    >
+      Select linked pages
+    </PanelButton>
   </PanelSection>
 </template>
 
 <script setup lang="ts">
 import type { Page } from 'src/features/canvas/page';
-import PanelSection from 'src/features/properties/PanelSection.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
 import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import type { Ref } from 'vue';
+
+import PanelButton from '../PanelButton.vue';
+import PanelSection from '../PanelSection.vue';
 
 const page = injectStrict<Ref<Page>>('page');
 

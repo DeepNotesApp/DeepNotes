@@ -1,15 +1,10 @@
 <template>
   <div>
-    <ResponsiveContainer>
-      <Gap class="h-37.5" />
-
+    <ResponsiveContainer class="pt-24 pb-32">
       <h1 class="display-title">DeepNotes is now web only</h1>
 
-      <Gap class="h-10" />
-
       <div
-        class="mx-auto my-0 max-w-155 text-center text-muted-foreground"
-        style="font-size: 17px; line-height: 1.6"
+        class="mx-auto mt-10 max-w-155 text-center text-lg text-muted-foreground"
       >
         <p>
           The desktop and mobile apps are discontinued and will no longer
@@ -33,26 +28,21 @@
         </p>
       </div>
 
-      <Gap class="h-10" />
-
-      <div class="flex justify-center">
-        <DeepBtn
-          label="Open the web app"
-          color="primary"
+      <div class="mt-10 flex justify-center">
+        <Button
           href="/pages"
-          style="padding: 10px 20px; font-size: 15px"
-        />
+          size="lg"
+        >
+          Open the web app
+        </Button>
       </div>
-
-      <Gap class="h-45" />
     </ResponsiveContainer>
   </div>
 </template>
 
 <script setup lang="ts">
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { useMeta } from 'src/shared/utils/use-meta';
 
 useMeta(() => ({

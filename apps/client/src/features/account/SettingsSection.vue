@@ -31,7 +31,7 @@ defineProps<{
 .settings-section {
   padding: 24px;
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 2px);
+  border-radius: var(--radius-surface);
   background: var(--card);
 }
 .settings-section.danger {
@@ -43,7 +43,7 @@ defineProps<{
 
 .title {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -54,7 +54,7 @@ defineProps<{
 .description {
   margin: 4px 0 0;
   color: var(--muted-foreground);
-  font-size: 14px;
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 

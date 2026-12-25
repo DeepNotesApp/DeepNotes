@@ -4,8 +4,7 @@
       <div class="flex flex-wrap">
         <div class="w-1/4 max-lg:hidden">
           <div
-            class="sticky overflow-y-auto"
-            style="height: min-content"
+            class="sticky h-min overflow-y-auto"
             :style="{
               top: `${uiStore().headerHeight}px`,
               'max-height': `calc(100vh - ${uiStore().headerHeight}px)`,
@@ -21,19 +20,13 @@
           </div>
         </div>
 
-        <div class="w-full lg:w-3/4 lg:pl-8">
-          <Gap class="h-24" />
-
+        <div class="w-full pt-24 pb-32 lg:w-3/4 lg:pl-8">
           <h1 class="display-title">Privacy Policy</h1>
-
-          <Gap class="h-14" />
 
           <div
             v-html="html"
-            class="prose full"
+            class="prose full mt-14"
           ></div>
-
-          <Gap class="h-35" />
         </div>
       </div>
     </ResponsiveContainer>
@@ -44,7 +37,6 @@
 import { marked } from 'marked';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
 import { uiStore } from 'src/core/stores';
-import Gap from 'src/shared/components/Gap.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
 import { useMeta } from 'src/shared/utils/use-meta';
 

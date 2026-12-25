@@ -52,31 +52,3 @@ provide('page', toRef(props, 'page'));
   overflow-y: auto;
 }
 </style>
-
-<style>
-/* Actions of the panel read as a quiet list: icon and label, a hover tint.
-   One accent button per view ("Create new page") keeps the primary color. */
-.right-sidebar
-  [data-slot='button']:not(.new-page-button, .page-options, [data-flat]) {
-  justify-content: flex-start;
-  width: 100%;
-  min-height: 32px;
-  padding: 0 8px;
-  border-color: transparent;
-  background: transparent;
-  color: var(--foreground);
-
-  .app-icon {
-    color: var(--muted-foreground);
-  }
-
-  &:hover {
-    background: var(--hover);
-  }
-
-  &[data-color='negative'],
-  &[data-color='negative'] .app-icon {
-    color: var(--destructive);
-  }
-}
-</style>

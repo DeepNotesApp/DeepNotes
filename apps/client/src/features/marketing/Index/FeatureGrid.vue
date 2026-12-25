@@ -87,14 +87,14 @@ const FEATURES = [
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: calc(var(--radius) - 2px);
+  border-radius: var(--radius-small);
   background: var(--accent);
   color: var(--accent-foreground);
 }
 
 .feature-title {
   margin: 16px 0 6px;
-  font-size: 1.0625rem;
+  font-size: var(--text-base);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -102,7 +102,7 @@ const FEATURES = [
 .feature-text {
   margin: 0;
   color: var(--muted-foreground);
-  font-size: 0.9375rem;
+  font-size: var(--text-sm);
   line-height: 1.55;
 }
 </style>

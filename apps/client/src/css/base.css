@@ -39,7 +39,7 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-size: 14px;
+  font-size: var(--text-sm);
   line-height: 1.5;
 
   /* Scrolling only: no pinch or double-tap zoom of the page. Descendants that
@@ -116,8 +116,91 @@ button:disabled {
   cursor: default;
 }
 
+/*
+ * Checkboxes, radios and switches, drawn by us: a browser's own look different in
+ * each one and follow neither theme. They stay native inputs, so labels, forms,
+ * keys and screen readers need nothing from us, and a checklist inside a note
+ * looks like one in a dialog.
+ */
+@media not (forced-colors: active) {
+  input:is([type='checkbox'], [type='radio']) {
+    appearance: none;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--check);
+    border-radius: var(--radius-small);
+    background: transparent center / 100% no-repeat;
+    cursor: pointer;
+    transition:
+      background-color 0.12s,
+      border-color 0.12s;
+  }
+  input[type='radio'] {
+    border-radius: 50%;
+  }
+  input:is([type='checkbox'], [type='radio']):hover:enabled {
+    border-color: var(--foreground);
+  }
+
+  input:is([type='checkbox'], [type='radio']):is(:checked, :indeterminate) {
+    border-color: var(--primary);
+    background-color: var(--primary);
+  }
+  /* A radio is "indeterminate" while none of its group is chosen */
+  input[type='radio']:not(:checked) {
+    border-color: var(--check);
+    background-color: transparent;
+  }
+  input:is([type='checkbox'], [type='radio']):checked:hover:enabled {
+    border-color: var(--primary);
+  }
+
+  /* The border is part of the box: the picture covers it too */
+  input[type='checkbox']:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 8.5 2.75 2.75L12 5.5'/%3E%3C/svg%3E");
+    background-origin: border-box;
+  }
+  input[type='checkbox']:indeterminate {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 8h7'/%3E%3C/svg%3E");
+    background-origin: border-box;
+  }
+  input[type='radio']:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='3' fill='%23fff'/%3E%3C/svg%3E");
+    background-origin: border-box;
+  }
+
+  input[role='switch'][type='checkbox'],
+  input[role='switch'][type='checkbox']:checked {
+    width: 1.875rem;
+    height: 1.125rem;
+    border-color: transparent;
+    border-radius: 9999px;
+    background: var(--check) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%23fff'/%3E%3C/svg%3E") left 2px center / 14px no-repeat;
+    background-origin: border-box;
+    transition:
+      background-color 0.15s,
+      background-position 0.15s;
+  }
+  input[role='switch'][type='checkbox']:checked {
+    background-color: var(--primary);
+    background-position: right 2px center;
+  }
+
+  input:is([type='checkbox'], [type='radio']):disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
 /* Focus: visible for the keyboard, never for the mouse */
-:where(a, button, [tabindex]):focus-visible {
+:where(
+    a,
+    button,
+    [tabindex],
+    [type='checkbox'],
+    [type='radio']
+  ):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }

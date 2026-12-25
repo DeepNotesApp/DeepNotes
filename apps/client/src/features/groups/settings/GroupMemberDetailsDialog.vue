@@ -1,58 +1,30 @@
 <template>
-  <CustomDialog
+  <Dialog
     ref="dialogRef"
-    card-style="width: 300px"
+    title="User details"
+    :loading="realtimeCtx.loading"
   >
-    <template #header>
-      <div class="relative px-5 py-3 text-xl/8 font-medium">User details</div>
-    </template>
+    <TextField
+      label="Display name"
+      :model-value="groupMemberNames()(`${groupId}:${userId}`).get().text"
+      copyable
+      readonly
+    />
 
-    <template #body>
-      <div class="relative p-5">
-        <TextField
-          label="User display name"
-          dense
-          :model-value="groupMemberNames()(`${groupId}:${userId}`).get().text"
-          copy-btn
-          readonly
-        />
+    <TextField
+      label="User ID"
+      :model-value="userId"
+      copyable
+      readonly
+    />
 
-        <Gap class="h-4" />
-
-        <TextField
-          label="User ID"
-          dense
-          :model-value="userId"
-          copy-btn
-          readonly
-        />
-
-        <Gap class="h-4" />
-
-        <TextField
-          label="User public key"
-          dense
-          :model-value="userPublicKeyBase64"
-          copy-btn
-          readonly
-        />
-
-        <LoadingOverlay v-if="realtimeCtx.loading" />
-      </div>
-    </template>
-
-    <template #footer>
-      <div class="flex flex-wrap items-center justify-end gap-2 p-2">
-        <DeepBtn
-          label="Close"
-          type="submit"
-          flat
-          color="primary"
-          @click.prevent="dialogRef.onDialogOK()"
-        />
-      </div>
-    </template>
-  </CustomDialog>
+    <TextField
+      label="Public key"
+      :model-value="userPublicKeyBase64"
+      copyable
+      readonly
+    />
+  </Dialog>
 </template>
 
 <script setup lang="ts">
@@ -60,15 +32,12 @@ import { bytesToBase64 } from '@stdlib/base64';
 import { createKeyring } from '@stdlib/crypto';
 import { groupMemberNames } from 'src/core/computed/graph';
 import { useRealtimeContext } from 'src/core/realtime/context';
-import CustomDialog from 'src/shared/components/CustomDialog.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import LoadingOverlay from 'src/shared/components/LoadingOverlay.vue';
-import TextField from 'src/shared/components/TextField.vue';
+import Dialog from 'src/shared/ui/dialog/Dialog.vue';
+import TextField from 'src/shared/ui/form/TextField.vue';
 import type { Ref } from 'vue';
 import { computed, ref } from 'vue';
 
-const dialogRef = ref() as Ref<InstanceType<typeof CustomDialog>>;
+const dialogRef = ref() as Ref<InstanceType<typeof Dialog>>;
 
 const realtimeCtx = useRealtimeContext();
 

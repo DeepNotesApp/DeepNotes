@@ -1,107 +1,65 @@
 <template>
-  <div class="flex">
-    <DeepBtn
-      label="Select all"
-      color="primary"
-      :disable="finalSelectedUserIds.length === membersUserIds.length"
-      @click="selectAll()"
-    />
+  <SelectionList
+    :item-ids="membersUserIds"
+    :selected="baseSelectedUserIds"
+    empty="No members."
+  >
+    <template #item="{ itemId }">
+      <ListItemSection>
+        <ListItemLabel>
+          {{ groupMemberNames()(`${groupId}:${itemId}`).get().text }}
+          <span
+            v-if="authStore().userId === itemId"
+            class="text-muted-foreground"
+            >(You)</span
+          >
+        </ListItemLabel>
+        <ListItemLabel caption>
+          {{
+            rolesMap()[
+              realtimeCtx.hget('group-member', `${groupId}:${itemId}`, 'role')
+            ]?.name
+          }}
+        </ListItemLabel>
+      </ListItemSection>
+    </template>
 
-    <Gap class="w-4" />
-
-    <DeepBtn
-      label="Clear selection"
-      color="primary"
-      :disable="finalSelectedUserIds.length === 0"
-      @click="deselectAll()"
-    />
-  </div>
-
-  <Gap class="h-4" />
-
-  <div class="flex h-0 flex-1">
-    <div class="flex-1">
-      <Checklist
-        :item-ids="membersUserIds"
-        :selected-item-ids="baseSelectedUserIds"
-        @select="(pageId) => baseSelectedUserIds.add(pageId)"
-        @unselect="(pageId) => baseSelectedUserIds.delete(pageId)"
-        style="
-          border-radius: 10px;
-          padding: 0;
-          overflow-y: auto;
-          max-height: 100%;
-          background-color: var(--secondary);
-        "
-      >
-        <template #item="{ itemId: userId }">
-          <ListItemSection>
-            <ListItemLabel>
-              {{ groupMemberNames()(`${groupId}:${userId}`).get().text }}
-              <span
-                v-if="authStore().userId === userId"
-                class="text-muted-foreground"
-                >(You)</span
-              >
-            </ListItemLabel>
-
-            <ListItemLabel caption>
-              {{
-                rolesMap()[
-                  realtimeCtx.hget(
-                    'group-member',
-                    `${groupId}:${userId}`,
-                    'role',
-                  )
-                ]?.name
-              }}
-            </ListItemLabel>
-          </ListItemSection>
-        </template>
-      </Checklist>
-    </div>
-
-    <Gap class="w-4" />
-
-    <div class="flex w-50 flex-none flex-col">
-      <DeepBtn
-        label="Show user details"
-        color="primary"
-        :disable="finalSelectedUserIds.length !== 1"
-        @click="
-          openDialog(GroupMemberDetailsDialog, {
-            groupId: groupId,
-            userId: finalSelectedUserIds[0],
-          })
-        "
-      />
-
-      <Gap class="h-4" />
-
-      <DeepBtn
-        label="Change role"
-        color="secondary"
-        :disable="!canManageSelected"
+    <template #actions>
+      <Button
+        variant="outline"
+        :disabled="!canManageSelected"
         @click="
           openDialog(ChangeRoleDialog, {
             groupId,
             userIds: finalSelectedUserIds,
           })
         "
-      />
-
-      <Gap class="h-4" />
-
-      <DeepBtn
-        label="Remove"
-        color="negative"
-        :disable="
+      >
+        Change role
+      </Button>
+      <Button
+        variant="outline"
+        :disabled="finalSelectedUserIds.length !== 1"
+        @click="
+          openDialog(GroupMemberDetailsDialog, {
+            groupId,
+            userId: finalSelectedUserIds[0],
+          })
+        "
+      >
+        User details
+      </Button>
+      <Button
+        variant="destructive-outline"
+        :disabled="
           finalSelectedUserIds[0] !== authStore().userId && !canManageSelected
         "
         @click="removeSelectedUsers()"
-      />
-    </div>
-  </div>
+      >
+        Remove
+      </Button>
+    </template>
+  </SelectionList>
 </template>
 
 <script setup lang="ts">
@@ -112,12 +70,11 @@ import type { RealtimeContext } from 'src/core/realtime/context';
 import { authStore, pagesStore } from 'src/core/stores';
 import { rotateGroupKeys } from 'src/features/groups/api/key-rotation';
 import { removeGroupUser } from 'src/features/groups/api/remove-user';
-import Checklist from 'src/shared/components/Checklist.vue';
-import DeepBtn from 'src/shared/components/DeepBtn.vue';
-import Gap from 'src/shared/components/Gap.vue';
-import ListItemLabel from 'src/shared/components/list/ListItemLabel.vue';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import Button from 'src/shared/ui/button/Button.vue';
 import { confirmDialog, openDialog } from 'src/shared/ui/dialog';
+import ListItemLabel from 'src/shared/ui/list/ListItemLabel.vue';
+import ListItemSection from 'src/shared/ui/list/ListItemSection.vue';
+import SelectionList from 'src/shared/ui/list/SelectionList.vue';
 import type { ToastOptions, UpdateToast } from 'src/shared/ui/toast';
 import { showToast } from 'src/shared/ui/toast';
 import { injectStrict } from 'src/shared/utils/inject-strict';
@@ -193,17 +150,6 @@ const canManageSelected = computed(() => {
   return true;
 });
 
-function selectAll() {
-  for (const userId of membersUserIds.value) {
-    baseSelectedUserIds.value.add(userId);
-  }
-}
-function deselectAll() {
-  for (const userId of membersUserIds.value) {
-    baseSelectedUserIds.value.delete(userId);
-  }
-}
-
 async function removeSelectedUsers() {
   let notif: UpdateToast | undefined;
 
@@ -213,6 +159,8 @@ async function removeSelectedUsers() {
       message: `Are you sure you want to remove ${
         finalSelectedUserIds.value.length
       } user${pluralS(finalSelectedUserIds.value.length)} from the group?`,
+      confirm: 'Remove',
+      danger: true,
     });
 
     notif = showToast({

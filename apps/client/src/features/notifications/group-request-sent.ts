@@ -60,6 +60,7 @@ export async function getGroupRequestSentNotificationInfo(
                       title: 'Reject join request',
                       message:
                         'Are you sure you want to reject the join request?',
+                      confirm: 'Reject',
                     });
 
                     await rejectJoinRequest({

@@ -1,13 +1,11 @@
 <template>
-  <div style="font-size: 16px; margin-top: 150px; margin-bottom: 150px">
+  <div class="pt-24 pb-32 text-base">
     <ResponsiveContainer class="max-w-300">
       <h1 class="display-title left">
         DeepNotes compared with Obsidian, Heptabase, Milanote and Anytype
       </h1>
 
-      <Gap class="h-6" />
-
-      <div class="prose">
+      <div class="prose mt-6">
         <p>
           These are the tools people most often weigh DeepNotes against when
           they want notes laid out in space, notes inside notes, or notes the
@@ -40,10 +38,8 @@
         </p>
       </div>
 
-      <Gap class="h-8" />
-
       <div
-        class="table-wrapper"
+        class="table-wrapper mt-8"
         tabindex="0"
         role="region"
         aria-label="Feature comparison table, scrolls sideways on narrow screens"
@@ -105,9 +101,7 @@
         </table>
       </div>
 
-      <Gap class="h-14" />
-
-      <div class="prose">
+      <div class="prose mt-14">
         <h2>When another tool is the better choice</h2>
 
         <template
@@ -168,7 +162,6 @@
 </template>
 
 <script setup lang="ts">
-import Gap from 'src/shared/components/Gap.vue';
 import ResponsiveContainer from 'src/shared/components/ResponsiveContainer.vue';
 import { jsonLdScript } from 'src/shared/utils/social-meta';
 import { useMeta } from 'src/shared/utils/use-meta';
@@ -217,7 +210,7 @@ useMeta(
 .table-wrapper {
   overflow-x: auto;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-surface);
 }
 
 table {
@@ -225,7 +218,7 @@ table {
   border-spacing: 0;
   width: 100%;
   min-width: 1080px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 
@@ -262,7 +255,7 @@ thead th:first-child {
 
 .summary {
   margin-top: 2px;
-  font-size: 12.5px;
+  font-size: var(--text-xs);
   font-weight: 400;
   color: var(--muted-foreground);
 }
@@ -272,8 +265,8 @@ thead th:first-child {
   margin-right: 4px;
   padding: 0 6px;
   border: 1px solid var(--border);
-  border-radius: 4px;
-  font-size: 12px;
+  border-radius: var(--radius-small);
+  font-size: var(--text-xs);
   font-weight: 650;
   white-space: nowrap;
 }
@@ -290,7 +283,7 @@ thead th:first-child {
 
 .source {
   margin-left: 4px;
-  font-size: 12.5px;
+  font-size: var(--text-xs);
   white-space: nowrap;
 }
 </style>

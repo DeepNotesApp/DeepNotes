@@ -4,7 +4,7 @@
       <button
         type="button"
         class="color-picker"
-        :disabled="disable"
+        :disabled="disabled"
       >
         <span
           class="swatch"
@@ -51,7 +51,7 @@ withDefaults(
     type: 'notes' | 'arrows';
     modelValue?: ColorName;
     label?: string;
-    disable?: boolean;
+    disabled?: boolean;
   }>(),
   { label: 'Color' },
 );
@@ -65,13 +65,13 @@ defineEmits<{ select: [color: ColorName] }>();
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 32px;
-  padding: 0 8px;
+  min-height: var(--control);
+  padding: 0 var(--control-x);
   border: 1px solid var(--input);
   border-radius: var(--radius);
   background: var(--background);
   color: var(--foreground);
-  font-size: 14px;
+  font-size: var(--text-sm);
   text-align: left;
   cursor: pointer;
 }
@@ -87,7 +87,7 @@ defineEmits<{ select: [color: ColorName] }>();
   width: 16px;
   height: 16px;
   border: 1px solid var(--hover-strong);
-  border-radius: 4px;
+  border-radius: var(--radius-small);
 }
 
 .chevron {

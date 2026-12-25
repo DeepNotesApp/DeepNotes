@@ -54,8 +54,8 @@ import { useRealtimeContext } from 'src/core/realtime/context';
 import { uiStore } from 'src/core/stores';
 import { usePages } from 'src/features/pages/use-pages';
 import AppIcon from 'src/shared/components/AppIcon.vue';
-import ListItem from 'src/shared/components/list/ListItem.vue';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
+import ListItem from 'src/shared/ui/list/ListItem.vue';
+import ListItemSection from 'src/shared/ui/list/ListItemSection.vue';
 import { pageSelectionStore } from 'src/stores/page-selection';
 import { computed } from 'vue';
 

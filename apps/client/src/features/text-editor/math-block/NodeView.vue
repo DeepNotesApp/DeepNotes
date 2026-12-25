@@ -33,7 +33,7 @@
 <script setup lang="ts">
 import type { NodeViewProps } from '@tiptap/vue-3';
 import { NodeViewWrapper } from '@tiptap/vue-3';
-import TextArea from 'src/shared/components/TextArea.vue';
+import TextArea from 'src/shared/ui/form/TextArea.vue';
 import { Menu } from 'src/shared/ui/menu';
 import { computed, ref, watch } from 'vue';
 

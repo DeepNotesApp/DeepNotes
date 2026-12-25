@@ -54,6 +54,10 @@ function main() {
   const button = (page, name) =>
     page.getByRole('button', { name, exact: true }).first();
 
+  /** Presses a button of the dialog on top. */
+  const answer = (page, name) =>
+    dialog(page).getByRole('button', { name, exact: true });
+
   // Gone, not only asked to go: a dialog that is closing still takes the clicks
   async function closeDialog(page) {
     await button(page, 'Close').click();
@@ -95,7 +99,7 @@ function main() {
     await page.keyboard.press('Control+KeyK');
     await button(page, 'New page').click();
     await fill();
-    await dialog(page).getByRole('button', { name: 'Ok' }).click();
+    await answer(page, 'Create page').click();
     await page.waitForURL((url) => url.href !== parent, { timeout: 60000 });
     await ready(page);
   }
@@ -127,11 +131,11 @@ function main() {
     const invite = async (email, name) => {
       await properties(first, 'Group settings');
       await dialog(first).getByText('Join invitations').click();
-      await button(first, 'Invite new member').click();
+      await button(first, 'Invite member').click();
       await dialog(first).getByLabel('User ID or Email').fill(email);
       await dialog(first).getByLabel('Display name').fill(name);
       await choose(first, 'Member');
-      await dialog(first).getByRole('button', { name: 'Ok' }).click();
+      await answer(first, 'Send invitation').click();
       await first.waitForTimeout(4000);
       await closeDialog(first);
     };
@@ -142,7 +146,7 @@ function main() {
       await dialog(page)
         .getByLabel('Your display name in this group')
         .fill(name);
-      await dialog(page).getByRole('button', { name: 'Ok' }).click();
+      await answer(page, 'Accept').click();
     };
 
     await check('the owner invites the guest', () =>
@@ -186,11 +190,11 @@ function main() {
       await dialog(third).getByText('Groups', { exact: true }).click();
       await dialog(third).getByText('Team', { exact: true }).click();
       await button(third, 'Leave').click();
-      await button(third, 'Yes').click();
+      await answer(third, 'Leave').click();
       await third.getByText('You left the group').first().waitFor();
       await third.goto(groupPage, { waitUntil: 'networkidle' });
       await third
-        .getByText('You do not have permission to access this page.')
+        .getByText('You do not have permission to access this page')
         .waitFor({ timeout: 60000 });
       await third.context().close();
     });
@@ -205,7 +209,7 @@ function main() {
       await members();
       await button(first, 'Change role').click();
       await choose(first, 'Viewer');
-      await dialog(first).getByRole('button', { name: 'Ok' }).click();
+      await answer(first, 'Change role').click();
       await first.waitForTimeout(3000);
       await closeDialog(first);
 
@@ -225,7 +229,7 @@ function main() {
     await check('a removed guest can no longer read the page', async () => {
       await members();
       await button(first, 'Remove').click();
-      await button(first, 'Yes').click();
+      await answer(first, 'Remove').click();
       // The group's keys are replaced as part of it
       await first.waitForTimeout(10000);
       await closeDialog(first);
@@ -235,7 +239,7 @@ function main() {
       await second.goto(guestsMainPage, { waitUntil: 'networkidle' });
       await second.goto(groupPage, { waitUntil: 'networkidle' });
       await second
-        .getByText('You do not have permission to access this page.')
+        .getByText('You do not have permission to access this page')
         .waitFor({ timeout: 60000 });
 
       if ((await second.getByText(later).count()) !== 0) {
@@ -264,7 +268,7 @@ function main() {
       await dialog(first)
         .getByLabel('Your display name in this group')
         .fill('Olga');
-      await dialog(first).getByRole('button', { name: 'Ok' }).click();
+      await answer(first, 'Move page').click();
       await first
         .getByText('Page moved successfully.')
         .waitFor({ timeout: 60000 });

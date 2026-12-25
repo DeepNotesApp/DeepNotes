@@ -1,104 +1,35 @@
 <template>
-  <ListItem
-    class="font-bold"
-    clickable
-    style="font-size: 18px"
-    @click="scrollToAnchor('overview')"
-  >
-    <ListItemSection>Overview</ListItemSection>
-  </ListItem>
-
-  <ListItem
-    clickable
-    @click="scrollToAnchor('encryption-practices')"
-  >
-    <ListItemSection class="pl-6"> Encryption practices </ListItemSection>
-  </ListItem>
-
-  <ListItem
-    clickable
-    @click="scrollToAnchor('encryption-key-hierarchy')"
-  >
-    <ListItemSection class="pl-6"> Encryption key hierarchy </ListItemSection>
-  </ListItem>
-
-  <ListItem
-    clickable
-    @click="scrollToAnchor('live-collaboration')"
-  >
-    <ListItemSection class="pl-6"> Realtime collaboration </ListItemSection>
-  </ListItem>
-
-  <ListItem
-    clickable
-    @click="scrollToAnchor('password-protected-groups')"
-  >
-    <ListItemSection class="pl-6"> Password protected groups </ListItemSection>
-  </ListItem>
-
-  <ListItem
-    clickable
-    @click="scrollToAnchor('public-groups')"
-  >
-    <ListItemSection class="pl-6"> Public groups </ListItemSection>
-  </ListItem>
-
-  <Gap class="h-4" />
-
-  <ListItem
-    class="font-bold"
-    clickable
-    style="font-size: 18px"
-    @click="scrollToAnchor('operations')"
-  >
-    <ListItemSection>Operations</ListItemSection>
-  </ListItem>
-
-  <ListItem
-    clickable
-    @click="scrollToAnchor('registering-a-user')"
-  >
-    <ListItemSection class="pl-6"> Registering a user </ListItemSection>
-  </ListItem>
-
-  <ListItem
-    clickable
-    @click="scrollToAnchor('authenticating-a-user')"
-  >
-    <ListItemSection class="pl-6"> Authenticating a user </ListItemSection>
-  </ListItem>
-
-  <ListItem
-    clickable
-    @click="scrollToAnchor('refreshing-a-session')"
-  >
-    <ListItemSection class="pl-6"> Refreshing a session </ListItemSection>
-  </ListItem>
-
-  <ListItem
-    clickable
-    @click="scrollToAnchor('adding-a-group-member')"
-  >
-    <ListItemSection class="pl-6"> Adding a group member </ListItemSection>
-  </ListItem>
-
-  <ListItem
-    clickable
-    @click="scrollToAnchor('removing-a-group-member')"
-  >
-    <ListItemSection class="pl-6"> Removing a group member </ListItemSection>
-  </ListItem>
+  <ContentsList :sections="SECTIONS" />
 </template>
 
 <script setup lang="ts">
-import Gap from 'src/shared/components/Gap.vue';
-import ListItem from 'src/shared/components/list/ListItem.vue';
-import ListItemSection from 'src/shared/components/list/ListItemSection.vue';
-import { scrollToAnchor } from 'src/shared/utils/scroll-to-anchor';
-</script>
+import ContentsList from '../layout/ContentsList.vue';
 
-<style scoped lang="scss">
-[data-slot='list-item'] {
-  height: 40px;
-}
-</style>
+const SECTIONS = [
+  {
+    label: 'Overview',
+    anchor: 'overview',
+    children: [
+      { label: 'Encryption practices', anchor: 'encryption-practices' },
+      { label: 'Encryption key hierarchy', anchor: 'encryption-key-hierarchy' },
+      { label: 'Realtime collaboration', anchor: 'live-collaboration' },
+      {
+        label: 'Password protected groups',
+        anchor: 'password-protected-groups',
+      },
+      { label: 'Public groups', anchor: 'public-groups' },
+    ],
+  },
+  {
+    label: 'Operations',
+    anchor: 'operations',
+    children: [
+      { label: 'Registering a user', anchor: 'registering-a-user' },
+      { label: 'Authenticating a user', anchor: 'authenticating-a-user' },
+      { label: 'Refreshing a session', anchor: 'refreshing-a-session' },
+      { label: 'Adding a group member', anchor: 'adding-a-group-member' },
+      { label: 'Removing a group member', anchor: 'removing-a-group-member' },
+    ],
+  },
+];
+</script>

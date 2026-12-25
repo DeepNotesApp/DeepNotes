@@ -35,7 +35,7 @@ defineProps<{ title: string; subtitle?: string }>();
 <style scoped>
 .auth-title {
   margin: 0;
-  font-size: 1.875rem;
+  font-size: var(--text-3xl);
   font-weight: 650;
   line-height: 1.2;
   letter-spacing: -0.03em;
