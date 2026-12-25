@@ -8,7 +8,7 @@ const MAX_PER_DAY = 10;
 const DAY_SECONDS = 24 * 60 * 60;
 
 /**
- * Anyone can ask for a mail with a code to be sent, so allow one per `subject`
+ * Anyone can ask for a mail with a code or a link to be sent, so allow one per `subject`
  * (an address, an account) a minute, and only so many a day.
  */
 export async function withMailCooldown(
@@ -24,14 +24,14 @@ export async function withMailCooldown(
     throw new TRPCError({
       code: 'TOO_MANY_REQUESTS',
       message:
-        'A verification email was just sent. Please wait a minute before asking for another one.',
+        'An email was just sent. Please wait a minute before asking for another one.',
     });
   }
 
   if ((await limits.hit(dailyKey, DAY_SECONDS)) > MAX_PER_DAY) {
     throw new TRPCError({
       code: 'TOO_MANY_REQUESTS',
-      message: 'Too many verification emails today. Please try again tomorrow.',
+      message: 'Too many emails today. Please try again tomorrow.',
     });
   }
 

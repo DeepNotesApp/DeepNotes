@@ -76,6 +76,8 @@ describe('the shell worker', () => {
       '/groups/abc',
       '/account/billing',
       '/verify-email/abc',
+      '/delete-account',
+      '/delete-account/confirm',
       '/subscribed',
       '/finish-registration',
     ]) {

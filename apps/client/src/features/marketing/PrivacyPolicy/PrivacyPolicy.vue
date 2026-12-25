@@ -121,6 +121,7 @@ const html = marked(`
   You can delete your groups and pages at any time.
 
   You also have the option to delete your DeepNotes account at any time. When you delete your account, all your data will be permanently deleted from our database.
+  If you can't log in, you can [ask for it by email](/delete-account): we keep the account for 7 days after you confirm, in case you change your mind.
 
   ## Contact
 

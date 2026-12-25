@@ -63,6 +63,38 @@ run('account', async ({ openPage, check }) => {
     },
   );
 
+  await check('who cannot log in finds how to delete the account', async () => {
+    const anonymous = await openPage();
+    await anonymous.goto(BASE + '/login', { waitUntil: 'networkidle' });
+    await anonymous.getByRole('link', { name: 'delete your account' }).click();
+    await anonymous.waitForURL(/\/delete-account$/);
+    await anonymous.locator('#email').fill(account.email);
+    await anonymous.getByRole('button', { name: 'Send me the link' }).click();
+    // This stack has no mail
+    await anonymous.getByText('does not send emails').waitFor();
+
+    // Opening the link does nothing by itself: mail programs do it too
+    let calls = 0;
+    anonymous.on('request', (request) => {
+      if (request.url().includes('deletionByMail')) calls++;
+    });
+    await anonymous.goto(
+      BASE + '/delete-account/confirm#abcdefghijklmnopqrstu',
+      { waitUntil: 'networkidle' },
+    );
+    if (calls !== 0) throw new Error('The link acted without a click');
+    await anonymous.getByRole('button', { name: 'Delete my account' }).click();
+    await anonymous.getByText('This link is not valid any more').waitFor();
+    if (calls === 0) throw new Error('The button asked nothing');
+
+    await anonymous.goto(BASE + '/delete-account/keep#abcdefghijklmnopqrstu', {
+      waitUntil: 'networkidle',
+    });
+    await anonymous.getByRole('button', { name: 'Keep my account' }).click();
+    await anonymous.getByText('This link is not valid any more').waitFor();
+    await anonymous.context().close();
+  });
+
   await check('change the password', async () => {
     await page.goto(BASE + '/account/security', { waitUntil: 'networkidle' });
     await page
